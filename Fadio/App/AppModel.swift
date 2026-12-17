@@ -190,8 +190,7 @@ final class AppModel {
     func deleteAccount() async throws {
         _ = try await api.send(Endpoints.deleteAccount())
         if let id = queueUserID {
-            try? FileManager.default.removeItem(at: Self.queueURL(for: id))
-            OnboardingMemory.forget(id)
+            Self.forgetLocalData(of: id)
         }
         cache?.removeAll()
         await signOut()
@@ -234,6 +233,22 @@ final class AppModel {
         context = FadioContext(reader: CachingReader(sender: api, cache: cache),
                                writer: AppWriter(model: self),
                                timeZone: { zone.value })
+    }
+
+    /// Efface tout ce que l'iPhone garde d'un compte supprimé : file, cache, séance en cours,
+    /// mémoires locales (tout fichier ou réglage dont le nom porte son identifiant).
+    private static func forgetLocalData(of userID: String) {
+        let files = FileManager.default
+        if let names = try? files.contentsOfDirectory(atPath: folder.path) {
+            for name in names where name.contains(userID) {
+                try? files.removeItem(at: folder.appending(path: name))
+            }
+        }
+        let defaults = UserDefaults.standard
+        for key in defaults.dictionaryRepresentation().keys where key.contains(userID) {
+            defaults.removeObject(forKey: key)
+        }
+        OnboardingMemory.forget(userID)
     }
 
     private static var folder: URL {

@@ -11,6 +11,7 @@ struct WorkoutSummaryView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: WorkoutSummaryModel?
     @State private var appeared = false
+    @ScaledMetric(relativeTo: .largeTitle) private var iconSize: CGFloat = 64
 
     var body: some View {
         NavigationStack {
@@ -43,7 +44,7 @@ struct WorkoutSummaryView: View {
             VStack(spacing: 24) {
                 VStack(spacing: 8) {
                     Image(systemName: "flag.checkered.circle.fill")
-                        .font(.system(size: 64))
+                        .font(.system(size: iconSize))
                         .foregroundStyle(Color("Success"))
                         .scaleEffect(appeared || reduceMotion ? 1 : 0.6)
                         .accessibilityHidden(true)

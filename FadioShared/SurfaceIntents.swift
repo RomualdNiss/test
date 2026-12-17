@@ -11,6 +11,8 @@ import FadioFeatures
 enum SurfaceIntentBridge {
     /// Ajoute de l'eau (ml) via la file d'écritures de l'app.
     static var logWater: ((Int) async throws -> Void)?
+    /// Prépare la séance en direct (app lancée en arrière-plan par un bouton de la Live Activity).
+    static var prepareWorkout: (() async -> Void)?
     /// Ouvre une destination ; tant que l'app n'a pas branché son routeur, les liens attendent ici.
     static var openHandler: ((DeepLink) -> Void)? {
         didSet {
@@ -97,6 +99,7 @@ struct SurfaceCompleteSetIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        await SurfaceIntentBridge.prepareWorkout?()
         await WorkoutActivityBridge.perform(.completeSet)
         return .result()
     }
@@ -110,6 +113,7 @@ struct SurfaceAddRestIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        await SurfaceIntentBridge.prepareWorkout?()
         await WorkoutActivityBridge.perform(.addRest)
         return .result()
     }
@@ -123,6 +127,7 @@ struct SurfaceSkipRestIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        await SurfaceIntentBridge.prepareWorkout?()
         await WorkoutActivityBridge.perform(.skipRest)
         return .result()
     }
@@ -136,6 +141,7 @@ struct SurfaceTogglePauseIntent: LiveActivityIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        await SurfaceIntentBridge.prepareWorkout?()
         await WorkoutActivityBridge.perform(.togglePause)
         return .result()
     }

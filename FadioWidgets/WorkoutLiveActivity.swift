@@ -9,7 +9,7 @@ import FadioFeatures
 struct WorkoutLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
-            WorkoutLockScreenView(attributes: context.attributes, state: context.state)
+            WorkoutLockScreenView(attributes: context.attributes, state: context.shownState)
                 .padding()
                 .activityBackgroundTint(WidgetPalette.surface)
                 .activitySystemActionForegroundColor(WidgetPalette.accent)
@@ -27,7 +27,7 @@ struct WorkoutLiveActivity: Widget {
                     .font(.caption.weight(.semibold))
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    WorkoutClock(attributes: context.attributes, state: context.state)
+                    WorkoutClock(attributes: context.attributes, state: context.shownState)
                         .font(.caption.monospacedDigit())
                 }
                 DynamicIslandExpandedRegion(.center) {
@@ -42,23 +42,34 @@ struct WorkoutLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    WorkoutActivityButtons(state: context.state)
+                    WorkoutActivityButtons(state: context.shownState)
                 }
             } compactLeading: {
                 Image(systemName: "dumbbell.fill")
                     .foregroundStyle(WidgetPalette.accent)
                     .accessibilityLabel(Text(verbatim: context.attributes.sessionName))
             } compactTrailing: {
-                RestOrClock(attributes: context.attributes, state: context.state)
+                RestOrClock(attributes: context.attributes, state: context.shownState)
                     .font(.caption2.monospacedDigit())
                     .frame(maxWidth: 52)
             } minimal: {
-                Image(systemName: Self.minimalSymbolName(context.state))
+                Image(systemName: Self.minimalSymbolName(context.shownState))
                     .foregroundStyle(WidgetPalette.accent)
             }
             .widgetURL(DeepLink.resumeWorkout.url)
             .keylineTint(WidgetPalette.accent)
         }
+    }
+}
+
+extension ActivityViewContext where Attributes == WorkoutActivityAttributes {
+    /// L'état à dessiner : l'activité est périmée à la fin du repos (`staleDate`), le repos est alors fini
+    /// même si l'app, suspendue, n'a pas encore envoyé de mise à jour.
+    var shownState: WorkoutActivityAttributes.ContentState {
+        guard isStale else { return state }
+        var shown = state
+        shown.restEndsAt = nil
+        return shown
     }
 }
 

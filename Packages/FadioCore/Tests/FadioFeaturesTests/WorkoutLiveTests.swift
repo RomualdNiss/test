@@ -236,6 +236,46 @@ final class WorkoutLiveTests: XCTestCase {
     }
 
     @MainActor
+    func testAbandoningAnUntouchedPlannedSessionKeepsThePlan() async throws {
+        let api = FakeAPI()
+        api.on(.get, "/workouts/sessions/s9", .success(#"{"session":{"id":"s9","name":"Push","status":"planned","exercises":[{"id":"se1","exerciseId":"bench","name":"Développé couché","targetSets":2,"sets":[]}]}}"#))
+        let writer = RecordingWriter()
+        let engine = makeEngine(api: api, writer: writer)
+        await engine.start(.planned(sessionId: "s9"))
+        XCTAssertTrue(engine.abandonKeepsPlannedSession)
+
+        await engine.abandon()
+        let last = try XCTUnwrap(writer.writes.last?.request)
+        XCTAssertEqual(last.method, .patch)
+        XCTAssertEqual(last.path, "/workouts/sessions/s9")
+        XCTAssertEqual(json(last)["status"] as? String, "planned")
+        XCTAssertFalse(writer.writes.contains { $0.request.method == .delete })
+    }
+
+    @MainActor
+    func testAbandoningAPlannedSessionWithWorkDoneDeletesIt() async throws {
+        let api = FakeAPI()
+        api.on(.get, "/workouts/sessions/s9", .success(#"{"session":{"id":"s9","name":"Push","status":"planned","exercises":[{"id":"se1","exerciseId":"bench","name":"Développé couché","targetSets":2,"sets":[]}]}}"#))
+        let writer = RecordingWriter()
+        let engine = makeEngine(api: api, writer: writer)
+        await engine.start(.planned(sessionId: "s9"))
+        await engine.completeCurrentSet()
+        XCTAssertFalse(engine.abandonKeepsPlannedSession)
+
+        await engine.abandon()
+        XCTAssertEqual(writer.writes.last?.request.method, .delete)
+        XCTAssertEqual(writer.writes.last?.request.path, "/workouts/sessions/s9")
+    }
+
+    func testStateSavedBeforeWasPlannedExistedStillDecodes() throws {
+        let saved = #"{"sessionId":"s1","day":"2026-12-16","startedAt":1797440000,"pausedTotal":0,"exercises":[],"needsRoutineReconcile":false}"#
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        let state = try decoder.decode(LiveWorkoutState.self, from: Data(saved.utf8))
+        XCTAssertNil(state.wasPlanned)
+    }
+
+    @MainActor
     func testPrefillFromLastPerformance() async throws {
         let api = FakeAPI()
         api.on(.get, "/workouts/progression/exercises/squat",

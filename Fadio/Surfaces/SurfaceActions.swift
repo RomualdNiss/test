@@ -16,6 +16,9 @@ enum SurfaceIntentHandlers {
         SurfaceIntentBridge.openHandler = { link in
             SurfaceInbox.shared.receive(link)
         }
+        SurfaceIntentBridge.prepareWorkout = {
+            await SurfaceActions.prepareWorkout()
+        }
     }
 }
 
@@ -44,13 +47,35 @@ enum SurfaceActions {
         return (model, context)
     }
 
+    /// Les boutons de la Live Activity peuvent réveiller l'app sans écran : on crée le moteur de séance
+    /// (il relit la séance gardée sur disque) avant d'exécuter l'action.
+    static func prepareWorkout() async {
+        guard WorkoutActivityBridge.handler == nil, let ready = try? await readyContext() else { return }
+        await WorkoutCenter.shared.configure(model: ready.0)
+    }
+
     static func logWater(milliliters: Int) async throws {
         let (model, context) = try await readyContext()
         let request = try Endpoints.logWater(liters: Double(milliliters) / 1000, on: context.today)
         try await context.writer.enqueue(request, label: String(localized: "surfaces.queue.water \(milliliters)"))
         // Lancée par un widget, l'app peut être suspendue juste après : on tente l'envoi tout de suite.
         await model.flush()
-        await refreshSnapshot(model: model)
+        if model.pendingCount > 0 {
+            // Pas encore envoyé (hors ligne) : le widget montre quand même le verre ajouté.
+            bumpSnapshotWater(liters: Double(milliliters) / 1000, now: context.now())
+        } else {
+            await refreshSnapshot(model: model)
+        }
+    }
+
+    private static func bumpSnapshotWater(liters: Double, now: Date) {
+        guard let directory = FadioShared.containerURL else { return }
+        let store = WidgetSnapshotStore(directory: directory)
+        guard let snapshot = store.load() else { return }
+        let bumped = snapshot.addingPendingWater(liters: liters, at: now)
+        guard bumped != snapshot else { return }
+        try? store.save(bumped)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     static func logWeight(kilograms: Double) async throws {
@@ -75,6 +100,8 @@ enum SurfaceActions {
         guard let directory = FadioShared.containerURL, let context = model.context else { return }
         let store = WidgetSnapshotStore(directory: directory)
         guard let summary: Fresh<DaySummary> = try? await context.reader.fetch(Endpoints.day(context.today)) else { return }
+        guard WidgetSnapshot.shouldReplace(store.load(), withStaleRead: summary.isStale, day: summary.value.day ?? context.today)
+        else { return }
         let snapshot = WidgetSnapshot(summary: summary.value, fallbackDay: context.today, timeZone: context.timeZone(),
                                       now: context.now(), hour: context.hour,
                                       liveWorkoutName: liveWorkoutName(model.router.liveWorkout))

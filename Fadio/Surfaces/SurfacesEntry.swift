@@ -24,8 +24,8 @@ struct SurfacesDomain: ViewModifier {
             }
             .onChange(of: inbox.pending, initial: true) { _, pending in
                 // Hors d'une tâche liée à `pending` : l'effacer ne doit pas annuler l'ouverture en cours.
-                guard pending != nil, let link = inbox.take() else { return }
-                Task { await open(link) }
+                guard pending != nil, let request = inbox.take() else { return }
+                Task { await open(request.link, fromURL: request.fromURL) }
             }
             .task(id: app.syncGeneration) {
                 await SurfaceActions.refreshSnapshot(model: app)
@@ -55,10 +55,10 @@ struct SurfacesDomain: ViewModifier {
 
     /// Applique une destination au routeur ; la séance se résout avec l'API (reprendre, prévue, libre).
     @MainActor
-    private func open(_ link: DeepLink) async {
+    private func open(_ link: DeepLink, fromURL: Bool) async {
         let router = app.router
         let today = app.context?.today ?? DayKey(date: .now, timeZone: app.profile?.timeZone ?? .current)
-        let command = link.command(today: today)
+        let command = link.command(today: today, fromURL: fromURL)
         if router.apply(command) { return }
 
         if router.liveWorkout != nil {
@@ -70,12 +70,12 @@ struct SurfacesDomain: ViewModifier {
             router.apply(.show(.today))
             return
         }
-        switch await WorkoutLauncher.choose(context: context, resumeOnly: command == .resumeWorkout) {
+        switch await WorkoutLauncher.choose(context: context, resumeOnly: command != .startWorkout) {
         case .start(let start):
             router.dismissFullScreen()
             router.startWorkout(start)
         case .nothingToResume:
-            router.apply(.show(.today))
+            router.apply(command == .resumeOrPrograms ? SurfaceCommand.programsFallback : .show(.today))
         }
     }
 

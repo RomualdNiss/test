@@ -1,198 +1,764 @@
 {
-  "workout.defaultName": { "fr": "Séance", "en": "Workout" },
-  "workout.activity.allDone": { "fr": "Tout est fait", "en": "All done" },
-  "workout.activity.detail %lld %lld %@": { "fr": "Série %1$lld sur %2$lld · %3$@", "en": "Set %1$lld of %2$lld · %3$@" },
-  "workout.set.line %@ %@": { "fr": "%1$@ × %2$@", "en": "%1$@ × %2$@" },
-  "workout.target.setsReps %lld %@": { "fr": "%1$lld × %2$@", "en": "%1$lld × %2$@" },
+  "workout.defaultName": {
+    "fr": "Séance",
+    "en": "Workout"
+  },
+  "workout.activity.allDone": {
+    "fr": "Tout est fait",
+    "en": "All done"
+  },
+  "workout.activity.detail %lld %lld %@": {
+    "fr": "Série %1$lld sur %2$lld · %3$@",
+    "en": "Set %1$lld of %2$lld · %3$@"
+  },
+  "workout.set.line %@ %@": {
+    "fr": "%1$@ × %2$@",
+    "en": "%1$@ × %2$@"
+  },
+  "workout.target.setsReps %lld %@": {
+    "fr": "%1$lld × %2$@",
+    "en": "%1$lld × %2$@"
+  },
   "workout.target.sets %lld": {
-    "fr": { "one": "%lld série", "other": "%lld séries" },
-    "en": { "one": "%lld set", "other": "%lld sets" }
+    "fr": {
+      "one": "%lld série",
+      "other": "%lld séries"
+    },
+    "en": {
+      "one": "%lld set",
+      "other": "%lld sets"
+    }
   },
-  "workout.target.reps %@": { "fr": "%@ répétitions", "en": "%@ reps" },
-  "workout.elapsed %@": { "fr": "Durée %@", "en": "Elapsed %@" },
-  "workout.addExercise": { "fr": "Ajouter un exercice", "en": "Add exercise" },
-  "workout.allDone.title": { "fr": "Toutes les séries sont faites", "en": "Every set is done" },
-  "workout.allDone.message": { "fr": "Termine la séance, ou ajoute un exercice.", "en": "Finish the workout, or add an exercise." },
-  "workout.empty.title": { "fr": "Séance vide", "en": "Empty workout" },
-  "workout.empty.message": { "fr": "Ajoute un premier exercice pour commencer.", "en": "Add a first exercise to get started." },
-  "workout.benchMode": { "fr": "Mode banc", "en": "Bench mode" },
-  "workout.minimize": { "fr": "Réduire la séance", "en": "Minimize workout" },
-  "workout.more": { "fr": "Plus d'options", "en": "More options" },
-  "workout.pause": { "fr": "Pause", "en": "Pause" },
-  "workout.paused": { "fr": "Séance en pause", "en": "Workout paused" },
-  "workout.resumeSession": { "fr": "Reprendre", "en": "Resume" },
-  "workout.end": { "fr": "Terminer", "en": "Finish" },
-  "workout.close": { "fr": "Fermer", "en": "Close" },
-  "workout.end.title": { "fr": "Terminer la séance ?", "en": "Finish the workout?" },
+  "workout.target.reps %@": {
+    "fr": "%@ répétitions",
+    "en": "%@ reps"
+  },
+  "workout.elapsed %@": {
+    "fr": "Durée %@",
+    "en": "Elapsed %@"
+  },
+  "workout.addExercise": {
+    "fr": "Ajouter un exercice",
+    "en": "Add exercise"
+  },
+  "workout.allDone.title": {
+    "fr": "Toutes les séries sont faites",
+    "en": "Every set is done"
+  },
+  "workout.allDone.message": {
+    "fr": "Termine la séance, ou ajoute un exercice.",
+    "en": "Finish the workout, or add an exercise."
+  },
+  "workout.empty.title": {
+    "fr": "Séance vide",
+    "en": "Empty workout"
+  },
+  "workout.empty.message": {
+    "fr": "Ajoute un premier exercice pour commencer.",
+    "en": "Add a first exercise to get started."
+  },
+  "workout.benchMode": {
+    "fr": "Mode banc",
+    "en": "Bench mode"
+  },
+  "workout.minimize": {
+    "fr": "Réduire la séance",
+    "en": "Minimize workout"
+  },
+  "workout.more": {
+    "fr": "Plus d'options",
+    "en": "More options"
+  },
+  "workout.pause": {
+    "fr": "Pause",
+    "en": "Pause"
+  },
+  "workout.paused": {
+    "fr": "Séance en pause",
+    "en": "Workout paused"
+  },
+  "workout.resumeSession": {
+    "fr": "Reprendre",
+    "en": "Resume"
+  },
+  "workout.end": {
+    "fr": "Terminer",
+    "en": "Finish"
+  },
+  "workout.close": {
+    "fr": "Fermer",
+    "en": "Close"
+  },
+  "workout.end.title": {
+    "fr": "Terminer la séance ?",
+    "en": "Finish the workout?"
+  },
   "workout.end.message %lld": {
-    "fr": { "one": "%lld série faite.", "other": "%lld séries faites." },
-    "en": { "one": "%lld set done.", "other": "%lld sets done." }
+    "fr": {
+      "one": "%lld série faite.",
+      "other": "%lld séries faites."
+    },
+    "en": {
+      "one": "%lld set done.",
+      "other": "%lld sets done."
+    }
   },
-  "workout.end.finish": { "fr": "Terminer et voir le bilan", "en": "Finish and see summary" },
-  "workout.end.abandon": { "fr": "Abandonner (supprimer la séance)", "en": "Discard (delete the workout)" },
-  "workout.showSession %lld %lld": { "fr": "Toute la séance · %1$lld/%2$lld séries", "en": "Whole workout · %1$lld/%2$lld sets" },
-  "workout.setOf %lld %lld": { "fr": "%1$lld / %2$lld", "en": "%1$lld / %2$lld" },
-  "workout.superset": { "fr": "Superset", "en": "Superset" },
-  "workout.goal %@": { "fr": "Objectif : %@", "en": "Target: %@" },
-  "workout.lastTime %@": { "fr": "La dernière fois : %@", "en": "Last time: %@" },
-  "workout.done": { "fr": "FAIT", "en": "DONE" },
-  "workout.done.hint": { "fr": "Valide la série et lance le repos", "en": "Logs the set and starts the rest timer" },
-  "workout.weight": { "fr": "Poids", "en": "Weight" },
-  "workout.reps": { "fr": "Répétitions", "en": "Reps" },
-  "workout.weight.placeholder": { "fr": "Poids (kg)", "en": "Weight (kg)" },
-  "workout.reps.placeholder": { "fr": "Répétitions", "en": "Reps" },
-  "workout.editValue": { "fr": "Saisir la valeur", "en": "Type the value" },
-  "workout.rest": { "fr": "Repos", "en": "Rest" },
-  "workout.rest.remaining": { "fr": "Repos restant", "en": "Rest remaining" },
-  "workout.rest.minus15": { "fr": "−15 s", "en": "−15 s" },
-  "workout.rest.plus30": { "fr": "+30 s", "en": "+30 s" },
-  "workout.rest.skip": { "fr": "Passer", "en": "Skip" },
-  "workout.rest.none": { "fr": "Aucun", "en": "None" },
-  "workout.rest.makeDefault": { "fr": "Utiliser par défaut pour tous les exercices", "en": "Use as default for every exercise" },
-  "workout.rest.notification.title": { "fr": "Repos terminé", "en": "Rest is over" },
-  "workout.next %@ %@": { "fr": "Ensuite : %1$@ · %2$@", "en": "Next: %1$@ · %2$@" },
-  "workout.restShort %@": { "fr": "Repos %@", "en": "Rest %@" },
-  "workout.list.title": { "fr": "La séance", "en": "Workout" },
-  "workout.set.number %lld": { "fr": "Série %lld", "en": "Set %lld" },
-  "workout.set.add": { "fr": "Ajouter une série", "en": "Add set" },
-  "workout.set.delete": { "fr": "Supprimer", "en": "Delete" },
-  "workout.set.edit": { "fr": "Modifier la série", "en": "Edit set" },
-  "workout.set.editHint": { "fr": "Modifier le poids, les répétitions ou le type", "en": "Edit weight, reps or type" },
-  "workout.set.markDone": { "fr": "Marquer la série comme faite", "en": "Mark set as done" },
-  "workout.set.markUndone": { "fr": "Annuler la validation de la série", "en": "Mark set as not done" },
-  "workout.set.type": { "fr": "Type de série", "en": "Set type" },
-  "workout.setType.normal": { "fr": "Normale", "en": "Normal" },
-  "workout.setType.warmup": { "fr": "Échauffement", "en": "Warm-up" },
-  "workout.setType.drop": { "fr": "Dégressive", "en": "Drop set" },
-  "workout.setType.failure": { "fr": "Jusqu'à l'échec", "en": "To failure" },
-  "workout.setType.amrap": { "fr": "Max de répétitions", "en": "AMRAP" },
-  "workout.exercise.actions %@": { "fr": "Actions pour %@", "en": "Actions for %@" },
-  "workout.exercise.doNow": { "fr": "Faire maintenant", "en": "Do now" },
-  "workout.exercise.moveUp": { "fr": "Monter", "en": "Move up" },
-  "workout.exercise.moveDown": { "fr": "Descendre", "en": "Move down" },
-  "workout.exercise.supersetWith %@": { "fr": "Superset avec %@", "en": "Superset with %@" },
-  "workout.exercise.unlink": { "fr": "Retirer du superset", "en": "Remove from superset" },
-  "workout.exercise.rest": { "fr": "Repos entre les séries", "en": "Rest between sets" },
-  "workout.exercise.remove": { "fr": "Retirer l'exercice", "en": "Remove exercise" },
-  "workout.capsule.label %@": { "fr": "Séance en cours : %@", "en": "Workout in progress: %@" },
-  "workout.capsule.hint": { "fr": "Rouvre la séance en plein écran", "en": "Reopens the workout full screen" },
-  "workout.resume.title": { "fr": "Une séance est en cours", "en": "A workout is in progress" },
-  "workout.resume.message %@ %lld": { "fr": "« %1$@ » · séries faites : %2$lld. La reprendre ?", "en": "“%1$@” · sets done: %2$lld. Resume it?" },
-  "workout.resume.action": { "fr": "Reprendre", "en": "Resume" },
-  "workout.resume.later": { "fr": "Plus tard", "en": "Later" },
-  "workout.offlineData": { "fr": "Hors ligne · dernières données connues", "en": "Offline · last known data" },
-  "workout.catalog.title": { "fr": "Exercices", "en": "Exercises" },
-  "workout.catalog.pickTitle": { "fr": "Choisir un exercice", "en": "Choose an exercise" },
-  "workout.catalog.search": { "fr": "Rechercher un exercice", "en": "Search exercises" },
-  "workout.catalog.offline": { "fr": "Hors ligne · catalogue gardé sur l'iPhone", "en": "Offline · catalog saved on this iPhone" },
-  "workout.catalog.empty": { "fr": "Aucun exercice", "en": "No exercises" },
-  "workout.catalog.archive": { "fr": "Archiver", "en": "Archive" },
-  "workout.catalog.create": { "fr": "Créer un exercice", "en": "Create exercise" },
-  "workout.catalog.filters": { "fr": "Filtres", "en": "Filters" },
-  "workout.catalog.onlyCustom": { "fr": "Mes exercices seulement", "en": "My exercises only" },
-  "workout.catalog.category": { "fr": "Type", "en": "Type" },
-  "workout.catalog.muscle": { "fr": "Muscle", "en": "Muscle" },
-  "workout.catalog.equipment": { "fr": "Matériel", "en": "Equipment" },
-  "workout.catalog.all": { "fr": "Tous", "en": "All" },
-  "workout.catalog.clearFilters": { "fr": "Effacer les filtres", "en": "Clear filters" },
-  "workout.catalog.customBadge": { "fr": "Perso", "en": "Custom" },
-  "workout.custom.title": { "fr": "Nouvel exercice", "en": "New exercise" },
-  "workout.custom.name": { "fr": "Nom", "en": "Name" },
-  "workout.custom.none": { "fr": "Non précisé", "en": "Not set" },
-  "workout.custom.save": { "fr": "Créer", "en": "Create" },
-  "workout.category.strength": { "fr": "Musculation", "en": "Strength" },
-  "workout.category.cardio": { "fr": "Cardio", "en": "Cardio" },
-  "workout.category.mobility": { "fr": "Mobilité", "en": "Mobility" },
-  "workout.category.sport": { "fr": "Sport", "en": "Sport" },
-  "workout.category.other": { "fr": "Autre", "en": "Other" },
-  "workout.muscle.chest": { "fr": "Pectoraux", "en": "Chest" },
-  "workout.muscle.back": { "fr": "Dos", "en": "Back" },
-  "workout.muscle.shoulders": { "fr": "Épaules", "en": "Shoulders" },
-  "workout.muscle.biceps": { "fr": "Biceps", "en": "Biceps" },
-  "workout.muscle.triceps": { "fr": "Triceps", "en": "Triceps" },
-  "workout.muscle.forearms": { "fr": "Avant-bras", "en": "Forearms" },
-  "workout.muscle.quads": { "fr": "Quadriceps", "en": "Quads" },
-  "workout.muscle.hamstrings": { "fr": "Ischio-jambiers", "en": "Hamstrings" },
-  "workout.muscle.glutes": { "fr": "Fessiers", "en": "Glutes" },
-  "workout.muscle.calves": { "fr": "Mollets", "en": "Calves" },
-  "workout.muscle.core": { "fr": "Abdominaux", "en": "Core" },
-  "workout.muscle.traps": { "fr": "Trapèzes", "en": "Traps" },
-  "workout.muscle.fullBody": { "fr": "Corps entier", "en": "Full body" },
-  "workout.muscle.legs": { "fr": "Jambes", "en": "Legs" },
-  "workout.equipment.barbell": { "fr": "Barre", "en": "Barbell" },
-  "workout.equipment.dumbbell": { "fr": "Haltères", "en": "Dumbbells" },
-  "workout.equipment.machine": { "fr": "Machine", "en": "Machine" },
-  "workout.equipment.cable": { "fr": "Poulie", "en": "Cable" },
-  "workout.equipment.bodyweight": { "fr": "Poids du corps", "en": "Bodyweight" },
-  "workout.equipment.kettlebell": { "fr": "Kettlebell", "en": "Kettlebell" },
-  "workout.equipment.band": { "fr": "Élastique", "en": "Band" },
-  "workout.programs.title": { "fr": "Programmes", "en": "Programs" },
-  "workout.programs.untitled": { "fr": "Programme sans nom", "en": "Untitled program" },
+  "workout.end.finish": {
+    "fr": "Terminer et voir le bilan",
+    "en": "Finish and see summary"
+  },
+  "workout.end.abandon": {
+    "fr": "Abandonner (supprimer la séance)",
+    "en": "Discard (delete the workout)"
+  },
+  "workout.showSession %lld %lld": {
+    "fr": "Toute la séance · %1$lld/%2$lld séries",
+    "en": "Whole workout · %1$lld/%2$lld sets"
+  },
+  "workout.setOf %lld %lld": {
+    "fr": "%1$lld / %2$lld",
+    "en": "%1$lld / %2$lld"
+  },
+  "workout.superset": {
+    "fr": "Superset",
+    "en": "Superset"
+  },
+  "workout.goal %@": {
+    "fr": "Objectif : %@",
+    "en": "Target: %@"
+  },
+  "workout.lastTime %@": {
+    "fr": "La dernière fois : %@",
+    "en": "Last time: %@"
+  },
+  "workout.done": {
+    "fr": "FAIT",
+    "en": "DONE"
+  },
+  "workout.done.hint": {
+    "fr": "Valide la série et lance le repos",
+    "en": "Logs the set and starts the rest timer"
+  },
+  "workout.weight": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "workout.reps": {
+    "fr": "Répétitions",
+    "en": "Reps"
+  },
+  "workout.weight.placeholder": {
+    "fr": "Poids (kg)",
+    "en": "Weight (kg)"
+  },
+  "workout.reps.placeholder": {
+    "fr": "Répétitions",
+    "en": "Reps"
+  },
+  "workout.editValue": {
+    "fr": "Saisir la valeur",
+    "en": "Type the value"
+  },
+  "workout.rest": {
+    "fr": "Repos",
+    "en": "Rest"
+  },
+  "workout.rest.remaining": {
+    "fr": "Repos restant",
+    "en": "Rest remaining"
+  },
+  "workout.rest.minus15": {
+    "fr": "−15 s",
+    "en": "−15 s"
+  },
+  "workout.rest.plus30": {
+    "fr": "+30 s",
+    "en": "+30 s"
+  },
+  "workout.rest.skip": {
+    "fr": "Passer",
+    "en": "Skip"
+  },
+  "workout.rest.none": {
+    "fr": "Aucun",
+    "en": "None"
+  },
+  "workout.rest.makeDefault": {
+    "fr": "Utiliser par défaut pour tous les exercices",
+    "en": "Use as default for every exercise"
+  },
+  "workout.rest.notification.title": {
+    "fr": "Repos terminé",
+    "en": "Rest is over"
+  },
+  "workout.next %@ %@": {
+    "fr": "Ensuite : %1$@ · %2$@",
+    "en": "Next: %1$@ · %2$@"
+  },
+  "workout.restShort %@": {
+    "fr": "Repos %@",
+    "en": "Rest %@"
+  },
+  "workout.list.title": {
+    "fr": "La séance",
+    "en": "Workout"
+  },
+  "workout.set.number %lld": {
+    "fr": "Série %lld",
+    "en": "Set %lld"
+  },
+  "workout.set.add": {
+    "fr": "Ajouter une série",
+    "en": "Add set"
+  },
+  "workout.set.delete": {
+    "fr": "Supprimer",
+    "en": "Delete"
+  },
+  "workout.set.edit": {
+    "fr": "Modifier la série",
+    "en": "Edit set"
+  },
+  "workout.set.editHint": {
+    "fr": "Modifier le poids, les répétitions ou le type",
+    "en": "Edit weight, reps or type"
+  },
+  "workout.set.markDone": {
+    "fr": "Marquer la série comme faite",
+    "en": "Mark set as done"
+  },
+  "workout.set.markUndone": {
+    "fr": "Annuler la validation de la série",
+    "en": "Mark set as not done"
+  },
+  "workout.set.type": {
+    "fr": "Type de série",
+    "en": "Set type"
+  },
+  "workout.setType.normal": {
+    "fr": "Normale",
+    "en": "Normal"
+  },
+  "workout.setType.warmup": {
+    "fr": "Échauffement",
+    "en": "Warm-up"
+  },
+  "workout.setType.drop": {
+    "fr": "Dégressive",
+    "en": "Drop set"
+  },
+  "workout.setType.failure": {
+    "fr": "Jusqu'à l'échec",
+    "en": "To failure"
+  },
+  "workout.setType.amrap": {
+    "fr": "Max de répétitions",
+    "en": "AMRAP"
+  },
+  "workout.exercise.actions %@": {
+    "fr": "Actions pour %@",
+    "en": "Actions for %@"
+  },
+  "workout.exercise.doNow": {
+    "fr": "Faire maintenant",
+    "en": "Do now"
+  },
+  "workout.exercise.moveUp": {
+    "fr": "Monter",
+    "en": "Move up"
+  },
+  "workout.exercise.moveDown": {
+    "fr": "Descendre",
+    "en": "Move down"
+  },
+  "workout.exercise.supersetWith %@": {
+    "fr": "Superset avec %@",
+    "en": "Superset with %@"
+  },
+  "workout.exercise.unlink": {
+    "fr": "Retirer du superset",
+    "en": "Remove from superset"
+  },
+  "workout.exercise.rest": {
+    "fr": "Repos entre les séries",
+    "en": "Rest between sets"
+  },
+  "workout.exercise.remove": {
+    "fr": "Retirer l'exercice",
+    "en": "Remove exercise"
+  },
+  "workout.capsule.label %@": {
+    "fr": "Séance en cours : %@",
+    "en": "Workout in progress: %@"
+  },
+  "workout.capsule.hint": {
+    "fr": "Rouvre la séance en plein écran",
+    "en": "Reopens the workout full screen"
+  },
+  "workout.resume.title": {
+    "fr": "Une séance est en cours",
+    "en": "A workout is in progress"
+  },
+  "workout.resume.message %@ %lld": {
+    "fr": "« %1$@ » · séries faites : %2$lld. La reprendre ?",
+    "en": "“%1$@” · sets done: %2$lld. Resume it?"
+  },
+  "workout.resume.action": {
+    "fr": "Reprendre",
+    "en": "Resume"
+  },
+  "workout.resume.later": {
+    "fr": "Plus tard",
+    "en": "Later"
+  },
+  "workout.offlineData": {
+    "fr": "Hors ligne · dernières données connues",
+    "en": "Offline · last known data"
+  },
+  "workout.catalog.title": {
+    "fr": "Exercices",
+    "en": "Exercises"
+  },
+  "workout.catalog.pickTitle": {
+    "fr": "Choisir un exercice",
+    "en": "Choose an exercise"
+  },
+  "workout.catalog.search": {
+    "fr": "Rechercher un exercice",
+    "en": "Search exercises"
+  },
+  "workout.catalog.offline": {
+    "fr": "Hors ligne · catalogue gardé sur l'iPhone",
+    "en": "Offline · catalog saved on this iPhone"
+  },
+  "workout.catalog.empty": {
+    "fr": "Aucun exercice",
+    "en": "No exercises"
+  },
+  "workout.catalog.archive": {
+    "fr": "Archiver",
+    "en": "Archive"
+  },
+  "workout.catalog.create": {
+    "fr": "Créer un exercice",
+    "en": "Create exercise"
+  },
+  "workout.catalog.filters": {
+    "fr": "Filtres",
+    "en": "Filters"
+  },
+  "workout.catalog.onlyCustom": {
+    "fr": "Mes exercices seulement",
+    "en": "My exercises only"
+  },
+  "workout.catalog.category": {
+    "fr": "Type",
+    "en": "Type"
+  },
+  "workout.catalog.muscle": {
+    "fr": "Muscle",
+    "en": "Muscle"
+  },
+  "workout.catalog.equipment": {
+    "fr": "Matériel",
+    "en": "Equipment"
+  },
+  "workout.catalog.all": {
+    "fr": "Tous",
+    "en": "All"
+  },
+  "workout.catalog.clearFilters": {
+    "fr": "Effacer les filtres",
+    "en": "Clear filters"
+  },
+  "workout.catalog.customBadge": {
+    "fr": "Perso",
+    "en": "Custom"
+  },
+  "workout.custom.title": {
+    "fr": "Nouvel exercice",
+    "en": "New exercise"
+  },
+  "workout.custom.name": {
+    "fr": "Nom",
+    "en": "Name"
+  },
+  "workout.custom.none": {
+    "fr": "Non précisé",
+    "en": "Not set"
+  },
+  "workout.custom.save": {
+    "fr": "Créer",
+    "en": "Create"
+  },
+  "workout.category.strength": {
+    "fr": "Musculation",
+    "en": "Strength"
+  },
+  "workout.category.cardio": {
+    "fr": "Cardio",
+    "en": "Cardio"
+  },
+  "workout.category.mobility": {
+    "fr": "Mobilité",
+    "en": "Mobility"
+  },
+  "workout.category.sport": {
+    "fr": "Sport",
+    "en": "Sport"
+  },
+  "workout.category.other": {
+    "fr": "Autre",
+    "en": "Other"
+  },
+  "workout.muscle.chest": {
+    "fr": "Pectoraux",
+    "en": "Chest"
+  },
+  "workout.muscle.back": {
+    "fr": "Dos",
+    "en": "Back"
+  },
+  "workout.muscle.shoulders": {
+    "fr": "Épaules",
+    "en": "Shoulders"
+  },
+  "workout.muscle.biceps": {
+    "fr": "Biceps",
+    "en": "Biceps"
+  },
+  "workout.muscle.triceps": {
+    "fr": "Triceps",
+    "en": "Triceps"
+  },
+  "workout.muscle.forearms": {
+    "fr": "Avant-bras",
+    "en": "Forearms"
+  },
+  "workout.muscle.quads": {
+    "fr": "Quadriceps",
+    "en": "Quads"
+  },
+  "workout.muscle.hamstrings": {
+    "fr": "Ischio-jambiers",
+    "en": "Hamstrings"
+  },
+  "workout.muscle.glutes": {
+    "fr": "Fessiers",
+    "en": "Glutes"
+  },
+  "workout.muscle.calves": {
+    "fr": "Mollets",
+    "en": "Calves"
+  },
+  "workout.muscle.core": {
+    "fr": "Abdominaux",
+    "en": "Core"
+  },
+  "workout.muscle.traps": {
+    "fr": "Trapèzes",
+    "en": "Traps"
+  },
+  "workout.muscle.fullBody": {
+    "fr": "Corps entier",
+    "en": "Full body"
+  },
+  "workout.muscle.legs": {
+    "fr": "Jambes",
+    "en": "Legs"
+  },
+  "workout.equipment.barbell": {
+    "fr": "Barre",
+    "en": "Barbell"
+  },
+  "workout.equipment.dumbbell": {
+    "fr": "Haltères",
+    "en": "Dumbbells"
+  },
+  "workout.equipment.machine": {
+    "fr": "Machine",
+    "en": "Machine"
+  },
+  "workout.equipment.cable": {
+    "fr": "Poulie",
+    "en": "Cable"
+  },
+  "workout.equipment.bodyweight": {
+    "fr": "Poids du corps",
+    "en": "Bodyweight"
+  },
+  "workout.equipment.kettlebell": {
+    "fr": "Kettlebell",
+    "en": "Kettlebell"
+  },
+  "workout.equipment.band": {
+    "fr": "Élastique",
+    "en": "Band"
+  },
+  "workout.programs.title": {
+    "fr": "Programmes",
+    "en": "Programs"
+  },
+  "workout.programs.untitled": {
+    "fr": "Programme sans nom",
+    "en": "Untitled program"
+  },
   "workout.programs.days %lld": {
-    "fr": { "one": "%lld jour", "other": "%lld jours" },
-    "en": { "one": "%lld day", "other": "%lld days" }
+    "fr": {
+      "one": "%lld jour",
+      "other": "%lld jours"
+    },
+    "en": {
+      "one": "%lld day",
+      "other": "%lld days"
+    }
   },
-  "workout.programs.delete": { "fr": "Supprimer", "en": "Delete" },
-  "workout.programs.create": { "fr": "Nouveau programme", "en": "New program" },
-  "workout.programs.createAction": { "fr": "Créer", "en": "Create" },
-  "workout.programs.name": { "fr": "Nom du programme", "en": "Program name" },
-  "workout.programs.empty.title": { "fr": "Aucun programme", "en": "No programs yet" },
-  "workout.programs.empty.message": { "fr": "Crée un programme pour préparer tes séances de la semaine.", "en": "Create a program to plan your week's workouts." },
-  "workout.routine.startDay": { "fr": "Démarrer ce jour", "en": "Start this day" },
-  "workout.routine.removeExercise": { "fr": "Retirer", "en": "Remove" },
-  "workout.routine.dayNumber %lld": { "fr": "Jour %lld", "en": "Day %lld" },
-  "workout.routine.deleteDay": { "fr": "Supprimer le jour", "en": "Delete day" },
-  "workout.routine.dayActions": { "fr": "Actions du jour", "en": "Day actions" },
-  "workout.routine.addDay": { "fr": "Ajouter un jour", "en": "Add day" },
-  "workout.routine.dayName": { "fr": "Nom du jour (ex. Push)", "en": "Day name (e.g. Push)" },
-  "workout.routine.empty": { "fr": "Aucun jour dans ce programme", "en": "No days in this program" },
-  "workout.routine.rename": { "fr": "Renommer", "en": "Rename" },
-  "workout.target.title": { "fr": "Objectif", "en": "Target" },
-  "workout.target.setsLabel": { "fr": "Séries", "en": "Sets" },
-  "workout.target.repMin": { "fr": "Répétitions min.", "en": "Min reps" },
-  "workout.target.repMax": { "fr": "Répétitions max.", "en": "Max reps" },
-  "workout.schedule.title": { "fr": "Planifier un programme", "en": "Schedule a program" },
-  "workout.schedule.program": { "fr": "Programme", "en": "Program" },
-  "workout.schedule.choose": { "fr": "Choisir…", "en": "Choose…" },
-  "workout.schedule.start": { "fr": "À partir du", "en": "Starting" },
-  "workout.schedule.weekdays": { "fr": "Jours d'entraînement", "en": "Training days" },
-  "workout.schedule.weeks": { "fr": "Semaines", "en": "Weeks" },
+  "workout.programs.delete": {
+    "fr": "Supprimer",
+    "en": "Delete"
+  },
+  "workout.programs.create": {
+    "fr": "Nouveau programme",
+    "en": "New program"
+  },
+  "workout.programs.createAction": {
+    "fr": "Créer",
+    "en": "Create"
+  },
+  "workout.programs.name": {
+    "fr": "Nom du programme",
+    "en": "Program name"
+  },
+  "workout.programs.empty.title": {
+    "fr": "Aucun programme",
+    "en": "No programs yet"
+  },
+  "workout.programs.empty.message": {
+    "fr": "Crée un programme pour préparer tes séances de la semaine.",
+    "en": "Create a program to plan your week's workouts."
+  },
+  "workout.routine.startDay": {
+    "fr": "Démarrer ce jour",
+    "en": "Start this day"
+  },
+  "workout.routine.removeExercise": {
+    "fr": "Retirer",
+    "en": "Remove"
+  },
+  "workout.routine.dayNumber %lld": {
+    "fr": "Jour %lld",
+    "en": "Day %lld"
+  },
+  "workout.routine.deleteDay": {
+    "fr": "Supprimer le jour",
+    "en": "Delete day"
+  },
+  "workout.routine.dayActions": {
+    "fr": "Actions du jour",
+    "en": "Day actions"
+  },
+  "workout.routine.addDay": {
+    "fr": "Ajouter un jour",
+    "en": "Add day"
+  },
+  "workout.routine.dayName": {
+    "fr": "Nom du jour (ex. Push)",
+    "en": "Day name (e.g. Push)"
+  },
+  "workout.routine.empty": {
+    "fr": "Aucun jour dans ce programme",
+    "en": "No days in this program"
+  },
+  "workout.routine.rename": {
+    "fr": "Renommer",
+    "en": "Rename"
+  },
+  "workout.target.title": {
+    "fr": "Objectif",
+    "en": "Target"
+  },
+  "workout.target.setsLabel": {
+    "fr": "Séries",
+    "en": "Sets"
+  },
+  "workout.target.repMin": {
+    "fr": "Répétitions min.",
+    "en": "Min reps"
+  },
+  "workout.target.repMax": {
+    "fr": "Répétitions max.",
+    "en": "Max reps"
+  },
+  "workout.schedule.title": {
+    "fr": "Planifier un programme",
+    "en": "Schedule a program"
+  },
+  "workout.schedule.program": {
+    "fr": "Programme",
+    "en": "Program"
+  },
+  "workout.schedule.choose": {
+    "fr": "Choisir…",
+    "en": "Choose…"
+  },
+  "workout.schedule.start": {
+    "fr": "À partir du",
+    "en": "Starting"
+  },
+  "workout.schedule.weekdays": {
+    "fr": "Jours d'entraînement",
+    "en": "Training days"
+  },
+  "workout.schedule.weeks": {
+    "fr": "Semaines",
+    "en": "Weeks"
+  },
   "workout.schedule.summary %lld": {
-    "fr": { "one": "%lld séance prévue sera créée.", "other": "%lld séances prévues seront créées." },
-    "en": { "one": "%lld planned workout will be created.", "other": "%lld planned workouts will be created." }
+    "fr": {
+      "one": "%lld séance prévue sera créée.",
+      "other": "%lld séances prévues seront créées."
+    },
+    "en": {
+      "one": "%lld planned workout will be created.",
+      "other": "%lld planned workouts will be created."
+    }
   },
-  "workout.schedule.save": { "fr": "Planifier", "en": "Schedule" },
-  "workout.history.title": { "fr": "Historique", "en": "History" },
-  "workout.history.empty": { "fr": "Aucune séance terminée", "en": "No finished workouts" },
+  "workout.schedule.save": {
+    "fr": "Planifier",
+    "en": "Schedule"
+  },
+  "workout.history.title": {
+    "fr": "Historique",
+    "en": "History"
+  },
+  "workout.history.empty": {
+    "fr": "Aucune séance terminée",
+    "en": "No finished workouts"
+  },
   "workout.history.exercises %lld": {
-    "fr": { "one": "%lld exercice", "other": "%lld exercices" },
-    "en": { "one": "%lld exercise", "other": "%lld exercises" }
+    "fr": {
+      "one": "%lld exercice",
+      "other": "%lld exercices"
+    },
+    "en": {
+      "one": "%lld exercise",
+      "other": "%lld exercises"
+    }
   },
-  "workout.session.delete": { "fr": "Supprimer la séance", "en": "Delete workout" },
-  "workout.session.delete.confirm": { "fr": "Supprimer cette séance ? Ses séries et records seront retirés.", "en": "Delete this workout? Its sets and records will be removed." },
-  "workout.totals.duration": { "fr": "Durée", "en": "Duration" },
-  "workout.totals.sets": { "fr": "Séries", "en": "Sets" },
-  "workout.totals.reps": { "fr": "Répétitions", "en": "Reps" },
-  "workout.totals.volume": { "fr": "Tonnage", "en": "Volume" },
-  "workout.progress.title": { "fr": "Progression", "en": "Progress" },
-  "workout.progress.open": { "fr": "Voir la progression", "en": "See progress" },
-  "workout.progress.chart": { "fr": "Évolution", "en": "Trend" },
-  "workout.progress.e1rm": { "fr": "1RM estimé", "en": "Estimated 1RM" },
-  "workout.progress.bestWeight": { "fr": "Meilleure charge", "en": "Best weight" },
-  "workout.progress.best1rm": { "fr": "Meilleur 1RM estimé", "en": "Best estimated 1RM" },
-  "workout.progress.records": { "fr": "Records", "en": "Records" },
-  "workout.progress.empty": { "fr": "Pas encore de données pour cet exercice", "en": "No data for this exercise yet" },
-  "workout.chart.date": { "fr": "Date", "en": "Date" },
-  "workout.chart.kg": { "fr": "Kilogrammes", "en": "Kilograms" },
-  "workout.chart.series": { "fr": "Mesure", "en": "Measure" },
-  "workout.record.weight": { "fr": "Charge maximale", "en": "Heaviest weight" },
-  "workout.record.e1rm": { "fr": "1RM estimé", "en": "Estimated 1RM" },
-  "workout.record.reps": { "fr": "Répétitions maximales", "en": "Most reps" },
-  "workout.record.volume": { "fr": "Tonnage", "en": "Volume" },
-  "workout.record.generic": { "fr": "Record", "en": "Record" },
-  "workout.summary.title": { "fr": "Séance terminée", "en": "Workout done" },
-  "workout.summary.records": { "fr": "Records de la séance", "en": "Records from this workout" },
-  "workout.summary.waitingSync": { "fr": "Les records arriveront après l'envoi de la séance.", "en": "Records will show once the workout is sent." },
-  "workout.summary.noRecords": { "fr": "Pas de nouveau record cette fois.", "en": "No new record this time." },
-  "workout.summary.share": { "fr": "Partager avec mes amis", "en": "Share with friends" }
+  "workout.session.delete": {
+    "fr": "Supprimer la séance",
+    "en": "Delete workout"
+  },
+  "workout.session.delete.confirm": {
+    "fr": "Supprimer cette séance ? Ses séries et records seront retirés.",
+    "en": "Delete this workout? Its sets and records will be removed."
+  },
+  "workout.totals.duration": {
+    "fr": "Durée",
+    "en": "Duration"
+  },
+  "workout.totals.sets": {
+    "fr": "Séries",
+    "en": "Sets"
+  },
+  "workout.totals.reps": {
+    "fr": "Répétitions",
+    "en": "Reps"
+  },
+  "workout.totals.volume": {
+    "fr": "Tonnage",
+    "en": "Volume"
+  },
+  "workout.progress.title": {
+    "fr": "Progression",
+    "en": "Progress"
+  },
+  "workout.progress.open": {
+    "fr": "Voir la progression",
+    "en": "See progress"
+  },
+  "workout.progress.chart": {
+    "fr": "Évolution",
+    "en": "Trend"
+  },
+  "workout.progress.e1rm": {
+    "fr": "1RM estimé",
+    "en": "Estimated 1RM"
+  },
+  "workout.progress.bestWeight": {
+    "fr": "Meilleure charge",
+    "en": "Best weight"
+  },
+  "workout.progress.best1rm": {
+    "fr": "Meilleur 1RM estimé",
+    "en": "Best estimated 1RM"
+  },
+  "workout.progress.records": {
+    "fr": "Records",
+    "en": "Records"
+  },
+  "workout.progress.empty": {
+    "fr": "Pas encore de données pour cet exercice",
+    "en": "No data for this exercise yet"
+  },
+  "workout.chart.date": {
+    "fr": "Date",
+    "en": "Date"
+  },
+  "workout.chart.kg": {
+    "fr": "Kilogrammes",
+    "en": "Kilograms"
+  },
+  "workout.chart.series": {
+    "fr": "Mesure",
+    "en": "Measure"
+  },
+  "workout.record.weight": {
+    "fr": "Charge maximale",
+    "en": "Heaviest weight"
+  },
+  "workout.record.e1rm": {
+    "fr": "1RM estimé",
+    "en": "Estimated 1RM"
+  },
+  "workout.record.reps": {
+    "fr": "Répétitions maximales",
+    "en": "Most reps"
+  },
+  "workout.record.volume": {
+    "fr": "Tonnage",
+    "en": "Volume"
+  },
+  "workout.record.generic": {
+    "fr": "Record",
+    "en": "Record"
+  },
+  "workout.summary.title": {
+    "fr": "Séance terminée",
+    "en": "Workout done"
+  },
+  "workout.summary.records": {
+    "fr": "Records de la séance",
+    "en": "Records from this workout"
+  },
+  "workout.summary.waitingSync": {
+    "fr": "Les records arriveront après l'envoi de la séance.",
+    "en": "Records will show once the workout is sent."
+  },
+  "workout.summary.noRecords": {
+    "fr": "Pas de nouveau record cette fois.",
+    "en": "No new record this time."
+  },
+  "workout.summary.share": {
+    "fr": "Partager avec mes amis",
+    "en": "Share with friends"
+  },
+  "workout.end.abandon.keepPlan": {
+    "fr": "Abandonner (la séance reste prévue)",
+    "en": "Discard (keep the planned workout)"
+  },
+  "workout.capsule.rest %@": {
+    "fr": "repos : encore %@",
+    "en": "rest: %@ left"
+  }
 }

@@ -95,6 +95,23 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         return .allSet
     }
 
+    /// Affichage optimiste : de l'eau ajoutée depuis le widget alors que l'envoi attend le réseau.
+    /// Seule la quantité bue change ; les restes et statuts restent ceux de l'API jusqu'à la prochaine lecture.
+    public func addingPendingWater(liters: Double, at date: Date) -> WidgetSnapshot {
+        guard liters > 0, isCurrent(at: date) else { return self }
+        var copy = self
+        copy.waterLiters = (waterLiters ?? 0) + liters
+        copy.generatedAt = date
+        return copy
+    }
+
+    /// Faut-il remplacer `existing` par une nouvelle lecture ? Une lecture du cache (hors ligne) ne remplace
+    /// pas un instantané du même jour : il peut contenir un ajout optimiste plus récent que le cache.
+    public static func shouldReplace(_ existing: WidgetSnapshot?, withStaleRead isStale: Bool, day: DayKey) -> Bool {
+        guard isStale, let existing else { return true }
+        return existing.day != day
+    }
+
     /// Vrai si l'instantané parle d'aujourd'hui (dans le fuseau du profil).
     public func isCurrent(at date: Date) -> Bool {
         let zone = TimeZone(identifier: timeZoneID) ?? .current

@@ -238,4 +238,38 @@ final class SurfacesWorkoutLauncherTests: XCTestCase {
         let resume = await WorkoutLauncher.choose(context: makeContext(api: api), resumeOnly: true)
         XCTAssertEqual(resume, .nothingToResume)
     }
+
+    func testStartWorkoutFromAURLNeverCreatesASession() throws {
+        let today = DayKey("2026-12-17")!
+        let link = try XCTUnwrap(DeepLink(url: URL(string: "fadio://workout/start")!))
+        XCTAssertEqual(link.command(today: today, fromURL: true), .resumeOrPrograms)
+        XCTAssertEqual(link.command(today: today), .startWorkout, "action rapide, intent : démarrage permis")
+        XCTAssertEqual(SurfaceCommand.programsFallback, .present(.workout(.programs), on: .week))
+    }
+
+    @MainActor
+    func testRouterLeavesWorkoutCommandsToTheApp() async {
+        let router = AppRouter()
+        XCTAssertFalse(router.apply(.resumeOrPrograms))
+        XCTAssertNil(router.sheet)
+    }
+
+    func testPendingWaterBumpsOnlyTodaysWaterAndStaleReadsKeepIt() {
+        let paris = TimeZone(identifier: "Europe/Paris")!
+        let now = Date(timeIntervalSince1970: 1_797_500_000)
+        let day = DayKey(date: now, timeZone: paris)
+        var snapshot = WidgetSnapshot(day: day, timeZoneID: paris.identifier, generatedAt: now)
+        snapshot.waterLiters = 1.0
+        snapshot.waterRemainingLiters = 1.5
+        let bumped = snapshot.addingPendingWater(liters: 0.25, at: now)
+        XCTAssertEqual(bumped.waterLiters, 1.25)
+        XCTAssertEqual(bumped.waterRemainingLiters, 1.5, "le reste reste celui de l'API")
+        XCTAssertEqual(snapshot.addingPendingWater(liters: 0.25, at: now.addingTimeInterval(86_400 * 2)), snapshot,
+                       "un instantané d'un autre jour n'est pas modifié")
+
+        XCTAssertFalse(WidgetSnapshot.shouldReplace(bumped, withStaleRead: true, day: day))
+        XCTAssertTrue(WidgetSnapshot.shouldReplace(bumped, withStaleRead: false, day: day))
+        XCTAssertTrue(WidgetSnapshot.shouldReplace(bumped, withStaleRead: true, day: day.adding(days: 1)))
+        XCTAssertTrue(WidgetSnapshot.shouldReplace(nil, withStaleRead: true, day: day))
+    }
 }

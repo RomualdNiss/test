@@ -133,10 +133,14 @@ public struct LiveWorkoutState: Codable, Equatable, Sendable {
     /// Vrai si la séance a été créée sur l'iPhone à partir d'un jour de programme, et qu'il faut vérifier
     /// une fois en ligne que le serveur n'a pas recopié les exercices du jour (voir `LiveWorkoutAssumptions`).
     public var needsRoutineReconcile: Bool
+    /// Vrai si la séance était prévue sur le serveur avant d'être démarrée ici : l'abandonner la remet
+    /// « prévue » au lieu de la supprimer (optionnel pour relire les séances gardées avant ce champ).
+    public var wasPlanned: Bool?
 
     public init(sessionId: String, name: String?, day: DayKey, startedAt: Date, pausedAt: Date? = nil, pausedTotal: TimeInterval = 0,
                 sourceRoutineId: String? = nil, sourceRoutineDayId: String? = nil, exercises: [LiveExercise] = [],
-                currentExerciseID: String? = nil, rest: RestTimer? = nil, needsRoutineReconcile: Bool = false) {
+                currentExerciseID: String? = nil, rest: RestTimer? = nil, needsRoutineReconcile: Bool = false,
+                wasPlanned: Bool? = nil) {
         self.sessionId = sessionId
         self.name = name
         self.day = day
@@ -149,6 +153,7 @@ public struct LiveWorkoutState: Codable, Equatable, Sendable {
         self.currentExerciseID = currentExerciseID
         self.rest = rest
         self.needsRoutineReconcile = needsRoutineReconcile
+        self.wasPlanned = wasPlanned
     }
 
     public var isPaused: Bool { pausedAt != nil }

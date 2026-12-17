@@ -135,7 +135,8 @@ public final class LiveWorkoutModel {
         }
         var newState = LiveWorkoutState(sessionId: session.id, name: session.name, day: session.entryDay ?? context.today,
                                         startedAt: startedAt, sourceRoutineId: session.sourceRoutineId,
-                                        sourceRoutineDayId: session.sourceRoutineDayId, exercises: exercises)
+                                        sourceRoutineDayId: session.sourceRoutineDayId, exercises: exercises,
+                                        wasPlanned: startIt && session.statusValue == .planned)
         newState.currentExerciseID = newState.position.map { exercises[$0.exerciseIndex].id } ?? exercises.first?.id
         state = newState
         if startIt {
@@ -461,14 +462,25 @@ public final class LiveWorkoutModel {
         return current.sessionId
     }
 
-    /// Abandonne la séance : elle est supprimée.
+    /// Vrai si abandonner garde la séance (prévue, rien de fait) au lieu de la supprimer.
+    public var abandonKeepsPlannedSession: Bool {
+        guard let state else { return false }
+        return state.wasPlanned == true && state.completedSets == 0
+    }
+
+    /// Abandonne la séance : supprimée, sauf une séance prévue où rien n'a été fait, qui redevient « prévue ».
     public func abandon() async {
         guard let current = state else { return }
+        let keepsPlan = abandonKeepsPlannedSession
         state = nil
         store.save(nil)
         phase = .idle
         notify()
-        await write(Endpoints.deleteWorkoutSession(current.sessionId), label: current.name)
+        if keepsPlan {
+            await write(try? Endpoints.updateWorkoutSession(current.sessionId, WorkoutSessionPatch(status: .planned)), label: current.name)
+        } else {
+            await write(Endpoints.deleteWorkoutSession(current.sessionId), label: current.name)
+        }
     }
 
     /// Oublie la séance terminée (après le bilan).

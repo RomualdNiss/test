@@ -12822,6 +12822,23 @@
         }
       }
     },
+    "workout.capsule.rest %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rest: %@ left"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "repos : encore %@"
+          }
+        }
+      }
+    },
     "workout.catalog.all": {
       "extractionState": "manual",
       "localizations": {
@@ -13447,6 +13464,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abandonner (supprimer la séance)"
+          }
+        }
+      }
+    },
+    "workout.end.abandon.keepPlan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard (keep the planned workout)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abandonner (la séance reste prévue)"
           }
         }
       }

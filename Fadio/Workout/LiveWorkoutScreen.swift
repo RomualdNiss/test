@@ -68,7 +68,9 @@ private struct LiveWorkoutContent: View {
             }
             .confirmationDialog("workout.end.title", isPresented: $confirmEnd, titleVisibility: .visible) {
                 Button("workout.end.finish") { Task { await finish() } }
-                Button("workout.end.abandon", role: .destructive) {
+                Button(engine.abandonKeepsPlannedSession ? LocalizedStringKey("workout.end.abandon.keepPlan")
+                                                         : LocalizedStringKey("workout.end.abandon"),
+                       role: .destructive) {
                     Task {
                         await engine.abandon()
                         router.endWorkout()
@@ -79,7 +81,8 @@ private struct LiveWorkoutContent: View {
                 Text("workout.end.message \(engine.state?.completedSets ?? 0)")
             }
         }
-        .sensoryFeedback(.success, trigger: engine.state?.completedSets ?? 0)
+        // Seulement quand une série est validée (pas quand on annule une validation).
+        .sensoryFeedback(.success, trigger: engine.state?.completedSets ?? 0) { old, new in new > old }
         .sensoryFeedback(.warning, trigger: engine.state?.rest != nil) { wasResting, isResting in wasResting && !isResting }
     }
 

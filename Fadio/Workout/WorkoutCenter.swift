@@ -115,16 +115,27 @@ final class WorkoutActivityController {
     private var last: WorkoutActivityAttributes.ContentState?
 
     func update(sessionName: String, startedAt: Date, content: WorkoutActivityAttributes.ContentState) {
-        if activity == nil { activity = ActivityKit.Activity<WorkoutActivityAttributes>.activities.first }
+        if activity == nil {
+            // Reprise après un redémarrage : on retrouve l'activité de CETTE séance ; une autre (séance
+            // précédente mal fermée) est terminée pour ne pas afficher deux séances.
+            for running in ActivityKit.Activity<WorkoutActivityAttributes>.activities {
+                if running.attributes.startedAt == startedAt, running.activityState == .active, activity == nil {
+                    activity = running
+                } else {
+                    Task { await running.end(nil, dismissalPolicy: .immediate) }
+                }
+            }
+        }
         if let activity {
             guard content != last else { return }
             last = content
-            Task { await activity.update(ActivityContent(state: content, staleDate: nil)) }
+            // Périmée à la fin du repos : iOS redessine l'activité sans le repos, même si l'app est suspendue.
+            Task { await activity.update(ActivityContent(state: content, staleDate: content.restEndsAt)) }
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let attributes = WorkoutActivityAttributes(sessionName: sessionName, startedAt: startedAt)
-        activity = try? ActivityKit.Activity<WorkoutActivityAttributes>.request(attributes: attributes, content: ActivityContent(state: content, staleDate: nil), pushType: nil)
+        activity = try? ActivityKit.Activity<WorkoutActivityAttributes>.request(attributes: attributes, content: ActivityContent(state: content, staleDate: content.restEndsAt), pushType: nil)
         last = content
     }
 
@@ -152,15 +163,20 @@ final class RestNotifier {
         }
         guard rest.endsAt != scheduledEnd else { return }
         scheduledEnd = rest.endsAt
+        let endsAt = rest.endsAt
         let title = String(localized: "workout.rest.notification.title")
         let body = next ?? ""
-        let delay = max(1, rest.endsAt.timeIntervalSinceNow)
         Task {
             let center = UNUserNotificationCenter.current()
             let settings = await center.notificationSettings()
             if settings.authorizationStatus == .notDetermined {
                 _ = try? await center.requestAuthorization(options: [.alert, .sound])
             }
+            // Pendant la demande d'autorisation, le repos a pu être passé, raccourci ou fini : on ne programme
+            // que s'il est toujours celui-là et pas encore terminé.
+            guard scheduledEnd == endsAt else { return }
+            let delay = endsAt.timeIntervalSinceNow
+            guard delay > 0.5 else { return }
             let content = UNMutableNotificationContent()
             content.title = title
             content.body = body

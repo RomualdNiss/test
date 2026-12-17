@@ -145,7 +145,9 @@ public enum DeepLink: Hashable, Sendable {
     }
 
     /// Ce que le routeur doit faire, pour le jour `today` de l'utilisateur.
-    public func command(today: DayKey) -> SurfaceCommand {
+    /// `fromURL` : la destination vient d'une URL (que n'importe quelle app peut ouvrir) ; elle ne doit
+    /// alors rien créer : « démarrer la séance » reprend celle en cours ou ouvre les programmes.
+    public func command(today: DayKey, fromURL: Bool = false) -> SurfaceCommand {
         switch self {
         case .today: return .show(.today)
         case .week: return .show(.week)
@@ -155,7 +157,7 @@ public enum DeepLink: Hashable, Sendable {
         case .recovery: return .present(.today(.recovery(day: today)), on: .today)
         case .meal(let slot, let query): return .present(.nutrition(.logMeal(day: today, slotKey: slot, query: query)), on: .today)
         case .camera(let mode): return .presentFull(.nutrition(.camera(day: today, slotKey: nil, mode: mode)), on: .today)
-        case .startWorkout: return .startWorkout
+        case .startWorkout: return fromURL ? .resumeOrPrograms : .startWorkout
         case .resumeWorkout: return .resumeWorkout
         case .programs: return .present(.workout(.programs), on: .week)
         case .history: return .present(.workout(.history), on: .week)
@@ -178,6 +180,11 @@ public enum SurfaceCommand: Equatable, Sendable {
     case startWorkout
     /// Reprendre la séance en cours, sinon ne rien démarrer.
     case resumeWorkout
+    /// Venu d'une URL : reprendre la séance en cours, sinon ouvrir les programmes (rien n'est créé).
+    case resumeOrPrograms
+
+    /// Ce qu'ouvre `resumeOrPrograms` quand il n'y a rien à reprendre.
+    public static let programsFallback = SurfaceCommand.present(.workout(.programs), on: .week)
 }
 
 @MainActor
@@ -202,7 +209,7 @@ public extension AppRouter {
             show(tab)
             present(route)
             return true
-        case .startWorkout, .resumeWorkout:
+        case .startWorkout, .resumeWorkout, .resumeOrPrograms:
             return false
         }
     }

@@ -75,26 +75,29 @@ struct LiveWorkoutCapsule: View {
                         .font(.title3)
                         .foregroundStyle(Color.accentColor)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: center.engine?.current?.exercise.name ?? state.name ?? String(localized: "workout.defaultName"))
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                        TimelineView(.periodic(from: .now, by: 1)) { context in
-                            Text(verbatim: WorkoutText.clock(state.elapsed(at: context.date)))
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(verbatim: center.engine?.current?.exercise.name ?? state.name ?? String(localized: "workout.defaultName"))
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                Text(verbatim: WorkoutText.clock(state.elapsed(at: context.date)))
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 8)
+                            // Le repos n'apparaît que tant qu'il court (la vue se réévalue chaque seconde).
+                            if let rest = state.rest, !state.isPaused, rest.endsAt > context.date {
+                                Label {
+                                    Text(timerInterval: context.date...rest.endsAt, countsDown: true)
+                                        .monospacedDigit()
+                                } icon: {
+                                    Image(systemName: "timer")
+                                }
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(Color("Sky"))
+                            }
                         }
-                    }
-                    Spacer(minLength: 8)
-                    if let rest = state.rest, !state.isPaused, rest.endsAt > .now {
-                        Label {
-                            Text(timerInterval: Date.now...rest.endsAt, countsDown: true)
-                                .monospacedDigit()
-                        } icon: {
-                            Image(systemName: "timer")
-                        }
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(Color("Sky"))
                     }
                     Image(systemName: "chevron.up")
                         .font(.caption.weight(.bold))
@@ -105,19 +108,34 @@ struct LiveWorkoutCapsule: View {
                 .background(.thinMaterial, in: Capsule())
             }
             .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("workout.capsule.label \(state.name ?? String(localized: "workout.defaultName"))"))
+            .accessibilityValue(capsuleValue(state))
             .accessibilityHint(Text("workout.capsule.hint"))
+            .accessibilityAddTraits(.isButton)
         } else if let engine = center.engine, engine.phase != .starting {
             // La séance a été terminée ou abandonnée ailleurs : on referme.
             Color.clear.frame(height: 0)
                 .task { router.endWorkout() }
         } else {
-            ProgressView()
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(.thinMaterial, in: Capsule())
-                .onTapGesture { router.expandWorkout() }
+            Button {
+                router.expandWorkout()
+            } label: {
+                ProgressView()
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(.thinMaterial, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("workout.capsule.hint"))
         }
+    }
+
+    /// Pour VoiceOver : la durée, puis le repos restant s'il y en a un (lus au moment du focus).
+    private func capsuleValue(_ state: LiveWorkoutState) -> Text {
+        let now = Date.now
+        let elapsed = Text("workout.elapsed \(WorkoutText.duration(state.elapsed(at: now)))")
+        guard let rest = state.rest, !state.isPaused, rest.endsAt > now else { return elapsed }
+        return elapsed + Text(verbatim: ", ") + Text("workout.capsule.rest \(WorkoutText.duration(rest.remaining(at: now)))")
     }
 }
 
