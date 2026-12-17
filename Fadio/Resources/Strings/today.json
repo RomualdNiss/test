@@ -454,8 +454,8 @@
     "fr": "Plus tard (7 j)"
   },
   "today.quality.title": {
-    "en": "My data",
-    "fr": "Mes données"
+    "fr": "Qualité des données",
+    "en": "Data quality"
   },
   "today.recovery.add": {
     "en": "Add",

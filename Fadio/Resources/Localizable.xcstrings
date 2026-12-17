@@ -7274,13 +7274,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Imperial (lb, in)"
+            "value": "Imperial"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impériales (lb, in)"
+            "value": "Impérial"
           }
         }
       }
@@ -7291,13 +7291,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Metric (kg, cm)"
+            "value": "Metric"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Métriques (kg, cm)"
+            "value": "Métrique"
           }
         }
       }
@@ -11039,13 +11039,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "My data"
+            "value": "Data quality"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mes données"
+            "value": "Qualité des données"
           }
         }
       }

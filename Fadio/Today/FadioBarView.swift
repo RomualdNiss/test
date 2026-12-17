@@ -10,6 +10,7 @@ struct FadioBarView: View {
     @ScaledMetric(relativeTo: .body) private var buttonSize = 44
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         @Bindable var bar = bar
@@ -36,7 +37,8 @@ struct FadioBarView: View {
                 } dismiss: {
                     bar.dismissChoices()
                 }
-            } else if focused || bar.text.isEmpty {
+            } else if focused || (bar.text.isEmpty && !typeSize.isAccessibilitySize) {
+                // Aux tailles d'accessibilité, les puces n'apparaissent qu'en écrivant : elles mangeraient l'écran.
                 SuggestionChips(suggestions: bar.suggestions, slotLabel: { today.label(forSlot: $0) }) { suggestion in
                     Task { await bar.perform(suggestion) }
                 }

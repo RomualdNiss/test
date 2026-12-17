@@ -98,12 +98,19 @@ private struct DayNavigator: View {
 
             Spacer()
 
-            if !today.isToday {
-                Button("today.nav.backToToday") {
-                    Task { await today.goToToday() }
+            VStack(spacing: 2) {
+                // La date du jour affiché, dans le fuseau du profil.
+                Text(verbatim: TodayText.format(today.day, context: today.context,
+                                                .dateTime.weekday(.wide).day().month(.wide)))
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                if !today.isToday {
+                    Button("today.nav.backToToday") {
+                        Task { await today.goToToday() }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
                 }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: 44)
             }
 
             Spacer()

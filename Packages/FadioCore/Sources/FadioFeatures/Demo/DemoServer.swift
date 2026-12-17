@@ -248,7 +248,9 @@ struct DemoData {
             let day = today.adding(days: -back)
             let isToday = back == 0
             // Une pesée tous les deux jours, et ce matin.
-            let weight: Double? = (back % 2 == 0) ? (66.8 + Double(back) * 0.028 + (back % 4 == 0 ? 0.1 : -0.05)).rounded(to: 1) : nil
+            // La pesée du jour est celle de la journée (66,8 kg) : mêmes chiffres partout.
+            let weight: Double? = isToday ? 66.8
+                : (back % 2 == 0) ? (66.8 + Double(back) * 0.028 + (back % 4 == 0 ? 0.1 : -0.05)).rounded(to: 1) : nil
             var entry: [String: Any] = [
                 "id": 9_001 - back, "date": day.rawValue,
                 "kcalIn": isToday ? 1_110 : 1_950 + Double((back * 37) % 260),

@@ -161,7 +161,13 @@ private struct FeedRow: View {
         switch item {
         case .meal(_, let slot, let name, _, let count):
             let countText = String(localized: "today.feed.meal.items \(count)")
-            if name != nil, let slot { return "\(TodayText.slotName(slot, label: today.label(forSlot: slot))) · \(countText)" }
+            // Le créneau n'est rappelé que si le repas porte un autre nom (« Bowl poulet » · Déjeuner).
+            if let name, let slot {
+                let slotName = TodayText.slotName(slot, label: today.label(forSlot: slot))
+                if name.compare(slotName, options: [.caseInsensitive, .diacriticInsensitive]) != .orderedSame {
+                    return "\(slotName) · \(countText)"
+                }
+            }
             return countText
         case .emptySlot: return String(localized: "today.feed.emptySlot")
         case .workout(_, _, let status, let duration):

@@ -544,7 +544,7 @@ private struct InsightsContent: View {
                         InsightBody(insight: insight)
                     } header: {
                         if let start = insight.periodStart {
-                            Text(verbatim: periodLabel(start: start, end: insight.periodEnd))
+                            Text(verbatim: periodLabel(start: start, end: insight.periodEnd, type: insight.periodType))
                         }
                     }
                 }
@@ -575,11 +575,14 @@ private struct InsightsContent: View {
             .frame(minHeight: 44)
     }
 
-    private func periodLabel(start: String, end: String?) -> String {
+    private func periodLabel(start: String, end: String?, type: String?) -> String {
         guard let s = DayKey(String(start.prefix(10))) else { return start }
         let style = Date.FormatStyle.dateTime.day().month(.abbreviated)
         let first = TodayText.format(s, context: context, style)
-        if let end, let e = DayKey(String(end.prefix(10))) { return "\(first) – \(TodayText.format(e, context: context, style))" }
+        // Sans date de fin, un bilan hebdomadaire couvre sept jours : on affiche la période entière.
+        let last = end.flatMap { DayKey(String($0.prefix(10))) }
+            ?? (type?.lowercased().hasPrefix("week") == true ? s.adding(days: 6) : nil)
+        if let last { return "\(first) – \(TodayText.format(last, context: context, style))" }
         return first
     }
 }
