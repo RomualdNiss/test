@@ -1,0 +1,368 @@
+{
+  "action.back": {
+    "fr": "Retour",
+    "en": "Back"
+  },
+  "action.cancel": {
+    "fr": "Annuler",
+    "en": "Cancel"
+  },
+  "action.continue": {
+    "fr": "Continuer",
+    "en": "Continue"
+  },
+  "action.done": {
+    "fr": "OK",
+    "en": "Done"
+  },
+  "action.ok": {
+    "fr": "OK",
+    "en": "OK"
+  },
+  "action.retry": {
+    "fr": "Réessayer",
+    "en": "Try again"
+  },
+  "activity.active": {
+    "fr": "Actif",
+    "en": "Active"
+  },
+  "activity.athlete": {
+    "fr": "Très actif",
+    "en": "Very active"
+  },
+  "activity.light": {
+    "fr": "Peu actif",
+    "en": "Lightly active"
+  },
+  "activity.moderate": {
+    "fr": "Modérément actif",
+    "en": "Moderately active"
+  },
+  "activity.sedentary": {
+    "fr": "Sédentaire",
+    "en": "Sedentary"
+  },
+  "config.missing.message": {
+    "fr": "Remplis Config/Secrets.xcconfig (à partir de Secrets.example.xcconfig), puis relance l'app. Il manque :",
+    "en": "Fill in Config/Secrets.xcconfig (from Secrets.example.xcconfig), then relaunch the app. Missing:"
+  },
+  "config.missing.title": {
+    "fr": "Configuration incomplète",
+    "en": "Configuration incomplete"
+  },
+  "error.conflict": {
+    "fr": "Une version plus récente existe déjà. On a rechargé tes données.",
+    "en": "A newer version already exists. Your data has been reloaded."
+  },
+  "error.generic": {
+    "fr": "Quelque chose s'est mal passé. Réessaie.",
+    "en": "Something went wrong. Please try again."
+  },
+  "error.notAllowed": {
+    "fr": "Cette action n'est pas possible.",
+    "en": "This action isn't possible."
+  },
+  "error.offline": {
+    "fr": "Pas de réseau pour le moment. Ce que tu notes est gardé et partira tout seul.",
+    "en": "No connection right now. What you log is kept and will be sent automatically."
+  },
+  "error.rateLimited": {
+    "fr": "Doucement ! Réessaie dans un instant.",
+    "en": "Easy! Try again in a moment."
+  },
+  "error.server": {
+    "fr": "Le service ne répond pas. Réessaie un peu plus tard.",
+    "en": "The service isn't responding. Try again a bit later."
+  },
+  "error.signedOut": {
+    "fr": "Ta session a expiré. Reconnecte-toi.",
+    "en": "Your session has expired. Please sign in again."
+  },
+  "error.validation": {
+    "fr": "Certaines valeurs ne sont pas acceptées. Vérifie et réessaie.",
+    "en": "Some values aren't accepted. Check them and try again."
+  },
+  "goal.gain": {
+    "fr": "Prendre",
+    "en": "Gain"
+  },
+  "goal.lose": {
+    "fr": "Perdre",
+    "en": "Lose"
+  },
+  "goal.maintain": {
+    "fr": "Maintenir",
+    "en": "Maintain"
+  },
+  "home.kcal.bonus %@": {
+    "fr": "+%@ kcal gagnées par ton activité",
+    "en": "+%@ kcal earned by your activity"
+  },
+  "home.kcal.goal": {
+    "fr": "kcal visées aujourd'hui",
+    "en": "kcal target today"
+  },
+  "home.kcal.remaining": {
+    "fr": "kcal restantes",
+    "en": "kcal left"
+  },
+  "home.title": {
+    "fr": "Aujourd'hui",
+    "en": "Today"
+  },
+  "home.water.add": {
+    "fr": "+250 ml",
+    "en": "+250 ml"
+  },
+  "home.water.addHint": {
+    "fr": "Ajoute 250 ml d'eau à ta journée",
+    "en": "Adds 250 ml of water to your day"
+  },
+  "home.water.queueLabel": {
+    "fr": "250 ml d'eau",
+    "en": "250 ml of water"
+  },
+  "home.water.title": {
+    "fr": "Eau",
+    "en": "Water"
+  },
+  "macro.carbs": {
+    "fr": "Glucides",
+    "en": "Carbs"
+  },
+  "macro.fat": {
+    "fr": "Lipides",
+    "en": "Fat"
+  },
+  "macro.protein": {
+    "fr": "Protéines",
+    "en": "Protein"
+  },
+  "onboarding.body.activity": {
+    "fr": "Activité au quotidien",
+    "en": "Daily activity"
+  },
+  "onboarding.body.birthDate": {
+    "fr": "Date de naissance",
+    "en": "Date of birth"
+  },
+  "onboarding.body.height": {
+    "fr": "Taille",
+    "en": "Height"
+  },
+  "onboarding.body.sex": {
+    "fr": "Sexe",
+    "en": "Sex"
+  },
+  "onboarding.body.sex.choose": {
+    "fr": "Choisir",
+    "en": "Choose"
+  },
+  "onboarding.body.title": {
+    "fr": "Ton corps",
+    "en": "Your body"
+  },
+  "onboarding.body.trainingDays": {
+    "fr": "Séances par semaine",
+    "en": "Workouts per week"
+  },
+  "onboarding.body.weight": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "onboarding.body.why": {
+    "fr": "Ces informations servent uniquement à calculer ta dépense et ton plan.",
+    "en": "This is only used to estimate your energy needs and build your plan."
+  },
+  "onboarding.goal.pace": {
+    "fr": "Rythme par semaine",
+    "en": "Pace per week"
+  },
+  "onboarding.goal.save": {
+    "fr": "C'est parti",
+    "en": "Let's go"
+  },
+  "onboarding.goal.steps": {
+    "fr": "Pas par jour",
+    "en": "Steps per day"
+  },
+  "onboarding.goal.target": {
+    "fr": "Poids visé",
+    "en": "Target weight"
+  },
+  "onboarding.goal.title": {
+    "fr": "Ton cap",
+    "en": "Your goal"
+  },
+  "onboarding.goal.type": {
+    "fr": "Objectif",
+    "en": "Goal"
+  },
+  "onboarding.plan.computing": {
+    "fr": "Calcul de ton plan…",
+    "en": "Working out your plan…"
+  },
+  "onboarding.plan.footer": {
+    "fr": "Calculé par FitTrack à partir de tes réponses. Tu pourras l'ajuster plus tard.",
+    "en": "Calculated by FitTrack from your answers. You can adjust it later."
+  },
+  "onboarding.plan.title": {
+    "fr": "Ton plan",
+    "en": "Your plan"
+  },
+  "plan.carbs": {
+    "fr": "Glucides",
+    "en": "Carbs"
+  },
+  "plan.eta": {
+    "fr": "Objectif atteint vers le",
+    "en": "Goal reached around"
+  },
+  "plan.fat": {
+    "fr": "Lipides",
+    "en": "Fat"
+  },
+  "plan.kcal": {
+    "fr": "Apport visé (kcal/jour)",
+    "en": "Daily calorie target"
+  },
+  "plan.protein": {
+    "fr": "Protéines",
+    "en": "Protein"
+  },
+  "settings.account": {
+    "fr": "Compte",
+    "en": "Account"
+  },
+  "settings.account.name": {
+    "fr": "Nom",
+    "en": "Name"
+  },
+  "settings.delete": {
+    "fr": "Supprimer mon compte",
+    "en": "Delete my account"
+  },
+  "settings.delete.confirm.action": {
+    "fr": "Supprimer définitivement",
+    "en": "Delete permanently"
+  },
+  "settings.delete.confirm.message": {
+    "fr": "Toutes tes données seront effacées. C'est définitif.",
+    "en": "All your data will be erased. This can't be undone."
+  },
+  "settings.delete.confirm.title": {
+    "fr": "Supprimer ton compte ?",
+    "en": "Delete your account?"
+  },
+  "settings.delete.footer": {
+    "fr": "Supprime définitivement ton compte et toutes tes données.",
+    "en": "Permanently deletes your account and all your data."
+  },
+  "settings.signOut": {
+    "fr": "Se déconnecter",
+    "en": "Sign out"
+  },
+  "settings.sync": {
+    "fr": "Synchronisation",
+    "en": "Sync"
+  },
+  "settings.sync.failed": {
+    "fr": "Refusés par le serveur",
+    "en": "Rejected by the server"
+  },
+  "settings.sync.footer": {
+    "fr": "Ce que tu notes hors ligne est gardé sur ton iPhone et part dès que le réseau revient.",
+    "en": "What you log offline stays on your iPhone and is sent as soon as you're back online."
+  },
+  "settings.sync.now": {
+    "fr": "Envoyer maintenant",
+    "en": "Send now"
+  },
+  "settings.sync.pending": {
+    "fr": "En attente d'envoi",
+    "en": "Waiting to send"
+  },
+  "settings.title": {
+    "fr": "Réglages",
+    "en": "Settings"
+  },
+  "sex.female": {
+    "fr": "Femme",
+    "en": "Female"
+  },
+  "sex.male": {
+    "fr": "Homme",
+    "en": "Male"
+  },
+  "sex.other": {
+    "fr": "Autre",
+    "en": "Other"
+  },
+  "signin.checkEmail": {
+    "fr": "Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.",
+    "en": "Check your inbox to confirm your address, then sign in."
+  },
+  "signin.createAccount": {
+    "fr": "Créer mon compte",
+    "en": "Create my account"
+  },
+  "signin.email": {
+    "fr": "E-mail",
+    "en": "Email"
+  },
+  "signin.failed": {
+    "fr": "Connexion impossible. Vérifie tes identifiants et réessaie.",
+    "en": "Couldn't sign in. Check your details and try again."
+  },
+  "signin.or": {
+    "fr": "ou",
+    "en": "or"
+  },
+  "signin.password": {
+    "fr": "Mot de passe",
+    "en": "Password"
+  },
+  "signin.submit": {
+    "fr": "Se connecter",
+    "en": "Sign in"
+  },
+  "signin.subtitle": {
+    "fr": "Ta forme, ton objectif, au même endroit.",
+    "en": "Your fitness and your goal, in one place."
+  },
+  "signin.switchToCreate": {
+    "fr": "Pas encore de compte ? Créer un compte",
+    "en": "No account yet? Create one"
+  },
+  "signin.switchToSignIn": {
+    "fr": "Déjà un compte ? Se connecter",
+    "en": "Already have an account? Sign in"
+  },
+  "signin.title": {
+    "fr": "Fadio",
+    "en": "Fadio"
+  },
+  "state.error.title": {
+    "fr": "Oups",
+    "en": "Oops"
+  },
+  "state.loading": {
+    "fr": "Chargement",
+    "en": "Loading"
+  },
+  "sync.offline": {
+    "fr": "Hors ligne",
+    "en": "Offline"
+  },
+  "sync.offline.pending %lld": {
+    "fr": {
+      "one": "Hors ligne · %lld geste en attente",
+      "other": "Hors ligne · %lld gestes en attente"
+    },
+    "en": {
+      "one": "Offline · %lld item waiting",
+      "other": "Offline · %lld items waiting"
+    }
+  }
+}

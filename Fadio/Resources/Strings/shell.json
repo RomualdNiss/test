@@ -1,0 +1,26 @@
+{
+  "tab.today": { "fr": "Aujourd'hui", "en": "Today" },
+  "tab.week": { "fr": "Semaine", "en": "Week" },
+  "tab.you": { "fr": "Toi", "en": "You" },
+  "shell.placeholder": { "fr": "Bientôt ici", "en": "Coming soon" },
+  "sync.banner.hint": { "fr": "Affiche le détail de la synchronisation", "en": "Shows sync details" },
+  "sync.failed %lld": {
+    "fr": { "one": "%lld envoi refusé · à vérifier", "other": "%lld envois refusés · à vérifier" },
+    "en": { "one": "%lld item rejected · review", "other": "%lld items rejected · review" }
+  },
+  "sync.pending %lld": {
+    "fr": { "one": "Envoi de %lld geste…", "other": "Envoi de %lld gestes…" },
+    "en": { "one": "Sending %lld item…", "other": "Sending %lld items…" }
+  },
+  "sync.detail.title": { "fr": "Synchronisation", "en": "Sync" },
+  "sync.detail.network": { "fr": "Réseau", "en": "Network" },
+  "sync.detail.online": { "fr": "Connecté", "en": "Online" },
+  "sync.detail.offline": { "fr": "Hors ligne", "en": "Offline" },
+  "sync.detail.pending": { "fr": "En attente d'envoi", "en": "Waiting to send" },
+  "sync.detail.retryNow": { "fr": "Envoyer maintenant", "en": "Send now" },
+  "sync.detail.allSent": { "fr": "Tout est envoyé", "en": "Everything is sent" },
+  "sync.detail.failed": { "fr": "Refusés par le serveur", "en": "Rejected by the server" },
+  "sync.detail.failed.footer": { "fr": "Ces gestes n'ont pas été enregistrés. Réessaie, ou abandonne-les pour les retirer de l'écran.", "en": "These items were not saved. Try again, or discard them to remove them from the screen." },
+  "sync.detail.retry": { "fr": "Réessayer", "en": "Try again" },
+  "sync.detail.discard": { "fr": "Abandonner", "en": "Discard" }
+}

@@ -14,7 +14,7 @@ struct RootView: View {
             case .onboarding:
                 OnboardingView()
             case .ready:
-                HomeView()
+                MainShell()
             case .blocked(let message):
                 ErrorStateView(message: message) { await model.route() }
             }

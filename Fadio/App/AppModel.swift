@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import FadioCore
+import FadioFeatures
 import Supabase
 
 /// L'état global : qui est connecté, où en est l'onboarding, et la file d'écritures de l'utilisateur.
@@ -20,7 +20,13 @@ final class AppModel {
     private(set) var isOnline = true
     private(set) var pendingCount = 0
     private(set) var failedCount = 0
-    private(set) var profile: UserProfile?
+    /// Les écritures refusées par le serveur, à réessayer ou abandonner.
+    private(set) var failedWrites: [FailedWrite] = []
+    private(set) var profile: UserProfile? {
+        didSet { timeZone.value = profile?.timeZone ?? .current }
+    }
+    /// Lire, écrire et savoir quel jour on est, pour le compte connecté (nil déconnecté).
+    private(set) var context: FadioContext?
     /// Augmente après chaque vidage réussi de la file : les écrans s'en servent pour se recharger.
     private(set) var syncGeneration = 0
 
@@ -29,6 +35,8 @@ final class AppModel {
     let api: APIClient
     private(set) var queue: OfflineQueue?
     private var queueUserID: String?
+    private var cache: FileResponseCache?
+    private let timeZone = TimeZoneBox()
     private let network = NetworkMonitor()
     private var started = false
 
@@ -89,19 +97,20 @@ final class AppModel {
 
     // MARK: Écritures
 
-    /// Met un geste dans la file (enregistré sur disque), puis tente l'envoi.
-    func enqueue(_ request: APIRequest, label: String) async throws {
+    /// Met un geste dans la file (enregistré sur disque), puis tente l'envoi sans l'attendre.
+    @discardableResult
+    func enqueue(_ request: APIRequest, label: String?, produces: PendingWrite.Produces? = nil) async throws -> PendingWrite {
         guard let queue else { throw APIError(kind: .notSignedIn) }
-        try await queue.enqueue(request, label: label)
-        pendingCount = await queue.pending.count
-        await flush()
+        let write = try await queue.enqueue(request, label: label, produces: produces)
+        await refreshQueueCounts()
+        Task { await self.flush() }
+        return write
     }
 
     func flush() async {
         guard let queue else { return }
         let outcome = await queue.flush()
-        pendingCount = await queue.pending.count
-        failedCount = await queue.failed.count
+        await refreshQueueCounts()
         switch outcome {
         case .drained:
             syncGeneration += 1
@@ -114,6 +123,29 @@ final class AppModel {
         case .offline, .serverUnavailable, .signedOut, .alreadyRunning:
             break
         }
+    }
+
+    func refreshQueueCounts() async {
+        guard let queue else { return }
+        pendingCount = await queue.pending.count
+        failedWrites = await queue.failed
+        failedCount = failedWrites.count
+    }
+
+    func retryFailed(_ id: UUID) async {
+        await queue?.retryFailed(id)
+        await flush()
+    }
+
+    func discardFailed(_ id: UUID) async {
+        await queue?.discardFailed(id)
+        await refreshQueueCounts()
+        syncGeneration += 1
+    }
+
+    /// Recharge le profil (après un changement de fuseau, d'objectif, de photo…).
+    func reloadProfile() async {
+        if let fresh: UserProfile = try? await api.send(Endpoints.me()) { profile = fresh }
     }
 
     // MARK: Compte
@@ -130,6 +162,7 @@ final class AppModel {
             try? FileManager.default.removeItem(at: Self.queueURL(for: id))
             OnboardingMemory.forget(id)
         }
+        cache?.removeAll()
         await signOut()
     }
 
@@ -138,9 +171,12 @@ final class AppModel {
     private func didSignOut() {
         queue = nil
         queueUserID = nil
+        cache = nil
+        context = nil
         profile = nil
         pendingCount = 0
         failedCount = 0
+        failedWrites = []
         phase = .signedOut
     }
 
@@ -155,12 +191,20 @@ final class AppModel {
         guard queueUserID != userID else { return }
         queue = try? OfflineQueue(store: FileQueueStore(url: Self.queueURL(for: userID)), sender: api)
         queueUserID = userID
+        let cache = FileResponseCache(directory: Self.folder.appending(path: "cache-\(userID)", directoryHint: .isDirectory))
+        self.cache = cache
+        let zone = timeZone
+        context = FadioContext(reader: CachingReader(sender: api, cache: cache),
+                               writer: AppWriter(model: self),
+                               timeZone: { zone.value })
+    }
+
+    private static var folder: URL {
+        URL.applicationSupportDirectory.appending(path: "Fadio", directoryHint: .isDirectory)
     }
 
     private static func queueURL(for userID: String) -> URL {
-        URL.applicationSupportDirectory
-            .appending(path: "Fadio", directoryHint: .isDirectory)
-            .appending(path: "queue-\(userID).json")
+        folder.appending(path: "queue-\(userID).json")
     }
 }
 

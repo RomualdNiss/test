@@ -24,10 +24,16 @@ targets:
     platform: iOS
     sources:
       - path: Fadio
+      - path: FadioShared
     dependencies:
       - package: FadioCore
+        product: FadioCore
+      - package: FadioCore
+        product: FadioFeatures
       - package: Supabase
         product: Supabase
+      - target: FadioWidgets
+        embed: true
     configFiles:
       Debug: Config/App.xcconfig
       Release: Config/App.xcconfig
@@ -35,6 +41,9 @@ targets:
       path: Fadio/Fadio.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.security.application-groups: [group.fr.pixelprestige.fadio]
     info:
       path: Fadio/Info.plist
       properties:
@@ -46,6 +55,14 @@ targets:
         FadioAPIBaseURL: $(API_BASE_URL)
         FadioSupabaseURL: $(SUPABASE_URL)
         FadioSupabaseAnonKey: $(SUPABASE_ANON_KEY)
+        # Valeurs par défaut ; les traductions viennent de InfoPlist.xcstrings (fragment Strings/InfoPlist.json).
+        NSCameraUsageDescription: "Fadio utilise l'appareil photo pour lire les codes-barres et photographier ton assiette."
+        NSHealthShareUsageDescription: "Fadio lit tes pas, ton poids, ton sommeil, ta HRV et ta fréquence cardiaque de repos pour remplir ta journée sans saisie."
+        NSHealthUpdateUsageDescription: "Fadio enregistre tes séances terminées dans Santé."
+        NSSupportsLiveActivities: true
+        CFBundleURLTypes:
+          - CFBundleURLName: fr.pixelprestige.fadio
+            CFBundleURLSchemes: [fadio]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio
@@ -53,6 +70,36 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: YES
+  FadioWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FadioWidgets
+      - path: FadioShared
+      # Un seul catalogue de textes pour l'app et l'extension.
+      - path: Fadio/Resources/Localizable.xcstrings
+    dependencies:
+      - package: FadioCore
+        product: FadioFeatures
+    entitlements:
+      path: FadioWidgets/FadioWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.fr.pixelprestige.fadio]
+    info:
+      path: FadioWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Fadio
+        CFBundleDevelopmentRegion: fr
+        CFBundleLocalizations: [fr, en]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   FadioTests:
     type: bundle.unit-test
     platform: iOS

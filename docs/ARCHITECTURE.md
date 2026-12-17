@@ -32,6 +32,29 @@
 - Objet créé hors ligne puis réutilisé (repas → éléments, séance → exercices → séries) : `LocalID` + `produces: .init(localID:, jsonPointer:)`, puis citer `localID.rawValue` dans les chemins et corps suivants.
 - **Quatre états partout** : chargement, vide, erreur (avec « Réessayer »), hors ligne (valeur en cache + bandeau). Vues communes dans `Fadio/Shared/StateViews.swift`.
 - Navigation : `AppRouter` (`FadioFeatures/Navigation`). Chaque domaine possède ses enums de routes et la vue qui les affiche ; seuls les cas « d'entrée » listés dans le contrat sont utilisés par les autres domaines.
+- Après chaque vidage réussi de la file, `AppModel.syncGeneration` augmente : un écran s'y abonne (`.task(id: app.syncGeneration)`) pour se recharger.
+- Aperçus SwiftUI et tests : `FadioContext.stub(StubSender())` (réponses par « MÉTHODE /chemin », sinon hors ligne) et `RecordingWriter`.
+
+## Coquille et points d'entrée
+
+La coquille (`Fadio/Shell`, `Fadio/App`) est commune ; ne la modifier qu'en accord avec l'intégrateur. Dans l'environnement SwiftUI :
+`@Environment(AppModel.self)` (compte, profil, synchro, `signOut`, `deleteAccount`, `reloadProfile`),
+`@Environment(AppRouter.self)` (onglet, feuilles, plein écran, séance en direct),
+`@Environment(\.fadioContext)` (lecture, écriture, jour).
+
+Chaque domaine remplace ses vues d'entrée (fichier `<Domaine>Entry.swift`), **sans changer leurs noms ni leurs signatures** :
+
+| Domaine | Vues d'entrée | Dossiers |
+|---|---|---|
+| Today (Aujourd'hui, Semaine, barre Fadio, carte Maintenant, bilans, qualité des données, brouillons ChatGPT) | `TodayScreen`, `WeekScreen`, `FadioBar`, `TodaySheetView(route:)`, `TodayFullScreenView(route:)`, `TodayDomain` | `Fadio/Today`, `FadioFeatures/Today` |
+| Nutrition (journal, recherche, code-barres, photo IA, recettes, aliments perso) | `NutritionSheetView(route:)`, `NutritionFullScreenView(route:)`, `NutritionDomain` | `Fadio/Nutrition`, `FadioFeatures/Nutrition` |
+| Workout (séance en direct, repos, programmes, catalogue, progression) | `WorkoutSheetView`, `WorkoutFullScreenView`, `LiveWorkoutScreen(start:)`, `LiveWorkoutCapsule`, `WorkoutDomain` | `Fadio/Workout`, `FadioFeatures/Workout` |
+| You (long terme, amis, badges, classement, notifications) | `YouScreen`, `YouSheetView(route:)`, `YouDomain` | `Fadio/You`, `FadioFeatures/You` |
+| Settings (réglages, plan, profil, clé OpenAI, intégrations, Apple Santé, données) | `SettingsSheetView(route:)`, `SettingsDomain` | `Fadio/Settings`, `FadioFeatures/Settings` |
+| Surfaces (liens `fadio://`, actions rapides, Live Activity, widgets, App Intents, Centre de contrôle) | `SurfacesDomain`, extension `FadioWidgets` | `Fadio/Surfaces`, `FadioWidgets`, `FadioShared`, `FadioFeatures/Surfaces` |
+
+Un `…Domain` est un `ViewModifier` posé une fois à la racine connectée : il y injecte les objets partagés du domaine (`.environment(...)`) et lance ses tâches de fond.
+Un domaine n'écrit que dans ses dossiers et son fragment de textes `Fadio/Resources/Strings/<domaine>.json`. Pour afficher une donnée d'un autre domaine, lire l'API (ou ses modèles FadioCore) et ouvrir ses routes d'entrée ; jamais importer ses vues internes, sauf les vues d'entrée ci-dessus.
 
 ## Textes
 
@@ -47,6 +70,9 @@
 - Ton : tutoiement, direct, encourageant. Français d'abord, anglais ensuite.
 - Les logiques de `FadioFeatures` ne produisent pas de phrases : elles rendent des valeurs typées (enums, nombres) que la vue traduit.
 
+- Noms de symboles SF et identifiants : toujours après `systemImage:` / `systemName:` / `symbol:` / `icon:` / `kind:` / `identifier:` / `forKey:`, ou rendus par une propriété dont le nom contient `symbol`, `icon` ou `image` (sinon le vérificateur les prend pour des clés).
+- Après avoir modifié un fragment : `python3 scripts/build-strings.py` (le vérificateur échoue si les catalogues ne sont pas à jour). Phrases Siri : fragment `AppShortcuts.json`, la clé est la phrase française avec `${applicationName}`.
+
 ## Accessibilité et design
 
 - VoiceOver : chaque contrôle a un libellé ; les cartes regroupent leurs éléments (`.accessibilityElement(children: .combine)`) ; les graphiques ont un résumé.
@@ -54,6 +80,11 @@
 - Cibles ≥ 44 pt. « Réduire les animations » respecté (`@Environment(\.accessibilityReduceMotion)`).
 - Couleurs : `AccentColor` (violet) = tout ce qui se touche ; `Success` (vert) = un ÉTAT seulement ; `Sky`, `Coral` = données (glucides, lipides) ; `Background`, `Surface`, `Ink`. Police : SF Pro Rounded (`.fontDesign(.rounded)` posé à la racine), chiffres `.monospacedDigit()`.
 - Formats : `Format.kg/cm/grams/liters/whole` (`Fadio/Shared/Formatters.swift`).
+
+## Tests
+
+- Sous Linux, une méthode de test `@MainActor` doit être `async` (sinon elle ne compile pas).
+- Un test par règle métier du client (parsing de la barre, calculs d'affichage, file, routes) ; jamais de calcul que l'API fait déjà.
 
 ## Outils
 

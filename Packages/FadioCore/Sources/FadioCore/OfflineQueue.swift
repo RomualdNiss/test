@@ -55,6 +55,15 @@ public struct PendingWrite: Codable, Equatable, Identifiable, Sendable {
     public var produces: Produces?
     /// Texte court pour l'interface (« 250 ml d'eau »). Jamais envoyé.
     public var label: String?
+
+    public init(id: UUID, request: APIRequest, createdAt: Date, attempts: Int = 0, produces: Produces? = nil, label: String? = nil) {
+        self.id = id
+        self.request = request
+        self.createdAt = createdAt
+        self.attempts = attempts
+        self.produces = produces
+        self.label = label
+    }
 }
 
 public struct FailedWrite: Codable, Equatable, Identifiable, Sendable {

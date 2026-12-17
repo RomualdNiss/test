@@ -16,3 +16,5 @@ Config/Secrets.xcconfig
 
 # Entitlements générés par XcodeGen
 Fadio/Fadio.entitlements
+FadioWidgets/Info.plist
+FadioWidgets/FadioWidgets.entitlements

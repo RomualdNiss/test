@@ -49,7 +49,7 @@ public struct APIError: Error, Equatable, Sendable {
         }
     }
 
-    static func from(response: HTTPResponse) -> APIError {
+    public static func from(response: HTTPResponse) -> APIError {
         let payload = try? JSONCoding.decoder.decode(APIErrorPayload.self, from: response.body)
         let kind: Kind
         switch response.status {

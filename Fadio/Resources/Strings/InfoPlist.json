@@ -1,0 +1,18 @@
+{
+  "NSCameraUsageDescription": {
+    "fr": "Fadio utilise l'appareil photo pour lire les codes-barres et photographier ton assiette.",
+    "en": "Fadio uses the camera to scan barcodes and take a photo of your plate."
+  },
+  "NSHealthShareUsageDescription": {
+    "fr": "Fadio lit tes pas, ton poids, ton sommeil, ta HRV et ta fréquence cardiaque de repos pour remplir ta journée sans saisie.",
+    "en": "Fadio reads your steps, weight, sleep, HRV and resting heart rate to fill in your day without typing."
+  },
+  "NSHealthUpdateUsageDescription": {
+    "fr": "Fadio enregistre tes séances terminées dans Santé.",
+    "en": "Fadio saves your finished workouts to Health."
+  },
+  "CFBundleDisplayName": {
+    "fr": "Fadio",
+    "en": "Fadio"
+  }
+}
