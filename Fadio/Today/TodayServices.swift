@@ -39,9 +39,11 @@ final class UserDefaultsTodayStore: TodayMemoryStoring, @unchecked Sendable {
     private let prefix: String
 
     @MainActor
-    init(userID: String? = AppModel.current?.userID, defaults: UserDefaults = .standard) {
+    init(userID: String? = nil, defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        prefix = userID.map { "today.\($0)." } ?? "today."
+        // Une valeur par défaut d'argument est évaluée hors du fil principal : on lit le compte ici.
+        let account = userID ?? AppModel.current?.userID
+        prefix = account.map { "today.\($0)." } ?? "today."
     }
 
     func strings(for key: String) -> [String] { defaults.stringArray(forKey: prefix + key) ?? [] }
