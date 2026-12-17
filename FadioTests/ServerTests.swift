@@ -48,6 +48,26 @@ final class ServerTests: XCTestCase {
             XCTAssertFalse(detail.session?.exercises?.isEmpty ?? true)
             let programs: RoutineList = try await model.api.send(Endpoints.routines())
             XCTAssertFalse(programs.routines.isEmpty)
+            step = "reprise hors ligne"
+            struct Offline: APISending {
+                func send(_ request: APIRequest) async throws -> HTTPResponse {
+                    throw APIError(kind: .transport)
+                }
+            }
+            let store = MemoryQueueStore()
+            let offline = try OfflineQueue(store: store, sender: Offline())
+            let date = try XCTUnwrap(day.day)
+            try await offline.enqueue(Endpoints.logWater(liters: 0.1, on: date))
+            let interrupted = await offline.flush()
+            XCTAssertEqual(interrupted, .offline)
+            let resumed = try OfflineQueue(store: store, sender: model.api)
+            let sent = await resumed.flush()
+            let failed = await resumed.failed
+            XCTAssertEqual(sent, .drained)
+            XCTAssertTrue(failed.isEmpty)
+            let refreshed: DaySummary = try await model.api.send(Endpoints.day(date))
+            let water = try XCTUnwrap(refreshed.entry?.water)
+            XCTAssertTrue(abs(water - (day.entry?.water ?? 0) - 0.1) < 0.001)
             step = "export"
             let result = try await model.api.send(Endpoints.export(.journal))
             XCTAssertFalse(result.body.isEmpty)
