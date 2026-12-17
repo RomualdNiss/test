@@ -35,7 +35,7 @@ jobs:
     # Les minutes macOS coûtent 10 fois plus : on ne lance l'app que si le cœur passe.
     needs: [core, strings]
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - name: Versions
@@ -59,6 +59,22 @@ jobs:
           STATUS=$?
           grep -E "error:|Test Case .*(passed|failed)|\*\* .* (SUCCEEDED|FAILED) \*\*" build/xcodebuild.log
           exit $STATUS
+      - name: Exporter les captures d'écran (mode démo)
+        if: always()
+        run: |
+          mkdir -p build/screenshots
+          if [ -d build/Tests.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/Tests.xcresult --output-path build/screenshots || true
+          fi
+          ls build/screenshots | head -60
+      - name: Garder les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: build/screenshots
+          retention-days: 14
+          if-no-files-found: ignore
       - name: Remonter les erreurs en annotation
         if: failure()
         shell: python3 {0}

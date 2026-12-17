@@ -36,3 +36,12 @@ struct AppConfig: Equatable {
         load(from: Bundle.main.infoDictionary ?? [:])
     }
 }
+
+#if DEBUG
+extension AppConfig {
+    /// Configuration du mode démo : aucune de ces adresses n'est jamais appelée.
+    static let demo = AppConfig(apiBaseURL: URL(string: "https://demo.invalid")!,
+                                supabaseURL: URL(string: "https://demo.invalid")!,
+                                supabaseAnonKey: "demo")
+}
+#endif

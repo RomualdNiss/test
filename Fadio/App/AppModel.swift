@@ -63,6 +63,21 @@ final class AppModel {
         DayKey(date: .now, timeZone: profile?.timeZone ?? .current)
     }
 
+    #if DEBUG
+    /// Mode démo : faux serveur (`DemoServer`), écritures enregistrées mais jamais envoyées.
+    func startDemo() {
+        let zone = TimeZone(identifier: "Europe/Paris") ?? .current
+        profile = DemoServer.profile()
+        isDemo = true
+        context = DemoServer.context(now: .now, timeZone: zone, writer: RecordingWriter())
+        started = true
+        phase = .ready
+    }
+    #endif
+
+    /// Vrai en mode démo (aucun compte : les domaines ne lancent pas de synchro).
+    private(set) var isDemo = false
+
     func start() async {
         guard !started else { return }
         started = true

@@ -109,13 +109,26 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+  FadioUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: FadioUITests
+    dependencies:
+      - target: Fadio
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Fadio
 schemes:
   Fadio:
     build:
       targets:
         Fadio: all
         FadioTests: [test]
+        FadioUITests: [test]
     test:
       gatherCoverageData: true
       targets:
         - FadioTests
+        - FadioUITests
