@@ -35,7 +35,7 @@ jobs:
           status=0
           xcodebuild test -project Fadio.xcodeproj -scheme Fadio \
             -destination "$(scripts/ci-simulator.sh)" -only-testing:FadioTests/ServerTests \
-            CODE_SIGNING_ALLOWED=NO > build/serveur.log 2>&1 || status=$?
-          grep -E "Test Case .*ServerTests.* (passed|failed|skipped)|Échec du contrôle serveur|error: .* in scope|error: .*no member|error: .*module" build/serveur.log || true
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES > build/serveur.log 2>&1 || status=$?
+          grep -E "Test Case .*ServerTests.* (passed|failed|skipped)|Échec du contrôle serveur|error: .*ServerTests|error: .* in scope|error: .*no member|error: .*module" build/serveur.log || true
           test "$status" = 0
           grep -qE 'Test Case .*ServerTests.* passed' build/serveur.log

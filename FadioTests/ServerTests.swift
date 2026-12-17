@@ -16,10 +16,13 @@ final class ServerTests: XCTestCase {
             let line = try XCTUnwrap(lines.first { $0.hasPrefix(prefix) })
             return String(line.dropFirst(prefix.count))
         }
-        let model = AppModel(config: try AppConfig.fromMainBundle().get())
+        let model = try XCTUnwrap(AppModel.current)
         var step = "connexion"
         do {
             _ = try await model.supabase.auth.signIn(email: field("FITTRACK_E2E_EMAIL"), password: field("FITTRACK_E2E_PASSWORD"))
+            step = "session au trousseau"
+            _ = try await model.supabase.auth.session
+            step = "profil et inscription"
             await model.route()
             XCTAssertTrue(model.phase == .ready || model.phase == .onboarding)
             XCTAssertNotNil(model.profile)
@@ -48,6 +51,9 @@ final class ServerTests: XCTestCase {
             step = "export"
             let result = try await model.api.send(Endpoints.export(.journal))
             XCTAssertFalse(result.body.isEmpty)
+        } catch let error as APIError {
+            let reference = error.payload?.requestId.flatMap(UUID.init(uuidString:))?.uuidString ?? "-"
+            XCTFail("Échec du contrôle serveur — \(step) / \(error.kind) / HTTP \(error.status ?? 0) / \(reference)")
         } catch {
             // Les détails de l’erreur peuvent contenir des données du compte.
             XCTFail("Échec du contrôle serveur — " + step)
