@@ -1,6 +1,7 @@
 # Fadio — Phase 0 : proposition (v2, regard neuf)
 
-> Rédigée le 17/12/2026. La v1 reste dans l'historique git.
+> Rédigée le 17/12/2026, mise à jour avec la version révisée du prompt (API sur `fittrack.pixelprestige.fr`). La v1 reste dans l'historique git.
+> **Statut :** validée (« go »). La phase 1, le socle, est en cours : voir la section 8.
 >
 > **Ce que j'ai volontairement mis de côté pour cette version :** le catalogue de l'API, la liste des fonctions du web et sa découpe en sections. La v1 en découlait trop : ses onglets suivaient les familles de routes.
 > **Ce que je garde :** la promesse (une seule app pour sa forme), les deux moments critiques (la série, le repas), la marque, et les contraintes iOS.
@@ -59,19 +60,21 @@
   - le matin : « Comment tu as dormi ? » (avec la nuit lue dans Santé) ;
   - au repas : « Comme hier ? » ;
   - à l'heure de la séance : « Push, on y va ? » ;
-  - le soir : « Il te reste 30 g de protéines ».
+  - le soir : « Il te reste 30 g de protéines » ;
+  - quand l'API repère une incohérence : « Ta pesée d'hier semble aberrante : on la corrige ? » ;
+  - quand ChatGPT t'a préparé une séance ou un programme : « Un brouillon t'attend : le valider ? ».
 - **Dessous, un anneau** : le budget du jour (énergie, avec les trois macros autour).
 - **Puis le fil du jour**, du plus récent au plus ancien : repas, eau, séance, pesée, et ce que font tes amis.
 - **Glisser horizontalement** fait changer de jour.
 
 **Semaine — « est-ce que je tiens mon plan ? »**
 - Les 7 jours en colonnes : séances prévues et faites, équilibre de chaque jour, et la tendance du poids sur la semaine.
-- Le **bilan de FADIO** arrive ici chaque lundi.
+- Le **bilan de la semaine** arrive ici chaque lundi. Il est rédigé par l'IA si le compte a sa clé OpenAI, sinon il reste chiffré.
 - On **planifie** depuis cet écran : glisser un programme sur un jour.
 - Les programmes et la bibliothèque d'exercices se trouvent sous cet onglet, parce qu'on prépare une séance à l'échelle d'une semaine.
 
 **Toi — « est-ce que j'avance ? »**
-- Le long terme : poids et mensurations, forme comparée à ta normale, records, progression par exercice, niveau et badges.
+- Le long terme : poids et mensurations, récupération (sommeil, HRV, FC de repos), records, progression par exercice, niveau, badges et objectifs de performance.
 - Plus bas : tes amis et ton profil, puis l'objectif, les données, la vie privée et les réglages.
 
 ### Ce que je défends
@@ -102,7 +105,7 @@ Les règles simples (nombres, unités, mots connus) sont **analysées sur l'iPho
 ```mermaid
 flowchart TD
   Start[Lancement] --> Onb{Compte prêt ?}
-  Onb -- non --> O1["FADIO se présente"] --> O2["Connexion (Apple / e-mail)"] --> O3["4 questions : corps"] --> O4["Ton cap : perdre / maintenir / prendre"] --> O5["Ton plan, en clair"] --> O6["Santé ? (facultatif)"] --> Tabs
+  Onb -- non --> O1["Bienvenue"] --> O2["Connexion (Apple / e-mail)"] --> O3["4 questions : corps"] --> O4["Ton cap : perdre / maintenir / prendre"] --> O5["Ton plan, en clair"] --> O6["Santé ? (facultatif)"] --> Tabs
   Onb -- oui --> Tabs
 
   subgraph Tabs[" "]
@@ -116,11 +119,11 @@ flowchart TD
   Today --> Now["Carte Maintenant"]
   Now -. plein écran .-> Live["Mode séance"]
   Week -. plein écran .-> Live
-  Live --> Done["Fin : records, FADIO, partager"]
+  Live --> Done["Fin : records, badges, partager"]
   Today --> Item["Élément du fil (repas, séance…)"] -. feuille .-> Edit[Modifier / supprimer]
   Week --> Plan["Programmes & exercices"]
   Week --> Review["Bilan de la semaine"]
-  You --> Trends["Poids, forme, records"]
+  You --> Trends["Poids, récup, records"]
   You --> Social["Amis, demandes, classement"]
   You --> Settings["Objectif, données, réglages"]
   Settings --> Delete["Supprimer mon compte"]
@@ -166,7 +169,7 @@ flowchart TD
 │ ─ Fil ─────────────────────────────────── │
 │ 10:15  💧 500 ml                          │
 │ 08:02  🍽 Petit-déj · skyr, avoine  410   │
-│ 07:30  😴 7 h 30 · forme 82 (ta normale)  │
+│ 07:30  😴 7 h 30 · HRV 62 · FC repos 54   │
 │ hier   🏋 Léa a fini « Legs » · 🔥 ·  👏  │
 ├───────────────────────────────────────────┤
 │ ( Dis ou cherche…              📷  🎙 )   │
@@ -230,7 +233,7 @@ Un seul geste par écran.
 │  ✓🏋  ·   ◉🏋   ·   🏋?   ·    ·          │  🏋? = prévue, glisser pour déplacer
 │  −420 −610 −180                            │  équilibre du jour
 │ Poids : 81,9 → 81,4  (–0,5 ✓ dans le plan)│
-│ ┌ FADIO · ton bilan de lundi ───────── › ┐│
+│ ┌ Ton bilan de lundi ────────────────── › ┐│
 │ Programmes ›          Exercices ›         │
 └───────────────────────────────────────────┘
 ```
@@ -241,7 +244,7 @@ Un seul geste par écran.
 ┌───────────────────────────────────────────┐
 │ (A) Alex · niveau 12 · série de 9 j 🔥    │
 │ Poids  ╲__╱╲___   81,4 → 76 kg vers mars  │
-│ Forme  82 · ta normale 75–85              │
+│ Récup  7 h 10 de sommeil · HRV ▲ · FC =   │
 │ Records  Squat 120×5 🏆 · Tractions +10 🏆│
 │ Badges ›   Amis (4) ›   Classement ›      │
 │ Mon objectif ›  Mes données ›  Réglages › │
@@ -255,10 +258,10 @@ Un seul geste par écran.
 - **Couleurs**
   - **Le violet est réservé à ce qui se touche** : la barre, les boutons, la puce active.
   - **Le vert ne marque que des états.**
-  - Les **couleurs vives du logo** vont à FADIO, à l'icône et aux célébrations.
+  - Les **couleurs vives du logo** (`#8765F8`, `#29B1F2`, `#FE7C6D`) vont à l'icône, aux illustrations et aux célébrations. Elles sont trop claires pour du texte sur fond clair (moins de 4,5:1). L'interface utilise donc leurs versions assombries : `#6D51C8`, `#196D95` et `#A64C30`.
   - **Mode sombre** dérivé, contrastes vérifiés (4,8:1 au minimum). Il y a le détail dans la v1, et je le reprends tel quel.
 - **Typographie :** SF Pro Rounded sur les styles Dynamic Type, et chiffres à chasse fixe.
-- **FADIO est la voix de la barre et de la carte « Maintenant »** : c'est lui qui « propose ». Il apparaît en entier seulement dans l'onboarding, les états vides et les célébrations.
+- **La mascotte est facultative.** Si on a des illustrations, elles habillent l'onboarding, les états vides et les célébrations. L'app ne dépend pas d'elles.
 
 ---
 
@@ -269,24 +272,44 @@ Un seul geste par écran.
 2. **La carte « Maintenant » peut agacer** si elle se trompe d'heure ou insiste. Elle apprend des refus : « Non » trois fois, et elle ne propose plus la même chose.
 3. **Le social dans le fil** peut noyer ses propres données. Il faudra regrouper, par exemple « 3 amis se sont entraînés ».
 
-**À vérifier côté API**, sans changer le concept :
-- Apple Santé : quelle authentification et quel format d'envoi ?
-- Le score de forme : où est-il calculé ?
-- Les notifications natives : l'API ne fait que du Web Push.
-- La révocation de Sign in with Apple à la suppression du compte.
+**Côté API, réglé par le prompt révisé**
+- **Apple Santé :** l'ingest accepte le jeton utilisateur et `{ entries: [{ date, steps, weight… }] }`. L'app lit Santé et envoie elle-même, sans jeton de pont.
+- **Analyse IA d'un repas :** l'image part en data URL. Sans clé OpenAI, l'API répond 503 `ai-not-configured` : la barre propose alors d'ajouter la clé dans les réglages.
+- **Score de forme :** l'API n'en calcule pas, donc je l'ai retiré. On montre les valeurs de récupération et leur tendance.
+
+**Encore ouvert**
+- **Notifications :** l'API ne fait que du Web Push. En V1, uniquement des notifications locales (fin de repos, rappels).
+- **Sign in with Apple :** Apple exige de révoquer son jeton quand on supprime le compte. Il faut vérifier que `DELETE /account` le fait.
 
 **Mes questions**
 1. Le concept **barre Fadio + trois échelles de temps** te parle-t-il, ou préfères-tu une structure plus classique ?
 2. Le **social dans le fil** plutôt qu'en onglet : d'accord ?
-3. Peux-tu m'envoyer **les images de la mascotte**, l'URL Supabase, la clé `anon` et un compte de test ?
+3. Peux-tu m'envoyer l'**URL Supabase**, la **clé `anon`** et un **compte de test** ? Les illustrations de la mascotte aussi, si tu veux qu'on les utilise.
 4. Le **mode banc** (détection du téléphone posé) : à prototyper ou à oublier ?
 
 ---
 
-## 8. Tests : ce qui est branché
+## 8. Phase 1 : le socle
 
-La CI tourne sur GitHub Actions, dans `.github/workflows/ci.yml` :
-- **`core` (Linux) :** compile et teste `FadioCore`, le cœur sans interface (dates, erreurs, et demain la file hors ligne et l'analyse de la barre). C'est rapide et peu coûteux.
-- **`ios` (macOS) :** génère le projet Xcode avec XcodeGen, compile l'app et lance les tests sur un simulateur iPhone. La signature est désactivée.
+**Dans `FadioCore`**, sans interface, testé sous Linux et sur iOS :
+- **Le client API :**
+  - il ajoute le jeton à chaque appel ;
+  - sur une 401, il rafraîchit la session puis rejoue une seule fois ;
+  - il lit les erreurs : `fieldErrors`, `requestId`, `Retry-After` ;
+  - il ajoute une `Idempotency-Key` sur les écritures.
+- **La file d'écritures hors ligne :**
+  - elle est enregistrée sur disque et rejouée dans l'ordre ;
+  - chaque geste a une seule clé d'idempotence ;
+  - un objet créé hors ligne reçoit un identifiant local, remplacé par l'identifiant du serveur au rejeu ;
+  - elle s'arrête si le réseau manque, sur 429 ou sur 5xx, et met de côté les refus 4xx.
+- **Les routes du socle :** profil, onboarding, plan d'objectif (aperçu et enregistrement), journée et suppression du compte.
 
-Pour l'instant, l'app n'est qu'un **squelette neutre** : écran d'accueil, String Catalog fr/en, couleurs de la marque. Il sert à prouver la chaîne de compilation et de test. Aucun choix de la phase 0 n'y est figé.
+**Dans l'app :**
+- la configuration en `.xcconfig` ;
+- la session Supabase gardée au trousseau ;
+- la connexion par e-mail et par Apple ;
+- l'onboarding avec l'aperçu du plan en direct ;
+- le vidage de la file au retour du réseau ;
+- la suppression du compte.
+
+**CI :** `.github/workflows/ci.yml`. Le job `core` tourne sous Linux, puis le job `ios` compile et teste l'app sur un simulateur.

@@ -1,0 +1,101 @@
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+/// Donne le jeton d'accès Supabase. L'app le branche sur `supabase-swift`.
+public protocol AccessTokenProvider: Sendable {
+    /// Le jeton courant, ou `nil` si personne n'est connecté.
+    func accessToken() async -> String?
+    /// Force un rafraîchissement de la session ; `nil` si elle n'est plus valable.
+    func refreshedAccessToken() async -> String?
+}
+
+/// Ce qu'on sait envoyer : le client réel, ou un faux dans les tests de la file.
+public protocol APISending: Sendable {
+    func send(_ request: APIRequest) async throws -> HTTPResponse
+}
+
+/// Le client unique de l'API FitTrack.
+///
+/// - ajoute `Authorization: Bearer …` à chaque appel ;
+/// - sur 401, rafraîchit la session et rejoue **une** fois ;
+/// - ajoute `Idempotency-Key` aux écritures ;
+/// - transforme toute réponse non 2xx en `APIError` (avec `fieldErrors`, `requestId`, `Retry-After`).
+public final class APIClient: APISending {
+    public let baseURL: URL
+    private let transport: HTTPTransport
+    private let tokens: AccessTokenProvider
+    private let userAgent: String
+
+    public init(baseURL: URL, transport: HTTPTransport = URLSessionTransport(), tokens: AccessTokenProvider, userAgent: String = "Fadio-iOS") {
+        self.baseURL = baseURL
+        self.transport = transport
+        self.tokens = tokens
+        self.userAgent = userAgent
+    }
+
+    public func send(_ request: APIRequest) async throws -> HTTPResponse {
+        guard let token = await tokens.accessToken() else {
+            throw APIError(kind: .notSignedIn)
+        }
+        var response = try await perform(request, token: token)
+        if response.status == 401 {
+            guard let fresh = await tokens.refreshedAccessToken() else {
+                throw APIError.from(response: response)
+            }
+            response = try await perform(request, token: fresh)
+        }
+        guard (200..<300).contains(response.status) else {
+            throw APIError.from(response: response)
+        }
+        return response
+    }
+
+    /// Envoie et décode la réponse.
+    public func send<T: Decodable>(_ request: APIRequest, as type: T.Type = T.self) async throws -> T {
+        let response = try await send(request)
+        do {
+            return try JSONCoding.decoder.decode(T.self, from: response.body)
+        } catch {
+            throw APIError(kind: .decoding, status: response.status, detail: String(describing: error))
+        }
+    }
+
+    func urlRequest(for request: APIRequest, token: String) throws -> URLRequest {
+        guard var components = URLComponents(string: baseURL.absoluteString + request.path) else {
+            throw APIError(kind: .unexpectedStatus, detail: "URL invalide : \(request.path)")
+        }
+        if !request.query.isEmpty {
+            components.queryItems = request.query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
+        }
+        guard let url = components.url else {
+            throw APIError(kind: .unexpectedStatus, detail: "URL invalide : \(request.path)")
+        }
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = request.method.rawValue
+        urlRequest.timeoutInterval = 30
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
+        urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        urlRequest.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        if let body = request.body {
+            urlRequest.httpBody = body
+            urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        if request.method.isWrite, let key = request.idempotencyKey {
+            urlRequest.setValue(key, forHTTPHeaderField: "Idempotency-Key")
+        }
+        return urlRequest
+    }
+
+    private func perform(_ request: APIRequest, token: String) async throws -> HTTPResponse {
+        let urlRequest = try urlRequest(for: request, token: token)
+        do {
+            return try await transport.send(urlRequest)
+        } catch let error as APIError {
+            throw error
+        } catch {
+            throw APIError(kind: .transport, detail: String(describing: error))
+        }
+    }
+}
