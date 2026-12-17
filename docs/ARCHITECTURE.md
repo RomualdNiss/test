@@ -56,6 +56,8 @@ Chaque domaine remplace ses vues d'entrée (fichier `<Domaine>Entry.swift`), **s
 Le routeur vit dans `AppModel.router` ; `AppModel.current` (fil principal) sert aux App Intents et aux liens profonds, qui s'exécutent dans le processus de l'app.
 Live Activity de séance : `FadioShared/WorkoutActivity.swift` est le contrat (attributs, état, actions). L'agent Workout démarre, met à jour et termine l'activité et branche `WorkoutActivityBridge.handler` ; l'agent Surfaces dessine l'activité (îlot dynamique, écran verrouillé) et écrit les `LiveActivityIntent` qui appellent `WorkoutActivityBridge.perform`.
 
+Présentations : la coquille n'en montre qu'une à la fois. Un domaine peut appeler `router.present(...)` ou `router.startWorkout(...)` juste après avoir fermé une feuille ou un plein écran : la coquille ferme d'abord, attend la fin de l'animation, puis présente.
+
 Un `…Domain` est un `ViewModifier` posé une fois à la racine connectée : il y injecte les objets partagés du domaine (`.environment(...)`) et lance ses tâches de fond.
 Un domaine n'écrit que dans ses dossiers et son fragment de textes `Fadio/Resources/Strings/<domaine>.json`. Pour afficher une donnée d'un autre domaine, lire l'API (ou ses modèles FadioCore) et ouvrir ses routes d'entrée ; jamais importer ses vues internes, sauf les vues d'entrée ci-dessus.
 
@@ -85,6 +87,8 @@ Un domaine n'écrit que dans ses dossiers et son fragment de textes `Fadio/Resou
 - Formats : `Format.kg/cm/grams/liters/whole` (`Fadio/Shared/Formatters.swift`).
 
 ## Tests
+
+- Mode démo : `DemoServer` (FadioFeatures/Demo) sert des données réalistes ; `DemoServerTests` vérifie que chaque écran principal se charge sans aucune lecture en échec. Tout nouvel écran qui lit l'API doit y être ajouté (et ses routes servies par `DemoServer`), sinon ses captures montreront une erreur.
 
 - Sous Linux, une méthode de test `@MainActor` doit être `async` (sinon elle ne compile pas).
 - Un test par règle métier du client (parsing de la barre, calculs d'affichage, file, routes) ; jamais de calcul que l'API fait déjà.
