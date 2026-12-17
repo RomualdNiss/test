@@ -110,7 +110,7 @@ public struct ReactionSummary: Decodable, Equatable, Sendable {
         }
         let c = try decoder.container(keyedBy: LooseKey.self)
         var counts: [String: Int] = [:]
-        if let raw = c.loose([String: Double].self, "counts", "totals") {
+        if let raw = c.loose([String: Double].self, "byType", "counts", "totals") {
             counts = raw.mapValues { Int($0.rounded()) }
         }
         var mine = c.loose([String].self, "mine", "myReactions", "reactedByMe") ?? []
@@ -234,7 +234,7 @@ public struct FeedItem: Decodable, Equatable, Identifiable, Sendable {
         type = c.loose(String.self, "type", "kind")
         createdAt = c.loose(String.self, "createdAt") ?? nested?.createdAt
         author = c.loose(SocialUser.self, "author", "user", "actor") ?? nested?.author
-        content = c.loose(String.self, "content", "text") ?? nested?.content
+        content = c.loose(String.self, "content", "text", "title") ?? nested?.content
         visibility = c.loose(String.self, "visibility") ?? nested?.visibility
         post = nested ?? flat
         workout = c.loose(SharedWorkoutSummary.self, "workout", "session") ?? nested?.workout
@@ -476,9 +476,10 @@ public struct SocialNotification: Decodable, Equatable, Identifiable, Sendable {
         createdAt = c.loose(String.self, "createdAt")
         readAt = c.loose(String.self, "readAt")
         readFlag = c.loose(Bool.self, "read", "isRead")
-        actor = c.loose(SocialUser.self, "actor", "fromUser", "user")
-        postId = c.looseID("postId")?.rawValue
-        commentId = c.looseID("commentId")?.rawValue
+        actor = c.loose(SocialUser.self, "actor", "relatedUser", "fromUser", "user")
+        let payload = try? c.nestedContainer(keyedBy: LooseKey.self, forKey: LooseKey("payload"))
+        postId = c.looseID("postId")?.rawValue ?? payload?.looseID("postId")?.rawValue
+        commentId = c.looseID("commentId")?.rawValue ?? payload?.looseID("commentId")?.rawValue
         message = c.loose(String.self, "message", "text", "body")
         data = c.loose(JSONValue.self, "data", "payload")
     }
