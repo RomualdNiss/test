@@ -14,6 +14,10 @@ settings:
 packages:
   FadioCore:
     path: Packages/FadioCore
+  # SDK officiel exigé pour la connexion (session gardée au trousseau).
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: "2.0.0"
 targets:
   Fadio:
     type: application
@@ -22,6 +26,15 @@ targets:
       - path: Fadio
     dependencies:
       - package: FadioCore
+      - package: Supabase
+        product: Supabase
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    entitlements:
+      path: Fadio/Fadio.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
     info:
       path: Fadio/Info.plist
       properties:
@@ -30,6 +43,9 @@ targets:
         CFBundleLocalizations: [fr, en]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        FadioAPIBaseURL: $(API_BASE_URL)
+        FadioSupabaseURL: $(SUPABASE_URL)
+        FadioSupabaseAnonKey: $(SUPABASE_ANON_KEY)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio

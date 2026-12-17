@@ -16,8 +16,17 @@ final class FadioTests: XCTestCase {
             let bundle = try XCTUnwrap(Bundle(path: path))
             return bundle.localizedString(forKey: key, value: "MISSING", table: nil)
         }
-        XCTAssertEqual(try string("root.title", "fr"), "Salut, moi c'est FADIO.")
-        XCTAssertEqual(try string("root.title", "en"), "Hi, I'm FADIO.")
+        XCTAssertEqual(try string("home.title", "fr"), "Aujourd'hui")
+        XCTAssertEqual(try string("home.title", "en"), "Today")
+        XCTAssertEqual(try string("settings.delete", "fr"), "Supprimer mon compte")
+    }
+
+    func testPluralPendingCount() throws {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "fr", ofType: "lproj"))
+        let fr = try XCTUnwrap(Bundle(path: path))
+        let format = fr.localizedString(forKey: "sync.offline.pending %lld", value: "MISSING", table: nil)
+        XCTAssertEqual(String.localizedStringWithFormat(format, 1), "Hors ligne · 1 geste en attente")
+        XCTAssertEqual(String.localizedStringWithFormat(format, 3), "Hors ligne · 3 gestes en attente")
     }
 
     func testBrandColorsExistInLightAndDark() throws {
@@ -29,8 +38,35 @@ final class FadioTests: XCTestCase {
         }
     }
 
-    @MainActor
-    func testRootViewBuilds() {
-        _ = RootView().body
+    func testConfigReadsCompleteValues() throws {
+        let config = try AppConfig.load(from: [
+            "FadioAPIBaseURL": "https://fittrack.pixelprestige.fr/api/v2",
+            "FadioSupabaseURL": "https://projet.supabase.co",
+            "FadioSupabaseAnonKey": "cle",
+        ]).get()
+        XCTAssertEqual(config.apiBaseURL.absoluteString, "https://fittrack.pixelprestige.fr/api/v2")
+        XCTAssertEqual(config.supabaseAnonKey, "cle")
+    }
+
+    func testConfigReportsWhatIsMissing() {
+        let result = AppConfig.load(from: [
+            "FadioAPIBaseURL": "https://fittrack.pixelprestige.fr/api/v2",
+            "FadioSupabaseURL": "",
+            "FadioSupabaseAnonKey": "$(SUPABASE_ANON_KEY)",
+        ])
+        XCTAssertEqual(result, .failure(.missing(["SUPABASE_URL", "SUPABASE_ANON_KEY"])))
+    }
+
+    func testConfigRefusesPlainHTTP() {
+        let result = AppConfig.load(from: [
+            "FadioAPIBaseURL": "http://exemple.fr/api/v2",
+            "FadioSupabaseURL": "https://projet.supabase.co",
+            "FadioSupabaseAnonKey": "cle",
+        ])
+        XCTAssertEqual(result, .failure(.missing(["API_BASE_URL"])))
+    }
+
+    func testBuiltAppPointsAtProductionAPI() {
+        XCTAssertEqual(Bundle.main.infoDictionary?["FadioAPIBaseURL"] as? String, "https://fittrack.pixelprestige.fr/api/v2")
     }
 }

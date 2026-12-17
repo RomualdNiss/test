@@ -312,4 +312,7 @@ Un seul geste par écran.
 - le vidage de la file au retour du réseau ;
 - la suppression du compte.
 
-**CI :** `.github/workflows/ci.yml`. Le job `core` tourne sous Linux, puis le job `ios` compile et teste l'app sur un simulateur.
+**CI :** `.github/workflows/ci.yml`.
+- Le job `strings` vérifie qu'aucun texte n'est en dur et que chaque clé existe en français et en anglais.
+- Le job `core` tourne sous Linux.
+- Le job `ios` compile l'app et la teste sur un simulateur.

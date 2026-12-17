@@ -1,0 +1,173 @@
+import Foundation
+import Observation
+import FadioCore
+import Supabase
+
+/// L'état global : qui est connecté, où en est l'onboarding, et la file d'écritures de l'utilisateur.
+@MainActor
+@Observable
+final class AppModel {
+    enum Phase: Equatable {
+        case launching
+        case signedOut
+        case onboarding
+        case ready
+        /// Impossible de savoir où en est le compte (hors ligne au tout premier lancement, panne…).
+        case blocked(String)
+    }
+
+    private(set) var phase: Phase = .launching
+    private(set) var isOnline = true
+    private(set) var pendingCount = 0
+    private(set) var failedCount = 0
+    private(set) var profile: UserProfile?
+    /// Augmente après chaque vidage réussi de la file : les écrans s'en servent pour se recharger.
+    private(set) var syncGeneration = 0
+
+    let config: AppConfig
+    let supabase: SupabaseClient
+    let api: APIClient
+    private(set) var queue: OfflineQueue?
+    private var queueUserID: String?
+    private let network = NetworkMonitor()
+    private var started = false
+
+    init(config: AppConfig) {
+        self.config = config
+        supabase = SupabaseClient(supabaseURL: config.supabaseURL, supabaseKey: config.supabaseAnonKey)
+        api = APIClient(baseURL: config.apiBaseURL, tokens: SupabaseTokenProvider(auth: supabase.auth))
+    }
+
+    /// Le jour de l'utilisateur, dans le fuseau de son profil.
+    var today: DayKey {
+        DayKey(date: .now, timeZone: profile?.timeZone ?? .current)
+    }
+
+    func start() async {
+        guard !started else { return }
+        started = true
+        network.start { [weak self] online in
+            Task { @MainActor in await self?.networkChanged(online: online) }
+        }
+        Task { [weak self] in
+            guard let self else { return }
+            for await change in self.supabase.auth.authStateChanges where change.event == .signedOut {
+                self.didSignOut()
+            }
+        }
+        await route()
+    }
+
+    /// Décide quel écran montrer, selon la session et l'onboarding.
+    func route() async {
+        guard let session = try? await supabase.auth.session else {
+            phase = .signedOut
+            return
+        }
+        prepareQueue(for: session.user.id.uuidString)
+        do {
+            let status: OnboardingStatus = try await api.send(Endpoints.onboardingStatus())
+            OnboardingMemory.setCompleted(status.completed, for: session.user.id.uuidString)
+            profile = try? await api.send(Endpoints.me())
+            phase = status.completed ? .ready : .onboarding
+            await flush()
+        } catch let error as APIError where error.isTemporary {
+            // Hors ligne : on garde ce qu'on savait au dernier lancement.
+            phase = OnboardingMemory.isCompleted(for: session.user.id.uuidString) ? .ready : .blocked(error.userMessage)
+        } catch let error as APIError where error.kind == .unauthorized || error.kind == .notSignedIn {
+            phase = .signedOut
+        } catch {
+            phase = .blocked((error as? APIError)?.userMessage ?? String(localized: "error.generic"))
+        }
+    }
+
+    func onboardingFinished() async {
+        if let id = queueUserID { OnboardingMemory.setCompleted(true, for: id) }
+        profile = try? await api.send(Endpoints.me())
+        phase = .ready
+    }
+
+    // MARK: Écritures
+
+    /// Met un geste dans la file (enregistré sur disque), puis tente l'envoi.
+    func enqueue(_ request: APIRequest, label: String) async throws {
+        guard let queue else { throw APIError(kind: .notSignedIn) }
+        try await queue.enqueue(request, label: label)
+        pendingCount = await queue.pending.count
+        await flush()
+    }
+
+    func flush() async {
+        guard let queue else { return }
+        let outcome = await queue.flush()
+        pendingCount = await queue.pending.count
+        failedCount = await queue.failed.count
+        switch outcome {
+        case .drained:
+            syncGeneration += 1
+        case .rateLimited(let retryAfter):
+            let delay = max(retryAfter ?? 30, 5)
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(delay))
+                await self?.flush()
+            }
+        case .offline, .serverUnavailable, .signedOut, .alreadyRunning:
+            break
+        }
+    }
+
+    // MARK: Compte
+
+    func signOut() async {
+        try? await supabase.auth.signOut()
+        didSignOut()
+    }
+
+    /// Supprime le compte côté serveur, puis efface tout ce que l'iPhone garde de lui.
+    func deleteAccount() async throws {
+        _ = try await api.send(Endpoints.deleteAccount())
+        if let id = queueUserID {
+            try? FileManager.default.removeItem(at: Self.queueURL(for: id))
+            OnboardingMemory.forget(id)
+        }
+        await signOut()
+    }
+
+    // MARK: Privé
+
+    private func didSignOut() {
+        queue = nil
+        queueUserID = nil
+        profile = nil
+        pendingCount = 0
+        failedCount = 0
+        phase = .signedOut
+    }
+
+    private func networkChanged(online: Bool) async {
+        let cameBack = online && !isOnline
+        isOnline = online
+        if cameBack { await flush() }
+    }
+
+    /// Une file par compte : les écritures d'un utilisateur ne partent jamais sous le jeton d'un autre.
+    private func prepareQueue(for userID: String) {
+        guard queueUserID != userID else { return }
+        queue = try? OfflineQueue(store: FileQueueStore(url: Self.queueURL(for: userID)), sender: api)
+        queueUserID = userID
+    }
+
+    private static func queueURL(for userID: String) -> URL {
+        URL.applicationSupportDirectory
+            .appending(path: "Fadio", directoryHint: .isDirectory)
+            .appending(path: "queue-\(userID).json")
+    }
+}
+
+/// Se souvient, par compte, que l'onboarding est fait : utile pour ouvrir l'app hors ligne.
+enum OnboardingMemory {
+    private static func key(_ userID: String) -> String { "onboardingCompleted-\(userID)" }
+    static func isCompleted(for userID: String) -> Bool { UserDefaults.standard.bool(forKey: key(userID)) }
+    static func setCompleted(_ value: Bool, for userID: String) { UserDefaults.standard.set(value, forKey: key(userID)) }
+    static func forget(_ userID: String) { UserDefaults.standard.removeObject(forKey: key(userID)) }
+}

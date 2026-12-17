@@ -12,6 +12,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  strings:
+    name: Textes (fr/en, rien en dur)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/check-strings.py
+
   core:
     name: FadioCore (Linux)
     runs-on: ubuntu-latest
@@ -25,7 +33,7 @@ jobs:
   ios:
     name: App iOS (simulateur)
     # Les minutes macOS coûtent 10 fois plus : on ne lance l'app que si le cœur passe.
-    needs: core
+    needs: [core, strings]
     runs-on: macos-15
     timeout-minutes: 30
     steps:

@@ -1,0 +1,126 @@
+import Foundation
+import Observation
+import FadioCore
+
+/// L'onboarding : le corps, puis le cap. Le plan est calculé par le serveur à chaque réglage.
+@MainActor
+@Observable
+final class OnboardingModel {
+    enum Step: Int, CaseIterable { case body, goal }
+
+    enum PreviewState: Equatable {
+        case idle
+        case loading
+        case loaded(GoalPlanPreview)
+        case failed(String)
+    }
+
+    var step: Step = .body
+
+    // Le corps
+    var sex: Sex?
+    var birthDate = Calendar.current.date(byAdding: .year, value: -30, to: .now) ?? .now
+    var heightCm: Double = 170
+    var weightKg: Double = 70
+    var activity: ActivityLevel = .light
+    var trainingDaysPerWeek = 3
+
+    // Le cap
+    var goalType: GoalType = .maintain
+    var targetWeightKg: Double = 70
+    var weeklyKg: Double = 0.5
+    var stepGoal = 8000
+
+    private(set) var preview: PreviewState = .idle
+    private(set) var isSaving = false
+    var saveError: String?
+
+    static let paceOptions: [Double] = [0.25, 0.5, 0.75, 1.0]
+    static let heightRange: ClosedRange<Double> = 120...230
+    static let weightRange: ClosedRange<Double> = 30...300
+
+    var birthDateRange: ClosedRange<Date> {
+        let calendar = Calendar.current
+        return (calendar.date(byAdding: .year, value: -100, to: .now) ?? .distantPast)...(calendar.date(byAdding: .year, value: -13, to: .now) ?? .now)
+    }
+
+    var bodyIsComplete: Bool { sex != nil }
+
+    /// Reprend ce que le profil sait déjà, pour ne rien redemander.
+    func prefill(from profile: UserProfile?) {
+        guard let profile else { return }
+        sex = profile.sexValue == .unknown ? nil : profile.sexValue
+        if let day = profile.birthDay, let date = Calendar.current.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) {
+            birthDate = date
+        }
+        if let height = profile.heightCm { heightCm = height }
+        if let weight = profile.currentWeightKg { weightKg = weight }
+        if let level = profile.activityLevelValue { activity = level }
+        if let days = profile.trainingDaysPerWeek { trainingDaysPerWeek = days }
+        if let goal = profile.goalTypeValue { goalType = goal }
+        targetWeightKg = profile.targetWeightKg ?? weightKg
+        if let weekly = profile.weeklyTargetKg, weekly != 0 { weeklyKg = abs(weekly) }
+    }
+
+    var birthDay: DayKey {
+        DayKey(date: birthDate, timeZone: .current)
+    }
+
+    var profilePatch: ProfilePatch {
+        ProfilePatch(sex: sex, birthDate: birthDay, heightCm: heightCm.rounded(), currentWeightKg: weightKg,
+                     goalType: goalType, activityLevel: activity, trainingDaysPerWeek: trainingDaysPerWeek,
+                     timezone: TimeZone.current.identifier, language: Locale.current.language.languageCode?.identifier)
+    }
+
+    var draft: GoalPlanDraft {
+        GoalPlanDraft(
+            goalType: goalType,
+            targetWeightKg: goalType == .maintain ? nil : targetWeightKg,
+            body: .init(sex: sex, birthDate: birthDay, heightCm: heightCm.rounded(), currentWeightKg: weightKg,
+                        activityLevel: activity, trainingDaysPerWeek: trainingDaysPerWeek),
+            pace: goalType == .maintain ? nil : .init(mode: .weekly, weeklyKg: weeklyKg),
+            stepGoal: stepGoal
+        )
+    }
+
+    func goalChanged() {
+        switch goalType {
+        case .lose: targetWeightKg = min(targetWeightKg, weightKg - 1)
+        case .gain: targetWeightKg = max(targetWeightKg, weightKg + 1)
+        case .maintain: targetWeightKg = weightKg
+        }
+    }
+
+    /// Demande le plan au serveur (rien n'est enregistré).
+    func refreshPreview(api: APIClient) async {
+        preview = .loading
+        do {
+            let result: GoalPlanPreview = try await api.send(Endpoints.goalPlanPreview(draft))
+            guard !Task.isCancelled else { return }
+            preview = .loaded(result)
+        } catch {
+            guard !Task.isCancelled else { return }
+            preview = .failed(error.userMessage)
+        }
+    }
+
+    var canSave: Bool {
+        if case .loaded(let result) = preview { return result.canSave && !isSaving }
+        return false
+    }
+
+    /// Termine l'onboarding (profil), puis enregistre le plan. Les deux sont sûrs à rejouer.
+    func save(api: APIClient) async -> Bool {
+        isSaving = true
+        saveError = nil
+        defer { isSaving = false }
+        do {
+            _ = try await api.send(Endpoints.completeOnboarding(profilePatch))
+            _ = try await api.send(Endpoints.saveGoalPlan(draft))
+            return true
+        } catch {
+            saveError = error.userMessage
+            return false
+        }
+    }
+}

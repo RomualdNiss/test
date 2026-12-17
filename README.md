@@ -8,4 +8,6 @@ App iOS native (SwiftUI, iOS 17+) du produit FitTrack.
 - **L'app :** le projet Xcode est décrit dans `project.yml`.
   Pour l'ouvrir : `brew install xcodegen && xcodegen generate && open Fadio.xcodeproj`
 - **CI :** `.github/workflows/ci.yml`. Le cœur passe sous Linux, puis l'app est compilée et testée sur un simulateur iPhone (macOS).
-- **Secrets** (URL Supabase, clé `anon`) : dans `Config/Secrets.xcconfig`, ignoré par git. Jamais dans le dépôt.
+- **Configuration :** `Config/App.xcconfig`. L'API pointe sur `https://fittrack.pixelprestige.fr/api/v2`.
+- **Secrets** (URL Supabase, clé `anon`) : copie `Config/Secrets.example.xcconfig` en `Config/Secrets.xcconfig` (ignoré par git), puis remplis-le. Sans lui, l'app affiche l'écran « Configuration incomplète ».
+- **Textes :** tout passe par `Fadio/Resources/Localizable.xcstrings` (fr puis en). `python3 scripts/check-strings.py` refuse un texte en dur ou une clé non traduite.

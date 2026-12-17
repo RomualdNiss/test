@@ -1,0 +1,10 @@
+// Réglages de l'app, communs à Debug et Release.
+// Les valeurs propres à ton projet Supabase vont dans Secrets.xcconfig (ignoré par git) :
+// copie Secrets.example.xcconfig et remplis-le.
+// `$()` évite que `//` soit lu comme un commentaire.
+
+API_BASE_URL = https:/$()/fittrack.pixelprestige.fr/api/v2
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+
+#include? "Secrets.xcconfig"

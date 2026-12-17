@@ -13,3 +13,6 @@ xcuserdata/
 # Secrets locaux (URL Supabase, clé anon) : jamais dans le dépôt
 Config/Secrets.xcconfig
 .DS_Store
+
+# Entitlements générés par XcodeGen
+Fadio/Fadio.entitlements

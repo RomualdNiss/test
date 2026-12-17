@@ -1,30 +1,28 @@
 import SwiftUI
-import FadioCore
 
-/// Écran provisoire : il prouve la chaîne (compilation, String Catalog, couleurs, FadioCore).
-/// Il sera remplacé par la structure validée en phase 0.
+/// Aiguille vers le bon écran selon la phase de l'app.
 struct RootView: View {
-    var body: some View {
-        VStack(spacing: 16) {
-            Text("root.title")
-                .font(.largeTitle.bold())
-                .foregroundStyle(Color("Ink"))
-            Text("root.subtitle")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Text(DayKey(date: .now, timeZone: .current).rawValue)
-                .font(.footnote.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .accessibilityLabel(Text("root.today.accessibility"))
-        }
-        .fontDesign(.rounded)
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color("Background"))
-    }
-}
+    let model: AppModel
 
-#Preview {
-    RootView()
+    var body: some View {
+        Group {
+            switch model.phase {
+            case .launching:
+                LoadingStateView()
+            case .signedOut:
+                SignInView()
+            case .onboarding:
+                OnboardingView()
+            case .ready:
+                HomeView()
+            case .blocked(let message):
+                ErrorStateView(message: message) { await model.route() }
+            }
+        }
+        .environment(model)
+        .fontDesign(.rounded)
+        .tint(Color("AccentColor"))
+        .task { await model.start() }
+        .animation(.default, value: model.phase)
+    }
 }
