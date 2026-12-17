@@ -47,6 +47,7 @@ targets:
     info:
       path: Fadio/Info.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
         CFBundleDisplayName: Fadio
         CFBundleDevelopmentRegion: fr
         CFBundleLocalizations: [fr, en]
@@ -64,6 +65,8 @@ targets:
             CFBundleURLSchemes: [fadio]
     settings:
       base:
+        DEVELOPMENT_TEAM: "$(FADIO_TEAM_ID)"
+        CODE_SIGN_STYLE: Automatic
         PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -80,6 +83,9 @@ targets:
     dependencies:
       - package: FadioCore
         product: FadioFeatures
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
     entitlements:
       path: FadioWidgets/FadioWidgets.entitlements
       properties:
@@ -87,6 +93,7 @@ targets:
     info:
       path: FadioWidgets/Info.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
         CFBundleDisplayName: Fadio
         CFBundleDevelopmentRegion: fr
         CFBundleLocalizations: [fr, en]
@@ -94,6 +101,8 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
+        DEVELOPMENT_TEAM: "$(FADIO_TEAM_ID)"
+        CODE_SIGN_STYLE: Automatic
         PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio.widgets
         TARGETED_DEVICE_FAMILY: "1"
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES

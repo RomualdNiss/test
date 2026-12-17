@@ -190,6 +190,7 @@ public actor OfflineQueue {
     /// Ajoute un geste à la file et l'enregistre sur disque avant de rendre la main.
     @discardableResult
     public func enqueue(_ request: APIRequest, label: String? = nil, produces: PendingWrite.Produces? = nil) throws -> PendingWrite {
+        guard !request.isPublicReport else { throw APIError(kind: .validation) }
         let id = UUID()
         var request = request
         request.idempotencyKey = id.uuidString

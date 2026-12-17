@@ -18,6 +18,10 @@ public struct ClientErrorReport: Encodable, Equatable, Sendable {
     }
 }
 
+extension APIRequest {
+    var isPublicReport: Bool { method == .post && path == "/client-errors" }
+}
+
 public extension Endpoints {
     /// Route publique, limitée à 30 par minute : pas de clé d'idempotence, et pas de file hors ligne.
     static func reportClientError(_ report: ClientErrorReport) throws -> APIRequest {

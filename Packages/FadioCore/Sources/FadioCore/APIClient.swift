@@ -29,7 +29,7 @@ public extension APIReading {
 
 /// Le client unique de l'API FitTrack.
 ///
-/// - ajoute `Authorization: Bearer …` à chaque appel ;
+/// - ajoute `Authorization: Bearer …` sauf pour les rapports publics ;
 /// - sur 401, rafraîchit la session et rejoue **une** fois ;
 /// - ajoute `Idempotency-Key` aux écritures ;
 /// - transforme toute réponse non 2xx en `APIError` (avec `fieldErrors`, `requestId`, `Retry-After`).
@@ -47,11 +47,12 @@ public final class APIClient: APISending, APIReading {
     }
 
     public func send(_ request: APIRequest) async throws -> HTTPResponse {
-        guard let token = await tokens.accessToken() else {
+        let token = request.isPublicReport ? nil : await tokens.accessToken()
+        guard request.isPublicReport || token != nil else {
             throw APIError(kind: .notSignedIn)
         }
         var response = try await perform(request, token: token)
-        if response.status == 401 {
+        if response.status == 401 && !request.isPublicReport {
             guard let fresh = await tokens.refreshedAccessToken() else {
                 throw APIError.from(response: response)
             }
@@ -74,7 +75,7 @@ public final class APIClient: APISending, APIReading {
         }
     }
 
-    func urlRequest(for request: APIRequest, token: String) throws -> URLRequest {
+    func urlRequest(for request: APIRequest, token: String?) throws -> URLRequest {
         guard var components = URLComponents(string: baseURL.absoluteString + request.path) else {
             throw APIError(kind: .unexpectedStatus, detail: "URL invalide : \(request.path)")
         }
@@ -88,7 +89,7 @@ public final class APIClient: APISending, APIReading {
         urlRequest.httpMethod = request.method.rawValue
         urlRequest.timeoutInterval = 30
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
-        urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let token { urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         urlRequest.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         if let body = request.body {
             urlRequest.httpBody = body
@@ -97,13 +98,16 @@ public final class APIClient: APISending, APIReading {
         for (name, value) in request.headers {
             urlRequest.setValue(value, forHTTPHeaderField: name)
         }
-        if request.method.isWrite, let key = request.idempotencyKey {
+        if request.isPublicReport {
+            urlRequest.setValue(nil, forHTTPHeaderField: "Authorization")
+            urlRequest.setValue(nil, forHTTPHeaderField: "Idempotency-Key")
+        } else if request.method.isWrite, let key = request.idempotencyKey {
             urlRequest.setValue(key, forHTTPHeaderField: "Idempotency-Key")
         }
         return urlRequest
     }
 
-    private func perform(_ request: APIRequest, token: String) async throws -> HTTPResponse {
+    private func perform(_ request: APIRequest, token: String?) async throws -> HTTPResponse {
         let urlRequest = try urlRequest(for: request, token: token)
         do {
             return try await transport.send(urlRequest)
