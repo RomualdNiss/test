@@ -238,7 +238,7 @@ public struct FoodHistoryItem: Decodable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LenientKey.self)
         food = try c.lenient(Food.self, LenientKey("food")) ?? Food(from: decoder)
-        count = ["count", "uses", "timesUsed"].lazy.compactMap { c.lenientInt(LenientKey($0)) }.first
+        count = ["useCount", "count", "uses", "timesUsed"].lazy.compactMap { c.lenientInt(LenientKey($0)) }.first
         lastUsedAt = ["lastUsedAt", "lastUsed", "usedAt"].lazy.compactMap { c.lenientString(LenientKey($0)) }.first
         lastGrams = ["lastGrams", "grams"].lazy.compactMap { c.lenientDouble(LenientKey($0)) }.first
     }

@@ -88,7 +88,7 @@ final class NutritionAPITests: XCTestCase {
         XCTAssertEqual(request.query, ["sort": "frequent", "scope": "meal", "mealSlotKey": "breakfast", "limit": "10"])
         XCTAssertEqual(Endpoints.foodHistory().query, ["sort": "recent", "scope": "all"])
 
-        let list = try decode(LenientList<FoodHistoryItem>.self, #"{"items":[{"food":\#(skyrJSON),"count":12,"lastUsedAt":"2026-12-16T08:00:00.000Z","grams":150},{"id":88,"name":"Flocons d'avoine","uses":"3"}]}"#)
+        let list = try decode(LenientList<FoodHistoryItem>.self, #"{"items":[{"food":\#(skyrJSON),"useCount":12,"lastUsedAt":"2026-12-16T08:00:00.000Z","grams":150},{"id":88,"name":"Flocons d'avoine","uses":"3"}]}"#)
         XCTAssertEqual(list.items.count, 2)
         XCTAssertEqual(list.items[0].food.id, 4012)
         XCTAssertEqual(list.items[0].count, 12)

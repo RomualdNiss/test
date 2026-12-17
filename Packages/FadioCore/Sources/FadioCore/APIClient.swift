@@ -91,6 +91,14 @@ public final class APIClient: APISending, APIReading {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         if let token { urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         urlRequest.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        // Le connecteur exige l’origine du service pour les mutations de gestion.
+        if request.method.isWrite && ["/mcp/drafts", "/mcp/connections"].contains(request.path),
+           var origin = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) {
+            origin.path = ""
+            origin.query = nil
+            origin.fragment = nil
+            urlRequest.setValue(origin.string, forHTTPHeaderField: "Origin")
+        }
         if let body = request.body {
             urlRequest.httpBody = body
             urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")

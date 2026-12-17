@@ -152,12 +152,12 @@
     "fr": "Contenu"
   },
   "today.draft.decline": {
-    "en": "Decline",
-    "fr": "Refuser"
+    "en": "Dismiss on this device",
+    "fr": "Ignorer sur cet appareil"
   },
   "today.draft.declined": {
-    "en": "Declined",
-    "fr": "Refusé"
+    "en": "Dismissed on this device",
+    "fr": "Ignoré sur cet appareil"
   },
   "today.draft.expires": {
     "en": "Expires",

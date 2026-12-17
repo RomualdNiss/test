@@ -29,6 +29,10 @@ final class ChatGPTTests: XCTestCase {
     }
 
     func testDraftOwnership() throws {
+        let row = try decode(ChatGPTDraft.self, #"{"draft":{"id":"d1","user_id":"abc","expires_at":"2026-12-19"}}"#)
+        XCTAssertTrue(row.belongs(to: "ABC"))
+        XCTAssertFalse(row.belongs(to: "other"))
+        XCTAssertEqual(row.expiresAt, "2026-12-19")
         let draft = try decode(ChatGPTDraft.self, #"{"id":"d1","expectedUserId":"u1"}"#)
         XCTAssertTrue(draft.belongs(to: "u1"))
         XCTAssertFalse(draft.belongs(to: "u2"))

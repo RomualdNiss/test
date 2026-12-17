@@ -9757,13 +9757,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Decline"
+            "value": "Dismiss on this device"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refuser"
+            "value": "Ignorer sur cet appareil"
           }
         }
       }
@@ -9774,13 +9774,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Declined"
+            "value": "Dismissed on this device"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refusé"
+            "value": "Ignoré sur cet appareil"
           }
         }
       }

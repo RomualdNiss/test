@@ -58,6 +58,15 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(transport.sentRequests.count, 2)
     }
 
+    func testManagementOriginIsScopedToMCPWrites() throws {
+        let client = APIClient(baseURL: testBaseURL, tokens: StubTokens(current: "token"))
+        let mutation = try Endpoints.revokeChatGPTConnection(connectionId: "id")
+        let sent = try client.urlRequest(for: mutation, token: "token")
+        XCTAssertEqual(sent.value(forHTTPHeaderField: "Origin"), "https://api.example.test")
+        let read = try client.urlRequest(for: Endpoints.chatGPTConnections(), token: "token")
+        XCTAssertNil(read.value(forHTTPHeaderField: "Origin"))
+    }
+
     func testPublicReportWithoutSessionOrReplay() async throws {
         let transport = ScriptedTransport([.respond(json(200, "{}")), .respond(json(401, "{}"))])
         let tokens = StubTokens(current: nil, refreshed: "new")
