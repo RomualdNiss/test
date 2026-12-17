@@ -16,8 +16,8 @@ final class FadioTests: XCTestCase {
             let bundle = try XCTUnwrap(Bundle(path: path))
             return bundle.localizedString(forKey: key, value: "MISSING", table: nil)
         }
-        XCTAssertEqual(try string("home.title", "fr"), "Aujourd'hui")
-        XCTAssertEqual(try string("home.title", "en"), "Today")
+        XCTAssertEqual(try string("tab.today", "fr"), "Aujourd'hui")
+        XCTAssertEqual(try string("tab.today", "en"), "Today")
         XCTAssertEqual(try string("settings.delete", "fr"), "Supprimer mon compte")
     }
 
