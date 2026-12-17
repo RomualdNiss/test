@@ -1,0 +1,41 @@
+name: Compte dédié sur simulateur
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/fadio-testflight]
+    paths: [.github/workflows/serveur.yml, FadioTests/ServerTests.swift]
+permissions:
+  contents: read
+jobs:
+  serveur:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: brew install xcodegen
+      - name: Tester sur simulateur sans publier de journaux ni de captures
+        env:
+          CONFIGURATION: ${{ secrets.FADIO_SIMULATOR_XCCONFIG }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ -z "$CONFIGURATION" ]]; then echo "Configuration de test absente"; exit 1; fi
+          mkdir -p build
+          trap 'rm -f Config/Secrets.xcconfig build/serveur.log' EXIT
+          printf '%s\n' "$CONFIGURATION" > Config/Secrets.xcconfig
+          unset CONFIGURATION
+          # Copie dans le bundle de tests uniquement sur cette machine éphémère.
+          sed -i '' '/^      - path: FadioTests$/a\
+                - path: Config/Secrets.xcconfig\
+                  buildPhase: resources
+          ' project.yml
+          xcodegen generate
+          status=0
+          xcodebuild test -project Fadio.xcodeproj -scheme Fadio \
+            -destination "$(scripts/ci-simulator.sh)" -only-testing:FadioTests/ServerTests \
+            CODE_SIGNING_ALLOWED=NO > build/serveur.log 2>&1 || status=$?
+          grep -E "Test Case .*ServerTests.* (passed|failed|skipped)|Échec du contrôle serveur|error: .* in scope|error: .*no member|error: .*module" build/serveur.log || true
+          test "$status" = 0
+          grep -qE 'Test Case .*ServerTests.* passed' build/serveur.log
