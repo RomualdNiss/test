@@ -149,7 +149,13 @@ enum PhotoEncoder {
         let resized = UIGraphicsImageRenderer(size: size, format: format).image { _ in
             image.draw(in: CGRect(origin: .zero, size: size))
         }
-        let encodings = MealPhoto.qualities.compactMap { resized.jpegData(compressionQuality: CGFloat($0)) }
+        // On s'arrête à la première qualité assez légère ; sinon on garde la plus compressée.
+        var encodings: [Data] = []
+        for quality in MealPhoto.qualities {
+            guard let data = resized.jpegData(compressionQuality: CGFloat(quality)) else { continue }
+            if data.count <= MealPhoto.maxBytes { return data }
+            encodings.append(data)
+        }
         return MealPhoto.pick(encodings)
     }
 }

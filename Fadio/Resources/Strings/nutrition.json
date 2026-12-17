@@ -640,5 +640,15 @@
   "nutrition.camera.denied.action": {
     "fr": "Ouvrir Réglages",
     "en": "Open Settings"
+  },
+  "nutrition.recipe.locked %lld": {
+    "fr": {
+      "one": "%lld ingrédient sans aliment n'est pas modifiable ici : la liste reste telle quelle. Tu peux renommer la recette ou changer ses portions.",
+      "other": "%lld ingrédients sans aliment ne sont pas modifiables ici : la liste reste telle quelle. Tu peux renommer la recette ou changer ses portions."
+    },
+    "en": {
+      "one": "%lld ingredient without a food can't be edited here, so the list stays as it is. You can rename the recipe or change its servings.",
+      "other": "%lld ingredients without a food can't be edited here, so the list stays as it is. You can rename the recipe or change its servings."
+    }
   }
 }

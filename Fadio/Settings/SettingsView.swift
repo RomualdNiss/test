@@ -224,7 +224,7 @@ struct DeleteAccountSection: View {
                 }
                 Task { await deleteAccount() }
             }
-            .disabled(!typedMatches)
+            // Pas de `.disabled` ici : les boutons d'une alerte ne se réactivent pas pendant la saisie.
             Button("action.cancel", role: .cancel) {}
         } message: {
             Text("settings.delete.confirm.message \(confirmationWord)")

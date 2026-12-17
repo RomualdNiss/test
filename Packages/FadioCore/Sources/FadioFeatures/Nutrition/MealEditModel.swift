@@ -90,6 +90,8 @@ public final class MealEditModel {
                                              label: labels.deleteItem(item.name ?? ""), produces: nil)
             current.items.removeAll { $0.id == item.id }
             meal = .loaded(current, isStale: meal.isStale)
+            // Les totaux du serveur comptent encore l'élément : masqués jusqu'au prochain rechargement.
+            pendingItemIDs.insert(item.id.rawValue)
         } catch {
             writeError = MealLogModel.apiError(error)
         }

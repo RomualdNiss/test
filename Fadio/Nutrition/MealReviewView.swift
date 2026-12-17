@@ -128,6 +128,7 @@ struct AnalysisStatusView: View {
         switch state {
         case .idle, .review:
             EmptyView()
+        // Dans une ligne de `List`, chaque bouton a un style explicite : sinon toute la ligne déclenche les boutons.
         case .analyzing:
             HStack(spacing: 12) {
                 ProgressView()
@@ -139,6 +140,7 @@ struct AnalysisStatusView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("nutrition.ai.nothing")
                 Button("nutrition.ai.manual", action: enterManually)
+                    .buttonStyle(.borderless)
                     .frame(minHeight: 44)
             }
         case .notConfigured:
@@ -152,6 +154,7 @@ struct AnalysisStatusView: View {
                     .buttonStyle(.bordered)
                     .frame(minHeight: 44)
                 Button("nutrition.ai.manual", action: enterManually)
+                    .buttonStyle(.borderless)
                     .frame(minHeight: 44)
             }
         case .offline:
@@ -168,6 +171,7 @@ struct AnalysisStatusView: View {
                     Button("action.retry") { Task { await retry() } }
                         .buttonStyle(.bordered)
                     Button("nutrition.ai.manual", action: enterManually)
+                        .buttonStyle(.borderless)
                 }
                 .frame(minHeight: 44)
             }

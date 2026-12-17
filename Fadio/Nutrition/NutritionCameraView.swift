@@ -153,7 +153,7 @@ private struct CameraContent: View {
         } message: {
             Text("nutrition.camera.typeBarcode.message")
         }
-        .sensoryFeedback(.success, trigger: toast)
+        .sensoryFeedback(.success, trigger: toast) { _, new in new != nil }
     }
 
     // MARK: Viseur
@@ -362,7 +362,13 @@ private struct CameraContent: View {
     }
 
     private func analyze(_ image: UIImage) async {
-        guard let jpeg = PhotoEncoder.jpeg(from: image) else { return }
+        model.analysis = .analyzing
+        // Réduire et compresser une photo de 12 Mpx prend du temps : hors du fil principal.
+        let jpeg = await Task.detached(priority: .userInitiated) { PhotoEncoder.jpeg(from: image) }.value
+        guard let jpeg else {
+            model.analysis = .idle
+            return
+        }
         await model.analyze(photo: jpeg)
     }
 

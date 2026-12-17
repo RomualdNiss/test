@@ -78,9 +78,10 @@ public final class DataModel {
 
     /// Vérifie un fichier sans rien écrire.
     public func validate(_ data: Data, kind: ImportKind, using reader: CachingReader) async {
+        // Même fichier qu'avant (import interrompu, puis revérifié) : même clé, le serveur ne l'importera pas deux fois.
+        if data != pendingFile || kind != importKind { importKey = UUID().uuidString }
         importKind = kind
         pendingFile = data
-        importKey = UUID().uuidString
         importState = .validating
         do {
             let result: ImportResult = try await reader.fetchLive(Endpoints.validateImport(file: data))

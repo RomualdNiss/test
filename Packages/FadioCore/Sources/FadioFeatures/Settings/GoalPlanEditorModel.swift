@@ -174,7 +174,8 @@ public final class GoalPlanEditorModel {
             guard !Task.isCancelled, draft == self.draft else { return }
             preview = .loaded(result)
         } catch {
-            guard !Task.isCancelled else { return }
+            // Une réponse pour un brouillon dépassé ne doit pas effacer l'aperçu du brouillon courant.
+            guard !Task.isCancelled, draft == self.draft else { return }
             let apiError = error.settingsAPIError
             preview = apiError.kind == .transport ? .offline : .failed(apiError)
         }

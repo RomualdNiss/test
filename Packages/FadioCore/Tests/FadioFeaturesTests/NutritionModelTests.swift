@@ -202,6 +202,18 @@ final class NutritionModelTests: XCTestCase {
         XCTAssertEqual(writer.writes.last?.request.path, "/nutrition/meals/41")
     }
 
+    func testDeletingAnItemHidesTheServerTotals() async throws {
+        let api = FakeAPI()
+        api.on(.get, "/settings", .success("{}"))
+        api.on(.get, "/nutrition/meals/41", .success(#"{"meal":{"id":41,"mealSlotKey":"lunch","items":[{"id":1,"name":"Riz","grams":100,"kcal":130},{"id":2,"name":"Poulet","grams":120,"kcal":200}]}}"#))
+        let edit = MealEditModel(context: makeContext(api: api, writer: RecordingWriter(), now: lunchTime), day: today, mealID: "41")
+        await edit.load()
+        XCTAssertEqual(edit.displayedTotals?.kcal, 330)
+        let chicken = try XCTUnwrap(edit.meal.value?.items.last)
+        await edit.delete(chicken)
+        XCTAssertNil(edit.displayedTotals, "les totaux du serveur comptent encore l'élément supprimé")
+    }
+
     func testLocalMealIsPendingSync() async {
         let edit = MealEditModel(context: makeContext(api: FakeAPI()), day: today, mealID: LocalID().rawValue)
         XCTAssertTrue(edit.isPendingSync)
@@ -241,6 +253,27 @@ final class NutritionModelTests: XCTestCase {
         let writes = try editor.plannedWrites(labels: .init(), recipeLabel: "Chili")
         XCTAssertEqual(writes.map(\.request.method), [.patch])
         XCTAssertEqual(writes[0].request.path, "/nutrition/recipes/r1")
+        XCTAssertNil(jsonBody(writes[0].request)["ingredients"], "ingrédients inchangés : non renvoyés")
+
+        editor.ingredients[0].grams = 450
+        let changed = try editor.plannedWrites(labels: .init(), recipeLabel: "Chili")
+        XCTAssertEqual((jsonBody(changed[0].request)["ingredients"] as? [[String: Any]])?.first?["quantity"] as? Double, 450)
+    }
+
+    func testRecipeWithUnreadableIngredientsKeepsThem() async throws {
+        let recipe = try JSONCoding.decoder.decode(Recipe.self, from: Data(#"{"id":"r1","name":"Chili","ingredients":[{"foodItemId":5,"quantity":400},{"name":"Épices maison","quantity":10}]}"#.utf8))
+        let editor = RecipeEditorModel(context: makeContext(api: FakeAPI()), recipe: recipe)
+        XCTAssertEqual(editor.hiddenIngredientCount, 1)
+        XCTAssertTrue(editor.ingredientsAreLocked)
+
+        editor.name = "Chili doux"
+        XCTAssertTrue(editor.canSave, "renommer reste possible")
+        let writes = try editor.plannedWrites(labels: .init(), recipeLabel: "Chili")
+        XCTAssertNil(jsonBody(writes[0].request)["ingredients"], "la liste amputée n'est jamais renvoyée")
+        XCTAssertEqual(jsonBody(writes[0].request)["name"] as? String, "Chili doux")
+
+        editor.ingredients[0].grams = 300
+        XCTAssertFalse(editor.canSave, "changer les ingrédients effacerait celui qu'on ne voit pas")
     }
 
     func testRecipesDeleteIsOptimistic() async throws {

@@ -9,6 +9,7 @@ struct FoodDetailView: View {
     let onAdd: (PortionChoice) async -> Bool
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var choice: PortionChoice
     @State private var quantity: Double?
     @State private var isAdding = false
@@ -51,7 +52,10 @@ struct FoodDetailView: View {
                             }
                         }
                     }
-                    HStack(spacing: 12) {
+                    // Aux tailles d'accessibilité, les boutons passent au-dessus et au-dessous du champ.
+                    let stepperLayout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                    stepperLayout {
                         Button {
                             choice.decrement()
                             quantity = choice.quantity

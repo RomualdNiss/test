@@ -424,6 +424,12 @@ final class DataModelTests: XCTestCase {
         guard case .imported(let done) = model.importState else { return XCTFail("import attendu") }
         XCTAssertEqual(done.imported, 12)
         XCTAssertNotNil(firstKey)
+        XCTAssertEqual(sender.requests.last?.idempotencyKey, firstKey, "même fichier revérifié : même clé, pas de double import")
+
+        // Un autre fichier : une nouvelle clé.
+        await model.validate(Data(#"{"entries":[1]}"#.utf8), kind: .full, using: reader)
+        await model.confirmImport(using: reader)
+        XCTAssertNotEqual(sender.requests.last?.idempotencyKey, firstKey)
     }
 
     @MainActor

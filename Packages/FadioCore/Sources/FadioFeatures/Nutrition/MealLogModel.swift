@@ -237,10 +237,13 @@ public final class MealLogModel {
     }
 
     private func add(_ sources: [NutritionWrites.ItemSource], display: [(String, Double, Double?)]) async -> Bool {
+        // Le repas visé et son moment sont figés avant l'attente : le moment peut changer pendant l'envoi.
+        let slot = slotKey
+        let destination = target
         do {
-            let plan = try NutritionWrites.addItems(sources, to: target, labels: labels)
+            let plan = try NutritionWrites.addItems(sources, to: destination, labels: labels)
+            if case .new = destination { createdMeals[slot] = plan.mealID }
             try await context.enqueue(plan)
-            if case .new = target { createdMeals[slotKey] = plan.mealID }
             for (id, info) in zip(plan.itemIDs, display) {
                 added.append(AddedMealItem(id: id, mealID: plan.mealID, name: info.0, grams: info.1, estimatedKcal: info.2))
             }

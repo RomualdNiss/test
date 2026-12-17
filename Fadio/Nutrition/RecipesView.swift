@@ -189,23 +189,31 @@ private struct RecipeEditorContent: View {
                                     unit: String(localized: "nutrition.unit.g"))
                             .frame(maxWidth: 140)
                     }
+                    .disabled(model.ingredientsAreLocked)
                 }
+                .deleteDisabled(model.ingredientsAreLocked)
+                .moveDisabled(model.ingredientsAreLocked)
                 .onDelete { offsets in
                     for index in offsets.sorted(by: >) { model.remove(model.ingredients[index].id) }
                 }
                 .onMove { source, destination in
                     model.move(fromOffsets: source, toOffset: destination)
                 }
-                Button {
-                    picksIngredient = true
-                } label: {
-                    Label("nutrition.recipe.addIngredient", systemImage: "plus")
-                        .frame(minHeight: 44)
+                if !model.ingredientsAreLocked {
+                    Button {
+                        picksIngredient = true
+                    } label: {
+                        Label("nutrition.recipe.addIngredient", systemImage: "plus")
+                            .frame(minHeight: 44)
+                    }
                 }
             } header: {
                 Text("nutrition.recipe.ingredients")
             } footer: {
-                if model.totalGrams > 0 {
+                if model.ingredientsAreLocked {
+                    // Des ingrédients sans aliment ne s'affichent pas ici : les modifier les effacerait.
+                    Text("nutrition.recipe.locked \(model.hiddenIngredientCount)")
+                } else if model.totalGrams > 0 {
                     Text("nutrition.recipe.total \(Format.grams(model.totalGrams))")
                 }
             }

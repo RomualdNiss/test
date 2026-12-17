@@ -80,20 +80,42 @@ public final class RecipeEditorModel {
         recipeID = recipe?.id
         name = recipe?.name ?? ""
         servings = recipe?.servings
-        ingredients = recipe?.ingredients.compactMap { ingredient in
+        let rows = recipe?.ingredients.compactMap { ingredient -> IngredientRow? in
             guard let id = ingredient.foodItemId else { return nil }
             return IngredientRow(name: ingredient.name ?? ingredient.food?.name ?? "", foodItemId: id,
                                  grams: ingredient.quantity ?? 100)
         } ?? []
+        ingredients = rows
+        originalIngredients = rows.map(Self.signature)
+        hiddenIngredientCount = (recipe?.ingredients.count ?? 0) - rows.count
     }
+
+    /// Les ingrédients du serveur que l'éditeur ne sait pas représenter (sans aliment).
+    /// Tant qu'il y en a, la liste n'est jamais renvoyée : elle les effacerait.
+    public let hiddenIngredientCount: Int
+    private let originalIngredients: [String]
+
+    private static func signature(_ row: IngredientRow) -> String {
+        "\(row.foodItemId?.rawValue ?? "copy:\(row.name)")|\(row.grams)"
+    }
+
+    /// Vrai si l'utilisateur a touché aux ingrédients (ajout, retrait, quantité, ordre).
+    public var ingredientsChanged: Bool { ingredients.map(Self.signature) != originalIngredients }
+
+    /// Modifier les ingrédients ferait perdre ceux que l'éditeur ne montre pas.
+    public var ingredientsAreLocked: Bool { hiddenIngredientCount > 0 }
 
     public var isNew: Bool { recipeID == nil }
 
     public var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     public var canSave: Bool {
-        !trimmedName.isEmpty && !ingredients.isEmpty && ingredients.allSatisfy { $0.grams > 0 && $0.grams <= 10_000 }
-            && (servings ?? 1) > 0
+        guard !trimmedName.isEmpty, (servings ?? 1) > 0,
+              ingredients.allSatisfy({ $0.grams > 0 && $0.grams <= 10_000 }) else { return false }
+        if isNew { return !ingredients.isEmpty }
+        // Une recette existante : renommer reste possible ; changer ses ingrédients seulement s'ils sont tous connus.
+        if ingredientsChanged { return !ingredientsAreLocked && !ingredients.isEmpty }
+        return true
     }
 
     /// Le poids total de la recette (somme des ingrédients), affiché pour aider à choisir les portions.
@@ -133,7 +155,8 @@ public final class RecipeEditorModel {
         }
         if let recipeID {
             writes.append(PlannedWrite(request: try Endpoints.updateRecipe(id: recipeID,
-                                                                           RecipePatch(name: trimmedName, servings: servings, ingredients: inputs)),
+                                                                           RecipePatch(name: trimmedName, servings: servings,
+                                                                                       ingredients: ingredientsChanged ? inputs : nil)),
                                        label: recipeLabel))
         } else {
             writes.append(PlannedWrite(request: try Endpoints.createRecipe(RecipeDraft(name: trimmedName, servings: servings, ingredients: inputs)),
