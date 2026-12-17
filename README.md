@@ -32,3 +32,9 @@ Un fragment par domaine dans `Fadio/Resources/Strings/*.json` (fr puis en), puis
 1. **Textes** (Linux) — vérificateur ci-dessus.
 2. **FadioCore** (Linux) — `swift test` (≈ 440 tests).
 3. **App iOS** (macOS, simulateur) — compile l'app et l'extension, lance les tests de l'app, puis prend des **captures d'écran en mode démo** (fr clair, en sombre, texte XL, écrans clés), publiées dans l'artefact `screenshots` de chaque exécution.
+
+Le job macOS compile aussi la Release pour iPhone sans signature et lance `scripts/check-release.py`. Le contrôle vérifie les versions, l'extension embarquée, les manifestes, le chiffrement et l'absence de l'argument de démonstration.
+
+## TestFlight
+
+Voir le [rapport de préparation et les vérifications restantes](docs/testflight.md). Sur un Mac configuré pour signer avec Xcode, `bash scripts/testflight.sh NUMERO` archive puis **envoie** la version 0.1.0. Remplacer NUMERO par un entier supérieur au dernier numéro utilisé dans App Store Connect. Ne jamais mettre de secret dans la commande.

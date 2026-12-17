@@ -17,7 +17,7 @@
 
 ## API (FadioCore)
 
-- Base : `https://fittrack.pixelprestige.fr/api/v2`. Les chemins de `APIRequest` sont relatifs à `/api/v2` et commencent par `/`.
+- Base : `https://fit-track-eight-iota.vercel.app/api/v2`. Les chemins de `APIRequest` sont relatifs à `/api/v2` et commencent par `/`.
 - **Routes** : une fonction statique dans une `extension Endpoints` du domaine (`Sources/FadioCore/API/<Domaine>Endpoints.swift`). Lecture : `APIRequest.get(path, query:)`. Écriture : `try APIRequest.write(.post, path, json: body)` (clé d'idempotence ajoutée ; la file la remplace par la sienne).
 - **Modèles** : `Sources/FadioCore/API/<Domaine>Models.swift`. Tolérants : tout champ facultatif est `Optional`, les nombres en `Double` (sauf compteurs/index sûrs en `Int`), les identifiants en `String` sauf quand la doc montre un entier (alors un type qui accepte les deux : `FlexibleID`). Les enums d'API ont un cas inconnu toléré (décoder la chaîne brute, exposer une propriété typée facultative) : un ajout côté serveur ne doit jamais casser l'app.
 - Corps d'écriture : `struct …: Encodable` avec propriétés facultatives (les `nil` ne partent pas). Dates jour : `DayKey`. Horodatages : `String` ISO 8601.
