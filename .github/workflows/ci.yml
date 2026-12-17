@@ -53,11 +53,19 @@ jobs:
           exit $STATUS
       - name: Remonter les erreurs en annotation
         if: failure()
+        shell: python3 {0}
         run: |
-          test -f build/xcodebuild.log || exit 0
-          # Une seule annotation (les sauts de ligne sont encodés en %0A) : lisible sans ouvrir le journal.
-          LINES="$(grep -E "error:|FAILED|failed|Unable to|xcodebuild: error" build/xcodebuild.log | sort -u | head -40 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')"
-          echo "::error title=xcodebuild::${LINES:-aucune ligne d'erreur trouvée, voir le journal}"
+          # Une seule annotation, lisible sans ouvrir le journal (sauts de ligne encodés en %0A).
+          import os, re
+          path = "build/xcodebuild.log"
+          if not os.path.exists(path):
+              print("::error title=xcodebuild::pas de journal (échec avant xcodebuild)")
+              raise SystemExit(0)
+          lines = open(path, errors="replace").read().splitlines()
+          errors = [l for l in lines if re.search(r"error:|FAILED|failed|Unable to", l)]
+          picked = list(dict.fromkeys(errors))[:30] or lines[-30:]
+          message = "%0A".join(l.replace("%", "%25").replace("\r", "") for l in picked)
+          print("::error title=xcodebuild::" + message)
       - name: Garder le résultat en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v4
