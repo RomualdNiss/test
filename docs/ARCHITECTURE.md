@@ -53,6 +53,9 @@ Chaque domaine remplace ses vues d'entrée (fichier `<Domaine>Entry.swift`), **s
 | Settings (réglages, plan, profil, clé OpenAI, intégrations, Apple Santé, données) | `SettingsSheetView(route:)`, `SettingsDomain` | `Fadio/Settings`, `FadioFeatures/Settings` |
 | Surfaces (liens `fadio://`, actions rapides, Live Activity, widgets, App Intents, Centre de contrôle) | `SurfacesDomain`, extension `FadioWidgets` | `Fadio/Surfaces`, `FadioWidgets`, `FadioShared`, `FadioFeatures/Surfaces` |
 
+Le routeur vit dans `AppModel.router` ; `AppModel.current` (fil principal) sert aux App Intents et aux liens profonds, qui s'exécutent dans le processus de l'app.
+Live Activity de séance : `FadioShared/WorkoutActivity.swift` est le contrat (attributs, état, actions). L'agent Workout démarre, met à jour et termine l'activité et branche `WorkoutActivityBridge.handler` ; l'agent Surfaces dessine l'activité (îlot dynamique, écran verrouillé) et écrit les `LiveActivityIntent` qui appellent `WorkoutActivityBridge.perform`.
+
 Un `…Domain` est un `ViewModifier` posé une fois à la racine connectée : il y injecte les objets partagés du domaine (`.environment(...)`) et lance ses tâches de fond.
 Un domaine n'écrit que dans ses dossiers et son fragment de textes `Fadio/Resources/Strings/<domaine>.json`. Pour afficher une donnée d'un autre domaine, lire l'API (ou ses modèles FadioCore) et ouvrir ses routes d'entrée ; jamais importer ses vues internes, sauf les vues d'entrée ci-dessus.
 

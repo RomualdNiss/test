@@ -30,6 +30,11 @@ final class AppModel {
     /// Augmente après chaque vidage réussi de la file : les écrans s'en servent pour se recharger.
     private(set) var syncGeneration = 0
 
+    /// La navigation : ici pour que liens profonds, actions rapides et intents Siri puissent l'atteindre.
+    let router = AppRouter()
+    /// Le modèle de l'app en cours (pour les App Intents, exécutés dans le processus de l'app).
+    private(set) static weak var current: AppModel?
+
     let config: AppConfig
     let supabase: SupabaseClient
     let api: APIClient
@@ -44,6 +49,7 @@ final class AppModel {
         self.config = config
         supabase = SupabaseClient(supabaseURL: config.supabaseURL, supabaseKey: config.supabaseAnonKey)
         api = APIClient(baseURL: config.apiBaseURL, tokens: SupabaseTokenProvider(auth: supabase.auth))
+        Self.current = self
     }
 
     /// Le jour de l'utilisateur, dans le fuseau de son profil.
@@ -177,6 +183,10 @@ final class AppModel {
         pendingCount = 0
         failedCount = 0
         failedWrites = []
+        router.endWorkout()
+        router.dismissSheet()
+        router.dismissFullScreen()
+        router.tab = .today
         phase = .signedOut
     }
 

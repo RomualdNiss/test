@@ -5,10 +5,11 @@ import FadioFeatures
 /// Chaque domaine fournit ses vues d'entrée (voir docs/ARCHITECTURE.md, « Coquille et points d'entrée »).
 struct MainShell: View {
     @Environment(AppModel.self) private var model
-    @State private var router = AppRouter()
+
+    private var router: AppRouter { model.router }
 
     var body: some View {
-        @Bindable var router = router
+        @Bindable var router = model.router
         TabView(selection: $router.tab) {
             tab(.today) { TodayScreen() }
                 .tabItem { Label("tab.today", systemImage: "sun.max") }
