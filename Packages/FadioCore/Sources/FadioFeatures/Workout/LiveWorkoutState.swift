@@ -216,10 +216,6 @@ public struct LiveWorkoutState: Codable, Equatable, Sendable {
 
 /// Hypothèses sur le comportement du serveur, regroupées ici.
 public enum LiveWorkoutAssumptions {
-    /// HYPOTHÈSE : créer une séance avec `sourceRoutineDayId` ne recopie pas forcément les exercices du jour.
-    /// En ligne, si la réponse en contient, on les reprend ; sinon l'iPhone les ajoute. Hors ligne, l'iPhone
-    /// les ajoute, puis vérifie une fois en ligne et retire les copies en trop faites par le serveur.
-    public static let reconcileRoutineCopies = true
     /// Repos par défaut entre deux séries (secondes).
     public static let defaultRestSec: Double = 90
     /// Séries prévues pour un exercice ajouté sans cible.

@@ -88,8 +88,10 @@ public final class LiveWorkoutModel {
     private func createSession(name: String?, routine: String?, routineDay: RoutineDay?) async throws {
         let now = context.now()
         let local = LocalID()
+        // Le serveur copie les exercices si on envoie le jour. On les écrit ici un par un
+        // pour relier chaque série hors ligne à son exercice sans créer de doublons.
         let input = WorkoutSessionInput(name: name, entryDate: context.today, status: .inProgress,
-                                        sourceRoutineId: routine, sourceRoutineDayId: routineDay?.id)
+                                        sourceRoutineId: routine, sourceRoutineDayId: nil)
         try await context.writer.enqueue(try Endpoints.createWorkoutSession(input), label: name,
                                          produces: .init(localID: local, jsonPointer: WorkoutResponsePointers.session))
         let exercises: [LiveExercise] = (routineDay?.sortedExercises ?? []).compactMap { item in
@@ -103,7 +105,7 @@ public final class LiveWorkoutModel {
         state = LiveWorkoutState(sessionId: local.rawValue, name: name, day: context.today, startedAt: now,
                                  sourceRoutineId: routine, sourceRoutineDayId: routineDay?.id, exercises: exercises,
                                  currentExerciseID: exercises.first?.id,
-                                 needsRoutineReconcile: routineDay != nil && LiveWorkoutAssumptions.reconcileRoutineCopies)
+                                 needsRoutineReconcile: false)
         await write(try Endpoints.startWorkoutSession(local.rawValue, WorkoutDeviceInput(deviceId: deviceId)), label: name)
         for (index, exercise) in exercises.enumerated() {
             await enqueueAddExercise(exercise, orderIndex: index)
@@ -240,7 +242,7 @@ public final class LiveWorkoutModel {
         state?.exercises[e].sets[s].completed = true
         state?.exercises[e].sets[s].completedAt = now
         guard var set = state?.exercises[e].sets[s] else { return }
-        let input = SetInput(setIndex: s, reps: set.reps, weightKg: set.weightKg, setType: set.setType, completed: true,
+        let input = SetInput(setIndex: s + 1, reps: set.reps, weightKg: set.weightKg, setType: set.setType, completed: true,
                              loggedAt: WorkoutDates.string(now))
         if set.isPersisted {
             await write(try? Endpoints.updateWorkoutSet(sessionExerciseId: exerciseID, set.id, input), label: label(e, set))

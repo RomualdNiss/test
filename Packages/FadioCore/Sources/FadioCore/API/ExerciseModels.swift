@@ -153,7 +153,7 @@ public struct ExercisePreferences: Decodable, Equatable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: WorkoutAnyKey.self)
-        let unitsKey = WorkoutAnyKey("units"), labelsKey = WorkoutAnyKey("labels")
+        let unitsKey = WorkoutAnyKey(c.contains(WorkoutAnyKey("overrides")) ? "overrides" : "units"), labelsKey = WorkoutAnyKey("labels")
         if c.contains(unitsKey) || c.contains(labelsKey) || c.contains(WorkoutAnyKey("preferences")) {
             var units = Self.map(c, unitsKey, valueKeys: ["unit", "value"])
             var labels = Self.map(c, labelsKey, valueKeys: ["label", "value"])

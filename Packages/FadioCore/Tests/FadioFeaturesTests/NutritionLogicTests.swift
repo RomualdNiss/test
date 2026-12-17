@@ -56,7 +56,7 @@ final class NutritionLogicTests: XCTestCase {
         XCTAssertEqual(jsonBody(plan.writes[2].request)["name"] as? String, "Sauce")
         XCTAssertEqual(plan.itemIDs.count, 2)
         XCTAssertEqual(plan.writes[2].produces?.localID, plan.itemIDs[1])
-        XCTAssertEqual(plan.writes[2].produces?.jsonPointer, "/item/id")
+        XCTAssertEqual(plan.writes[2].produces?.jsonPointer, "/itemId")
     }
 
     func testExistingMealGetsItemsOnly() throws {

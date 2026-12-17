@@ -63,18 +63,20 @@ final class WorkoutLiveTests: XCTestCase {
         XCTAssertEqual(state.exercises.map(\.name), ["Développé couché", "Écarté poulie", "Dips"])
         XCTAssertEqual(state.exercises[0].sets.count, 2)
         XCTAssertEqual(state.exercises[0].sets.first?.reps, 6, "préremplit avec la borne basse de la cible")
-        XCTAssertTrue(state.needsRoutineReconcile)
+        XCTAssertFalse(state.needsRoutineReconcile)
 
         let addExercise = writer.writes.filter { $0.request.path == "/workouts/sessions/\(state.sessionId)/exercises" }
         XCTAssertEqual(addExercise.count, 3)
         XCTAssertEqual(addExercise[0].produces?.localID.rawValue, state.exercises[0].id)
         XCTAssertEqual(json(addExercise[0].request)["exerciseId"] as? String, "bench")
-        XCTAssertEqual(json(writer.writes[0].request)["sourceRoutineDayId"] as? String, "d1")
+        XCTAssertNil(json(writer.writes[0].request)["sourceRoutineDayId"])
+        XCTAssertEqual(state.sourceRoutineDayId, "d1")
 
         await engine.completeCurrentSet()
         let setWrite = try XCTUnwrap(writer.writes.last)
         XCTAssertEqual(setWrite.request.path, "/workouts/exercises/\(state.exercises[0].id)/sets")
         XCTAssertEqual(setWrite.produces?.jsonPointer, "/set/id")
+        XCTAssertEqual(json(setWrite.request)["setIndex"] as? Int, 1)
         XCTAssertEqual(json(setWrite.request)["completed"] as? Bool, true)
         XCTAssertEqual(engine.state?.exercises[0].sets[0].id, setWrite.produces?.localID.rawValue)
         XCTAssertTrue(engine.state?.exercises[0].sets[0].isPersisted == true)
@@ -314,7 +316,7 @@ final class WorkoutLiveTests: XCTestCase {
     }
 
     @MainActor
-    func testReconcileRemovesServerCopiesOfRoutineExercises() async throws {
+    func testReconcileNeverDeletesUnrelatedExercises() async throws {
         let api = FakeAPI()
         api.on(.get, "/workouts/routines/r1", .success(benchJSON))
         let writer = RecordingWriter()
@@ -327,8 +329,7 @@ final class WorkoutLiveTests: XCTestCase {
         api.on(.get, "/workouts/sessions/srv", .success(#"{"session":{"id":"srv","exercises":[{"id":"mine0"},{"id":"mine1"},{"id":"mine2"},{"id":"copy1","name":"Copie","sets":[]}]}}"#))
 
         await engine.reconcileIfNeeded()
-        XCTAssertEqual(writer.writes.last?.request.method, .delete)
-        XCTAssertEqual(writer.writes.last?.request.path, "/workouts/sessions/\(state.sessionId)/exercises/copy1")
+        XCTAssertFalse(writer.writes.contains { $0.request.method == .delete })
         XCTAssertFalse(engine.state?.needsRoutineReconcile ?? true)
     }
 

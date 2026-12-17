@@ -3,8 +3,8 @@ import Foundation
 public extension Endpoints {
     /// Pointeur JSON de l'identifiant créé par `createMeal` (`{"meal":{"id":…}}`), pour la file hors ligne.
     static let createdMealIDPointer = "/meal/id"
-    /// Pointeur JSON de l'identifiant créé par `addMealItem`. Hypothèse : `{"item":{"id":…}}`.
-    static let createdMealItemIDPointer = "/item/id"
+    /// Pointeur JSON de l'identifiant créé par `addMealItem`. `{"meal":…, "itemId":…}`.
+    static let createdMealItemIDPointer = "/itemId"
 
     // MARK: Aliments
 

@@ -58,13 +58,9 @@ public extension Endpoints {
         .get(workoutPath("workouts", "exercises", exerciseId, "adopt"))
     }
 
-    /// Remplace un exercice perso par un exercice du catalogue partout (séances, programmes).
-    ///
-    /// HYPOTHÈSE : la doc ne donne pas le corps. On envoie `{ "targetExerciseId": … }`
-    /// (nom de champ centralisé dans `WorkoutAPIAssumptions.adoptTargetField`).
-    static func adoptExercise(_ exerciseId: String, catalogExerciseId: String) throws -> APIRequest {
-        try .write(.post, workoutPath("workouts", "exercises", exerciseId, "adopt"),
-                   json: [WorkoutAPIAssumptions.adoptTargetField: catalogExerciseId])
+    /// Crée une variante personnelle à partir du catalogue sous un nom distinct.
+    static func adoptExercise(_ exerciseId: String, name: String) throws -> APIRequest {
+        try .write(.post, workoutPath("workouts", "exercises", exerciseId, "adopt"), json: ["name": name])
     }
 
     /// Mes unités par exercice.

@@ -222,10 +222,11 @@ public actor OfflineQueue {
             }
 
             do {
-                let response = try await sender.send(substitute(write.request))
+                let request = substitute(write.request)
+                let response = try await sender.send(request)
                 state.pending.removeAll { $0.id == write.id }
                 if let produces = write.produces {
-                    if let serverID = Self.extract(produces.jsonPointer, from: response.body) {
+                    if let serverID = Self.createdID(produces.jsonPointer, request: request, response: response.body) {
                         state.resolved[produces.localID.rawValue] = serverID
                     } else {
                         state.deadLocalIDs.insert(produces.localID.rawValue)
@@ -318,6 +319,43 @@ public actor OfflineQueue {
             }
         }
         return request
+    }
+
+    /// FitTrack renvoie parfois le parent complet. On utilise le parent déjà résolu
+    /// et l'indice envoyé, jamais la position dans le tableau ni le dernier élément.
+    static func createdID(_ pointer: String, request: APIRequest, response: Data) -> QueueState.ServerID? {
+        if let direct = extract(pointer, from: response) { return direct }
+        typealias Row = [String: Any]
+        guard request.method == .post, let body = request.body,
+              let input = try? JSONSerialization.jsonObject(with: body) as? Row,
+              let root = try? JSONSerialization.jsonObject(with: response) as? Row else { return nil }
+        let parts = request.path.split(separator: "/").map(String.init)
+        guard parts.first == "workouts", parts.count >= 4 else { return nil }
+        func unique(_ rows: Any?, _ key: String, _ value: Any?) -> Row? {
+            guard let value, let rows = rows as? [Row] else { return nil }
+            let matches = rows.filter { row in
+                guard let actual = row[key] else { return false }
+                return String(describing: actual) == String(describing: value)
+            }
+            return matches.count == 1 ? matches.first : nil
+        }
+        let days = (root["routine"] as? Row)?["days"]
+        let exercises = (root["session"] as? Row)?["exercises"]
+        let parent = parts[parts.count - 2]
+        let row: Row?
+        switch (pointer, parts.last) {
+        case (WorkoutResponsePointers.routineDay, "days"):
+            row = unique(days, "dayIndex", input["dayIndex"])
+        case (WorkoutResponsePointers.sessionExercise, "exercises"):
+            let items = parts[1] == "routines" ? unique(days, "id", parent)?["exercises"] : exercises
+            row = unique(items, "orderIndex", input["orderIndex"])
+        case (WorkoutResponsePointers.set, "sets"):
+            let sets = unique(exercises, "id", parent)?["sets"]
+            row = unique(sets, "setIndex", input["setIndex"])
+        default: return nil
+        }
+        guard let row, let data = try? JSONSerialization.data(withJSONObject: row) else { return nil }
+        return extract("/id", from: data)
     }
 
     static func extract(_ pointer: String, from body: Data) -> QueueState.ServerID? {
