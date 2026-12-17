@@ -20,18 +20,37 @@ public struct APIRequest: Codable, Equatable, Sendable {
     public var body: Data?
     /// Une clé par geste de l'utilisateur, gardée tant que l'envoi n'a pas abouti.
     public var idempotencyKey: String?
+    /// En-têtes en plus (ex. `If-None-Match` pour le catalogue d'exercices).
+    public var headers: [String: String]
 
-    public init(method: HTTPMethod, path: String, query: [String: String] = [:], body: Data? = nil, idempotencyKey: String? = nil) {
+    public init(method: HTTPMethod, path: String, query: [String: String] = [:], body: Data? = nil,
+                idempotencyKey: String? = nil, headers: [String: String] = [:]) {
         precondition(path.hasPrefix("/"), "Le chemin doit commencer par /")
         self.method = method
         self.path = path
         self.query = query
         self.body = body
         self.idempotencyKey = idempotencyKey
+        self.headers = headers
     }
 
-    public static func get(_ path: String, query: [String: String] = [:]) -> APIRequest {
-        APIRequest(method: .get, path: path, query: query)
+    private enum CodingKeys: String, CodingKey {
+        case method, path, query, body, idempotencyKey, headers
+    }
+
+    // Décodage tolérant : une file enregistrée par une version plus ancienne reste lisible.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        method = try c.decode(HTTPMethod.self, forKey: .method)
+        path = try c.decode(String.self, forKey: .path)
+        query = try c.decodeIfPresent([String: String].self, forKey: .query) ?? [:]
+        body = try c.decodeIfPresent(Data.self, forKey: .body)
+        idempotencyKey = try c.decodeIfPresent(String.self, forKey: .idempotencyKey)
+        headers = try c.decodeIfPresent([String: String].self, forKey: .headers) ?? [:]
+    }
+
+    public static func get(_ path: String, query: [String: String] = [:], headers: [String: String] = [:]) -> APIRequest {
+        APIRequest(method: .get, path: path, query: query, headers: headers)
     }
 
     /// Une écriture avec un corps JSON. Une clé d'idempotence est créée si on n'en donne pas.

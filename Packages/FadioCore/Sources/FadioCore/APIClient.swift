@@ -16,13 +16,24 @@ public protocol APISending: Sendable {
     func send(_ request: APIRequest) async throws -> HTTPResponse
 }
 
+/// Ce qu'on sait lire et décoder : le client réel, ou un faux dans les tests des écrans.
+public protocol APIReading: Sendable {
+    func send<T: Decodable>(_ request: APIRequest, as type: T.Type) async throws -> T
+}
+
+public extension APIReading {
+    func send<T: Decodable>(_ request: APIRequest) async throws -> T {
+        try await send(request, as: T.self)
+    }
+}
+
 /// Le client unique de l'API FitTrack.
 ///
 /// - ajoute `Authorization: Bearer …` à chaque appel ;
 /// - sur 401, rafraîchit la session et rejoue **une** fois ;
 /// - ajoute `Idempotency-Key` aux écritures ;
 /// - transforme toute réponse non 2xx en `APIError` (avec `fieldErrors`, `requestId`, `Retry-After`).
-public final class APIClient: APISending {
+public final class APIClient: APISending, APIReading {
     public let baseURL: URL
     private let transport: HTTPTransport
     private let tokens: AccessTokenProvider
@@ -46,14 +57,15 @@ public final class APIClient: APISending {
             }
             response = try await perform(request, token: fresh)
         }
-        guard (200..<300).contains(response.status) else {
+        // 304 : rien n'a changé depuis l'ETag envoyé ; ce n'est pas une erreur.
+        guard (200..<300).contains(response.status) || response.status == 304 else {
             throw APIError.from(response: response)
         }
         return response
     }
 
     /// Envoie et décode la réponse.
-    public func send<T: Decodable>(_ request: APIRequest, as type: T.Type = T.self) async throws -> T {
+    public func send<T: Decodable>(_ request: APIRequest, as type: T.Type) async throws -> T {
         let response = try await send(request)
         do {
             return try JSONCoding.decoder.decode(T.self, from: response.body)
@@ -81,6 +93,9 @@ public final class APIClient: APISending {
         if let body = request.body {
             urlRequest.httpBody = body
             urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        for (name, value) in request.headers {
+            urlRequest.setValue(value, forHTTPHeaderField: name)
         }
         if request.method.isWrite, let key = request.idempotencyKey {
             urlRequest.setValue(key, forHTTPHeaderField: "Idempotency-Key")
