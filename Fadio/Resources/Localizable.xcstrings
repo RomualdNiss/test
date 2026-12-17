@@ -1,0 +1,27 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "root.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fadio is getting ready. See you soon!" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Fadio se prépare. À très vite !" } }
+      }
+    },
+    "root.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hi, I'm FADIO." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Salut, moi c'est FADIO." } }
+      }
+    },
+    "root.today.accessibility" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Today's date" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Date du jour" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,59 @@
+# Projet Xcode décrit en texte : `xcodegen generate` produit Fadio.xcodeproj (non versionné).
+name: Fadio
+options:
+  bundleIdPrefix: fr.pixelprestige
+  developmentLanguage: fr
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  FadioCore:
+    path: Packages/FadioCore
+targets:
+  Fadio:
+    type: application
+    platform: iOS
+    sources:
+      - path: Fadio
+    dependencies:
+      - package: FadioCore
+    info:
+      path: Fadio/Info.plist
+      properties:
+        CFBundleDisplayName: Fadio
+        CFBundleDevelopmentRegion: fr
+        CFBundleLocalizations: [fr, en]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES
+  FadioTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: FadioTests
+    dependencies:
+      - target: Fadio
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Fadio:
+    build:
+      targets:
+        Fadio: all
+        FadioTests: [test]
+    test:
+      gatherCoverageData: true
+      targets:
+        - FadioTests

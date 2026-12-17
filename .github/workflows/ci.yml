@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    paths-ignore: ["docs/**", "**/*.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "**/*.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: FadioCore (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests du cœur
+        run: swift test --package-path Packages/FadioCore
+
+  ios:
+    name: App iOS (simulateur)
+    # Les minutes macOS coûtent 10 fois plus : on ne lance l'app que si le cœur passe.
+    needs: core
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: xcodebuild -version && swift --version
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+      - name: Générer le projet
+        run: xcodegen generate
+      - name: Compiler et tester
+        run: |
+          set -o pipefail
+          DESTINATION="$(scripts/ci-simulator.sh)"
+          xcodebuild test \
+            -project Fadio.xcodeproj \
+            -scheme Fadio \
+            -destination "$DESTINATION" \
+            -resultBundlePath build/Tests.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet
+      - name: Garder le résultat en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tests.xcresult
+          path: build/Tests.xcresult
+          retention-days: 7
