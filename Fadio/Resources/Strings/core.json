@@ -231,62 +231,6 @@
     "fr": "Protéines",
     "en": "Protein"
   },
-  "settings.account": {
-    "fr": "Compte",
-    "en": "Account"
-  },
-  "settings.account.name": {
-    "fr": "Nom",
-    "en": "Name"
-  },
-  "settings.delete": {
-    "fr": "Supprimer mon compte",
-    "en": "Delete my account"
-  },
-  "settings.delete.confirm.action": {
-    "fr": "Supprimer définitivement",
-    "en": "Delete permanently"
-  },
-  "settings.delete.confirm.message": {
-    "fr": "Toutes tes données seront effacées. C'est définitif.",
-    "en": "All your data will be erased. This can't be undone."
-  },
-  "settings.delete.confirm.title": {
-    "fr": "Supprimer ton compte ?",
-    "en": "Delete your account?"
-  },
-  "settings.delete.footer": {
-    "fr": "Supprime définitivement ton compte et toutes tes données.",
-    "en": "Permanently deletes your account and all your data."
-  },
-  "settings.signOut": {
-    "fr": "Se déconnecter",
-    "en": "Sign out"
-  },
-  "settings.sync": {
-    "fr": "Synchronisation",
-    "en": "Sync"
-  },
-  "settings.sync.failed": {
-    "fr": "Refusés par le serveur",
-    "en": "Rejected by the server"
-  },
-  "settings.sync.footer": {
-    "fr": "Ce que tu notes hors ligne est gardé sur ton iPhone et part dès que le réseau revient.",
-    "en": "What you log offline stays on your iPhone and is sent as soon as you're back online."
-  },
-  "settings.sync.now": {
-    "fr": "Envoyer maintenant",
-    "en": "Send now"
-  },
-  "settings.sync.pending": {
-    "fr": "En attente d'envoi",
-    "en": "Waiting to send"
-  },
-  "settings.title": {
-    "fr": "Réglages",
-    "en": "Settings"
-  },
   "sex.female": {
     "fr": "Femme",
     "en": "Female"

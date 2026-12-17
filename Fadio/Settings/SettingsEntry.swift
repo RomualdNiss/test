@@ -8,13 +8,61 @@ struct SettingsSheetView: View {
 
     var body: some View {
         switch route {
-        case .settings: SettingsView()
-        default: PlaceholderView(symbol: "gearshape")
+        case .settings:
+            SettingsView()
+        case .goalPlan:
+            SettingsStack { GoalPlanView() }
+        case .profile:
+            SettingsStack { ProfileEditView() }
+        case .openAIKey:
+            SettingsStack { OpenAIKeyView() }
+        case .integrations:
+            SettingsStack { IntegrationsView() }
+        case .data:
+            SettingsStack { DataView() }
         }
     }
 }
 
-/// Posé à la racine connectée : synchronisation Apple Santé, etc.
+/// Un écran de réglages ouvert seul (depuis un autre domaine) : sa pile et un bouton « OK ».
+struct SettingsStack<Content: View>: View {
+    @Environment(\.dismiss) private var dismiss
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        NavigationStack {
+            content()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("action.done") { dismiss() }
+                    }
+                }
+        }
+    }
+}
+
+/// Posé à la racine connectée : synchronisation Apple Santé au lancement, au retour dans l'app et au retour du réseau.
 struct SettingsDomain: ViewModifier {
-    func body(content: Content) -> some View { content }
+    @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .environment(HealthSyncHub.controller)
+            .task(id: app.profile?.id) { await syncHealthIfNeeded() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await syncHealthIfNeeded() } }
+            }
+            .onChange(of: app.isOnline) { _, online in
+                if online { Task { await syncHealthIfNeeded() } }
+            }
+    }
+
+    private func syncHealthIfNeeded() async {
+        let controller = HealthSyncHub.controller
+        controller.configure(userID: app.profile?.id)
+        guard app.isOnline, let context = app.context, let profile = app.profile else { return }
+        await controller.syncIfNeeded(timeZone: profile.timeZone, using: context.reader)
+        await HealthSyncHub.afterSync(controller, app: app)
+    }
 }

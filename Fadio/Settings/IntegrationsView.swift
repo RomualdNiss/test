@@ -1,0 +1,273 @@
+import SwiftUI
+import UIKit
+import FadioFeatures
+
+/// Intégrations : Apple Santé (depuis cet iPhone), pont pour raccourcis, services tiers annoncés par le serveur, ChatGPT.
+struct IntegrationsView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.fadioContext) private var context
+    @Environment(\.openURL) private var openURL
+    @State private var model = IntegrationsModel()
+    @State private var revoking: ChatGPTConnection?
+    @State private var confirmBridgeRevoke = false
+
+    private var health: HealthSyncController { HealthSyncHub.controller }
+
+    var body: some View {
+        Form {
+            appleHealthSection
+            bridgeSection
+            if !model.thirdPartyProviders.isEmpty {
+                thirdPartySection
+            }
+            chatGPTSection
+            if let error = model.lastError {
+                Section {
+                    Text(verbatim: error.userMessage).foregroundStyle(Color("Coral"))
+                }
+            }
+            if !app.isOnline {
+                Section { SettingsOnlineOnlyNote() }
+            }
+        }
+        .navigationTitle(Text("settings.integrations.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await model.load(using: context.reader) }
+        .refreshable { await model.load(using: context.reader) }
+        .onDisappear { model.forgetBridgeToken() }
+        .confirmationDialog(Text("settings.chatgpt.revoke.confirm"), isPresented: Binding(
+            get: { revoking != nil }, set: { if !$0 { revoking = nil } }
+        ), titleVisibility: .visible, presenting: revoking) { connection in
+            Button("settings.chatgpt.revoke", role: .destructive) {
+                Task { await model.revoke(connection, using: context.reader) }
+            }
+            Button("action.cancel", role: .cancel) {}
+        } message: { _ in
+            Text("settings.chatgpt.revoke.message")
+        }
+        .confirmationDialog(Text("settings.bridge.revoke.confirm"), isPresented: $confirmBridgeRevoke, titleVisibility: .visible) {
+            Button("settings.bridge.revoke", role: .destructive) {
+                Task { await model.revokeBridgeToken(using: context.reader) }
+            }
+            Button("action.cancel", role: .cancel) {}
+        }
+    }
+
+    // MARK: Apple Santé
+
+    private var appleHealthSection: some View {
+        Section {
+            if health.isAvailable {
+                Toggle(isOn: Binding(
+                    get: { health.isEnabled },
+                    set: { enabled in
+                        Task {
+                            if enabled {
+                                guard let profile = app.profile else { return }
+                                health.configure(userID: profile.id)
+                                await health.enable(timeZone: profile.timeZone, using: context.reader)
+                                await HealthSyncHub.afterSync(health, app: app)
+                            } else {
+                                health.disable()
+                            }
+                        }
+                    }
+                )) {
+                    Label("settings.health.toggle", systemImage: "heart.fill")
+                }
+                .disabled(app.profile == nil)
+                if health.isEnabled {
+                    healthStatus
+                    Button("settings.health.syncNow") {
+                        Task {
+                            guard let profile = app.profile else { return }
+                            await health.sync(timeZone: profile.timeZone, using: context.reader, force: true)
+                            await HealthSyncHub.afterSync(health, app: app)
+                        }
+                    }
+                    .frame(minHeight: 44)
+                    .disabled(health.isSyncing || !app.isOnline)
+                }
+            } else {
+                Label("settings.health.unavailable", systemImage: "heart.slash")
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("settings.integrations.appleHealth")
+        } footer: {
+            Text("settings.health.footer")
+        }
+    }
+
+    @ViewBuilder
+    private var healthStatus: some View {
+        switch health.state {
+        case .syncing:
+            HStack {
+                ProgressView()
+                Text("settings.health.syncing").foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        case .failed(let error):
+            Label {
+                Text(verbatim: error.kind == .forbidden ? String(localized: "settings.health.denied") : error.userMessage)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+            }
+            .foregroundStyle(Color("Coral"))
+        case .done(let sentDays) where sentDays > 0:
+            Label("settings.health.sent \(sentDays)", systemImage: "checkmark.circle")
+                .foregroundStyle(Color("Success"))
+        default:
+            EmptyView()
+        }
+        if let last = health.lastSyncAt {
+            LabeledContent("settings.health.lastSync") {
+                Text(last, style: .relative)
+            }
+        }
+    }
+
+    // MARK: Pont (raccourci, app tierce)
+
+    private var bridgeSection: some View {
+        Section {
+            if let token = model.revealedBridgeToken {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("settings.bridge.once").font(.subheadline.weight(.semibold))
+                    Text(verbatim: token)
+                        .font(.body.monospaced())
+                        .textSelection(.enabled)
+                    if let url = model.revealedWebhookURL {
+                        Text(verbatim: url.absoluteString)
+                            .font(.footnote.monospaced())
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                    }
+                    Button {
+                        UIPasteboard.general.setItems([[UIPasteboard.typeAutomatic: token]],
+                                                      options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+                    } label: {
+                        Label("settings.bridge.copy", systemImage: "doc.on.doc")
+                    }
+                    .frame(minHeight: 44)
+                }
+            } else if let bridge = model.appleHealthBridge, bridge.active {
+                LabeledContent("settings.bridge.active") {
+                    if let hint = bridge.tokenHint { Text(verbatim: "…\(hint)") }
+                }
+                Button("settings.bridge.revoke", role: .destructive) { confirmBridgeRevoke = true }
+                    .frame(minHeight: 44)
+                    .disabled(!app.isOnline || model.busy == "bridge")
+            } else {
+                Button("settings.bridge.create") { Task { await model.createBridgeToken(using: context.reader) } }
+                    .frame(minHeight: 44)
+                    .disabled(!app.isOnline || model.busy == "bridge")
+            }
+        } header: {
+            Text("settings.bridge.title")
+        } footer: {
+            Text("settings.bridge.footer")
+        }
+    }
+
+    // MARK: Services tiers
+
+    private var thirdPartySection: some View {
+        Section("settings.integrations.others") {
+            ForEach(model.thirdPartyProviders, id: \.self) { provider in
+                let state = model.state(for: provider)
+                VStack(alignment: .leading, spacing: 8) {
+                    LabeledContent {
+                        Text(state?.connected == true ? LocalizedStringKey("settings.integrations.connected") : "settings.integrations.notConnected")
+                    } label: {
+                        Text(provider.settingsTitleKey)
+                    }
+                    if let error = state?.error, !error.isEmpty {
+                        Text(verbatim: error).font(.footnote).foregroundStyle(Color("Coral"))
+                    }
+                    HStack {
+                        if state?.connected == true {
+                            Button("settings.integrations.sync") { Task { await model.sync(provider, using: context.reader) } }
+                                .buttonStyle(.bordered)
+                            Button("settings.integrations.disconnect", role: .destructive) {
+                                Task { await model.disconnect(provider, using: context.reader) }
+                            }
+                            .buttonStyle(.bordered)
+                        } else {
+                            Button("settings.integrations.connect") {
+                                Task {
+                                    if let url = await model.connect(provider, using: context.reader) { openURL(url) }
+                                }
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                    }
+                    .frame(minHeight: 44)
+                    .disabled(!app.isOnline || model.busy == provider.rawValue)
+                }
+                .padding(.vertical, 4)
+            }
+        }
+    }
+
+    // MARK: ChatGPT
+
+    private var chatGPTSection: some View {
+        Section {
+            switch model.connections {
+            case .idle, .loading(nil):
+                ProgressView()
+            case .failed(let error, nil):
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(verbatim: error.userMessage)
+                    Button("action.retry") { Task { await model.loadConnections(using: context.reader) } }
+                        .frame(minHeight: 44)
+                }
+            default:
+                let connections = model.connections.value ?? []
+                if connections.isEmpty {
+                    Text("settings.chatgpt.empty").foregroundStyle(.secondary)
+                } else {
+                    ForEach(connections) { connection in
+                        ChatGPTConnectionRow(connection: connection,
+                                             isBusy: model.busy == connection.id || !app.isOnline,
+                                             removeWrite: { Task { await model.removeWriteAccess(connection, using: context.reader) } },
+                                             revoke: { revoking = connection })
+                    }
+                }
+            }
+        } header: {
+            Text("settings.chatgpt.title")
+        } footer: {
+            Text("settings.chatgpt.footer")
+        }
+    }
+}
+
+private struct ChatGPTConnectionRow: View {
+    let connection: ChatGPTConnection
+    let isBusy: Bool
+    let removeWrite: () -> Void
+    let revoke: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: connection.clientName ?? "ChatGPT").font(.headline)
+            Text(connection.canWrite == true ? LocalizedStringKey("settings.chatgpt.canWrite") : "settings.chatgpt.readOnly")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            HStack {
+                if connection.canWrite == true {
+                    Button("settings.chatgpt.removeWrite", action: removeWrite)
+                        .buttonStyle(.bordered)
+                }
+                Button("settings.chatgpt.revoke", role: .destructive, action: revoke)
+                    .buttonStyle(.bordered)
+            }
+            .frame(minHeight: 44)
+            .disabled(isBusy)
+        }
+        .padding(.vertical, 4)
+    }
+}

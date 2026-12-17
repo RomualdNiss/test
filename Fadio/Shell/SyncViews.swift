@@ -105,7 +105,8 @@ private struct FailedWriteRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(failed.write.label ?? failed.write.request.path)
+            // Un libellé de geste est une clé du catalogue (sinon il s'affiche tel quel).
+            Text(LocalizedStringKey(failed.write.label ?? failed.write.request.path))
                 .font(.body.weight(.semibold))
             if let message = failed.message, !message.isEmpty {
                 Text(message)

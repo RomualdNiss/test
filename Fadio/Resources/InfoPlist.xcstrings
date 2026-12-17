@@ -41,30 +41,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio reads your steps, weight, sleep, HRV and resting heart rate to fill in your day without typing."
+            "value": "Fadio reads your steps and weight from Health to add them to your log, without typing."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio lit tes pas, ton poids, ton sommeil, ta HRV et ta fréquence cardiaque de repos pour remplir ta journée sans saisie."
-          }
-        }
-      }
-    },
-    "NSHealthUpdateUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fadio saves your finished workouts to Health."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fadio enregistre tes séances terminées dans Santé."
+            "value": "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie."
           }
         }
       }

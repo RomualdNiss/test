@@ -57,8 +57,7 @@ targets:
         FadioSupabaseAnonKey: $(SUPABASE_ANON_KEY)
         # Valeurs par défaut ; les traductions viennent de InfoPlist.xcstrings (fragment Strings/InfoPlist.json).
         NSCameraUsageDescription: "Fadio utilise l'appareil photo pour lire les codes-barres et photographier ton assiette."
-        NSHealthShareUsageDescription: "Fadio lit tes pas, ton poids, ton sommeil, ta HRV et ta fréquence cardiaque de repos pour remplir ta journée sans saisie."
-        NSHealthUpdateUsageDescription: "Fadio enregistre tes séances terminées dans Santé."
+        NSHealthShareUsageDescription: "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie."
         NSSupportsLiveActivities: true
         CFBundleURLTypes:
           - CFBundleURLName: fr.pixelprestige.fadio
