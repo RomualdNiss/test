@@ -15,7 +15,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SOURCE_DIRS = [ROOT / "Fadio", ROOT / "FadioWidgets"]
+SOURCE_DIRS = [ROOT / "Fadio", ROOT / "FadioWidgets", ROOT / "FadioShared"]
 CATALOG = ROOT / "Fadio" / "Resources" / "Localizable.xcstrings"
 LANGUAGES = ("fr", "en")
 

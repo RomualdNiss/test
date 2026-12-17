@@ -1,9 +1,96 @@
 import SwiftUI
+import UIKit
 import FadioFeatures
 
 // Point d'entrée des surfaces iOS (agent « Surfaces ») : liens profonds, actions rapides, Live Activity,
 // instantané des widgets. Contrat avec la coquille : ne pas renommer.
 
+/// Posé une fois à la racine connectée (l'app est `ready`) :
+/// - applique les destinations en attente (liens `fadio://`, actions rapides, intents) ;
+/// - tient à jour les actions rapides de l'icône ;
+/// - réécrit l'instantané des widgets après chaque synchronisation et au retour au premier plan.
 struct SurfacesDomain: ViewModifier {
-    func body(content: Content) -> some View { content }
+    @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var inbox = SurfaceInbox.shared
+
+    func body(content: Content) -> some View {
+        content
+            .onOpenURL { url in inbox.receive(url: url) }
+            .onAppear {
+                // Au cas où le délégué d'app n'est pas branché : les intents restent utilisables.
+                SurfaceIntentHandlers.install()
+                updateQuickActions()
+            }
+            .onChange(of: inbox.pending, initial: true) { _, pending in
+                // Hors d'une tâche liée à `pending` : l'effacer ne doit pas annuler l'ouverture en cours.
+                guard pending != nil, let link = inbox.take() else { return }
+                Task { await open(link) }
+            }
+            .task(id: app.syncGeneration) {
+                await SurfaceActions.refreshSnapshot(model: app)
+            }
+            .onChange(of: scenePhase) { _, phase in
+                switch phase {
+                case .active:
+                    Task { await SurfaceActions.refreshSnapshot(model: app) }
+                case .background:
+                    updateQuickActions()
+                default:
+                    break
+                }
+            }
+            .onChange(of: app.router.liveWorkout) { _, _ in
+                updateQuickActions()
+                Task { await SurfaceActions.refreshSnapshot(model: app) }
+            }
+            .onDisappear {
+                // La coquille disparaît à la déconnexion : plus rien du compte sur l'écran d'accueil.
+                if app.phase != .ready {
+                    UIApplication.shared.shortcutItems = []
+                    SurfaceActions.clearSnapshot()
+                }
+            }
+    }
+
+    /// Applique une destination au routeur ; la séance se résout avec l'API (reprendre, prévue, libre).
+    @MainActor
+    private func open(_ link: DeepLink) async {
+        let router = app.router
+        let today = app.context?.today ?? DayKey(date: .now, timeZone: app.profile?.timeZone ?? .current)
+        let command = link.command(today: today)
+        if router.apply(command) { return }
+
+        if router.liveWorkout != nil {
+            router.dismissFullScreen()
+            router.expandWorkout()
+            return
+        }
+        guard let context = app.context else {
+            router.apply(.show(.today))
+            return
+        }
+        switch await WorkoutLauncher.choose(context: context, resumeOnly: command == .resumeWorkout) {
+        case .start(let start):
+            router.dismissFullScreen()
+            router.startWorkout(start)
+        case .nothingToResume:
+            router.apply(.show(.today))
+        }
+    }
+
+    /// Les actions rapides de l'icône, dans la langue de l'utilisateur.
+    @MainActor
+    private func updateQuickActions() {
+        let live = app.router.liveWorkout != nil
+        UIApplication.shared.shortcutItems = QuickAction.ordered(hasLiveWorkout: live).map { action in
+            UIApplicationShortcutItem(
+                type: action.type,
+                localizedTitle: String(localized: String.LocalizationValue(action.titleKey(hasLiveWorkout: live))),
+                localizedSubtitle: nil,
+                icon: UIApplicationShortcutIcon(systemImageName: action.symbolName),
+                userInfo: nil
+            )
+        }
+    }
 }

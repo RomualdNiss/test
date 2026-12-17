@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct FadioApp: App {
+    /// Actions rapides, lien de lancement et intents (widgets, Siri) dès le démarrage.
+    @UIApplicationDelegateAdaptor(FadioAppDelegate.self) private var appDelegate
     /// Créé une seule fois : il porte la session et la file d'écritures.
     @State private var model: AppModel?
     private let missingKeys: [String]

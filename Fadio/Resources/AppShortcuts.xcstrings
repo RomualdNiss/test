@@ -1,0 +1,193 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "Ajoute de l'eau dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add water in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute de l'eau dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Démarre ma séance dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start my workout in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarre ma séance dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Enregistre ma pesée dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save my weigh-in in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistre ma pesée dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "J'ai bu un verre d'eau avec ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I drank a glass of water with ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'ai bu un verre d'eau avec ${applicationName}"
+          }
+        }
+      }
+    },
+    "Mon bilan du jour dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My day so far in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon bilan du jour dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Note mon poids dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log my weight in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note mon poids dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Ouvre ma journée dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open my day in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre ma journée dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Photographie mon assiette avec ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo of my plate with ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photographie mon assiette avec ${applicationName}"
+          }
+        }
+      }
+    },
+    "Que me reste-t-il aujourd'hui dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's left today in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que me reste-t-il aujourd'hui dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Reprends ma séance dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume my workout in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprends ma séance dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Scanne un repas avec ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan a meal with ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanne un repas avec ${applicationName}"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
