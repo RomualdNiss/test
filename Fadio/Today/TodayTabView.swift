@@ -16,16 +16,19 @@ struct TodayTabView: View {
             .refreshable { await today.load() }
     }
 
-    @ViewBuilder
+    /// Le navigateur de jours reste visible pendant le chargement et en cas d'erreur :
+    /// un jour passé sans cache hors ligne ne doit pas bloquer le retour à aujourd'hui.
     private var content: some View {
-        if today.summary.value == nil, let error = today.summary.error {
-            ErrorStateView(message: error.userMessage) { await today.load() }
-        } else if today.summary.value == nil {
-            LoadingStateView()
-        } else {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 16) {
-                    DayNavigator()
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 16) {
+                DayNavigator()
+                if today.summary.value == nil, let error = today.summary.error {
+                    ErrorStateView(message: error.userMessage) { await today.load() }
+                        .frame(minHeight: 320)
+                } else if today.summary.value == nil {
+                    LoadingStateView()
+                        .frame(minHeight: 320)
+                } else {
                     if today.summary.isStale {
                         StaleNotice()
                     }
@@ -40,9 +43,9 @@ struct TodayTabView: View {
                         FriendsFeedSection(limit: 3)
                     }
                 }
-                .padding(.horizontal)
-                .padding(.bottom, 24)
             }
+            .padding(.horizontal)
+            .padding(.bottom, 24)
         }
     }
 

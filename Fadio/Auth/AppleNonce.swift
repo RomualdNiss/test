@@ -6,7 +6,7 @@ struct AppleNonce {
     let raw: String
 
     init() {
-        let charset = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        let charset = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._")
         var generator = SystemRandomNumberGenerator()
         raw = String((0..<32).map { _ in charset[Int(generator.next(upperBound: UInt(charset.count)))] })
     }

@@ -430,6 +430,7 @@ struct DataQualitySheet: View {
 
 private struct DataQualityContent: View {
     let model: DataQualityModel
+    @Environment(\.fadioContext) private var context
 
     var body: some View {
         if model.issues.value == nil, let error = model.issues.error {
@@ -451,7 +452,8 @@ private struct DataQualityContent: View {
                             Text(verbatim: message).font(.subheadline).foregroundStyle(.secondary)
                         }
                         if let date = issue.date.flatMap({ DayKey(String($0.prefix(10))) }) {
-                            Text(verbatim: date.rawValue).font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: TodayText.format(date, context: context, .dateTime.day().month(.wide).year()))
+                                .font(.caption).foregroundStyle(.secondary)
                         }
                         HStack {
                             Button("today.quality.resolve") { Task { await model.resolve(issue.id) } }
@@ -523,6 +525,7 @@ struct InsightSheet: View {
 private struct InsightsContent: View {
     let model: InsightsModel
     let openKeySettings: () -> Void
+    @Environment(\.fadioContext) private var context
 
     var body: some View {
         if model.insights.value == nil, let error = model.insights.error {
@@ -574,8 +577,10 @@ private struct InsightsContent: View {
 
     private func periodLabel(start: String, end: String?) -> String {
         guard let s = DayKey(String(start.prefix(10))) else { return start }
-        if let end, let e = DayKey(String(end.prefix(10))) { return "\(s.rawValue) → \(e.rawValue)" }
-        return s.rawValue
+        let style = Date.FormatStyle.dateTime.day().month(.abbreviated)
+        let first = TodayText.format(s, context: context, style)
+        if let end, let e = DayKey(String(end.prefix(10))) { return "\(first) – \(TodayText.format(e, context: context, style))" }
+        return first
     }
 }
 

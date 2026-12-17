@@ -188,6 +188,23 @@
         }
       }
     },
+    "bar.a11y.pending %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. You can undo for 10 seconds."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Annulation possible pendant 10 secondes."
+          }
+        }
+      }
+    },
     "bar.camera": {
       "extractionState": "manual",
       "localizations": {
@@ -3795,6 +3812,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rythme par semaine"
+          }
+        }
+      }
+    },
+    "onboarding.goal.pace.perWeek %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per week"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par semaine"
           }
         }
       }

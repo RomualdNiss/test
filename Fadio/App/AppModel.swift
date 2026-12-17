@@ -44,6 +44,12 @@ final class AppModel {
     private let timeZone = TimeZoneBox()
     private let network = NetworkMonitor()
     private var started = false
+    /// Une seule relance programmée à la fois (429, serveur en panne).
+    private var retryTask: Task<Void, Never>?
+    private var serverRetryDelay: Double = 30
+
+    /// L'identifiant du compte connecté (nil déconnecté).
+    var userID: String? { queueUserID }
 
     init(config: AppConfig) {
         self.config = config
@@ -75,21 +81,22 @@ final class AppModel {
     /// Décide quel écran montrer, selon la session et l'onboarding.
     func route() async {
         guard let session = try? await supabase.auth.session else {
-            phase = .signedOut
+            didSignOut()
             return
         }
         prepareQueue(for: session.user.id.uuidString)
         do {
             let status: OnboardingStatus = try await api.send(Endpoints.onboardingStatus())
             OnboardingMemory.setCompleted(status.completed, for: session.user.id.uuidString)
-            profile = try? await api.send(Endpoints.me())
+            await reloadProfile()
             phase = status.completed ? .ready : .onboarding
             await flush()
         } catch let error as APIError where error.isTemporary {
-            // Hors ligne : on garde ce qu'on savait au dernier lancement.
+            // Hors ligne : on garde ce qu'on savait au dernier lancement, profil (et donc fuseau) compris.
+            await reloadProfile()
             phase = OnboardingMemory.isCompleted(for: session.user.id.uuidString) ? .ready : .blocked(error.userMessage)
         } catch let error as APIError where error.kind == .unauthorized || error.kind == .notSignedIn {
-            phase = .signedOut
+            didSignOut()
         } catch {
             phase = .blocked((error as? APIError)?.userMessage ?? String(localized: "error.generic"))
         }
@@ -97,7 +104,7 @@ final class AppModel {
 
     func onboardingFinished() async {
         if let id = queueUserID { OnboardingMemory.setCompleted(true, for: id) }
-        profile = try? await api.send(Endpoints.me())
+        await reloadProfile()
         phase = .ready
     }
 
@@ -119,15 +126,25 @@ final class AppModel {
         await refreshQueueCounts()
         switch outcome {
         case .drained:
+            serverRetryDelay = 30
             syncGeneration += 1
         case .rateLimited(let retryAfter):
-            let delay = max(retryAfter ?? 30, 5)
-            Task { [weak self] in
-                try? await Task.sleep(for: .seconds(delay))
-                await self?.flush()
-            }
-        case .offline, .serverUnavailable, .signedOut, .alreadyRunning:
+            scheduleRetry(after: max(retryAfter ?? 30, 5))
+        case .serverUnavailable:
+            // Panne du serveur : on réessaie de plus en plus espacé (30 s → 5 min).
+            scheduleRetry(after: serverRetryDelay)
+            serverRetryDelay = min(serverRetryDelay * 2, 300)
+        case .offline, .signedOut, .alreadyRunning:
             break
+        }
+    }
+
+    private func scheduleRetry(after seconds: Double) {
+        retryTask?.cancel()
+        retryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            await self?.flush()
         }
     }
 
@@ -149,14 +166,22 @@ final class AppModel {
         syncGeneration += 1
     }
 
-    /// Recharge le profil (après un changement de fuseau, d'objectif, de photo…).
+    /// Recharge le profil (après un changement de fuseau, d'objectif, de photo…). Hors ligne, la dernière
+    /// version connue (cache du compte) sert, pour que « aujourd'hui » reste dans le bon fuseau.
     func reloadProfile() async {
-        if let fresh: UserProfile = try? await api.send(Endpoints.me()) { profile = fresh }
+        if let context, let fresh: Fresh<UserProfile> = try? await context.reader.fetch(Endpoints.me()) {
+            profile = fresh.value
+        } else if let fresh: UserProfile = try? await api.send(Endpoints.me()) {
+            profile = fresh
+        }
     }
 
     // MARK: Compte
 
+    /// Se déconnecter efface aussi les lectures gardées pour ce compte (rien ne reste lisible sur l'iPhone) ;
+    /// la file reste, pour que les gestes non envoyés partent à la prochaine connexion.
     func signOut() async {
+        cache?.removeAll()
         try? await supabase.auth.signOut()
         didSignOut()
     }
@@ -175,6 +200,8 @@ final class AppModel {
     // MARK: Privé
 
     private func didSignOut() {
+        retryTask?.cancel()
+        retryTask = nil
         queue = nil
         queueUserID = nil
         cache = nil

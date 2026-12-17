@@ -4,6 +4,7 @@ import FadioCore
 struct OnboardingView: View {
     @Environment(AppModel.self) private var app
     @State private var model = OnboardingModel()
+    @State private var didPrefill = false
 
     var body: some View {
         NavigationStack {
@@ -23,14 +24,19 @@ struct OnboardingView: View {
             }
             .safeAreaInset(edge: .bottom) { bottomBar }
         }
-        .onAppear { model.prefill(from: app.profile) }
+        .onAppear {
+            // Une seule fois : revenir sur l'écran ne doit pas effacer ce qui a été réglé.
+            guard !didPrefill else { return }
+            didPrefill = true
+            model.prefill(from: app.profile)
+        }
     }
 
     @ViewBuilder
     private var bottomBar: some View {
         VStack(spacing: 8) {
             if let error = model.saveError {
-                Text(verbatim: error).font(.footnote).foregroundStyle(.red)
+                Text(verbatim: error).font(.footnote).foregroundStyle(Color("Coral"))
             }
             Button {
                 Task {
@@ -130,7 +136,7 @@ private struct GoalStep: View {
                     }
                     Picker("onboarding.goal.pace", selection: $model.weeklyKg) {
                         ForEach(OnboardingModel.paceOptions, id: \.self) { kg in
-                            Text(verbatim: Format.kg(kg)).tag(kg)
+                            Text("onboarding.goal.pace.perWeek \(Format.kg(kg))").tag(kg)
                         }
                     }
                 }

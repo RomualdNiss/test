@@ -92,6 +92,10 @@ struct SignInView: View {
             .padding(24)
         }
         .background(Color("Background"))
+        .onChange(of: message) { _, newValue in
+            // VoiceOver annonce l'échec : sinon rien ne signale que le bouton n'a rien fait.
+            if let newValue { AccessibilityNotification.Announcement(newValue).post() }
+        }
     }
 
     private func submit() async {
@@ -110,8 +114,14 @@ struct SignInView: View {
             }
             await model.route()
         } catch {
-            message = String(localized: "signin.failed")
+            message = Self.message(for: error)
         }
+    }
+
+    /// Hors ligne n'est pas « identifiants refusés » : on le dit.
+    private static func message(for error: Error) -> String {
+        if error is URLError { return String(localized: "error.offline") }
+        return String(localized: "signin.failed")
     }
 
     private func handleApple(_ result: Result<ASAuthorization, Error>) async {
@@ -131,7 +141,7 @@ struct SignInView: View {
                 )
                 await model.route()
             } catch {
-                message = String(localized: "signin.failed")
+                message = Self.message(for: error)
             }
         case .failure(let error):
             if (error as? ASAuthorizationError)?.code != .canceled {

@@ -9,6 +9,7 @@ struct FadioBarView: View {
     @FocusState private var focused: Bool
     @ScaledMetric(relativeTo: .body) private var buttonSize = 44
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     var body: some View {
         @Bindable var bar = bar
@@ -81,7 +82,8 @@ struct FadioBarView: View {
                         .font(.body.weight(.semibold))
                         .frame(width: buttonSize, height: buttonSize)
                         .background(Color.accentColor, in: Circle())
-                        .foregroundStyle(.white)
+                        // Le fond de l'app sur l'accent : contraste ≥ 3:1 en clair et en sombre (le blanc ne l'atteint pas en sombre).
+                        .foregroundStyle(Color("Background"))
                 }
                 .accessibilityLabel(Text("bar.camera"))
                 .accessibilityHint(Text("bar.camera.hint"))
@@ -101,6 +103,13 @@ struct FadioBarView: View {
         }
         .animation(reduceMotion ? nil : .snappy, value: bar.pending)
         .sensoryFeedback(.success, trigger: bar.lastSent)
+        // Avec VoiceOver, 4 s ne suffisent pas pour trouver « Annuler » : on laisse 10 s et on annonce l'action.
+        .onAppear { bar.undoWindow = voiceOver ? 10 : 4 }
+        .onChange(of: voiceOver) { _, on in bar.undoWindow = on ? 10 : 4 }
+        .onChange(of: bar.pending?.id) { _, id in
+            guard voiceOver, id != nil, let pending = bar.pending else { return }
+            AccessibilityNotification.Announcement(String(localized: "bar.a11y.pending \(TodayText.sent(pending.intent))")).post()
+        }
     }
 }
 

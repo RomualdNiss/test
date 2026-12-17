@@ -12,7 +12,7 @@ final class TodayServices {
 
     init(app: AppModel) {
         let context = app.context ?? FadioContext.stub()
-        memory = TodayMemory(store: UserDefaultsTodayStore())
+        memory = TodayMemory(store: UserDefaultsTodayStore(userID: app.userID))
         today = TodayModel(context: context, memory: memory)
         bar = FadioBarModel(today: today, router: app.router)
         celebrations = CelebrationCenter(context: context, memory: memory, router: app.router)
@@ -32,13 +32,16 @@ final class TodayServicesHolder {
     }
 }
 
-/// La mémoire du domaine dans UserDefaults (bilans vus, brouillons en attente, célébrations).
+/// La mémoire du domaine dans UserDefaults (bilans vus, brouillons en attente, célébrations), par compte :
+/// un autre compte sur le même iPhone ne doit ni hériter des brouillons ni recevoir une avalanche de célébrations.
 final class UserDefaultsTodayStore: TodayMemoryStoring, @unchecked Sendable {
     private let defaults: UserDefaults
-    private let prefix = "today."
+    private let prefix: String
 
-    init(defaults: UserDefaults = .standard) {
+    @MainActor
+    init(userID: String? = AppModel.current?.userID, defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        prefix = userID.map { "today.\($0)." } ?? "today."
     }
 
     func strings(for key: String) -> [String] { defaults.stringArray(forKey: prefix + key) ?? [] }

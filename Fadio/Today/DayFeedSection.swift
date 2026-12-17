@@ -25,13 +25,17 @@ struct DayFeedSection: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(items) { item in
-                        Button {
-                            open(item)
-                        } label: {
+                        if isActionable(item) {
+                            Button {
+                                open(item)
+                            } label: {
+                                FeedRow(item: item)
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            // Une simple valeur (les pas) : pas un bouton grisé.
                             FeedRow(item: item)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(!isActionable(item))
                         if item.id != items.last?.id {
                             Divider().padding(.leading, 56)
                         }
@@ -110,7 +114,7 @@ private struct FeedRow: View {
         .frame(minHeight: 56)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint(isPlaceholder ? Text("today.feed.addHint") : Text(""))
+        .accessibilityHint(isPlaceholder ? Text("today.feed.addHint") : Text(verbatim: ""))
     }
 
     private var isPlaceholder: Bool {

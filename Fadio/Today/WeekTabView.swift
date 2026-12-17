@@ -29,26 +29,27 @@ private struct WeekContent: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        Group {
-            if model.days.value == nil, let error = model.days.error {
-                ErrorStateView(message: error.userMessage) { await model.load() }
-            } else if model.days.value == nil {
-                LoadingStateView()
-            } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 16) {
-                        WeekNavigator(model: model)
-                        if model.days.isStale { StaleNotice() }
-                        WeekDaysCard(model: model)
-                        PlanCard(model: model)
-                        ProgramsCard(model: model)
-                        InsightCard(model: model)
-                        MonthCard(model: model)
-                    }
-                    .padding(.horizontal)
-                    .padding(.bottom, 24)
+        // Le navigateur reste là pendant le chargement et en cas d'erreur (semaine passée sans cache hors ligne).
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 16) {
+                WeekNavigator(model: model)
+                if model.days.value == nil, let error = model.days.error {
+                    ErrorStateView(message: error.userMessage) { await model.load() }
+                        .frame(minHeight: 320)
+                } else if model.days.value == nil {
+                    LoadingStateView()
+                        .frame(minHeight: 320)
+                } else {
+                    if model.days.isStale { StaleNotice() }
+                    WeekDaysCard(model: model)
+                    PlanCard(model: model)
+                    ProgramsCard(model: model)
+                    InsightCard(model: model)
+                    MonthCard(model: model)
                 }
             }
+            .padding(.horizontal)
+            .padding(.bottom, 24)
         }
         .navigationTitle(Text("today.week.title"))
         .task(id: app.syncGeneration) { await model.load() }
@@ -83,9 +84,9 @@ private struct WeekNavigator: View {
 
     private var rangeText: String {
         let context = model.context
-        let start = context.startOfDay(model.weekStart)
-        let end = context.startOfDay(model.weekEnd)
-        return "\(start.formatted(.dateTime.day().month(.abbreviated))) – \(end.formatted(.dateTime.day().month(.abbreviated)))"
+        let start = TodayText.format(model.weekStart, context: context, .dateTime.day().month(.abbreviated))
+        let end = TodayText.format(model.weekEnd, context: context, .dateTime.day().month(.abbreviated))
+        return "\(start) – \(end)"
     }
 }
 
@@ -448,8 +449,8 @@ private struct MonthCard: View {
     }
 
     private var monthTitle: String {
-        let date = model.context.startOfDay(DayKey("\(model.month.rawValue)-01") ?? model.weekStart)
-        return date.formatted(.dateTime.month(.wide).year())
+        let first = DayKey("\(model.month.rawValue)-01") ?? model.weekStart
+        return TodayText.format(first, context: model.context, .dateTime.month(.wide).year())
     }
 
     private func addGoal() {

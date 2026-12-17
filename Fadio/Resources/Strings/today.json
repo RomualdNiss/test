@@ -842,5 +842,9 @@
   "today.weight.unit": {
     "en": "kg",
     "fr": "kg"
+  },
+  "bar.a11y.pending %@": {
+    "fr": "%@. Annulation possible pendant 10 secondes.",
+    "en": "%@. You can undo for 10 seconds."
   }
 }

@@ -91,10 +91,18 @@ enum TodayText {
     static func dayTitle(_ day: DayKey, context: FadioContext) -> String {
         if day == context.today { return String(localized: "today.title.today") }
         if day == context.today.adding(days: -1) { return String(localized: "today.title.yesterday") }
-        return context.startOfDay(day).formatted(.dateTime.weekday(.wide).day().month(.wide).locale(.autoupdatingCurrent))
+        return format(day, context: context, .dateTime.weekday(.wide).day().month(.wide))
     }
 
     static func shortDay(_ day: DayKey, context: FadioContext) -> String {
-        context.startOfDay(day).formatted(.dateTime.weekday(.abbreviated).day())
+        format(day, context: context, .dateTime.weekday(.abbreviated).day())
+    }
+
+    /// Affiche un jour dans le fuseau du profil : minuit à Paris ne doit pas devenir « la veille »
+    /// sur un iPhone réglé sur un autre fuseau.
+    static func format(_ day: DayKey, context: FadioContext, _ style: Date.FormatStyle) -> String {
+        var style = style
+        style.timeZone = context.timeZone()
+        return context.startOfDay(day).formatted(style)
     }
 }

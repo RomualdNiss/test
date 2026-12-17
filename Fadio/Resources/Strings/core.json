@@ -284,5 +284,9 @@
       "one": "Offline · %lld item waiting",
       "other": "Offline · %lld items waiting"
     }
+  },
+  "onboarding.goal.pace.perWeek %@": {
+    "fr": "%@ par semaine",
+    "en": "%@ per week"
   }
 }
