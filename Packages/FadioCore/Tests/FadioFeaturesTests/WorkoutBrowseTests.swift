@@ -1,0 +1,161 @@
+import XCTest
+@testable import FadioFeatures
+
+/// Transport qui rend des réponses brutes (statut, en-têtes) pour l'ETag du catalogue.
+final class RawAPI: APISending, @unchecked Sendable {
+    private let lock = NSLock()
+    var responses: [HTTPResponse] = []
+    private(set) var sent: [APIRequest] = []
+
+    func send(_ request: APIRequest) async throws -> HTTPResponse {
+        try lock.withLock {
+            sent.append(request)
+            guard !responses.isEmpty else { throw APIError(kind: .transport) }
+            return responses.removeFirst()
+        }
+    }
+}
+
+final class WorkoutBrowseTests: XCTestCase {
+    private let catalog = #"{"exercises":[{"id":"1","name":"Développé couché","category":"strength","primaryMuscle":"chest","equipment":"barbell"},{"id":"2","name":"Squat","category":"strength","primaryMuscle":"quads","equipment":"barbell"},{"id":"3","name":"Écarté poulie","category":"strength","primaryMuscle":"chest","secondaryMuscles":["shoulders"],"equipment":"cable"},{"id":"4","name":"Vieux","archived":true}]}"#
+
+    @MainActor
+    func testCatalogKeepsETagAndUses304() async throws {
+        let api = RawAPI()
+        api.responses = [HTTPResponse(status: 200, headers: ["etag": "\"v1\""], body: Data(catalog.utf8))]
+        let persistence = MemoryExerciseCatalogPersistence()
+        let context = FadioContext(reader: CachingReader(sender: api, cache: MemoryResponseCache()), writer: RecordingWriter())
+        let model = ExerciseCatalogModel(context: context, persistence: persistence)
+        await model.refresh()
+        XCTAssertEqual(model.exercises.map(\.id), ["1", "3", "2"], "trié par nom, archivés cachés")
+
+        // Nouveau lancement : le catalogue gardé s'affiche tout de suite, puis 304.
+        api.responses = [HTTPResponse(status: 304, headers: ["etag": "\"v1\""])]
+        let again = ExerciseCatalogModel(context: context, persistence: persistence)
+        XCTAssertEqual(again.exercises.count, 3)
+        await again.refresh()
+        XCTAssertEqual(api.sent.last?.headers["If-None-Match"], "\"v1\"")
+        XCTAssertEqual(again.exercises.count, 3)
+
+        // Hors ligne : on garde le catalogue, marqué ancien.
+        await again.refresh()
+        XCTAssertTrue(again.isStale)
+        XCTAssertNil(again.error)
+    }
+
+    @MainActor
+    func testCatalogFiltersFoldAccentsAndMuscles() async throws {
+        let api = RawAPI()
+        api.responses = [HTTPResponse(status: 200, body: Data(catalog.utf8))]
+        let model = ExerciseCatalogModel(context: FadioContext(reader: CachingReader(sender: api, cache: MemoryResponseCache()), writer: RecordingWriter()),
+                                         persistence: MemoryExerciseCatalogPersistence())
+        await model.refresh()
+        model.searchText = "ecarte"
+        XCTAssertEqual(model.exercises.map(\.id), ["3"])
+        model.searchText = ""
+        model.muscle = "shoulders"
+        XCTAssertEqual(model.exercises.map(\.id), ["3"])
+        model.muscle = nil
+        model.equipment = "barbell"
+        XCTAssertEqual(model.exercises.map(\.id), ["1", "2"])
+        XCTAssertEqual(model.muscles, ["chest", "quads"])
+    }
+
+    @MainActor
+    func testCustomExerciseIsUsableBeforeSync() async throws {
+        let writer = RecordingWriter()
+        let model = ExerciseCatalogModel(context: .stub(writer: writer), persistence: MemoryExerciseCatalogPersistence())
+        let exercise = try await model.createCustom(name: "  Tirage landmine ", category: .strength, primaryMuscle: "back", equipment: nil)
+        XCTAssertEqual(exercise.name, "Tirage landmine")
+        XCTAssertNotNil(LocalID(rawValue: exercise.id))
+        XCTAssertEqual(writer.writes.first?.produces?.jsonPointer, "/exercise/id")
+        model.onlyCustom = true
+        XCTAssertEqual(model.exercises.map(\.id), [exercise.id])
+        do {
+            _ = try await model.createCustom(name: "  ", category: nil, primaryMuscle: nil, equipment: nil)
+            XCTFail("un nom vide est refusé")
+        } catch {}
+    }
+
+    @MainActor
+    func testRoutineEditorChainsDayAndExerciseCreation() async throws {
+        let writer = RecordingWriter()
+        let programs = ProgramsModel(context: .stub(writer: writer))
+        let routineId = try await programs.create(name: "Full body")
+        XCTAssertEqual(programs.visible.map(\.name), ["Full body"])
+
+        let editor = RoutineEditorModel(context: .stub(writer: writer), routineId: routineId)
+        await editor.load()
+        let dayId = try await editor.addDay(name: "Jour A")
+        try await editor.addExercise(Exercise(id: "squat", name: "Squat"), to: dayId, sets: 4, repMin: 5, repMax: 5, restSec: 180)
+        XCTAssertEqual(editor.days.first?.exercises?.first?.target, SetTarget(sets: 4, reps: .exact(5)))
+
+        let paths = writer.writes.map(\.request.path)
+        XCTAssertEqual(paths, ["/workouts/routines", "/workouts/routines/\(routineId)/days", "/workouts/routines/days/\(dayId)/exercises"])
+        XCTAssertEqual(writer.writes[1].produces?.jsonPointer, "/day/id")
+
+        let item = try XCTUnwrap(editor.days.first?.exercises?.first)
+        try await editor.updateTarget(item, in: dayId, sets: 3, repMin: 8, repMax: 12, restSec: 90)
+        XCTAssertEqual(editor.days.first?.exercises?.first?.target, SetTarget(sets: 3, reps: .range(8, 12)))
+        try await editor.removeExercise(item, from: dayId)
+        XCTAssertEqual(editor.days.first?.exercises?.count, 0)
+        try await editor.deleteDay(dayId)
+        XCTAssertTrue(editor.days.isEmpty)
+    }
+
+    @MainActor
+    func testScheduleSendsSortedWeekdays() async throws {
+        let writer = RecordingWriter()
+        let model = ScheduleModel(context: .stub(writer: writer), routineId: "r1")
+        model.toggle(3)
+        model.toggle(7)
+        model.weeks = 6
+        XCTAssertEqual(model.sessionCount, 18)
+        try await model.save(label: nil)
+        let body = try XCTUnwrap(writer.writes.first?.request.body)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
+        XCTAssertEqual(json["weekdays"] as? [Int], [1, 5, 7])
+        XCTAssertEqual(json["weeks"] as? Int, 6)
+        XCTAssertEqual(json["routineId"] as? String, "r1")
+        XCTAssertTrue(model.isSaved)
+    }
+
+    @MainActor
+    func testHistoryPagesAndGroupsByMonth() async throws {
+        let sender = StubSender()
+        sender.respond("GET /workouts/sessions", json: #"{"sessions":[{"id":"a","entryDate":"2026-12-10"},{"id":"b","entryDate":"2026-11-28"}],"hasMore":true,"nextCursor":"c2"}"#)
+        let model = WorkoutHistoryModel(context: .stub(sender))
+        await model.load()
+        XCTAssertEqual(model.sessions.map(\.id), ["a", "b"])
+        XCTAssertTrue(model.hasMore)
+        XCTAssertEqual(sender.requests.first?.query["status"], "completed")
+
+        sender.respond("GET /workouts/sessions", json: #"{"sessions":[{"id":"b","entryDate":"2026-11-28"},{"id":"c","entryDate":"2026-11-02"}],"hasMore":false}"#)
+        await model.loadMore()
+        XCTAssertEqual(sender.requests.last?.query["cursor"], "c2")
+        XCTAssertEqual(model.sessions.map(\.id), ["a", "b", "c"], "sans doublon")
+        XCTAssertFalse(model.hasMore)
+        XCTAssertEqual(model.byMonth.map(\.month), ["2026-12", "2026-11"])
+    }
+
+    @MainActor
+    func testSummaryReadsServerSessionAndItsRecords() async throws {
+        let sender = StubSender()
+        sender.respond("GET /workouts/sessions/s1", json: #"{"session":{"id":"s1","name":"Push","durationSec":3000,"exercises":[{"id":"e","sets":[{"id":"1","reps":8,"weightKg":80,"completed":true},{"id":"2","reps":10,"weightKg":20,"setType":"warmup","completed":true},{"id":"3","reps":8,"completed":false}]}]}}"#)
+        sender.respond("GET /workouts/prs", json: #"{"records":[{"id":"p1","sessionId":"s1","exerciseName":"Développé couché","type":"weight","value":80},{"id":"p2","sessionId":"old"}]}"#)
+        let summary = WorkoutSummaryModel(context: .stub(sender), sessionId: "s1", local: nil)
+        await summary.load()
+        XCTAssertEqual(summary.name, "Push")
+        XCTAssertEqual(summary.records.map(\.id), ["p1"])
+        XCTAssertEqual(summary.totals?.completedSets, 1, "l'échauffement ne compte pas")
+        XCTAssertEqual(summary.totals?.volumeKg, 640)
+        XCTAssertEqual(summary.duration(now: Date()), 3000)
+    }
+
+    @MainActor
+    func testSessionDetailWaitsForLocalSessionToSync() async throws {
+        let model = WorkoutSessionDetailModel(context: .stub(), sessionId: LocalID().rawValue)
+        await model.load()
+        XCTAssertNotNil(model.session.error)
+    }
+}
