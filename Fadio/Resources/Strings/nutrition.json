@@ -1,0 +1,644 @@
+{
+  "nutrition.action.delete": {
+    "fr": "Supprimer",
+    "en": "Delete"
+  },
+  "nutrition.error.title": {
+    "fr": "Impossible d'enregistrer",
+    "en": "Couldn't save"
+  },
+  "nutrition.slot.breakfast": {
+    "fr": "Petit-déjeuner",
+    "en": "Breakfast"
+  },
+  "nutrition.slot.lunch": {
+    "fr": "Déjeuner",
+    "en": "Lunch"
+  },
+  "nutrition.slot.dinner": {
+    "fr": "Dîner",
+    "en": "Dinner"
+  },
+  "nutrition.slot.snack": {
+    "fr": "Collation",
+    "en": "Snack"
+  },
+  "nutrition.kcal %@": {
+    "fr": "%@ kcal",
+    "en": "%@ kcal"
+  },
+  "nutrition.per100g %@": {
+    "fr": "%@ kcal / 100 g",
+    "en": "%@ kcal / 100 g"
+  },
+  "nutrition.macro.protein %@": {
+    "fr": "P %@",
+    "en": "P %@"
+  },
+  "nutrition.macro.carbs %@": {
+    "fr": "G %@",
+    "en": "C %@"
+  },
+  "nutrition.macro.fat %@": {
+    "fr": "L %@",
+    "en": "F %@"
+  },
+  "nutrition.unit.g": {
+    "fr": "g",
+    "en": "g"
+  },
+  "nutrition.unit.kcal": {
+    "fr": "kcal",
+    "en": "kcal"
+  },
+  "nutrition.unit.grams": {
+    "fr": "Grammes",
+    "en": "Grams"
+  },
+  "nutrition.unit.serving": {
+    "fr": "Portion",
+    "en": "Serving"
+  },
+  "nutrition.write.createMeal %@": {
+    "fr": "Nouveau repas : %@",
+    "en": "New meal: %@"
+  },
+  "nutrition.write.createFood %@": {
+    "fr": "Copie de l'aliment « %@ »",
+    "en": "Copy of food “%@”"
+  },
+  "nutrition.write.addItem %@": {
+    "fr": "Ajout de « %@ »",
+    "en": "Adding “%@”"
+  },
+  "nutrition.write.updateItem %@": {
+    "fr": "Quantité de « %@ »",
+    "en": "Amount of “%@”"
+  },
+  "nutrition.write.deleteItem %@": {
+    "fr": "Suppression de « %@ »",
+    "en": "Removing “%@”"
+  },
+  "nutrition.write.moveMeal %@": {
+    "fr": "Repas déplacé vers %@",
+    "en": "Meal moved to %@"
+  },
+  "nutrition.write.deleteMeal": {
+    "fr": "Suppression d'un repas",
+    "en": "Deleting a meal"
+  },
+  "nutrition.write.deleteRecipe %@": {
+    "fr": "Suppression de la recette « %@ »",
+    "en": "Deleting recipe “%@”"
+  },
+  "nutrition.write.saveRecipe %@": {
+    "fr": "Recette « %@ »",
+    "en": "Recipe “%@”"
+  },
+  "nutrition.write.saveFood %@": {
+    "fr": "Aliment « %@ »",
+    "en": "Food “%@”"
+  },
+  "nutrition.log.search.prompt": {
+    "fr": "Aliment, marque, ou décris ton repas",
+    "en": "Food, brand, or describe your meal"
+  },
+  "nutrition.log.slot": {
+    "fr": "Repas",
+    "en": "Meal"
+  },
+  "nutrition.log.slot.a11y %@": {
+    "fr": "Repas : %@. Changer",
+    "en": "Meal: %@. Change"
+  },
+  "nutrition.log.camera": {
+    "fr": "Scanner ou photographier",
+    "en": "Scan or take a photo"
+  },
+  "nutrition.log.freeform": {
+    "fr": "Saisir à la main",
+    "en": "Enter manually"
+  },
+  "nutrition.log.added %@": {
+    "fr": "Ajouté — %@",
+    "en": "Added — %@"
+  },
+  "nutrition.log.added.footer %@": {
+    "fr": "Environ %@ en tout. Balaie pour annuler un ajout.",
+    "en": "About %@ in total. Swipe to undo an item."
+  },
+  "nutrition.log.undo": {
+    "fr": "Annuler l'ajout",
+    "en": "Undo"
+  },
+  "nutrition.log.history": {
+    "fr": "Mes aliments",
+    "en": "My foods"
+  },
+  "nutrition.log.recent": {
+    "fr": "Récents",
+    "en": "Recent"
+  },
+  "nutrition.log.frequent": {
+    "fr": "Fréquents",
+    "en": "Frequent"
+  },
+  "nutrition.log.history.empty": {
+    "fr": "Les aliments que tu ajoutes apparaîtront ici.",
+    "en": "Foods you add will show up here."
+  },
+  "nutrition.log.recipes": {
+    "fr": "Mes recettes",
+    "en": "My recipes"
+  },
+  "nutrition.log.recipe": {
+    "fr": "Recette",
+    "en": "Recipe"
+  },
+  "nutrition.log.results": {
+    "fr": "Résultats",
+    "en": "Results"
+  },
+  "nutrition.log.noResults %@": {
+    "fr": "Rien trouvé pour « %@ ». Essaie l'analyse IA ou la saisie à la main.",
+    "en": "Nothing found for “%@”. Try AI analysis or manual entry."
+  },
+  "nutrition.log.off": {
+    "fr": "Open Food Facts",
+    "en": "Open Food Facts"
+  },
+  "nutrition.log.searchOFF": {
+    "fr": "Chercher dans Open Food Facts",
+    "en": "Search Open Food Facts"
+  },
+  "nutrition.log.searchingOFF": {
+    "fr": "Recherche dans Open Food Facts…",
+    "en": "Searching Open Food Facts…"
+  },
+  "nutrition.ai.analyze %@": {
+    "fr": "Analyser « %@ » avec l'IA",
+    "en": "Analyze “%@” with AI"
+  },
+  "nutrition.ai.footer": {
+    "fr": "L'IA reconnaît les aliments et estime les quantités ; tu relis avant d'enregistrer.",
+    "en": "AI recognizes the foods and estimates amounts; you review before saving."
+  },
+  "nutrition.ai.analyzing": {
+    "fr": "Analyse en cours…",
+    "en": "Analyzing…"
+  },
+  "nutrition.ai.nothing": {
+    "fr": "L'IA n'a rien reconnu. Décris le repas autrement, ou saisis-le à la main.",
+    "en": "AI didn't recognize anything. Describe the meal differently, or enter it manually."
+  },
+  "nutrition.ai.manual": {
+    "fr": "Saisir à la main",
+    "en": "Enter manually"
+  },
+  "nutrition.ai.notConfigured.title": {
+    "fr": "Clé OpenAI nécessaire",
+    "en": "OpenAI key needed"
+  },
+  "nutrition.ai.notConfigured.message": {
+    "fr": "L'analyse IA utilise ta propre clé OpenAI. Ajoute-la dans les réglages pour l'activer.",
+    "en": "AI analysis uses your own OpenAI key. Add it in Settings to turn it on."
+  },
+  "nutrition.ai.notConfigured.action": {
+    "fr": "Ajouter ma clé OpenAI",
+    "en": "Add my OpenAI key"
+  },
+  "nutrition.ai.offline": {
+    "fr": "L'analyse IA demande une connexion. Tu peux saisir l'aliment à la main.",
+    "en": "AI analysis needs a connection. You can enter the food manually."
+  },
+  "nutrition.detail.quantity": {
+    "fr": "Quantité",
+    "en": "Amount"
+  },
+  "nutrition.detail.unit": {
+    "fr": "Unité",
+    "en": "Unit"
+  },
+  "nutrition.detail.amount": {
+    "fr": "Quantité",
+    "en": "Amount"
+  },
+  "nutrition.detail.less": {
+    "fr": "Moins",
+    "en": "Less"
+  },
+  "nutrition.detail.more": {
+    "fr": "Plus",
+    "en": "More"
+  },
+  "nutrition.detail.equals %@": {
+    "fr": "Soit %@",
+    "en": "That's %@"
+  },
+  "nutrition.detail.preview": {
+    "fr": "Aperçu",
+    "en": "Preview"
+  },
+  "nutrition.detail.preview.footer": {
+    "fr": "Estimation avant ajout. Les valeurs enregistrées sont calculées par Fadio.",
+    "en": "Estimate before adding. Saved values are calculated by Fadio."
+  },
+  "nutrition.detail.energy": {
+    "fr": "Énergie",
+    "en": "Energy"
+  },
+  "nutrition.detail.noValues": {
+    "fr": "Pas de valeurs nutritionnelles pour cet aliment.",
+    "en": "No nutrition values for this food."
+  },
+  "nutrition.detail.add %@": {
+    "fr": "Ajouter (%@)",
+    "en": "Add (%@)"
+  },
+  "nutrition.freeform.title": {
+    "fr": "Saisie libre",
+    "en": "Manual entry"
+  },
+  "nutrition.freeform.name": {
+    "fr": "Nom",
+    "en": "Name"
+  },
+  "nutrition.freeform.grams": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "nutrition.freeform.kcal": {
+    "fr": "Énergie",
+    "en": "Energy"
+  },
+  "nutrition.freeform.protein": {
+    "fr": "Protéines",
+    "en": "Protein"
+  },
+  "nutrition.freeform.carbs": {
+    "fr": "Glucides",
+    "en": "Carbs"
+  },
+  "nutrition.freeform.fat": {
+    "fr": "Lipides",
+    "en": "Fat"
+  },
+  "nutrition.freeform.values": {
+    "fr": "Valeurs pour cette quantité",
+    "en": "Values for this amount"
+  },
+  "nutrition.freeform.values.footer": {
+    "fr": "Laisse vide ce que tu ne connais pas.",
+    "en": "Leave blank what you don't know."
+  },
+  "nutrition.freeform.add": {
+    "fr": "Ajouter",
+    "en": "Add"
+  },
+  "nutrition.review.title": {
+    "fr": "Vérifie le repas",
+    "en": "Check the meal"
+  },
+  "nutrition.review.name": {
+    "fr": "Aliment",
+    "en": "Food"
+  },
+  "nutrition.review.grams": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "nutrition.review.kcal": {
+    "fr": "Énergie",
+    "en": "Energy"
+  },
+  "nutrition.review.catalog": {
+    "fr": "Reconnu dans le catalogue",
+    "en": "Matched in the catalog"
+  },
+  "nutrition.review.missingGrams": {
+    "fr": "Indique le nom et le poids",
+    "en": "Enter the name and weight"
+  },
+  "nutrition.review.addItem": {
+    "fr": "Ajouter un aliment",
+    "en": "Add a food"
+  },
+  "nutrition.review.footer": {
+    "fr": "Décoche ce qui est faux. Les estimations libres suivent le poids que tu indiques.",
+    "en": "Untick what's wrong. Free estimates follow the weight you enter."
+  },
+  "nutrition.review.total %@": {
+    "fr": "Total estimé : %@",
+    "en": "Estimated total: %@"
+  },
+  "nutrition.edit.stale": {
+    "fr": "Hors ligne : dernières données connues",
+    "en": "Offline: last known data"
+  },
+  "nutrition.edit.empty": {
+    "fr": "Ce repas est vide.",
+    "en": "This meal is empty."
+  },
+  "nutrition.edit.addFood": {
+    "fr": "Ajouter un aliment",
+    "en": "Add a food"
+  },
+  "nutrition.edit.total": {
+    "fr": "Total du repas",
+    "en": "Meal total"
+  },
+  "nutrition.edit.recomputing": {
+    "fr": "Mise à jour en attente",
+    "en": "Update pending"
+  },
+  "nutrition.edit.unnamed": {
+    "fr": "Aliment",
+    "en": "Food"
+  },
+  "nutrition.edit.item.hint": {
+    "fr": "Modifie la quantité",
+    "en": "Changes the amount"
+  },
+  "nutrition.edit.move": {
+    "fr": "Déplacer vers",
+    "en": "Move to"
+  },
+  "nutrition.edit.more": {
+    "fr": "Plus d'options",
+    "en": "More options"
+  },
+  "nutrition.edit.deleteMeal": {
+    "fr": "Supprimer le repas",
+    "en": "Delete meal"
+  },
+  "nutrition.edit.deleteMeal.title": {
+    "fr": "Supprimer ce repas et tous ses aliments ?",
+    "en": "Delete this meal and all its foods?"
+  },
+  "nutrition.edit.deleteMeal.confirm": {
+    "fr": "Supprimer le repas",
+    "en": "Delete meal"
+  },
+  "nutrition.edit.pending.title": {
+    "fr": "En attente d'envoi",
+    "en": "Waiting to sync"
+  },
+  "nutrition.edit.pending.message": {
+    "fr": "Ce repas a été ajouté hors ligne. Tu pourras le modifier une fois envoyé.",
+    "en": "This meal was added offline. You can edit it once it's synced."
+  },
+  "nutrition.edit.addGrams %lld": {
+    "fr": "Ajouter %lld grammes",
+    "en": "Add %lld grams"
+  },
+  "nutrition.edit.removeGrams %lld": {
+    "fr": "Retirer %lld grammes",
+    "en": "Remove %lld grams"
+  },
+  "nutrition.edit.quantity.footer": {
+    "fr": "Les valeurs seront recalculées par Fadio.",
+    "en": "Values will be recalculated by Fadio."
+  },
+  "nutrition.edit.save": {
+    "fr": "Enregistrer",
+    "en": "Save"
+  },
+  "nutrition.recipes.title": {
+    "fr": "Mes recettes",
+    "en": "My recipes"
+  },
+  "nutrition.recipes.new": {
+    "fr": "Nouvelle recette",
+    "en": "New recipe"
+  },
+  "nutrition.recipes.empty.title": {
+    "fr": "Pas encore de recette",
+    "en": "No recipes yet"
+  },
+  "nutrition.recipes.empty.message": {
+    "fr": "Assemble tes plats habituels une fois, puis ajoute-les en un geste.",
+    "en": "Build your usual dishes once, then add them in one tap."
+  },
+  "nutrition.recipes.ingredients %lld": {
+    "fr": {
+      "one": "%lld ingrédient",
+      "other": "%lld ingrédients"
+    },
+    "en": {
+      "one": "%lld ingredient",
+      "other": "%lld ingredients"
+    }
+  },
+  "nutrition.recipes.delete.title": {
+    "fr": "Supprimer cette recette ?",
+    "en": "Delete this recipe?"
+  },
+  "nutrition.recipes.delete.confirm": {
+    "fr": "Supprimer la recette",
+    "en": "Delete recipe"
+  },
+  "nutrition.recipe.new": {
+    "fr": "Nouvelle recette",
+    "en": "New recipe"
+  },
+  "nutrition.recipe.edit": {
+    "fr": "Modifier la recette",
+    "en": "Edit recipe"
+  },
+  "nutrition.recipe.name": {
+    "fr": "Nom de la recette",
+    "en": "Recipe name"
+  },
+  "nutrition.recipe.servings": {
+    "fr": "Nombre de parts",
+    "en": "Servings"
+  },
+  "nutrition.recipe.ingredients": {
+    "fr": "Ingrédients",
+    "en": "Ingredients"
+  },
+  "nutrition.recipe.grams": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "nutrition.recipe.addIngredient": {
+    "fr": "Ajouter un ingrédient",
+    "en": "Add an ingredient"
+  },
+  "nutrition.recipe.total %@": {
+    "fr": "Poids total : %@",
+    "en": "Total weight: %@"
+  },
+  "nutrition.picker.title": {
+    "fr": "Choisir un aliment",
+    "en": "Choose a food"
+  },
+  "nutrition.myFoods.title": {
+    "fr": "Mes aliments",
+    "en": "My foods"
+  },
+  "nutrition.myFoods.search": {
+    "fr": "Chercher dans mes aliments",
+    "en": "Search my foods"
+  },
+  "nutrition.myFoods.new": {
+    "fr": "Nouvel aliment",
+    "en": "New food"
+  },
+  "nutrition.myFoods.empty.title": {
+    "fr": "Aucun aliment perso",
+    "en": "No custom foods"
+  },
+  "nutrition.myFoods.empty.message": {
+    "fr": "Crée un aliment avec ses valeurs, ou scanne un produit inconnu.",
+    "en": "Create a food with its values, or scan an unknown product."
+  },
+  "nutrition.food.new": {
+    "fr": "Nouvel aliment",
+    "en": "New food"
+  },
+  "nutrition.food.edit": {
+    "fr": "Modifier l'aliment",
+    "en": "Edit food"
+  },
+  "nutrition.food.name": {
+    "fr": "Nom",
+    "en": "Name"
+  },
+  "nutrition.food.brand": {
+    "fr": "Marque (facultatif)",
+    "en": "Brand (optional)"
+  },
+  "nutrition.food.barcode": {
+    "fr": "Code-barres",
+    "en": "Barcode"
+  },
+  "nutrition.food.per100g": {
+    "fr": "Pour 100 g",
+    "en": "Per 100 g"
+  },
+  "nutrition.food.sugar": {
+    "fr": "dont sucres",
+    "en": "of which sugars"
+  },
+  "nutrition.food.fiber": {
+    "fr": "Fibres",
+    "en": "Fiber"
+  },
+  "nutrition.food.portions": {
+    "fr": "Portions",
+    "en": "Servings"
+  },
+  "nutrition.food.serving": {
+    "fr": "Portion habituelle",
+    "en": "Usual serving"
+  },
+  "nutrition.food.portion.label": {
+    "fr": "Nom (ex. pot)",
+    "en": "Name (e.g. pot)"
+  },
+  "nutrition.food.portion.grams": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "nutrition.food.portion.add": {
+    "fr": "Ajouter une portion",
+    "en": "Add a serving"
+  },
+  "nutrition.food.problem.name": {
+    "fr": "Donne un nom à l'aliment.",
+    "en": "Give the food a name."
+  },
+  "nutrition.food.problem.kcal": {
+    "fr": "Indique l'énergie pour 100 g.",
+    "en": "Enter the energy per 100 g."
+  },
+  "nutrition.food.problem.kcalHigh": {
+    "fr": "Plus de 900 kcal pour 100 g, c'est impossible : vérifie la valeur.",
+    "en": "More than 900 kcal per 100 g is impossible: check the value."
+  },
+  "nutrition.food.problem.macros": {
+    "fr": "Les macros dépassent 100 g pour 100 g, ou une valeur est négative.",
+    "en": "Macros exceed 100 g per 100 g, or a value is negative."
+  },
+  "nutrition.food.problem.portion": {
+    "fr": "Chaque portion a besoin d'un nom et d'un poids.",
+    "en": "Each serving needs a name and a weight."
+  },
+  "nutrition.camera.viewfinder": {
+    "fr": "Viseur : vise un code-barres",
+    "en": "Viewfinder: aim at a barcode"
+  },
+  "nutrition.camera.close": {
+    "fr": "Fermer",
+    "en": "Close"
+  },
+  "nutrition.camera.typeBarcode": {
+    "fr": "Taper le code-barres",
+    "en": "Type the barcode"
+  },
+  "nutrition.camera.typeBarcode.message": {
+    "fr": "Les chiffres sous les barres (8 ou 13).",
+    "en": "The digits under the bars (8 or 13)."
+  },
+  "nutrition.camera.search": {
+    "fr": "Chercher",
+    "en": "Search"
+  },
+  "nutrition.camera.search.manual": {
+    "fr": "Chercher un aliment",
+    "en": "Search for a food"
+  },
+  "nutrition.camera.searching": {
+    "fr": "Recherche du produit…",
+    "en": "Looking up the product…"
+  },
+  "nutrition.camera.offline": {
+    "fr": "Hors ligne : la recherche par code-barres demande une connexion.",
+    "en": "Offline: barcode lookup needs a connection."
+  },
+  "nutrition.camera.hint.auto": {
+    "fr": "Vise un code-barres, ou photographie ton assiette.",
+    "en": "Aim at a barcode, or take a photo of your plate."
+  },
+  "nutrition.camera.hint.barcode": {
+    "fr": "Vise le code-barres du produit.",
+    "en": "Aim at the product's barcode."
+  },
+  "nutrition.camera.hint.plate": {
+    "fr": "Photographie ton assiette, l'IA reconnaît les aliments.",
+    "en": "Take a photo of your plate; AI recognizes the foods."
+  },
+  "nutrition.camera.hint.noScanner": {
+    "fr": "Lecture automatique indisponible sur cet iPhone : tape le code-barres ou photographie ton assiette.",
+    "en": "Automatic scanning isn't available on this iPhone: type the barcode or take a photo of your plate."
+  },
+  "nutrition.camera.shoot": {
+    "fr": "Photographier l'assiette",
+    "en": "Photograph the plate"
+  },
+  "nutrition.camera.shoot.hint": {
+    "fr": "Envoie la photo à l'IA pour reconnaître le repas",
+    "en": "Sends the photo to AI to recognize the meal"
+  },
+  "nutrition.camera.library": {
+    "fr": "Choisir une photo",
+    "en": "Choose a photo"
+  },
+  "nutrition.camera.added %@": {
+    "fr": "« %@ » ajouté",
+    "en": "“%@” added"
+  },
+  "nutrition.camera.denied.title": {
+    "fr": "Accès à l'appareil photo refusé",
+    "en": "Camera access denied"
+  },
+  "nutrition.camera.denied.message": {
+    "fr": "Autorise l'appareil photo dans Réglages pour scanner les produits et photographier tes repas.",
+    "en": "Allow camera access in Settings to scan products and photograph your meals."
+  },
+  "nutrition.camera.denied.action": {
+    "fr": "Ouvrir Réglages",
+    "en": "Open Settings"
+  }
+}
