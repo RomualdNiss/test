@@ -1,0 +1,35 @@
+"""Contrôles communs au build sans signature et à la véritable archive."""
+from pathlib import Path
+import plistlib
+import sys
+
+app = Path(sys.argv[1])
+widget = app / "PlugIns/FadioWidgets.appex"
+
+
+def read(path):
+    return plistlib.loads(path.read_bytes())
+
+
+def require(valid, label):
+    if not valid:
+        raise SystemExit(f"Release invalide — {label}")
+
+
+main = read(app / "Info.plist")
+for bundle, suffix in [(app, ""), (widget, ".widgets")]:
+    info = read(bundle / "Info.plist")
+    require(info["CFBundleIdentifier"] == "fr.pixelprestige.fadio" + suffix, bundle.name)
+    require(info["CFBundleShortVersionString"] == "0.1.0", "version")
+    require(info["CFBundleVersion"] == main["CFBundleVersion"], "numéro de build")
+    require(info["ITSAppUsesNonExemptEncryption"] is False, "chiffrement")
+    privacy = read(bundle / "PrivacyInfo.xcprivacy")
+    require(privacy["NSPrivacyTracking"] is False and not privacy.get("NSPrivacyTrackingDomains"), "suivi")
+    binary = (bundle / info["CFBundleExecutable"]).read_bytes()
+    require(b"-FadioDemo" not in binary, "argument de démonstration")
+
+require(main["FadioAPIBaseURL"] == "https://fit-track-eight-iota.vercel.app/api/v2", "API")
+require(main.get("NSCameraUsageDescription") and main.get("NSHealthShareUsageDescription"), "permissions")
+if "--signed" in sys.argv:
+    require(main.get("FadioSupabaseURL", "").startswith("https://") and main.get("FadioSupabaseAnonKey"), "Supabase")
+print("Version Release et extension vérifiées.")

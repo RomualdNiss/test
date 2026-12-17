@@ -8,6 +8,7 @@ options:
   createIntermediateGroups: true
 settings:
   base:
+    FADIO_TEAM_ID: F562DX573V
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
@@ -47,6 +48,8 @@ targets:
     info:
       path: Fadio/Info.plist
       properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
         CFBundleDisplayName: Fadio
         CFBundleDevelopmentRegion: fr
@@ -93,6 +96,8 @@ targets:
     info:
       path: FadioWidgets/Info.plist
       properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
         CFBundleDisplayName: Fadio
         CFBundleDevelopmentRegion: fr

@@ -20,7 +20,7 @@ App iOS native (SwiftUI, iOS 17+) du produit FitTrack : nutrition, séances, eau
 
 - Cœur et logique, partout (même Linux) : `swift test --package-path Packages/FadioCore`
 - App : `brew install xcodegen && xcodegen generate && open Fadio.xcodeproj`
-- **Secrets** (URL Supabase, clé `anon`) : copie `Config/Secrets.example.xcconfig` en `Config/Secrets.xcconfig` (ignoré par git) et remplis-le. Sans lui, l'app affiche « Configuration incomplète ». L'API pointe sur `https://fittrack.pixelprestige.fr/api/v2` (`Config/App.xcconfig`).
+- **Secrets** (URL Supabase, clé `anon`) : copie `Config/Secrets.example.xcconfig` en `Config/Secrets.xcconfig` (ignoré par git) et remplis-le. Sans lui, l'app affiche « Configuration incomplète ». L'API pointe sur `https://fit-track-eight-iota.vercel.app/api/v2` (`Config/App.xcconfig`).
 - **Mode démo** (Debug uniquement) : argument de lancement `-FadioDemo` — faux serveur local, aucun compte, rien n'est envoyé. Options : `-FadioDemoDark`, `-FadioDemoLink fadio://settings` (ouvre un écran).
 
 ## Textes

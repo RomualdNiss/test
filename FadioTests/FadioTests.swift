@@ -40,17 +40,17 @@ final class FadioTests: XCTestCase {
 
     func testConfigReadsCompleteValues() throws {
         let config = try AppConfig.load(from: [
-            "FadioAPIBaseURL": "https://fittrack.pixelprestige.fr/api/v2",
+            "FadioAPIBaseURL": "https://fit-track-eight-iota.vercel.app/api/v2",
             "FadioSupabaseURL": "https://projet.supabase.co",
             "FadioSupabaseAnonKey": "cle",
         ]).get()
-        XCTAssertEqual(config.apiBaseURL.absoluteString, "https://fittrack.pixelprestige.fr/api/v2")
+        XCTAssertEqual(config.apiBaseURL.absoluteString, "https://fit-track-eight-iota.vercel.app/api/v2")
         XCTAssertEqual(config.supabaseAnonKey, "cle")
     }
 
     func testConfigReportsWhatIsMissing() {
         let result = AppConfig.load(from: [
-            "FadioAPIBaseURL": "https://fittrack.pixelprestige.fr/api/v2",
+            "FadioAPIBaseURL": "https://fit-track-eight-iota.vercel.app/api/v2",
             "FadioSupabaseURL": "",
             "FadioSupabaseAnonKey": "$(SUPABASE_ANON_KEY)",
         ])
@@ -67,6 +67,6 @@ final class FadioTests: XCTestCase {
     }
 
     func testBuiltAppPointsAtProductionAPI() {
-        XCTAssertEqual(Bundle.main.infoDictionary?["FadioAPIBaseURL"] as? String, "https://fittrack.pixelprestige.fr/api/v2")
+        XCTAssertEqual(Bundle.main.infoDictionary?["FadioAPIBaseURL"] as? String, "https://fit-track-eight-iota.vercel.app/api/v2")
     }
 }
