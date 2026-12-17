@@ -1,0 +1,842 @@
+{
+  "you.title": {
+    "fr": "Toi",
+    "en": "You"
+  },
+  "you.settings": {
+    "fr": "Réglages",
+    "en": "Settings"
+  },
+  "you.stale": {
+    "fr": "Hors ligne · dernières données connues",
+    "en": "Offline · last known data"
+  },
+  "you.person.unknown": {
+    "fr": "Quelqu'un",
+    "en": "Someone"
+  },
+  "you.days %lld": {
+    "fr": {
+      "one": "%lld jour",
+      "other": "%lld jours"
+    },
+    "en": {
+      "one": "%lld day",
+      "other": "%lld days"
+    }
+  },
+  "you.level %lld": {
+    "fr": "Niveau %lld",
+    "en": "Level %lld"
+  },
+  "you.xp %@": {
+    "fr": "%@ XP",
+    "en": "%@ XP"
+  },
+  "you.level.progress": {
+    "fr": "Progression vers le niveau suivant",
+    "en": "Progress to next level"
+  },
+  "you.streak.logging": {
+    "fr": "Journal",
+    "en": "Logging"
+  },
+  "you.streak.workouts": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "you.streak.hydration": {
+    "fr": "Hydratation",
+    "en": "Hydration"
+  },
+  "you.streak.steps": {
+    "fr": "Pas",
+    "en": "Steps"
+  },
+  "you.streak.other": {
+    "fr": "Série",
+    "en": "Streak"
+  },
+  "you.day.today": {
+    "fr": "Aujourd'hui",
+    "en": "Today"
+  },
+  "you.day.yesterday": {
+    "fr": "Hier",
+    "en": "Yesterday"
+  },
+  "you.day.earlier": {
+    "fr": "Plus tôt",
+    "en": "Earlier"
+  },
+  "you.chart.date": {
+    "fr": "Date",
+    "en": "Date"
+  },
+  "you.chart.weight": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "you.chart.week": {
+    "fr": "Semaine",
+    "en": "Week"
+  },
+  "you.chart.workouts": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "you.feed.title": {
+    "fr": "Tes amis",
+    "en": "Your friends"
+  },
+  "you.feed.friends": {
+    "fr": "Amis",
+    "en": "Friends"
+  },
+  "you.feed.empty": {
+    "fr": "Rien de neuf chez tes amis pour l'instant.",
+    "en": "Nothing new from your friends yet."
+  },
+  "you.feed.findFriends": {
+    "fr": "Trouver des amis",
+    "en": "Find friends"
+  },
+  "you.post.authorHint": {
+    "fr": "Ouvre son profil",
+    "en": "Opens their profile"
+  },
+  "you.post.more": {
+    "fr": "Plus d'options",
+    "en": "More options"
+  },
+  "you.post.delete": {
+    "fr": "Supprimer la publication",
+    "en": "Delete post"
+  },
+  "you.post.delete.confirm": {
+    "fr": "Supprimer cette publication ?",
+    "en": "Delete this post?"
+  },
+  "you.post.comments %lld": {
+    "fr": {
+      "zero": "Commenter",
+      "one": "%lld commentaire",
+      "other": "%lld commentaires"
+    },
+    "en": {
+      "zero": "Comment",
+      "one": "%lld comment",
+      "other": "%lld comments"
+    }
+  },
+  "you.workout.untitled": {
+    "fr": "Séance",
+    "en": "Workout"
+  },
+  "you.workout.sets %lld": {
+    "fr": {
+      "one": "%lld série",
+      "other": "%lld séries"
+    },
+    "en": {
+      "one": "%lld set",
+      "other": "%lld sets"
+    }
+  },
+  "you.workout.prs %lld": {
+    "fr": {
+      "one": "%lld record",
+      "other": "%lld records"
+    },
+    "en": {
+      "one": "%lld PR",
+      "other": "%lld PRs"
+    }
+  },
+  "you.reaction.like": {
+    "fr": "J'aime",
+    "en": "Like"
+  },
+  "you.reaction.fire": {
+    "fr": "En feu",
+    "en": "Fire"
+  },
+  "you.reaction.strong": {
+    "fr": "Costaud",
+    "en": "Strong"
+  },
+  "you.reaction.count %lld": {
+    "fr": {
+      "zero": "Aucune",
+      "one": "%lld réaction",
+      "other": "%lld réactions"
+    },
+    "en": {
+      "zero": "None",
+      "one": "%lld reaction",
+      "other": "%lld reactions"
+    }
+  },
+  "you.report.action": {
+    "fr": "Signaler",
+    "en": "Report"
+  },
+  "you.report.title": {
+    "fr": "Signaler",
+    "en": "Report"
+  },
+  "you.report.message": {
+    "fr": "Pourquoi ? L'équipe de modération sera prévenue.",
+    "en": "Why? The moderation team will be notified."
+  },
+  "you.report.reason.spam": {
+    "fr": "Spam",
+    "en": "Spam"
+  },
+  "you.report.reason.abuse": {
+    "fr": "Contenu abusif",
+    "en": "Abusive content"
+  },
+  "you.report.reason.harassment": {
+    "fr": "Harcèlement",
+    "en": "Harassment"
+  },
+  "you.report.reason.misinformation": {
+    "fr": "Fausse information",
+    "en": "Misinformation"
+  },
+  "you.report.reason.other": {
+    "fr": "Autre",
+    "en": "Other"
+  },
+  "you.comments.title": {
+    "fr": "Commentaires",
+    "en": "Comments"
+  },
+  "you.comments.empty.title": {
+    "fr": "Pas encore de commentaire",
+    "en": "No comments yet"
+  },
+  "you.comments.empty.message": {
+    "fr": "Lance la conversation.",
+    "en": "Start the conversation."
+  },
+  "you.comments.placeholder": {
+    "fr": "Écrire un commentaire",
+    "en": "Write a comment"
+  },
+  "you.comments.send": {
+    "fr": "Envoyer",
+    "en": "Send"
+  },
+  "you.comments.reply": {
+    "fr": "Répondre",
+    "en": "Reply"
+  },
+  "you.comments.replyingTo": {
+    "fr": "Réponse à",
+    "en": "Replying to"
+  },
+  "you.comments.cancelReply": {
+    "fr": "Annuler la réponse",
+    "en": "Cancel reply"
+  },
+  "you.comments.edit": {
+    "fr": "Modifier",
+    "en": "Edit"
+  },
+  "you.comments.edit.title": {
+    "fr": "Modifier le commentaire",
+    "en": "Edit comment"
+  },
+  "you.comments.edit.save": {
+    "fr": "Enregistrer",
+    "en": "Save"
+  },
+  "you.comments.edited": {
+    "fr": "modifié",
+    "en": "edited"
+  },
+  "you.comments.delete": {
+    "fr": "Supprimer",
+    "en": "Delete"
+  },
+  "you.comments.delete.confirm": {
+    "fr": "Supprimer ce commentaire et ses réponses ?",
+    "en": "Delete this comment and its replies?"
+  },
+  "you.comments.pending": {
+    "fr": "En attente d'envoi",
+    "en": "Waiting to send"
+  },
+  "you.friends.title": {
+    "fr": "Amis",
+    "en": "Friends"
+  },
+  "you.friends.empty.title": {
+    "fr": "Pas encore d'amis",
+    "en": "No friends yet"
+  },
+  "you.friends.empty.message": {
+    "fr": "Cherche un pseudo pour envoyer une demande.",
+    "en": "Search a username to send a request."
+  },
+  "you.friends.search.prompt": {
+    "fr": "Pseudo ou nom",
+    "en": "Username or name"
+  },
+  "you.friends.search.hint": {
+    "fr": "Tape au moins deux lettres.",
+    "en": "Type at least two letters."
+  },
+  "you.friends.search.none": {
+    "fr": "Personne ne correspond.",
+    "en": "No one matches."
+  },
+  "you.friends.received": {
+    "fr": "Demandes reçues",
+    "en": "Requests received"
+  },
+  "you.friends.sent": {
+    "fr": "Demandes envoyées",
+    "en": "Requests sent"
+  },
+  "you.friends.list %lld": {
+    "fr": "Amis (%lld)",
+    "en": "Friends (%lld)"
+  },
+  "you.friends.accept": {
+    "fr": "Accepter",
+    "en": "Accept"
+  },
+  "you.friends.decline": {
+    "fr": "Refuser",
+    "en": "Decline"
+  },
+  "you.friends.add": {
+    "fr": "Ajouter",
+    "en": "Add"
+  },
+  "you.friends.waiting": {
+    "fr": "En attente de réponse",
+    "en": "Waiting for a reply"
+  },
+  "you.friends.sending": {
+    "fr": "Envoi en cours",
+    "en": "Sending"
+  },
+  "you.friends.relation.friend": {
+    "fr": "Ami",
+    "en": "Friend"
+  },
+  "you.friends.relation.sent": {
+    "fr": "Demande envoyée",
+    "en": "Request sent"
+  },
+  "you.friends.remove": {
+    "fr": "Retirer des amis",
+    "en": "Remove friend"
+  },
+  "you.friends.remove.confirm": {
+    "fr": "Retirer cette personne de tes amis ?",
+    "en": "Remove this person from your friends?"
+  },
+  "you.friends.block": {
+    "fr": "Bloquer",
+    "en": "Block"
+  },
+  "you.friends.block.confirm": {
+    "fr": "Bloquer cette personne ?",
+    "en": "Block this person?"
+  },
+  "you.friends.block.message": {
+    "fr": "Elle ne pourra plus te voir ni t'écrire, et disparaîtra de tes amis.",
+    "en": "They won't be able to see or contact you, and will be removed from your friends."
+  },
+  "you.friends.none": {
+    "fr": "Ajoute des amis pour suivre leurs séances.",
+    "en": "Add friends to follow their workouts."
+  },
+  "you.friends.count %lld": {
+    "fr": {
+      "one": "%lld ami",
+      "other": "%lld amis"
+    },
+    "en": {
+      "one": "%lld friend",
+      "other": "%lld friends"
+    }
+  },
+  "you.profile.workouts": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "you.profile.streak": {
+    "fr": "Série en cours",
+    "en": "Current streak"
+  },
+  "you.profile.lastWorkout": {
+    "fr": "Dernière séance",
+    "en": "Last workout"
+  },
+  "you.profile.posts": {
+    "fr": "Publications",
+    "en": "Posts"
+  },
+  "you.profile.noPosts": {
+    "fr": "Aucune publication visible.",
+    "en": "No visible posts."
+  },
+  "you.notifications.title": {
+    "fr": "Notifications",
+    "en": "Notifications"
+  },
+  "you.notifications.empty.title": {
+    "fr": "Aucune notification",
+    "en": "No notifications"
+  },
+  "you.notifications.empty.message": {
+    "fr": "Les réactions, commentaires et demandes d'amis arriveront ici.",
+    "en": "Reactions, comments and friend requests will show up here."
+  },
+  "you.notifications.readAll": {
+    "fr": "Tout lire",
+    "en": "Mark all read"
+  },
+  "you.notifications.unread": {
+    "fr": "Non lue",
+    "en": "Unread"
+  },
+  "you.notifications.unread.count %lld": {
+    "fr": {
+      "zero": "Aucune non lue",
+      "one": "%lld non lue",
+      "other": "%lld non lues"
+    },
+    "en": {
+      "zero": "None unread",
+      "one": "%lld unread",
+      "other": "%lld unread"
+    }
+  },
+  "you.notifications.unread.many %lld": {
+    "fr": "Plus de %lld non lues",
+    "en": "More than %lld unread"
+  },
+  "you.notifications.others %lld": {
+    "fr": {
+      "one": "%lld autre personne",
+      "other": "%lld autres personnes"
+    },
+    "en": {
+      "one": "%lld other person",
+      "other": "%lld other people"
+    }
+  },
+  "you.notifications.reaction %@": {
+    "fr": "%@ a réagi à ta publication",
+    "en": "%@ reacted to your post"
+  },
+  "you.notifications.reaction.many %@ %@": {
+    "fr": "%1$@ et %2$@ ont réagi à ta publication",
+    "en": "%1$@ and %2$@ reacted to your post"
+  },
+  "you.notifications.comment %@": {
+    "fr": "%@ a commenté ta publication",
+    "en": "%@ commented on your post"
+  },
+  "you.notifications.comment.many %@ %@": {
+    "fr": "%1$@ et %2$@ ont commenté ta publication",
+    "en": "%1$@ and %2$@ commented on your post"
+  },
+  "you.notifications.reply %@": {
+    "fr": "%@ a répondu à ton commentaire",
+    "en": "%@ replied to your comment"
+  },
+  "you.notifications.mention %@": {
+    "fr": "%@ t'a mentionné",
+    "en": "%@ mentioned you"
+  },
+  "you.notifications.friendRequest %@": {
+    "fr": "%@ veut devenir ton ami",
+    "en": "%@ wants to be your friend"
+  },
+  "you.notifications.friendAccepted %@": {
+    "fr": "%@ a accepté ta demande d'ami",
+    "en": "%@ accepted your friend request"
+  },
+  "you.notifications.badge": {
+    "fr": "Nouveau badge débloqué",
+    "en": "New badge unlocked"
+  },
+  "you.notifications.other": {
+    "fr": "Nouvelle activité",
+    "en": "New activity"
+  },
+  "you.badges.title": {
+    "fr": "Badges",
+    "en": "Badges"
+  },
+  "you.badges.empty.title": {
+    "fr": "Pas de badge",
+    "en": "No badges"
+  },
+  "you.badges.empty.message": {
+    "fr": "Les badges apparaîtront ici.",
+    "en": "Badges will appear here."
+  },
+  "you.badges.count %lld %lld": {
+    "fr": "%lld sur %lld débloqués",
+    "en": "%lld of %lld unlocked"
+  },
+  "you.badges.unlocked": {
+    "fr": "Débloqué",
+    "en": "Unlocked"
+  },
+  "you.badges.locked": {
+    "fr": "Verrouillé",
+    "en": "Locked"
+  },
+  "you.badges.recent.none": {
+    "fr": "Aucun badge débloqué ces 30 derniers jours.",
+    "en": "No badges unlocked in the last 30 days."
+  },
+  "you.objectives.title": {
+    "fr": "Objectifs",
+    "en": "Goals"
+  },
+  "you.objectives.none": {
+    "fr": "Aucun objectif en cours.",
+    "en": "No active goals."
+  },
+  "you.objectives.empty.title": {
+    "fr": "Pas d'objectif",
+    "en": "No goals"
+  },
+  "you.objectives.empty.message": {
+    "fr": "Fixe-toi un défi pour la semaine ou le mois.",
+    "en": "Set yourself a challenge for the week or month."
+  },
+  "you.objectives.new": {
+    "fr": "Nouvel objectif",
+    "en": "New goal"
+  },
+  "you.objectives.active": {
+    "fr": "En cours",
+    "en": "Active"
+  },
+  "you.objectives.completed": {
+    "fr": "Atteints",
+    "en": "Achieved"
+  },
+  "you.objectives.delete": {
+    "fr": "Supprimer",
+    "en": "Delete"
+  },
+  "you.objectives.delete.confirm": {
+    "fr": "Supprimer cet objectif ?",
+    "en": "Delete this goal?"
+  },
+  "you.objectives.pending": {
+    "fr": "En attente d'envoi",
+    "en": "Waiting to send"
+  },
+  "you.objectives.done": {
+    "fr": "Atteint",
+    "en": "Achieved"
+  },
+  "you.objectives.progress %@ %@": {
+    "fr": "%1$@ sur %2$@",
+    "en": "%1$@ of %2$@"
+  },
+  "you.objectives.target %@": {
+    "fr": "Cible : %@",
+    "en": "Target: %@"
+  },
+  "you.objectives.metric.logDays": {
+    "fr": "Jours avec journal rempli",
+    "en": "Days logged"
+  },
+  "you.objectives.metric.hydrationDays": {
+    "fr": "Jours d'hydratation atteinte",
+    "en": "Hydration days"
+  },
+  "you.objectives.metric.stepsDays": {
+    "fr": "Jours avec objectif de pas",
+    "en": "Step goal days"
+  },
+  "you.objectives.metric.macroDays": {
+    "fr": "Jours dans les macros",
+    "en": "Days on macros"
+  },
+  "you.objectives.metric.workouts": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "you.objectives.metric.meals": {
+    "fr": "Repas enregistrés",
+    "en": "Meals logged"
+  },
+  "you.objectives.metric.prs": {
+    "fr": "Records battus",
+    "en": "PRs set"
+  },
+  "you.objectives.metric.volume": {
+    "fr": "Volume soulevé (kg)",
+    "en": "Volume lifted (kg)"
+  },
+  "you.objectives.metric.distance": {
+    "fr": "Distance (km)",
+    "en": "Distance (km)"
+  },
+  "you.objectives.metric.duration": {
+    "fr": "Durée d'entraînement (min)",
+    "en": "Training time (min)"
+  },
+  "you.objectives.metric.e1rm": {
+    "fr": "1RM estimé sur un exercice (kg)",
+    "en": "Estimated 1RM on an exercise (kg)"
+  },
+  "you.objectives.metric.other": {
+    "fr": "Autre mesure",
+    "en": "Other metric"
+  },
+  "you.objectives.period.weekly": {
+    "fr": "Par semaine",
+    "en": "Weekly"
+  },
+  "you.objectives.period.monthly": {
+    "fr": "Par mois",
+    "en": "Monthly"
+  },
+  "you.objectives.period.other": {
+    "fr": "Période",
+    "en": "Period"
+  },
+  "you.objectives.form.title": {
+    "fr": "Nom de l'objectif",
+    "en": "Goal name"
+  },
+  "you.objectives.form.metric": {
+    "fr": "Mesure",
+    "en": "Metric"
+  },
+  "you.objectives.form.period": {
+    "fr": "Période",
+    "en": "Period"
+  },
+  "you.objectives.form.target": {
+    "fr": "Cible",
+    "en": "Target"
+  },
+  "you.objectives.form.exercise": {
+    "fr": "Exercice",
+    "en": "Exercise"
+  },
+  "you.objectives.form.chooseExercise": {
+    "fr": "Choisir",
+    "en": "Choose"
+  },
+  "you.objectives.form.e1rmFooter": {
+    "fr": "Le 1RM est estimé par le serveur à partir de tes séries.",
+    "en": "The 1RM is estimated by the server from your sets."
+  },
+  "you.objectives.form.create": {
+    "fr": "Créer",
+    "en": "Create"
+  },
+  "you.objectives.form.noExercise": {
+    "fr": "Aucun exercice",
+    "en": "No exercises"
+  },
+  "you.objectives.form.noExerciseMessage": {
+    "fr": "Le catalogue est vide ou inaccessible.",
+    "en": "The catalog is empty or unavailable."
+  },
+  "you.leaderboard.title": {
+    "fr": "Classement",
+    "en": "Leaderboard"
+  },
+  "you.leaderboard.teaser": {
+    "fr": "Compare-toi à tes amis.",
+    "en": "See how you rank among friends."
+  },
+  "you.leaderboard.period": {
+    "fr": "Période",
+    "en": "Period"
+  },
+  "you.leaderboard.days %lld": {
+    "fr": "%lld j",
+    "en": "%lld d"
+  },
+  "you.leaderboard.rank %lld": {
+    "fr": "%lldᵉ",
+    "en": "#%lld"
+  },
+  "you.leaderboard.empty.title": {
+    "fr": "Classement vide",
+    "en": "Empty leaderboard"
+  },
+  "you.leaderboard.empty.message": {
+    "fr": "Ajoute des amis pour vous comparer.",
+    "en": "Add friends to compare."
+  },
+  "you.weight.title": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "you.weight.add": {
+    "fr": "Ajouter une pesée",
+    "en": "Add a weigh-in"
+  },
+  "you.weight.range": {
+    "fr": "Période",
+    "en": "Range"
+  },
+  "you.weight.range.month": {
+    "fr": "30 jours",
+    "en": "30 days"
+  },
+  "you.weight.range.quarter": {
+    "fr": "3 mois",
+    "en": "3 months"
+  },
+  "you.weight.range.year": {
+    "fr": "1 an",
+    "en": "1 year"
+  },
+  "you.weight.entries": {
+    "fr": "Pesées",
+    "en": "Weigh-ins"
+  },
+  "you.weight.empty.title": {
+    "fr": "Pas de pesée",
+    "en": "No weigh-ins"
+  },
+  "you.weight.empty.message": {
+    "fr": "Aucune pesée sur cette période.",
+    "en": "No weigh-ins in this period."
+  },
+  "you.weight.chart": {
+    "fr": "Courbe du poids",
+    "en": "Weight chart"
+  },
+  "you.weight.change %@ %@": {
+    "fr": "%1$@ depuis le %2$@",
+    "en": "%1$@ since %2$@"
+  },
+  "you.weight.waist %@": {
+    "fr": "Tour de taille %@",
+    "en": "Waist %@"
+  },
+  "you.weight.bodyFat %@": {
+    "fr": "Masse grasse %@ %%",
+    "en": "Body fat %@%%"
+  },
+  "you.workouts.title": {
+    "fr": "Séances par semaine",
+    "en": "Workouts per week"
+  },
+  "you.workouts.chart": {
+    "fr": "Séances terminées par semaine",
+    "en": "Completed workouts per week"
+  },
+  "you.workouts.thisWeek %lld": {
+    "fr": {
+      "zero": "Aucune séance cette semaine",
+      "one": "%lld séance cette semaine",
+      "other": "%lld séances cette semaine"
+    },
+    "en": {
+      "zero": "No workouts this week",
+      "one": "%lld workout this week",
+      "other": "%lld workouts this week"
+    }
+  },
+  "you.share.title": {
+    "fr": "Partager la séance",
+    "en": "Share workout"
+  },
+  "you.share.action": {
+    "fr": "Partager",
+    "en": "Share"
+  },
+  "you.share.noSummary": {
+    "fr": "Résumé indisponible hors ligne",
+    "en": "Summary unavailable offline"
+  },
+  "you.share.exercises %lld": {
+    "fr": {
+      "one": "%lld exercice",
+      "other": "%lld exercices"
+    },
+    "en": {
+      "one": "%lld exercise",
+      "other": "%lld exercises"
+    }
+  },
+  "you.share.note": {
+    "fr": "Un mot",
+    "en": "A note"
+  },
+  "you.share.note.placeholder": {
+    "fr": "Comment ça s'est passé ?",
+    "en": "How did it go?"
+  },
+  "you.share.note.count %lld %lld": {
+    "fr": "%lld / %lld",
+    "en": "%lld / %lld"
+  },
+  "you.share.visibility": {
+    "fr": "Visible par",
+    "en": "Visible to"
+  },
+  "you.share.footer": {
+    "fr": "La publication part dès que tu es en ligne.",
+    "en": "The post goes out as soon as you're online."
+  },
+  "you.visibility.friends": {
+    "fr": "Mes amis",
+    "en": "My friends"
+  },
+  "you.visibility.public": {
+    "fr": "Tout le monde",
+    "en": "Everyone"
+  },
+  "you.visibility.private": {
+    "fr": "Moi seulement",
+    "en": "Only me"
+  },
+  "you.sync.reaction": {
+    "fr": "Réaction",
+    "en": "Reaction"
+  },
+  "you.sync.comment": {
+    "fr": "Commentaire",
+    "en": "Comment"
+  },
+  "you.sync.post": {
+    "fr": "Publication",
+    "en": "Post"
+  },
+  "you.sync.friend": {
+    "fr": "Ami",
+    "en": "Friend"
+  },
+  "you.sync.report": {
+    "fr": "Signalement",
+    "en": "Report"
+  },
+  "you.sync.notification": {
+    "fr": "Notification lue",
+    "en": "Notification read"
+  },
+  "you.sync.objective": {
+    "fr": "Objectif",
+    "en": "Goal"
+  },
+  "you.sync.share": {
+    "fr": "Partage de séance",
+    "en": "Workout share"
+  }
+}
