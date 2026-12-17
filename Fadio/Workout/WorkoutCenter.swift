@@ -111,11 +111,11 @@ final class WorkoutCenter {
 /// La Live Activity de la séance (îlot dynamique, écran verrouillé). Son affichage est dans l'extension.
 @MainActor
 final class WorkoutActivityController {
-    private var activity: Activity<WorkoutActivityAttributes>?
+    private var activity: ActivityKit.Activity<WorkoutActivityAttributes>?
     private var last: WorkoutActivityAttributes.ContentState?
 
     func update(sessionName: String, startedAt: Date, content: WorkoutActivityAttributes.ContentState) {
-        if activity == nil { activity = Activity<WorkoutActivityAttributes>.activities.first }
+        if activity == nil { activity = ActivityKit.Activity<WorkoutActivityAttributes>.activities.first }
         if let activity {
             guard content != last else { return }
             last = content
@@ -124,12 +124,12 @@ final class WorkoutActivityController {
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let attributes = WorkoutActivityAttributes(sessionName: sessionName, startedAt: startedAt)
-        activity = try? Activity<WorkoutActivityAttributes>.request(attributes: attributes, content: ActivityContent(state: content, staleDate: nil), pushType: nil)
+        activity = try? ActivityKit.Activity<WorkoutActivityAttributes>.request(attributes: attributes, content: ActivityContent(state: content, staleDate: nil), pushType: nil)
         last = content
     }
 
     func end() {
-        let running = Activity<WorkoutActivityAttributes>.activities
+        let running = ActivityKit.Activity<WorkoutActivityAttributes>.activities
         activity = nil
         last = nil
         for item in running {
