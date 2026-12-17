@@ -1,0 +1,846 @@
+{
+  "bar.camera": {
+    "en": "Camera",
+    "fr": "Appareil photo"
+  },
+  "bar.camera.hint": {
+    "en": "Scan a barcode or take a photo of your plate",
+    "fr": "Scanne un code-barres ou photographie ton assiette"
+  },
+  "bar.choose": {
+    "en": "Did you mean…",
+    "fr": "Tu voulais dire…"
+  },
+  "bar.clear": {
+    "en": "Clear",
+    "fr": "Effacer"
+  },
+  "bar.hint": {
+    "en": "Type an amount, a weight, steps, a program or what you ate.",
+    "fr": "Écris une quantité, un poids, un nombre de pas, un programme ou ce que tu as mangé."
+  },
+  "bar.intent.choose": {
+    "en": "choose what this number means",
+    "fr": "choisir ce que ce nombre veut dire"
+  },
+  "bar.intent.food %@": {
+    "en": "look up “%@” in foods",
+    "fr": "chercher « %@ » dans les aliments"
+  },
+  "bar.intent.program %@": {
+    "en": "start “%@”",
+    "fr": "démarrer « %@ »"
+  },
+  "bar.intent.steps %@": {
+    "en": "add %@ steps",
+    "fr": "ajouter %@ pas"
+  },
+  "bar.intent.water %@": {
+    "en": "add %@ of water",
+    "fr": "ajouter %@ d'eau"
+  },
+  "bar.intent.weight %@": {
+    "en": "log your weight: %@",
+    "fr": "noter ton poids : %@"
+  },
+  "bar.intent.workout": {
+    "en": "start your workout",
+    "fr": "démarrer ta séance"
+  },
+  "bar.placeholder": {
+    "en": "Log anything… (e.g. 500 ml, 82.4 kg, push)",
+    "fr": "Note, mange, pèse… (ex. 500 ml, 82,4 kg, push)"
+  },
+  "bar.preview %@": {
+    "en": "Fadio will: %@",
+    "fr": "Fadio va : %@"
+  },
+  "bar.sent.steps %@": {
+    "en": "%@ steps added",
+    "fr": "%@ pas ajoutés"
+  },
+  "bar.sent.water %@": {
+    "en": "%@ of water added",
+    "fr": "%@ d'eau ajoutés"
+  },
+  "bar.sent.weight %@": {
+    "en": "Weight logged: %@",
+    "fr": "Poids noté : %@"
+  },
+  "bar.suggest.camera": {
+    "en": "Photo",
+    "fr": "Photo"
+  },
+  "bar.suggest.resume": {
+    "en": "Resume workout",
+    "fr": "Reprendre la séance"
+  },
+  "bar.suggest.start": {
+    "en": "Planned workout",
+    "fr": "Séance prévue"
+  },
+  "bar.suggest.startNamed %@": {
+    "en": "Workout %@",
+    "fr": "Séance %@"
+  },
+  "bar.suggest.water %@": {
+    "en": "+%@ water",
+    "fr": "+%@ d'eau"
+  },
+  "bar.suggest.weighIn": {
+    "en": "Weigh-in",
+    "fr": "Pesée"
+  },
+  "bar.undo": {
+    "en": "Undo",
+    "fr": "Annuler"
+  },
+  "today.add": {
+    "en": "Add",
+    "fr": "Ajouter"
+  },
+  "today.add.meal": {
+    "en": "A meal",
+    "fr": "Un repas"
+  },
+  "today.add.recovery": {
+    "en": "My recovery",
+    "fr": "Ma récupération"
+  },
+  "today.add.water": {
+    "en": "Water",
+    "fr": "De l'eau"
+  },
+  "today.add.weight": {
+    "en": "A weigh-in",
+    "fr": "Une pesée"
+  },
+  "today.celebration.continue": {
+    "en": "Continue",
+    "fr": "Continuer"
+  },
+  "today.celebration.eyebrow": {
+    "en": "Well done!",
+    "fr": "Bravo !"
+  },
+  "today.celebration.fallback": {
+    "en": "New badge",
+    "fr": "Nouveau badge"
+  },
+  "today.celebration.seeBadges": {
+    "en": "See my badges",
+    "fr": "Voir mes badges"
+  },
+  "today.celebration.xp %@": {
+    "en": "+%@ XP",
+    "fr": "+%@ XP"
+  },
+  "today.draft.approve": {
+    "en": "Approve and save",
+    "fr": "Valider et enregistrer"
+  },
+  "today.draft.approved": {
+    "en": "Saved",
+    "fr": "Enregistré"
+  },
+  "today.draft.closed": {
+    "en": "This draft no longer needs an answer.",
+    "fr": "Ce brouillon n'attend plus de réponse."
+  },
+  "today.draft.content": {
+    "en": "Content",
+    "fr": "Contenu"
+  },
+  "today.draft.decline": {
+    "en": "Decline",
+    "fr": "Refuser"
+  },
+  "today.draft.declined": {
+    "en": "Declined",
+    "fr": "Refusé"
+  },
+  "today.draft.expires": {
+    "en": "Expires",
+    "fr": "Expire"
+  },
+  "today.draft.footer": {
+    "en": "ChatGPT prepared this draft. Nothing is saved until you approve it.",
+    "fr": "ChatGPT a préparé ce brouillon. Rien n'est enregistré tant que tu ne l'as pas validé."
+  },
+  "today.draft.gone": {
+    "en": "This draft has expired or no longer exists.",
+    "fr": "Ce brouillon a expiré ou n'existe plus."
+  },
+  "today.draft.kind": {
+    "en": "Type",
+    "fr": "Type"
+  },
+  "today.draft.kind.routine": {
+    "en": "Program",
+    "fr": "Programme"
+  },
+  "today.draft.kind.workout": {
+    "en": "Workout",
+    "fr": "Séance"
+  },
+  "today.draft.otherAccount": {
+    "en": "This draft was prepared for another account and can't be approved here.",
+    "fr": "Ce brouillon a été préparé pour un autre compte : il ne peut pas être validé ici."
+  },
+  "today.draft.title": {
+    "en": "ChatGPT draft",
+    "fr": "Brouillon ChatGPT"
+  },
+  "today.draft.untitled": {
+    "en": "Untitled",
+    "fr": "Sans titre"
+  },
+  "today.feed.addHint": {
+    "en": "Add this meal",
+    "fr": "Ajoute ce repas"
+  },
+  "today.feed.empty": {
+    "en": "Nothing logged for this day.",
+    "fr": "Rien de noté pour ce jour."
+  },
+  "today.feed.emptySlot": {
+    "en": "Not logged yet",
+    "fr": "Pas encore noté"
+  },
+  "today.feed.meal": {
+    "en": "Meal",
+    "fr": "Repas"
+  },
+  "today.feed.meal.items %lld": {
+    "en": {
+      "one": "%lld item",
+      "other": "%lld items"
+    },
+    "fr": {
+      "one": "%lld aliment",
+      "other": "%lld aliments"
+    }
+  },
+  "today.feed.sleep": {
+    "en": "Sleep",
+    "fr": "Sommeil"
+  },
+  "today.feed.steps": {
+    "en": "Steps",
+    "fr": "Pas"
+  },
+  "today.feed.steps.goal %@": {
+    "en": "Goal: %@ steps",
+    "fr": "Objectif : %@ pas"
+  },
+  "today.feed.title": {
+    "en": "Your day",
+    "fr": "Ta journée"
+  },
+  "today.feed.water.goal %@": {
+    "en": "Goal: %@",
+    "fr": "Objectif : %@"
+  },
+  "today.feed.weight": {
+    "en": "Weight",
+    "fr": "Poids"
+  },
+  "today.feed.workout": {
+    "en": "Workout",
+    "fr": "Séance"
+  },
+  "today.feed.workout.cancelled": {
+    "en": "Cancelled",
+    "fr": "Annulée"
+  },
+  "today.feed.workout.completed": {
+    "en": "Completed",
+    "fr": "Terminée"
+  },
+  "today.feed.workout.inProgress": {
+    "en": "In progress",
+    "fr": "En cours"
+  },
+  "today.feed.workout.planned": {
+    "en": "Planned",
+    "fr": "Prévue"
+  },
+  "today.insight.addKey": {
+    "en": "Add my OpenAI key",
+    "fr": "Ajouter ma clé OpenAI"
+  },
+  "today.insight.empty": {
+    "en": "No review yet",
+    "fr": "Pas encore de bilan"
+  },
+  "today.insight.empty.detail": {
+    "en": "Reviews arrive every week and every month.",
+    "fr": "Les bilans arrivent chaque semaine et chaque mois."
+  },
+  "today.insight.footer": {
+    "en": "The review is written by the server with your OpenAI key; it needs a connection.",
+    "fr": "Le bilan est rédigé par le serveur avec ta clé OpenAI ; il demande le réseau."
+  },
+  "today.insight.needsKey": {
+    "en": "The written review uses your OpenAI key. Add it in settings to get one.",
+    "fr": "Le bilan rédigé utilise ta clé OpenAI. Ajoute-la dans les réglages pour l'obtenir."
+  },
+  "today.insight.numbersOnly": {
+    "en": "This review only has numbers.",
+    "fr": "Ce bilan ne contient que des chiffres."
+  },
+  "today.insight.title": {
+    "en": "Reviews",
+    "fr": "Bilans"
+  },
+  "today.menu.dataQuality": {
+    "en": "Check my data",
+    "fr": "Vérifier mes données"
+  },
+  "today.menu.insights": {
+    "en": "My reviews",
+    "fr": "Mes bilans"
+  },
+  "today.nav.backToToday": {
+    "en": "Back to today",
+    "fr": "Revenir à aujourd'hui"
+  },
+  "today.nav.next": {
+    "en": "Next day",
+    "fr": "Jour suivant"
+  },
+  "today.nav.previous": {
+    "en": "Previous day",
+    "fr": "Jour précédent"
+  },
+  "today.now.action.addMeal": {
+    "en": "Add",
+    "fr": "Ajouter"
+  },
+  "today.now.action.check": {
+    "en": "Check",
+    "fr": "Vérifier"
+  },
+  "today.now.action.glass": {
+    "en": "+1 glass",
+    "fr": "+1 verre"
+  },
+  "today.now.action.otherAmount": {
+    "en": "Other amount",
+    "fr": "Autre quantité"
+  },
+  "today.now.action.photo": {
+    "en": "Photo",
+    "fr": "Photo"
+  },
+  "today.now.action.read": {
+    "en": "Read",
+    "fr": "Lire"
+  },
+  "today.now.action.recovery": {
+    "en": "My recovery",
+    "fr": "Ma récupération"
+  },
+  "today.now.action.resume": {
+    "en": "Resume",
+    "fr": "Reprendre"
+  },
+  "today.now.action.review": {
+    "en": "Review",
+    "fr": "Relire"
+  },
+  "today.now.action.start": {
+    "en": "Start",
+    "fr": "Démarrer"
+  },
+  "today.now.action.weigh": {
+    "en": "Weigh in",
+    "fr": "Me peser"
+  },
+  "today.now.allDone": {
+    "en": "You're all caught up",
+    "fr": "Tout est à jour"
+  },
+  "today.now.allDone.detail": {
+    "en": "Nothing urgent. You can log your recovery if you like.",
+    "fr": "Rien d'urgent. Tu peux noter ta récupération si tu veux."
+  },
+  "today.now.dataIssue": {
+    "en": "Something looks off in your data",
+    "fr": "Une donnée semble incohérente"
+  },
+  "today.now.dataIssue.detail": {
+    "en": "Check it to keep your reviews accurate.",
+    "fr": "Vérifie-la pour garder des bilans justes."
+  },
+  "today.now.draft": {
+    "en": "A ChatGPT draft is waiting",
+    "fr": "Un brouillon ChatGPT t'attend"
+  },
+  "today.now.draft.detail": {
+    "en": "Review it before it's saved.",
+    "fr": "Relis-le avant qu'il soit enregistré."
+  },
+  "today.now.eyebrow": {
+    "en": "Now",
+    "fr": "Maintenant"
+  },
+  "today.now.insight": {
+    "en": "Your weekly review is ready",
+    "fr": "Ton bilan de la semaine est prêt"
+  },
+  "today.now.meal %@": {
+    "en": "To log: %@",
+    "fr": "À noter : %@"
+  },
+  "today.now.planned": {
+    "en": "Today's workout is waiting",
+    "fr": "Ta séance du jour t'attend"
+  },
+  "today.now.planned.named %@": {
+    "en": "Today's workout: %@",
+    "fr": "Séance du jour : %@"
+  },
+  "today.now.resume": {
+    "en": "Your workout is in progress",
+    "fr": "Ta séance est en cours"
+  },
+  "today.now.resume.named %@": {
+    "en": "Your “%@” workout is in progress",
+    "fr": "Ta séance « %@ » est en cours"
+  },
+  "today.now.water": {
+    "en": "Time for some water",
+    "fr": "Pense à boire"
+  },
+  "today.now.water.remaining %@": {
+    "en": "%@ left to reach your goal.",
+    "fr": "Encore %@ pour ton objectif."
+  },
+  "today.now.weighIn": {
+    "en": "Morning weigh-in",
+    "fr": "Pesée du matin"
+  },
+  "today.now.weighIn.detail": {
+    "en": "On an empty stomach after waking up: it's the most reliable reading.",
+    "fr": "À jeun, après le réveil : c'est la mesure la plus fiable."
+  },
+  "today.quality.empty": {
+    "en": "Nothing to report",
+    "fr": "Rien à signaler"
+  },
+  "today.quality.empty.detail": {
+    "en": "Your data looks consistent.",
+    "fr": "Tes données semblent cohérentes."
+  },
+  "today.quality.footer": {
+    "en": "The server flags odd values (outlier weigh-in, empty day…). Checking needs a connection.",
+    "fr": "Le serveur repère les valeurs étranges (pesée aberrante, journée vide…). La vérification demande le réseau."
+  },
+  "today.quality.issue": {
+    "en": "Inconsistency",
+    "fr": "Incohérence"
+  },
+  "today.quality.refresh": {
+    "en": "Run the check again",
+    "fr": "Relancer la vérification"
+  },
+  "today.quality.resolve": {
+    "en": "Fixed",
+    "fr": "C'est corrigé"
+  },
+  "today.quality.snooze": {
+    "en": "Later (7 days)",
+    "fr": "Plus tard (7 j)"
+  },
+  "today.quality.title": {
+    "en": "My data",
+    "fr": "Mes données"
+  },
+  "today.recovery.add": {
+    "en": "Add",
+    "fr": "Ajouter"
+  },
+  "today.recovery.bpm %@": {
+    "en": "%@ bpm",
+    "fr": "%@ bpm"
+  },
+  "today.recovery.clear": {
+    "en": "Remove",
+    "fr": "Retirer"
+  },
+  "today.recovery.footer": {
+    "en": "Only filled fields are sent; they replace the day's values.",
+    "fr": "Seuls les champs remplis sont envoyés ; ils remplacent ceux du jour."
+  },
+  "today.recovery.hrv": {
+    "en": "HRV",
+    "fr": "VFC (HRV)"
+  },
+  "today.recovery.mood": {
+    "en": "Mood (1 to 5)",
+    "fr": "Humeur (1 à 5)"
+  },
+  "today.recovery.ms %@": {
+    "en": "%@ ms",
+    "fr": "%@ ms"
+  },
+  "today.recovery.restDay": {
+    "en": "Rest day",
+    "fr": "Jour de repos"
+  },
+  "today.recovery.restingHr": {
+    "en": "Resting heart rate",
+    "fr": "FC au repos"
+  },
+  "today.recovery.save": {
+    "en": "Save",
+    "fr": "Enregistrer"
+  },
+  "today.recovery.scale.none": {
+    "en": "—",
+    "fr": "—"
+  },
+  "today.recovery.section.body": {
+    "en": "Body and mood",
+    "fr": "Corps et moral"
+  },
+  "today.recovery.section.heart": {
+    "en": "Heart",
+    "fr": "Cœur"
+  },
+  "today.recovery.section.sleep": {
+    "en": "Sleep",
+    "fr": "Sommeil"
+  },
+  "today.recovery.sleep": {
+    "en": "Duration",
+    "fr": "Durée"
+  },
+  "today.recovery.sleepQuality": {
+    "en": "Quality (1 to 5)",
+    "fr": "Qualité (1 à 5)"
+  },
+  "today.recovery.soreness": {
+    "en": "Soreness (1 to 5)",
+    "fr": "Courbatures (1 à 5)"
+  },
+  "today.recovery.title": {
+    "en": "Recovery",
+    "fr": "Récupération"
+  },
+  "today.ring.a11y.eaten %@": {
+    "en": "%@ kcal eaten",
+    "fr": "%@ kcal mangées"
+  },
+  "today.ring.a11y.label": {
+    "en": "Today's energy",
+    "fr": "Énergie du jour"
+  },
+  "today.ring.a11y.over %@": {
+    "en": "%@ kcal over goal",
+    "fr": "%@ kcal au-dessus de l'objectif"
+  },
+  "today.ring.a11y.remaining %@": {
+    "en": "%@ kcal left",
+    "fr": "%@ kcal restantes"
+  },
+  "today.ring.eaten": {
+    "en": "kcal eaten",
+    "fr": "kcal mangées"
+  },
+  "today.ring.empty": {
+    "en": "No meals yet",
+    "fr": "Pas encore de repas"
+  },
+  "today.ring.goal %@": {
+    "en": "Goal: %@ kcal",
+    "fr": "Objectif : %@ kcal"
+  },
+  "today.ring.over": {
+    "en": "kcal over",
+    "fr": "kcal en trop"
+  },
+  "today.ring.remaining": {
+    "en": "kcal left",
+    "fr": "kcal restantes"
+  },
+  "today.slot.breakfast": {
+    "en": "Breakfast",
+    "fr": "Petit-déjeuner"
+  },
+  "today.slot.dinner": {
+    "en": "Dinner",
+    "fr": "Dîner"
+  },
+  "today.slot.lunch": {
+    "en": "Lunch",
+    "fr": "Déjeuner"
+  },
+  "today.slot.snack": {
+    "en": "Snack",
+    "fr": "Collation"
+  },
+  "today.stale": {
+    "en": "Offline: you're seeing the last known data. What you log will be sent when you're back online.",
+    "fr": "Hors ligne : tu vois les dernières données connues. Ce que tu notes partira dès le retour du réseau."
+  },
+  "today.title.today": {
+    "en": "Today",
+    "fr": "Aujourd'hui"
+  },
+  "today.title.yesterday": {
+    "en": "Yesterday",
+    "fr": "Hier"
+  },
+  "today.unit.hours %@": {
+    "en": "%@ h",
+    "fr": "%@ h"
+  },
+  "today.unit.kcal %@": {
+    "en": "%@ kcal",
+    "fr": "%@ kcal"
+  },
+  "today.unit.steps %@": {
+    "en": "%@ steps",
+    "fr": "%@ pas"
+  },
+  "today.water.add %@": {
+    "en": "Add %@ of water",
+    "fr": "Ajouter %@ d'eau"
+  },
+  "today.water.custom": {
+    "en": "Other amount",
+    "fr": "Autre quantité"
+  },
+  "today.water.custom.add": {
+    "en": "Add",
+    "fr": "Ajouter"
+  },
+  "today.water.custom.placeholder": {
+    "en": "Amount",
+    "fr": "Quantité"
+  },
+  "today.water.custom.unit": {
+    "en": "ml",
+    "fr": "ml"
+  },
+  "today.water.footer": {
+    "en": "Added water shows right away and is sent even offline.",
+    "fr": "L'eau ajoutée s'affiche tout de suite et part même hors ligne."
+  },
+  "today.water.goal": {
+    "en": "Goal",
+    "fr": "Objectif"
+  },
+  "today.water.goal.edit": {
+    "en": "My daily goal",
+    "fr": "Mon objectif quotidien"
+  },
+  "today.water.goal.placeholder": {
+    "en": "Goal",
+    "fr": "Objectif"
+  },
+  "today.water.goal.save": {
+    "en": "Save",
+    "fr": "Enregistrer"
+  },
+  "today.water.goal.unit": {
+    "en": "L",
+    "fr": "L"
+  },
+  "today.water.quick": {
+    "en": "Quick add",
+    "fr": "Ajout rapide"
+  },
+  "today.water.today": {
+    "en": "Drunk this day",
+    "fr": "Bu ce jour"
+  },
+  "today.week.day.done %lld": {
+    "en": {
+      "one": "%lld workout done",
+      "other": "%lld workouts done"
+    },
+    "fr": {
+      "one": "%lld séance faite",
+      "other": "%lld séances faites"
+    }
+  },
+  "today.week.day.empty": {
+    "en": "Nothing logged",
+    "fr": "Rien de noté"
+  },
+  "today.week.day.future": {
+    "en": "Upcoming",
+    "fr": "À venir"
+  },
+  "today.week.day.planned %lld": {
+    "en": {
+      "one": "%lld workout planned",
+      "other": "%lld workouts planned"
+    },
+    "fr": {
+      "one": "%lld séance prévue",
+      "other": "%lld séances prévues"
+    }
+  },
+  "today.week.days.title": {
+    "en": "Day by day",
+    "fr": "Jour par jour"
+  },
+  "today.week.insight.generate": {
+    "en": "Write the review",
+    "fr": "Rédiger le bilan"
+  },
+  "today.week.insight.generating": {
+    "en": "Writing…",
+    "fr": "Rédaction en cours…"
+  },
+  "today.week.insight.none": {
+    "en": "No review yet for last week.",
+    "fr": "Pas encore de bilan pour la semaine passée."
+  },
+  "today.week.insight.offline": {
+    "en": "Review unavailable offline.",
+    "fr": "Bilan indisponible hors ligne."
+  },
+  "today.week.insight.open": {
+    "en": "Read in full",
+    "fr": "Lire en entier"
+  },
+  "today.week.insight.title": {
+    "en": "Weekly review",
+    "fr": "Bilan de la semaine"
+  },
+  "today.week.month.focus": {
+    "en": "Focus of the month",
+    "fr": "Focus du mois"
+  },
+  "today.week.month.focus.empty": {
+    "en": "Pick a focus for this month",
+    "fr": "Choisis un focus pour ce mois"
+  },
+  "today.week.month.focus.hint": {
+    "en": "Edit the month's focus",
+    "fr": "Modifie le focus du mois"
+  },
+  "today.week.month.focus.placeholder": {
+    "en": "E.g. sleep 8 hours",
+    "fr": "Ex. dormir 8 h"
+  },
+  "today.week.month.focus.save": {
+    "en": "Save",
+    "fr": "Enregistrer"
+  },
+  "today.week.month.goal.add": {
+    "en": "Add the goal",
+    "fr": "Ajouter le but"
+  },
+  "today.week.month.goal.placeholder": {
+    "en": "New goal",
+    "fr": "Nouveau but"
+  },
+  "today.week.month.goal.remove": {
+    "en": "Remove the goal",
+    "fr": "Retirer le but"
+  },
+  "today.week.month.goals": {
+    "en": "Goals of the month",
+    "fr": "Buts du mois"
+  },
+  "today.week.nav.next": {
+    "en": "Next week",
+    "fr": "Semaine suivante"
+  },
+  "today.week.nav.previous": {
+    "en": "Previous week",
+    "fr": "Semaine précédente"
+  },
+  "today.week.plan.adaptive": {
+    "en": "Your goal follows your actual activity",
+    "fr": "L'objectif suit ton activité réelle"
+  },
+  "today.week.plan.edit": {
+    "en": "Edit my plan",
+    "fr": "Modifier mon plan"
+  },
+  "today.week.plan.kcal": {
+    "en": "Calorie goal",
+    "fr": "Apport visé"
+  },
+  "today.week.plan.steps": {
+    "en": "Step goal",
+    "fr": "Pas visés"
+  },
+  "today.week.plan.title": {
+    "en": "My plan",
+    "fr": "Mon plan"
+  },
+  "today.week.plan.unknown": {
+    "en": "Plan unavailable offline.",
+    "fr": "Plan indisponible hors ligne."
+  },
+  "today.week.plan.water": {
+    "en": "Water goal",
+    "fr": "Eau visée"
+  },
+  "today.week.programs.all": {
+    "en": "All",
+    "fr": "Tous"
+  },
+  "today.week.programs.empty": {
+    "en": "No programs yet.",
+    "fr": "Aucun programme pour l'instant."
+  },
+  "today.week.programs.history": {
+    "en": "History",
+    "fr": "Historique"
+  },
+  "today.week.programs.schedule": {
+    "en": "Schedule",
+    "fr": "Planifier"
+  },
+  "today.week.programs.title": {
+    "en": "My programs",
+    "fr": "Mes programmes"
+  },
+  "today.week.programs.unnamed": {
+    "en": "Program",
+    "fr": "Programme"
+  },
+  "today.week.title": {
+    "en": "Week",
+    "fr": "Semaine"
+  },
+  "today.week.workouts.count %lld": {
+    "en": {
+      "one": "%lld workout done",
+      "other": "%lld workouts done"
+    },
+    "fr": {
+      "one": "%lld séance faite",
+      "other": "%lld séances faites"
+    }
+  },
+  "today.weight.invalid": {
+    "en": "Enter a weight between 20 and 400 kg.",
+    "fr": "Entre un poids entre 20 et 400 kg."
+  },
+  "today.weight.last %@": {
+    "en": "Last known weight: %@",
+    "fr": "Dernier poids connu : %@"
+  },
+  "today.weight.placeholder": {
+    "en": "Weight",
+    "fr": "Poids"
+  },
+  "today.weight.save": {
+    "en": "Save",
+    "fr": "Enregistrer"
+  },
+  "today.weight.unit": {
+    "en": "kg",
+    "fr": "kg"
+  }
+}

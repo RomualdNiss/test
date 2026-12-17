@@ -99,30 +99,6 @@
     "fr": "+%@ kcal gagnées par ton activité",
     "en": "+%@ kcal earned by your activity"
   },
-  "home.kcal.goal": {
-    "fr": "kcal visées aujourd'hui",
-    "en": "kcal target today"
-  },
-  "home.kcal.remaining": {
-    "fr": "kcal restantes",
-    "en": "kcal left"
-  },
-  "home.title": {
-    "fr": "Aujourd'hui",
-    "en": "Today"
-  },
-  "home.water.add": {
-    "fr": "+250 ml",
-    "en": "+250 ml"
-  },
-  "home.water.addHint": {
-    "fr": "Ajoute 250 ml d'eau à ta journée",
-    "en": "Adds 250 ml of water to your day"
-  },
-  "home.water.queueLabel": {
-    "fr": "250 ml d'eau",
-    "en": "250 ml of water"
-  },
   "home.water.title": {
     "fr": "Eau",
     "en": "Water"
