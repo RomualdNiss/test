@@ -190,9 +190,9 @@ private struct RecipeEditorContent: View {
                             .frame(maxWidth: 140)
                     }
                     .disabled(model.ingredientsAreLocked)
+                    .deleteDisabled(model.ingredientsAreLocked)
+                    .moveDisabled(model.ingredientsAreLocked)
                 }
-                .deleteDisabled(model.ingredientsAreLocked)
-                .moveDisabled(model.ingredientsAreLocked)
                 .onDelete { offsets in
                     for index in offsets.sorted(by: >) { model.remove(model.ingredients[index].id) }
                 }
