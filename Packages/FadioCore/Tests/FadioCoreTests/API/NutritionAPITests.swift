@@ -154,6 +154,11 @@ final class NutritionAPITests: XCTestCase {
 
     // MARK: Repas
 
+    func testMealEntryDate() throws {
+        let meal = try decode(Meal.self, #"{"id":"m1","entryDate":"2026-12-17"}"#)
+        XCTAssertEqual(meal.day?.rawValue, "2026-12-17")
+    }
+
     func testMealsFromDocumentation() throws {
         let list = try decode(LenientList<Meal>.self, #"{"meals":[{"id":"uuid","date":"2026-12-16","mealSlotKey":"lunch","name":"Déjeuner","items":[{"id":"uuid","name":"Skyr nature","grams":150,"kcal":93,"protein":16.5,"carbs":5.3,"fat":0.3}]}]}"#)
         let meal = try XCTUnwrap(list.items.first)

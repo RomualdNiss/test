@@ -474,7 +474,7 @@ public struct Meal: Decodable, Equatable, Identifiable, Sendable {
             throw DecodingError.keyNotFound(LenientKey("id"), .init(codingPath: c.codingPath, debugDescription: "id manquant"))
         }
         self.id = id
-        date = c.lenientString(LenientKey("date"))
+        date = c.lenientString(LenientKey("date")) ?? c.lenientString(LenientKey("entryDate"))
         mealSlotKey = c.lenientString(LenientKey("mealSlotKey"))
         name = c.lenientString(LenientKey("name"))
         notes = c.lenientString(LenientKey("notes"))

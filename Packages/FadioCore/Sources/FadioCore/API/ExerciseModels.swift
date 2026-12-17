@@ -44,7 +44,7 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, key, name, category, primaryMuscle, secondaryMuscles, equipment, defaultUnit, isCustom, archived, archivedAt, label
+        case id, key, name, category, primaryMuscles, isGlobal, isArchived, primaryMuscle, secondaryMuscles, equipment, defaultUnit, isCustom, archived, archivedAt, label
     }
 
     public init(from decoder: Decoder) throws {
@@ -54,11 +54,14 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
         name = try? c.decodeIfPresent(String.self, forKey: .name)
         category = try? c.decodeIfPresent(String.self, forKey: .category)
         primaryMuscle = try? c.decodeIfPresent(String.self, forKey: .primaryMuscle)
+        if primaryMuscle == nil { primaryMuscle = (try? c.decode([String].self, forKey: .primaryMuscles))?.first }
         secondaryMuscles = try? c.decodeIfPresent([String].self, forKey: .secondaryMuscles)
         equipment = try? c.decodeIfPresent(String.self, forKey: .equipment)
         defaultUnit = try? c.decodeIfPresent(String.self, forKey: .defaultUnit)
         isCustom = try? c.decodeIfPresent(Bool.self, forKey: .isCustom)
         archived = try? c.decodeIfPresent(Bool.self, forKey: .archived)
+        if isCustom == nil, let global = try? c.decode(Bool.self, forKey: .isGlobal) { isCustom = !global }
+        if archived == nil { archived = try? c.decode(Bool.self, forKey: .isArchived) }
         archivedAt = try? c.decodeIfPresent(String.self, forKey: .archivedAt)
         label = try? c.decodeIfPresent(String.self, forKey: .label)
     }
