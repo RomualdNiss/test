@@ -18,7 +18,7 @@ jobs:
     container: swift:6.0
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Tests du cœur
         run: swift test --package-path Packages/FadioCore
 
@@ -29,7 +29,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Versions
         run: xcodebuild -version && swift --version
       - name: Installer XcodeGen
@@ -38,15 +38,26 @@ jobs:
         run: xcodegen generate
       - name: Compiler et tester
         run: |
-          set -o pipefail
+          mkdir -p build
           DESTINATION="$(scripts/ci-simulator.sh)"
+          set +e
           xcodebuild test \
             -project Fadio.xcodeproj \
             -scheme Fadio \
             -destination "$DESTINATION" \
             -resultBundlePath build/Tests.xcresult \
             CODE_SIGNING_ALLOWED=NO \
-            -quiet
+            > build/xcodebuild.log 2>&1
+          STATUS=$?
+          grep -E "error:|Test Case .*(passed|failed)|\*\* .* (SUCCEEDED|FAILED) \*\*" build/xcodebuild.log
+          exit $STATUS
+      - name: Remonter les erreurs en annotation
+        if: failure()
+        run: |
+          test -f build/xcodebuild.log || exit 0
+          # Une seule annotation (les sauts de ligne sont encodés en %0A) : lisible sans ouvrir le journal.
+          LINES="$(grep -E "error:|FAILED|failed|Unable to|xcodebuild: error" build/xcodebuild.log | sort -u | head -40 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')"
+          echo "::error title=xcodebuild::${LINES:-aucune ligne d'erreur trouvée, voir le journal}"
       - name: Garder le résultat en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v4
