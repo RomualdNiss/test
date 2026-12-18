@@ -1,6 +1,10 @@
 # Fadio App sur TestFlight
 
-La build Swift doit être publiée sur sa fiche indépendante, jamais sur celle de Fadio – Sport & Nutrition. Les essais ci-dessous ont précédé la séparation des identifiants. Le serveur et les comptes restent communs.
+Le 18 décembre 2026, Apple affiche [Fadio App 0.1.0 (2)](https://appstoreconnect.apple.com/teams/ab8e0934-aa9f-4bbd-815c-92335b41ef35/apps/6849024128/testflight/ios/c6b0b4c7-1f33-4468-9fda-b59af8734103) « En cours de test » pour 90 jours. Le groupe interne contient une build et un testeur, le titulaire du compte au statut « Invité ». Fadio – Sport & Nutrition reste approuvée dans son propre TestFlight, avec 80 jours restants au moment du contrôle. Aucune soumission publique ou externe.
+
+La première archive a été refusée à l'envoi avec le code 90683. Apple exigeait aussi le texte NSHealthUpdateUsageDescription pour Santé. La révision `478d1df` le fournit en français et anglais et le vérifie avant envoi. Les demandes d’accès Santé restent en lecture seule. La [CI](https://github.com/RomualdNiss/test/actions/runs/50259629879) a validé 443 tests Swift, les textes, le simulateur et la Release. [Codemagic](https://codemagic.io/app/6b243456d378978e34d5b6c1/build/6b24f2a36ab779f54a435428) a signé et vérifié la seconde archive avant le transfert. Les deux variables publiques de connexion sont protégées dans le groupe `fadio_ios` du projet `test`.
+
+Les essais ci-dessous ont précédé la séparation des identifiants. Le serveur et les comptes restent communs.
 
 ## Vérifications du 17 décembre 2026
 
