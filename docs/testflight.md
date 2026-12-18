@@ -59,13 +59,22 @@ Le workflow isolé utilise temporairement le secret GitHub `FADIO_SIMULATOR_XCCO
 
 La [CI de la révision 26c9c1a](https://github.com/RomualdNiss/test/actions/runs/50131999269) est verte. Les 443 tests Swift Linux passent, le contrôle des textes signale 0 erreur, les tests iOS et les captures de démonstration réussissent. La Release non signée pour iPhone contient l'extension et les deux manifestes. Le contrôle a validé les versions, les indicateurs de chiffrement, les libellés de permission et l'absence de l'argument de démonstration. La lecture Santé demande uniquement les pas et le poids. Le script d'envoi a été vérifié avec bash -n, sans exécuter d'envoi.
 
-## Vérifications nécessaires avant diffusion
+## Deux applications distinctes sur TestFlight
 
-1. Vérifier l'équipe Apple `F562DX573V` reprise du projet iOS FitTrack. Vérifier les deux identifiants `fr.pixelprestige.fadio.test` et `fr.pixelprestige.fadio.test.widgets` et leur groupe commun `group.fr.pixelprestige.fadio.test`. Activer HealthKit et Sign in with Apple sur l'app seulement. Ne pas activer les notifications push.
+La [CI de Fadio App](https://github.com/RomualdNiss/test/actions/runs/50256528858) a validé le nom et les identifiants de la variante sur le commit `9317db5`.
+
+La nouvelle fiche [Fadio App](https://appstoreconnect.apple.com/apps/6849024128/distribution) utilise le français et l’UGS `FADIO-APP-IOS-TEST`. La fiche [Fadio – Sport & Nutrition](https://appstoreconnect.apple.com/apps/6844023697/distribution) reste indépendante. Les deux apps synchronisent les données du même compte FitTrack. Utiliser un compte dédié pour les essais.
+
+Apple Developer a enregistré `fr.pixelprestige.fadio.test` et `fr.pixelprestige.fadio.test.widgets` dans l’équipe `F562DX573V`. Les deux cibles utilisent uniquement le groupe `group.fr.pixelprestige.fadio.test`. Seule la cible principale demande HealthKit et la connexion Apple. Les profils de distribution sont importés dans Codemagic sous les références `fadio_app_testflight` et `fadio_app_widgets_testflight`.
+
+Avant la décision de séparer les apps, les capacités Santé, connexion Apple et App Groups ont été activées sur l’ancien identifiant. Le groupe et le widget sans suffixe de test ont été créés. Régénérer le profil de cet ancien identifiant avant son prochain envoi. Les builds déjà distribuées restent indépendantes de cette opération.
+
+La description française et le contact de retour sont enregistrés. Le groupe « Fadio App interne » contient le titulaire du compte. L’ajout de builds est manuel. Le workflow `fadio-testflight` génère un numéro depuis `PROJECT_BUILD_NUMBER`, vérifie l’IPA et charge la build sans soumission en revue publique ou bêta externe. Il requiert uniquement `SUPABASE_URL` et `SUPABASE_ANON_KEY` pour la configuration applicative. Aucun identifiant de test ne doit être transmis au workflow.
+
+## Vérifications complémentaires
+
+1. Vérifier les deux icônes côte à côte sur iPhone, le widget et l’ouverture de Fadio App depuis son widget.
 2. Dans Supabase, Authentication → Providers → Apple, activer Apple et ajouter `fr.pixelprestige.fadio.test` aux identifiants clients. L'app appelle `signInWithIdToken` avec nonce. Le flux OAuth web avec Services ID et secret est distinct du [flux natif Supabase](https://supabase.com/docs/guides/auth/social-login/auth-apple).
 3. La fonction serveur `deleteAccount` supprime les données et le compte Supabase sans révocation Apple explicite. Pour un compte Apple, proposer une réauthentification, transmettre le code d'autorisation éphémère au serveur authentifié, l'échanger côté serveur, vérifier que le sujet Apple correspond au compte, puis révoquer le jeton avant effacement. Garder la clé de signature côté serveur uniquement, traiter les échecs et prévoir la procédure manuelle pour les anciens comptes sans jeton selon [Apple TN3194](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple). Aucun compte supprimé pendant les tests.
 4. Sur un compte dédié, tester la connexion e-mail puis Apple, l'accueil initial, Aujourd'hui, barre, Semaine, Toi, repas, code-barres, photo si configurée, séance complète, mesures, eau, réglages, plan et export. Vérifier en mode avion puis après reconnexion les identifiants, les doublons et les erreurs de décodage. Les captures de démonstration ne valident pas ces parcours connectés.
-5. Contrôler dans App Store Connect la fiche existante, la version et le dernier numéro de build avant envoi. Confirmer l'adresse de contact et préparer le compte de revue externe. Vérifier les déclarations de confidentialité avec les traitements réels du serveur et des SDK. L'icône provisoire est en RVB 1024 × 1024 sans alpha.
-6. Sur macOS avec signature disponible et configuration Supabase locale, lancer le script documenté dans le README. Il contrôle l'archive et l'extension avant l'envoi. Attendre le traitement Apple puis associer la build à un groupe interne et [ajouter le testeur](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/).
-
-Aucun envoi TestFlight effectué à ce stade. Ne pas confondre une compilation CI sans signature et une archive distribuée.
+5. Pour une future revue externe, préparer un compte de démonstration dédié. Vérifier les déclarations de confidentialité avec les traitements réels du serveur et des SDK. L'icône provisoire est en RVB 1024 × 1024 sans alpha.
