@@ -28,7 +28,7 @@ for bundle, suffix in [(app, ""), (widget, ".widgets")]:
     binary = (bundle / info["CFBundleExecutable"]).read_bytes()
     require(b"-FadioDemo" not in binary, "argument de démonstration")
 
-require(main["CFBundleDisplayName"] == "Fadio Test", "nom de test")
+require(main["CFBundleDisplayName"] == "Fadio App", "nom de test")
 require(main["CFBundleURLTypes"][0]["CFBundleURLSchemes"] == ["fadiotest"], "liens de test")
 require(main["FadioAPIBaseURL"] == "https://fit-track-eight-iota.vercel.app/api/v2", "API")
 require(main.get("NSCameraUsageDescription") and main.get("NSHealthShareUsageDescription"), "permissions")

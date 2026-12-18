@@ -1,4 +1,4 @@
-# Fadio Test sur TestFlight
+# Fadio App sur TestFlight
 
 La build Swift doit être publiée sur sa fiche indépendante, jamais sur celle de Fadio – Sport & Nutrition. Les essais ci-dessous ont précédé la séparation des identifiants. Le serveur et les comptes restent communs.
 

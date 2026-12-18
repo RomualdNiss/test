@@ -51,7 +51,7 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
-        CFBundleDisplayName: Fadio Test
+        CFBundleDisplayName: Fadio App
         CFBundleDevelopmentRegion: fr
         CFBundleLocalizations: [fr, en]
         UILaunchScreen: {}
@@ -99,7 +99,7 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
-        CFBundleDisplayName: Fadio Test
+        CFBundleDisplayName: Fadio App
         CFBundleDevelopmentRegion: fr
         CFBundleLocalizations: [fr, en]
         NSExtension:

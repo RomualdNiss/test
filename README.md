@@ -1,4 +1,4 @@
-# Fadio Test
+# Fadio App
 
 La version native utilise le bundle `fr.pixelprestige.fadio.test`, le groupe dédié `group.fr.pixelprestige.fadio.test` et les liens `fadiotest://`. Elle peut cohabiter avec Fadio sur le même iPhone. Les deux apps accèdent au même serveur FitTrack. Utiliser un compte dédié pour les essais.
 
