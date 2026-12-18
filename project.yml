@@ -61,6 +61,7 @@ targets:
         FadioSupabaseAnonKey: $(SUPABASE_ANON_KEY)
         # Valeurs par défaut ; les traductions viennent de InfoPlist.xcstrings (fragment Strings/InfoPlist.json).
         NSCameraUsageDescription: "Fadio utilise l'appareil photo pour lire les codes-barres et photographier ton assiette."
+        NSHealthUpdateUsageDescription: "Fadio App lit tes pas et ton poids pour ton suivi personnel. Cette version ne demande pas à écrire de données dans Santé."
         NSHealthShareUsageDescription: "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie."
         NSSupportsLiveActivities: true
         CFBundleURLTypes:

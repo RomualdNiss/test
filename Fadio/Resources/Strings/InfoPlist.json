@@ -10,5 +10,9 @@
  "CFBundleDisplayName": {
   "fr": "Fadio App",
   "en": "Fadio App"
+ },
+ "NSHealthUpdateUsageDescription": {
+  "fr": "Fadio App lit tes pas et ton poids pour ton suivi personnel. Cette version ne demande pas à écrire de données dans Santé.",
+  "en": "Fadio App reads your steps and weight for your personal log. This version does not request permission to write data to Health."
  }
 }
