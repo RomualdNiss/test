@@ -6,7 +6,7 @@ import FadioFeatures
 // instantané des widgets. Contrat avec la coquille : ne pas renommer.
 
 /// Posé une fois à la racine connectée (l'app est `ready`) :
-/// - applique les destinations en attente (liens `fadio://`, actions rapides, intents) ;
+/// - applique les destinations en attente (liens `fadiotest://`, actions rapides, intents) ;
 /// - tient à jour les actions rapides de l'icône ;
 /// - réécrit l'instantané des widgets après chaque synchronisation et au retour au premier plan.
 struct SurfacesDomain: ViewModifier {

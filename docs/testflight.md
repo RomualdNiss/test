@@ -1,4 +1,6 @@
-# Préparation de Fadio pour TestFlight
+# Fadio Test sur TestFlight
+
+La build Swift doit être publiée sur sa fiche indépendante, jamais sur celle de Fadio – Sport & Nutrition. Les essais ci-dessous ont précédé la séparation des identifiants. Le serveur et les comptes restent communs.
 
 ## Vérifications du 17 décembre 2026
 
@@ -59,8 +61,8 @@ La [CI de la révision 26c9c1a](https://github.com/RomualdNiss/test/actions/runs
 
 ## Vérifications nécessaires avant diffusion
 
-1. Vérifier l'équipe Apple `F562DX573V` reprise du projet iOS FitTrack. Vérifier les deux identifiants `fr.pixelprestige.fadio` et `fr.pixelprestige.fadio.widgets` et leur groupe commun `group.fr.pixelprestige.fadio`. Activer HealthKit et Sign in with Apple sur l'app seulement. Ne pas activer les notifications push.
-2. Dans Supabase, Authentication → Providers → Apple, activer Apple et ajouter `fr.pixelprestige.fadio` aux identifiants clients. L'app appelle `signInWithIdToken` avec nonce. Le flux OAuth web avec Services ID et secret est distinct du [flux natif Supabase](https://supabase.com/docs/guides/auth/social-login/auth-apple).
+1. Vérifier l'équipe Apple `F562DX573V` reprise du projet iOS FitTrack. Vérifier les deux identifiants `fr.pixelprestige.fadio.test` et `fr.pixelprestige.fadio.test.widgets` et leur groupe commun `group.fr.pixelprestige.fadio.test`. Activer HealthKit et Sign in with Apple sur l'app seulement. Ne pas activer les notifications push.
+2. Dans Supabase, Authentication → Providers → Apple, activer Apple et ajouter `fr.pixelprestige.fadio.test` aux identifiants clients. L'app appelle `signInWithIdToken` avec nonce. Le flux OAuth web avec Services ID et secret est distinct du [flux natif Supabase](https://supabase.com/docs/guides/auth/social-login/auth-apple).
 3. La fonction serveur `deleteAccount` supprime les données et le compte Supabase sans révocation Apple explicite. Pour un compte Apple, proposer une réauthentification, transmettre le code d'autorisation éphémère au serveur authentifié, l'échanger côté serveur, vérifier que le sujet Apple correspond au compte, puis révoquer le jeton avant effacement. Garder la clé de signature côté serveur uniquement, traiter les échecs et prévoir la procédure manuelle pour les anciens comptes sans jeton selon [Apple TN3194](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple). Aucun compte supprimé pendant les tests.
 4. Sur un compte dédié, tester la connexion e-mail puis Apple, l'accueil initial, Aujourd'hui, barre, Semaine, Toi, repas, code-barres, photo si configurée, séance complète, mesures, eau, réglages, plan et export. Vérifier en mode avion puis après reconnexion les identifiants, les doublons et les erreurs de décodage. Les captures de démonstration ne valident pas ces parcours connectés.
 5. Contrôler dans App Store Connect la fiche existante, la version et le dernier numéro de build avant envoi. Confirmer l'adresse de contact et préparer le compte de revue externe. Vérifier les déclarations de confidentialité avec les traitements réels du serveur et des SDK. L'icône provisoire est en RVB 1024 × 1024 sans alpha.

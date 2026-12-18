@@ -1,4 +1,6 @@
-# Fadio
+# Fadio Test
+
+La version native utilise le bundle `fr.pixelprestige.fadio.test`, le groupe dédié `group.fr.pixelprestige.fadio.test` et les liens `fadiotest://`. Elle peut cohabiter avec Fadio sur le même iPhone. Les deux apps accèdent au même serveur FitTrack. Utiliser un compte dédié pour les essais.
 
 App iOS native (SwiftUI, iOS 17+) du produit FitTrack : nutrition, séances, eau, poids, amis — pensée hors ligne d'abord.
 
@@ -21,7 +23,7 @@ App iOS native (SwiftUI, iOS 17+) du produit FitTrack : nutrition, séances, eau
 - Cœur et logique, partout (même Linux) : `swift test --package-path Packages/FadioCore`
 - App : `brew install xcodegen && xcodegen generate && open Fadio.xcodeproj`
 - **Secrets** (URL Supabase, clé `anon`) : copie `Config/Secrets.example.xcconfig` en `Config/Secrets.xcconfig` (ignoré par git) et remplis-le. Sans lui, l'app affiche « Configuration incomplète ». L'API pointe sur `https://fit-track-eight-iota.vercel.app/api/v2` (`Config/App.xcconfig`).
-- **Mode démo** (Debug uniquement) : argument de lancement `-FadioDemo` — faux serveur local, aucun compte, rien n'est envoyé. Options : `-FadioDemoDark`, `-FadioDemoLink fadio://settings` (ouvre un écran).
+- **Mode démo** (Debug uniquement) : argument de lancement `-FadioDemo` — faux serveur local, aucun compte, rien n'est envoyé. Options : `-FadioDemoDark`, `-FadioDemoLink fadiotest://settings` (ouvre un écran).
 
 ## Textes
 

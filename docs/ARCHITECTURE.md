@@ -51,7 +51,7 @@ Chaque domaine remplace ses vues d'entrée (fichier `<Domaine>Entry.swift`), **s
 | Workout (séance en direct, repos, programmes, catalogue, progression) | `WorkoutSheetView`, `WorkoutFullScreenView`, `LiveWorkoutScreen(start:)`, `LiveWorkoutCapsule`, `WorkoutDomain` | `Fadio/Workout`, `FadioFeatures/Workout` |
 | You (long terme, amis, badges, classement, notifications) | `YouScreen`, `YouSheetView(route:)`, `YouDomain` | `Fadio/You`, `FadioFeatures/You` |
 | Settings (réglages, plan, profil, clé OpenAI, intégrations, Apple Santé, données) | `SettingsSheetView(route:)`, `SettingsDomain` | `Fadio/Settings`, `FadioFeatures/Settings` |
-| Surfaces (liens `fadio://`, actions rapides, Live Activity, widgets, App Intents, Centre de contrôle) | `SurfacesDomain`, extension `FadioWidgets` | `Fadio/Surfaces`, `FadioWidgets`, `FadioShared`, `FadioFeatures/Surfaces` |
+| Surfaces (liens `fadiotest://`, actions rapides, Live Activity, widgets, App Intents, Centre de contrôle) | `SurfacesDomain`, extension `FadioWidgets` | `Fadio/Surfaces`, `FadioWidgets`, `FadioShared`, `FadioFeatures/Surfaces` |
 
 Le routeur vit dans `AppModel.router` ; `AppModel.current` (fil principal) sert aux App Intents et aux liens profonds, qui s'exécutent dans le processus de l'app.
 Live Activity de séance : `FadioShared/WorkoutActivity.swift` est le contrat (attributs, état, actions). L'agent Workout démarre, met à jour et termine l'activité et branche `WorkoutActivityBridge.handler` ; l'agent Surfaces dessine l'activité (îlot dynamique, écran verrouillé) et écrit les `LiveActivityIntent` qui appellent `WorkoutActivityBridge.perform`.

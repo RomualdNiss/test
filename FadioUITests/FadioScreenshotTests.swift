@@ -73,15 +73,15 @@ final class FadioScreenshotTests: XCTestCase {
 
     func testKeyScreens() {
         let screens: [(String, String)] = [
-            ("d-repas", "fadio://log/meal?slot=lunch"),
-            ("e-eau", "fadio://log/water"),
-            ("f-programmes", "fadio://workout/programs"),
-            ("g-historique", "fadio://workout/history"),
-            ("h-amis", "fadio://friends"),
-            ("i-notifications", "fadio://notifications"),
-            ("j-bilan", "fadio://insight"),
-            ("k-reglages", "fadio://settings"),
-            ("l-qualite", "fadio://data-quality"),
+            ("d-repas", "fadiotest://log/meal?slot=lunch"),
+            ("e-eau", "fadiotest://log/water"),
+            ("f-programmes", "fadiotest://workout/programs"),
+            ("g-historique", "fadiotest://workout/history"),
+            ("h-amis", "fadiotest://friends"),
+            ("i-notifications", "fadiotest://notifications"),
+            ("j-bilan", "fadiotest://insight"),
+            ("k-reglages", "fadiotest://settings"),
+            ("l-qualite", "fadiotest://data-quality"),
         ]
         for (name, link) in screens {
             let app = launch(frLight, link: link)

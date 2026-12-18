@@ -6,44 +6,45 @@ final class SurfacesDeepLinkTests: XCTestCase {
     private let today = DayKey("2026-12-17")!
 
     func testParsesTabs() {
-        XCTAssertEqual(link("fadio://today"), .today)
-        XCTAssertEqual(link("fadio://"), .today)
-        XCTAssertEqual(link("fadio://week"), .week)
-        XCTAssertEqual(link("FADIO://You"), .you)
-        XCTAssertEqual(link("fadio://settings"), .settings)
+        XCTAssertEqual(link("fadiotest://today"), .today)
+        XCTAssertEqual(link("fadiotest://"), .today)
+        XCTAssertEqual(link("fadiotest://week"), .week)
+        XCTAssertEqual(link("FADIOTEST://You"), .you)
+        XCTAssertEqual(link("fadiotest://settings"), .settings)
     }
 
     func testParsesLogs() {
-        XCTAssertEqual(link("fadio://log/water?ml=250"), .water(milliliters: 250))
-        XCTAssertEqual(link("fadio://log/water"), .water(milliliters: nil))
-        XCTAssertEqual(link("fadio://log/water?ml=abc"), .water(milliliters: nil))
-        XCTAssertEqual(link("fadio://log/water?ml=999999"), .water(milliliters: nil), "quantité absurde ignorée")
-        XCTAssertEqual(link("fadio://log/weight"), .weight)
-        XCTAssertEqual(link("fadio://log/recovery"), .recovery)
-        XCTAssertNil(link("fadio://log"))
-        XCTAssertNil(link("fadio://log/beer"))
+        XCTAssertEqual(link("fadiotest://log/water?ml=250"), .water(milliliters: 250))
+        XCTAssertEqual(link("fadiotest://log/water"), .water(milliliters: nil))
+        XCTAssertEqual(link("fadiotest://log/water?ml=abc"), .water(milliliters: nil))
+        XCTAssertEqual(link("fadiotest://log/water?ml=999999"), .water(milliliters: nil), "quantité absurde ignorée")
+        XCTAssertEqual(link("fadiotest://log/weight"), .weight)
+        XCTAssertEqual(link("fadiotest://log/recovery"), .recovery)
+        XCTAssertNil(link("fadiotest://log"))
+        XCTAssertNil(link("fadiotest://log/beer"))
     }
 
     func testParsesMealCameraWorkoutDraft() {
-        XCTAssertEqual(link("fadio://meal?slot=Lunch&q=riz%20poulet"), .meal(slotKey: "lunch", query: "riz poulet"))
-        XCTAssertEqual(link("fadio://meal"), .meal(slotKey: nil, query: nil))
-        XCTAssertEqual(link("fadio://camera"), .camera(.auto))
-        XCTAssertEqual(link("fadio://camera/barcode"), .camera(.barcode))
-        XCTAssertEqual(link("fadio://camera?mode=plate"), .camera(.plate))
-        XCTAssertEqual(link("fadio://camera/unknown"), .camera(.auto))
-        XCTAssertEqual(link("fadio://workout/start"), .startWorkout)
-        XCTAssertEqual(link("fadio://workout"), .startWorkout)
-        XCTAssertEqual(link("fadio://workout/resume"), .resumeWorkout)
-        XCTAssertEqual(link("fadio://workout/programs"), .programs)
-        XCTAssertNil(link("fadio://workout/delete"))
-        XCTAssertEqual(link("fadio://draft/AbC-12"), .draft(id: "AbC-12"), "l'identifiant garde sa casse")
-        XCTAssertNil(link("fadio://draft"))
+        XCTAssertEqual(link("fadiotest://meal?slot=Lunch&q=riz%20poulet"), .meal(slotKey: "lunch", query: "riz poulet"))
+        XCTAssertEqual(link("fadiotest://meal"), .meal(slotKey: nil, query: nil))
+        XCTAssertEqual(link("fadiotest://camera"), .camera(.auto))
+        XCTAssertEqual(link("fadiotest://camera/barcode"), .camera(.barcode))
+        XCTAssertEqual(link("fadiotest://camera?mode=plate"), .camera(.plate))
+        XCTAssertEqual(link("fadiotest://camera/unknown"), .camera(.auto))
+        XCTAssertEqual(link("fadiotest://workout/start"), .startWorkout)
+        XCTAssertEqual(link("fadiotest://workout"), .startWorkout)
+        XCTAssertEqual(link("fadiotest://workout/resume"), .resumeWorkout)
+        XCTAssertEqual(link("fadiotest://workout/programs"), .programs)
+        XCTAssertNil(link("fadiotest://workout/delete"))
+        XCTAssertEqual(link("fadiotest://draft/AbC-12"), .draft(id: "AbC-12"), "l'identifiant garde sa casse")
+        XCTAssertNil(link("fadiotest://draft"))
     }
 
     func testRejectsOtherSchemesAndUnknownPaths() {
+        XCTAssertNil(link("fadio://today"))
         XCTAssertNil(link("https://fittrack.pixelprestige.fr/today"))
-        XCTAssertNil(link("fadio://nowhere"))
-        XCTAssertNil(link("fadio://today/extra"))
+        XCTAssertNil(link("fadiotest://nowhere"))
+        XCTAssertNil(link("fadiotest://today/extra"))
     }
 
     func testURLRoundTrip() {
@@ -92,7 +93,7 @@ final class SurfacesQuickActionTests: XCTestCase {
         for action in QuickAction.allCases {
             XCTAssertEqual(QuickAction(type: action.type), action)
         }
-        XCTAssertNil(QuickAction(type: "fr.pixelprestige.fadio.quick.unknown"))
+        XCTAssertNil(QuickAction(type: "fr.pixelprestige.fadio.test.quick.unknown"))
         XCTAssertNil(QuickAction(type: "water"))
     }
 
@@ -241,7 +242,7 @@ final class SurfacesWorkoutLauncherTests: XCTestCase {
 
     func testStartWorkoutFromAURLNeverCreatesASession() throws {
         let today = DayKey("2026-12-17")!
-        let link = try XCTUnwrap(DeepLink(url: URL(string: "fadio://workout/start")!))
+        let link = try XCTUnwrap(DeepLink(url: URL(string: "fadiotest://workout/start")!))
         XCTAssertEqual(link.command(today: today, fromURL: true), .resumeOrPrograms)
         XCTAssertEqual(link.command(today: today), .startWorkout, "action rapide, intent : démarrage permis")
         XCTAssertEqual(SurfaceCommand.programsFallback, .present(.workout(.programs), on: .week))

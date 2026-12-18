@@ -8,10 +8,10 @@ public enum QuickAction: String, CaseIterable, Sendable {
     case camera
 
     /// Le `type` d'un `UIApplicationShortcutItem`.
-    public var type: String { "fr.pixelprestige.fadio.quick." + rawValue }
+    public var type: String { "fr.pixelprestige.fadio.test.quick." + rawValue }
 
     public init?(type: String) {
-        let prefix = "fr.pixelprestige.fadio.quick."
+        let prefix = "fr.pixelprestige.fadio.test.quick."
         guard type.hasPrefix(prefix) else { return nil }
         self.init(rawValue: String(type.dropFirst(prefix.count)))
     }

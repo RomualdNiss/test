@@ -20,7 +20,7 @@ struct FadioApp: App {
             _model = State(initialValue: model)
             missingKeys = []
             demoScheme = arguments.contains("-FadioDemoDark") ? .dark : .light
-            // `-FadioDemoLink fadio://…` : ouvre un écran au lancement, comme un lien profond.
+            // `-FadioDemoLink fadiotest://…` : ouvre un écran au lancement, comme un lien profond.
             if let index = arguments.firstIndex(of: "-FadioDemoLink"), arguments.indices.contains(index + 1),
                let url = URL(string: arguments[index + 1]) {
                 _ = SurfaceInbox.shared.receive(url: url)

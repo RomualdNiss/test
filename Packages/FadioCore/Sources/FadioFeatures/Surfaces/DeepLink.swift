@@ -1,9 +1,9 @@
 import Foundation
 
-/// Une destination ouverte depuis l'extérieur : lien `fadio://…`, action rapide, intent Siri, widget.
+/// Une destination ouverte depuis l'extérieur : lien `fadiotest://…`, action rapide, intent Siri, widget.
 ///
 /// Un lien ne fait que **naviguer** : il n'écrit jamais rien (n'importe quelle app peut ouvrir
-/// une URL `fadio://`). Les écritures passent par les App Intents, que l'utilisateur déclenche lui-même.
+/// une URL `fadiotest://`). Les écritures passent par les App Intents, que l'utilisateur déclenche lui-même.
 public enum DeepLink: Hashable, Sendable {
     case today
     case week
@@ -28,13 +28,13 @@ public enum DeepLink: Hashable, Sendable {
     case friends
     case settings
 
-    public static let scheme = "fadio"
+    public static let scheme = "fadiotest"
 
-    /// Lit `fadio://chemin?param=…`. Rend nil pour un autre schéma ou un chemin inconnu.
+    /// Lit `fadiotest://chemin?param=…`. Rend nil pour un autre schéma ou un chemin inconnu.
     public init?(url: URL) {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               components.scheme?.lowercased() == Self.scheme else { return nil }
-        // `fadio://log/water` : « log » est l'hôte ; `fadio:///log/water` ou `fadio:log/water` : tout est dans le chemin.
+        // `fadiotest://log/water` : « log » est l'hôte ; `fadiotest:///log/water` ou `fadiotest:log/water` : tout est dans le chemin.
         var segments: [String] = []
         if let host = components.host, !host.isEmpty { segments.append(host) }
         segments += components.path.split(separator: "/").map(String.init)
@@ -141,7 +141,7 @@ public enum DeepLink: Hashable, Sendable {
             components.path = "/" + id
         }
         components.queryItems = items.isEmpty ? nil : items
-        return components.url ?? URL(string: "fadio://today")!
+        return components.url ?? URL(string: "fadiotest://today")!
     }
 
     /// Ce que le routeur doit faire, pour le jour `today` de l'utilisateur.

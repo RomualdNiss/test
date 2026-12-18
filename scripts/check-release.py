@@ -19,7 +19,7 @@ def require(valid, label):
 main = read(app / "Info.plist")
 for bundle, suffix in [(app, ""), (widget, ".widgets")]:
     info = read(bundle / "Info.plist")
-    require(info["CFBundleIdentifier"] == "fr.pixelprestige.fadio" + suffix, bundle.name)
+    require(info["CFBundleIdentifier"] == "fr.pixelprestige.fadio.test" + suffix, bundle.name)
     require(info["CFBundleShortVersionString"] == "0.1.0", "version")
     require(info["CFBundleVersion"] == main["CFBundleVersion"], "numéro de build")
     require(info["ITSAppUsesNonExemptEncryption"] is False, "chiffrement")
@@ -28,6 +28,8 @@ for bundle, suffix in [(app, ""), (widget, ".widgets")]:
     binary = (bundle / info["CFBundleExecutable"]).read_bytes()
     require(b"-FadioDemo" not in binary, "argument de démonstration")
 
+require(main["CFBundleDisplayName"] == "Fadio Test", "nom de test")
+require(main["CFBundleURLTypes"][0]["CFBundleURLSchemes"] == ["fadiotest"], "liens de test")
 require(main["FadioAPIBaseURL"] == "https://fit-track-eight-iota.vercel.app/api/v2", "API")
 require(main.get("NSCameraUsageDescription") and main.get("NSHealthShareUsageDescription"), "permissions")
 if "--signed" in sys.argv:
