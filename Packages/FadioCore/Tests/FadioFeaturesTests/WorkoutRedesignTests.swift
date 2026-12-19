@@ -394,7 +394,7 @@ final class WorkoutRedesignTests: XCTestCase {
     // MARK: Séance à deux
 
     @MainActor
-    func testDuoIsKeptOnThisIPhone() {
+    func testDuoIsKeptOnThisIPhone() async {
         let memory = WorkoutLocalMemory(store: InMemoryWorkoutStore())
         XCTAssertFalse(memory.duo.hasPartner)
         memory.duo = DuoWorkout(partnerName: "Léa", routineId: "r1", dayId: "d1")
