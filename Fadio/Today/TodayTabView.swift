@@ -8,10 +8,13 @@ struct TodayTabView: View {
     @Environment(AppRouter.self) private var router
 
     var body: some View {
+        @Bindable var navigation = router
         content
+            .background(.fadioBackground)
             .navigationTitle(Text(verbatim: TodayText.dayTitle(today.day, context: today.context)))
             .navigationBarTitleDisplayMode(.large)
             .toolbar { toolbar }
+            .navigationDestination(isPresented: $navigation.isProfileShown) { YouScreen() }
             .task(id: app.syncGeneration) { await today.load() }
             .refreshable { await today.load() }
     }
@@ -51,6 +54,14 @@ struct TodayTabView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button {
+                router.showProfile()
+            } label: {
+                ProfileAvatar(profile: app.profile)
+            }
+            .accessibilityLabel(Text("today.profile"))
+        }
         ToolbarItem(placement: .primaryAction) {
             Menu {
                 Button {
@@ -79,6 +90,43 @@ struct TodayTabView: View {
             }
             .accessibilityLabel(Text("today.add"))
         }
+    }
+}
+
+/// L'avatar en haut d'Aujourd'hui : la photo de profil, sinon les initiales sur le dégradé Fadio.
+private struct ProfileAvatar: View {
+    let profile: UserProfile?
+    @ScaledMetric(relativeTo: .body) private var size = 34
+
+    var body: some View {
+        Group {
+            if let string = profile?.avatarUrl, let url = URL(string: string) {
+                AsyncImage(url: url) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    initials
+                }
+            } else {
+                initials
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .frame(minWidth: 44, minHeight: 44)
+    }
+
+    private var initials: some View {
+        ZStack {
+            Circle().fill(LinearGradient.fadio)
+            Text(verbatim: Self.initials(of: profile))
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+        }
+    }
+
+    static func initials(of profile: UserProfile?) -> String {
+        let name = profile?.firstName ?? profile?.displayName ?? profile?.username ?? ""
+        return name.first.map { String($0).uppercased() } ?? "·"
     }
 }
 

@@ -29,6 +29,7 @@ struct TodaySheetView: View {
         case .recovery(let day): RecoverySheet(day: day)
         case .draft(let id): DraftSheet(id: id)
         case .dataQuality: DataQualitySheet()
+        case .actions: ActionPanelSheet()
         case .insight(let periodStart): InsightSheet(periodStart: periodStart)
         }
     }

@@ -42,14 +42,16 @@ La coquille (`Fadio/Shell`, `Fadio/App`) est commune ; ne la modifier qu'en acco
 `@Environment(AppRouter.self)` (onglet, feuilles, plein écran, séance en direct),
 `@Environment(\.fadioContext)` (lecture, écriture, jour).
 
+Navigation (iOS 26) : `TabView` à quatre onglets — Aujourd'hui (`TodayScreen`), Entraînement (`WeekScreen`), Nutrition (`NutritionScreen`), Social (`SocialScreen`) — plus la recherche (`SearchScreen`, rôle `.search`). La barre se réduit au défilement ; l'accessoire du bas montre la séance réduite (`LiveWorkoutCapsule`) ou ouvre le panneau d'actions (`TodaySheet.actions` : gestes rapides et barre Fadio). Le profil (`YouScreen`) n'est plus un onglet : l'avatar d'Aujourd'hui le pousse (`router.showProfile()`, lien `fadiotest://profile` ; les anciens liens `week` et `you` restent acceptés).
+
 Chaque domaine remplace ses vues d'entrée (fichier `<Domaine>Entry.swift`), **sans changer leurs noms ni leurs signatures** :
 
 | Domaine | Vues d'entrée | Dossiers |
 |---|---|---|
-| Today (Aujourd'hui, Semaine, barre Fadio, carte Maintenant, bilans, qualité des données, brouillons ChatGPT) | `TodayScreen`, `WeekScreen`, `FadioBar`, `TodaySheetView(route:)`, `TodayFullScreenView(route:)`, `TodayDomain` | `Fadio/Today`, `FadioFeatures/Today` |
-| Nutrition (journal, recherche, code-barres, photo IA, recettes, aliments perso) | `NutritionSheetView(route:)`, `NutritionFullScreenView(route:)`, `NutritionDomain` | `Fadio/Nutrition`, `FadioFeatures/Nutrition` |
+| Today (Aujourd'hui, Semaine, barre Fadio, carte Maintenant, bilans, qualité des données, brouillons ChatGPT) | `TodayScreen`, `WeekScreen`, `FadioBar`, `ActionPanelSheet`, `TodaySheetView(route:)`, `TodayFullScreenView(route:)`, `TodayDomain` | `Fadio/Today`, `FadioFeatures/Today` |
+| Nutrition (journal, recherche, code-barres, photo IA, recettes, aliments perso) | `NutritionScreen`, `NutritionSheetView(route:)`, `NutritionFullScreenView(route:)`, `NutritionDomain` | `Fadio/Nutrition`, `FadioFeatures/Nutrition` |
 | Workout (séance en direct, repos, programmes, catalogue, progression) | `WorkoutSheetView`, `WorkoutFullScreenView`, `LiveWorkoutScreen(start:)`, `LiveWorkoutCapsule`, `WorkoutDomain` | `Fadio/Workout`, `FadioFeatures/Workout` |
-| You (long terme, amis, badges, classement, notifications) | `YouScreen`, `YouSheetView(route:)`, `YouDomain` | `Fadio/You`, `FadioFeatures/You` |
+| You (long terme, amis, badges, classement, notifications) | `YouScreen`, `SocialScreen`, `YouSheetView(route:)`, `YouDomain` | `Fadio/You`, `FadioFeatures/You` |
 | Settings (réglages, plan, profil, clé OpenAI, intégrations, Apple Santé, données) | `SettingsSheetView(route:)`, `SettingsDomain` | `Fadio/Settings`, `FadioFeatures/Settings` |
 | Surfaces (liens `fadiotest://`, actions rapides, Live Activity, widgets, App Intents, Centre de contrôle) | `SurfacesDomain`, extension `FadioWidgets` | `Fadio/Surfaces`, `FadioWidgets`, `FadioShared`, `FadioFeatures/Surfaces` |
 

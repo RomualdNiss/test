@@ -6,8 +6,11 @@ import Foundation
 /// une URL `fadiotest://`). Les écritures passent par les App Intents, que l'utilisateur déclenche lui-même.
 public enum DeepLink: Hashable, Sendable {
     case today
-    case week
-    case you
+    case training
+    case nutrition
+    case social
+    /// Le profil (ouvert par-dessus Aujourd'hui).
+    case profile
     /// Feuille d'eau du jour. `milliliters` est indicatif (la feuille ne se pré-remplit pas encore).
     case water(milliliters: Int?)
     case weight
@@ -50,8 +53,11 @@ public enum DeepLink: Hashable, Sendable {
     private static func parse(_ path: [String], original: [String], query: [String: String]) -> DeepLink? {
         switch path.first {
         case nil, "today": return path.count <= 1 ? .today : nil
-        case "week": return .week
-        case "you": return .you
+        // « week » et « you » : anciens liens (onglets d'avant la refonte), toujours acceptés.
+        case "training", "week": return .training
+        case "nutrition": return .nutrition
+        case "social": return .social
+        case "profile", "you": return .profile
         case "settings": return .settings
         case "notifications": return .notifications
         case "friends": return .friends
@@ -100,8 +106,10 @@ public enum DeepLink: Hashable, Sendable {
         var items: [URLQueryItem] = []
         switch self {
         case .today: components.host = "today"
-        case .week: components.host = "week"
-        case .you: components.host = "you"
+        case .training: components.host = "training"
+        case .nutrition: components.host = "nutrition"
+        case .social: components.host = "social"
+        case .profile: components.host = "profile"
         case .settings: components.host = "settings"
         case .notifications: components.host = "notifications"
         case .friends: components.host = "friends"
@@ -150,8 +158,10 @@ public enum DeepLink: Hashable, Sendable {
     public func command(today: DayKey, fromURL: Bool = false) -> SurfaceCommand {
         switch self {
         case .today: return .show(.today)
-        case .week: return .show(.week)
-        case .you: return .show(.you)
+        case .training: return .show(.training)
+        case .nutrition: return .show(.nutrition)
+        case .social: return .show(.social)
+        case .profile: return .showProfile
         case .water: return .present(.today(.water(day: today)), on: .today)
         case .weight: return .present(.today(.weight(day: today)), on: .today)
         case .recovery: return .present(.today(.recovery(day: today)), on: .today)
@@ -159,14 +169,14 @@ public enum DeepLink: Hashable, Sendable {
         case .camera(let mode): return .presentFull(.nutrition(.camera(day: today, slotKey: nil, mode: mode)), on: .today)
         case .startWorkout: return fromURL ? .resumeOrPrograms : .startWorkout
         case .resumeWorkout: return .resumeWorkout
-        case .programs: return .present(.workout(.programs), on: .week)
-        case .history: return .present(.workout(.history), on: .week)
+        case .programs: return .present(.workout(.programs), on: .training)
+        case .history: return .present(.workout(.history), on: .training)
         case .draft(let id): return .present(.today(.draft(id: id)), on: .today)
         case .dataQuality: return .present(.today(.dataQuality), on: .today)
-        case .insight: return .present(.today(.insight(periodStart: nil)), on: .week)
-        case .notifications: return .present(.you(.notifications), on: .you)
-        case .friends: return .present(.you(.friends), on: .you)
-        case .settings: return .present(.settings(.settings), on: .you)
+        case .insight: return .present(.today(.insight(periodStart: nil)), on: .today)
+        case .notifications: return .present(.you(.notifications), on: .social)
+        case .friends: return .present(.you(.friends), on: .social)
+        case .settings: return .present(.settings(.settings), on: .today)
         }
     }
 }
@@ -174,6 +184,8 @@ public enum DeepLink: Hashable, Sendable {
 /// Une action de navigation, appliquée par l'app à son `AppRouter`.
 public enum SurfaceCommand: Equatable, Sendable {
     case show(AppTab)
+    /// Ouvre le profil par-dessus Aujourd'hui.
+    case showProfile
     case present(SheetRoute, on: AppTab)
     case presentFull(FullScreenRoute, on: AppTab)
     /// Démarrer la séance du jour ; reprendre celle en cours s'il y en a une (voir `WorkoutLauncher`).
@@ -184,7 +196,7 @@ public enum SurfaceCommand: Equatable, Sendable {
     case resumeOrPrograms
 
     /// Ce qu'ouvre `resumeOrPrograms` quand il n'y a rien à reprendre.
-    public static let programsFallback = SurfaceCommand.present(.workout(.programs), on: .week)
+    public static let programsFallback = SurfaceCommand.present(.workout(.programs), on: .training)
 }
 
 @MainActor
@@ -198,6 +210,10 @@ public extension AppRouter {
             dismissFullScreen()
             show(tab)
             if liveWorkout != nil { minimizeWorkout() }
+            return true
+        case .showProfile:
+            if liveWorkout != nil { minimizeWorkout() }
+            showProfile()
             return true
         case .present(let route, let tab):
             if liveWorkout != nil { minimizeWorkout() }

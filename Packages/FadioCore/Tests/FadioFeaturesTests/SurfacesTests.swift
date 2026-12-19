@@ -8,8 +8,12 @@ final class SurfacesDeepLinkTests: XCTestCase {
     func testParsesTabs() {
         XCTAssertEqual(link("fadiotest://today"), .today)
         XCTAssertEqual(link("fadiotest://"), .today)
-        XCTAssertEqual(link("fadiotest://week"), .week)
-        XCTAssertEqual(link("FADIOTEST://You"), .you)
+        XCTAssertEqual(link("fadiotest://training"), .training)
+        XCTAssertEqual(link("fadiotest://week"), .training, "ancien lien de l'onglet Semaine")
+        XCTAssertEqual(link("fadiotest://nutrition"), .nutrition)
+        XCTAssertEqual(link("fadiotest://social"), .social)
+        XCTAssertEqual(link("FADIOTEST://You"), .profile, "ancien lien de l'onglet Toi")
+        XCTAssertEqual(link("fadiotest://profile"), .profile)
         XCTAssertEqual(link("fadiotest://settings"), .settings)
     }
 
@@ -48,7 +52,7 @@ final class SurfacesDeepLinkTests: XCTestCase {
     }
 
     func testURLRoundTrip() {
-        let links: [DeepLink] = [.today, .week, .you, .water(milliliters: 250), .water(milliliters: nil), .weight, .recovery,
+        let links: [DeepLink] = [.today, .training, .nutrition, .social, .profile, .water(milliliters: 250), .water(milliliters: nil), .weight, .recovery,
                                  .meal(slotKey: "dinner", query: "pâtes"), .meal(slotKey: nil, query: nil),
                                  .camera(.auto), .camera(.barcode), .startWorkout, .resumeWorkout, .programs, .history,
                                  .draft(id: "d-42"), .dataQuality, .insight, .notifications, .friends, .settings]
@@ -63,9 +67,11 @@ final class SurfacesDeepLinkTests: XCTestCase {
                        .present(.nutrition(.logMeal(day: today, slotKey: "lunch", query: nil)), on: .today))
         XCTAssertEqual(DeepLink.camera(.barcode).command(today: today),
                        .presentFull(.nutrition(.camera(day: today, slotKey: nil, mode: .barcode)), on: .today))
-        XCTAssertEqual(DeepLink.week.command(today: today), .show(.week))
+        XCTAssertEqual(DeepLink.training.command(today: today), .show(.training))
+        XCTAssertEqual(DeepLink.profile.command(today: today), .showProfile)
         XCTAssertEqual(DeepLink.startWorkout.command(today: today), .startWorkout)
-        XCTAssertEqual(DeepLink.settings.command(today: today), .present(.settings(.settings), on: .you))
+        XCTAssertEqual(DeepLink.settings.command(today: today), .present(.settings(.settings), on: .today))
+        XCTAssertEqual(DeepLink.friends.command(today: today), .present(.you(.friends), on: .social))
     }
 
     @MainActor
@@ -77,8 +83,13 @@ final class SurfacesDeepLinkTests: XCTestCase {
         XCTAssertTrue(router.isLiveWorkoutMinimized, "la séance passe en capsule, elle n'est pas perdue")
         XCTAssertNotNil(router.liveWorkout)
 
-        XCTAssertTrue(router.apply(.show(.week)))
-        XCTAssertEqual(router.tab, .week)
+        XCTAssertTrue(router.apply(.showProfile))
+        XCTAssertEqual(router.tab, .today)
+        XCTAssertTrue(router.isProfileShown)
+
+        XCTAssertTrue(router.apply(.show(.training)))
+        XCTAssertEqual(router.tab, .training)
+        XCTAssertFalse(router.isProfileShown, "changer d'onglet referme le profil")
         XCTAssertNil(router.sheet)
 
         XCTAssertTrue(router.apply(.presentFull(.nutrition(.camera(day: today, slotKey: nil, mode: .auto)), on: .today)))
@@ -245,7 +256,7 @@ final class SurfacesWorkoutLauncherTests: XCTestCase {
         let link = try XCTUnwrap(DeepLink(url: URL(string: "fadiotest://workout/start")!))
         XCTAssertEqual(link.command(today: today, fromURL: true), .resumeOrPrograms)
         XCTAssertEqual(link.command(today: today), .startWorkout, "action rapide, intent : démarrage permis")
-        XCTAssertEqual(SurfaceCommand.programsFallback, .present(.workout(.programs), on: .week))
+        XCTAssertEqual(SurfaceCommand.programsFallback, .present(.workout(.programs), on: .training))
     }
 
     @MainActor

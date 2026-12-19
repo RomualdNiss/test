@@ -15,6 +15,8 @@ public enum TodaySheet: Hashable, Sendable {
     case dataQuality
     /// CONTRAT : le bilan d'une période (nil = le plus récent).
     case insight(periodStart: DayKey?)
+    /// Le panneau d'actions (accessoire du bas) : barre Fadio et gestes rapides.
+    case actions
 }
 
 /// Plein écran du domaine Aujourd'hui (aucun cas de contrat pour l'instant).

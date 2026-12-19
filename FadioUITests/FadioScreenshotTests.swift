@@ -45,8 +45,9 @@ final class FadioScreenshotTests: XCTestCase {
     private func captureTabs(_ look: Look, prefix: String) {
         let app = launch(look)
         let tabs = app.tabBars.firstMatch.buttons
-        XCTAssertEqual(tabs.count, 3, "trois onglets attendus")
-        let names = ["1-aujourdhui", "2-semaine", "3-toi"]
+        // Quatre onglets, plus la recherche (rôle `.search`, parfois rendue à part de la barre).
+        XCTAssertGreaterThanOrEqual(tabs.count, 4, "quatre onglets attendus")
+        let names = ["1-aujourdhui", "2-entrainement", "3-nutrition", "4-social"]
         for (index, name) in names.enumerated() where index < tabs.count {
             tabs.element(boundBy: index).tap()
             capture("\(prefix)-\(look.name)-\(name)")
@@ -82,6 +83,7 @@ final class FadioScreenshotTests: XCTestCase {
             ("j-bilan", "fadiotest://insight"),
             ("k-reglages", "fadiotest://settings"),
             ("l-qualite", "fadiotest://data-quality"),
+            ("m-profil", "fadiotest://profile"),
         ]
         for (name, link) in screens {
             let app = launch(frLight, link: link)

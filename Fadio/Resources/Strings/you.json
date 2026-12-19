@@ -838,5 +838,7 @@
   "you.sync.share": {
     "fr": "Partage de séance",
     "en": "Workout share"
-  }
+  },
+  "social.notifications": {"fr": "Notifications", "en": "Notifications"},
+  "social.friends": {"fr": "Amis", "en": "Friends"}
 }

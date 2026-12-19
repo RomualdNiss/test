@@ -1,7 +1,8 @@
 import SwiftUI
 import FadioFeatures
 
-/// L'app une fois connecté : trois onglets, la barre Fadio en bas, les feuilles et plein écrans pilotés par le routeur.
+/// L'app une fois connecté : quatre onglets et la recherche (barre iOS 26 qui se réduit au défilement),
+/// l'accessoire du bas (séance en cours ou barre Fadio), les feuilles et plein écrans pilotés par le routeur.
 /// Chaque domaine fournit ses vues d'entrée (voir docs/ARCHITECTURE.md, « Coquille et points d'entrée »).
 struct MainShell: View {
     @Environment(AppModel.self) private var model
@@ -19,13 +20,24 @@ struct MainShell: View {
     var body: some View {
         @Bindable var router = model.router
         TabView(selection: $router.tab) {
-            tab(.today) { TodayScreen() }
-                .tabItem { Label("tab.today", systemImage: "sun.max") }
-            tab(.week) { WeekScreen() }
-                .tabItem { Label("tab.week", systemImage: "calendar") }
-            tab(.you) { YouScreen() }
-                .tabItem { Label("tab.you", systemImage: "person.crop.circle") }
+            Tab("tab.today", systemImage: "sun.max.fill", value: AppTab.today) {
+                stack { TodayScreen() }
+            }
+            Tab("tab.training", systemImage: "dumbbell.fill", value: AppTab.training) {
+                stack { WeekScreen() }
+            }
+            Tab("tab.nutrition", systemImage: "fork.knife", value: AppTab.nutrition) {
+                stack { NutritionScreen() }
+            }
+            Tab("tab.social", systemImage: "person.2.fill", value: AppTab.social) {
+                stack { SocialScreen() }
+            }
+            Tab(value: AppTab.search, role: .search) {
+                stack { SearchScreen() }
+            }
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .tabViewBottomAccessory { BottomAccessory() }
         .sheet(item: sheetBinding, onDismiss: presentationDidDismiss) { route in
             SheetHost(route: route)
                 .environment(router)
@@ -58,11 +70,10 @@ struct MainShell: View {
 
     private var context: FadioContext { model.context ?? FadioContext.stub() }
 
-    /// Un onglet : sa pile de navigation, la capsule de séance et la barre Fadio en bas.
-    private func tab<Content: View>(_ tab: AppTab, @ViewBuilder content: () -> Content) -> some View {
+    /// Un onglet : sa pile de navigation, avec l'état de synchronisation en haut quand il y a quelque chose à dire.
+    private func stack<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         NavigationStack { content() }
-            .safeAreaInset(edge: .bottom, spacing: 0) { BottomDock() }
-            .tag(tab)
+            .safeAreaInset(edge: .top, spacing: 0) { SyncInset() }
     }
 
     // MARK: Présentations, une à la fois
@@ -152,24 +163,51 @@ private enum ShellPresentation: Hashable {
     case workout(WorkoutStart)
 }
 
-/// Le bas de chaque onglet : bandeau hors ligne, capsule de séance en cours, barre Fadio.
-private struct BottomDock: View {
+/// Hors ligne, envois en attente ou refusés : un bandeau discret en haut de l'onglet.
+private struct SyncInset: View {
     @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if !model.isOnline || model.pendingCount > 0 || model.failedCount > 0 {
+            SyncBanner()
+                .padding(.horizontal)
+                .padding(.bottom, 6)
+        }
+    }
+}
+
+/// L'accessoire au-dessus de la barre d'onglets : la séance en cours si elle est réduite,
+/// sinon l'entrée de la barre Fadio, qui ouvre le panneau d'actions.
+private struct BottomAccessory: View {
     @Environment(AppRouter.self) private var router
 
     var body: some View {
-        VStack(spacing: 8) {
-            if !model.isOnline || model.pendingCount > 0 || model.failedCount > 0 {
-                SyncBanner()
+        if router.liveWorkout != nil && router.isLiveWorkoutMinimized {
+            LiveWorkoutCapsule()
+        } else {
+            Button {
+                Haptics.tap()
+                router.present(.today(.actions))
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "sparkle")
+                        .foregroundStyle(.fadioViolet)
+                    Text("shell.accessory.prompt")
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.fadioViolet)
+                }
+                .padding(.horizontal, 16)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
             }
-            if router.liveWorkout != nil && router.isLiveWorkoutMinimized {
-                LiveWorkoutCapsule()
-            }
-            FadioBar()
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("shell.accessory.label"))
+            .accessibilityHint(Text("shell.accessory.hint"))
         }
-        .padding(.horizontal)
-        .padding(.bottom, 8)
-        .background(.bar)
     }
 }
 
