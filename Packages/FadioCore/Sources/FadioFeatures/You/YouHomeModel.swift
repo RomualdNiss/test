@@ -67,7 +67,6 @@ public final class YouHomeModel {
         async let s: Loadable<WorkoutSessionPage> = reader.load(
             Endpoints.workoutSessions(WorkoutSessionQuery(view: .summary, status: .completed, from: weekStart, to: today, limit: WorkoutSessionQuery.maximumLimit)),
             previous: .idle)
-        async let r: Loadable<PersonalRecordList> = reader.load(Endpoints.personalRecords(limit: Self.recordLimit), previous: .idle)
         async let n: Loadable<LooseList<SocialNotification>> = reader.load(Endpoints.socialNotifications(unreadOnly: true, limit: Self.unreadCap), previous: .idle)
 
         profile = await p
@@ -81,10 +80,13 @@ public final class YouHomeModel {
         let loadedSessions = await s
         if let page = loadedSessions.value { workoutDays = Set(WorkoutDays.byDay(page.sessions, context: ctx).keys) }
         weeklyWorkouts = keep(loadedSessions, as: { WeeklyWorkouts.counts($0.sessions, weeks: Self.workoutWeeks, context: ctx) }, previous: weeklyWorkouts)
-        records = keep(await r, as: { $0.records.count }, previous: records)
         if let unread = await n.value {
             unreadNotifications = unread.items.filter { !$0.isRead }.count
         }
+        // Lu après les autres : un neuvième `async let` fait planter le runtime de concurrence sous Linux
+        // (« freed pointer was not the last allocation »).
+        let loadedRecords: Loadable<PersonalRecordList> = await reader.load(Endpoints.personalRecords(limit: Self.recordLimit), previous: .idle)
+        records = keep(loadedRecords, as: { $0.records.count }, previous: records)
     }
 
     /// Au-delà, l'écran affiche « 200+ ».
