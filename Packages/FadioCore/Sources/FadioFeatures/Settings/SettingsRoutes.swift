@@ -14,4 +14,13 @@ public enum SettingsSheet: Hashable, Sendable {
     case integrations
     /// CONTRAT : mes données (export, suppression du compte).
     case data
+
+    /// Rappels (sur cet iPhone, refonte).
+    case reminders
+    /// Suivi du cycle (sur cet iPhone, refonte).
+    case cycle
+    /// Mode vacances (sur cet iPhone, refonte).
+    case vacation
+    /// Imports d'historique : MyFitnessPal, Hevy (refonte).
+    case imports
 }

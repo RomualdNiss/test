@@ -1,33 +1,30 @@
 import SwiftUI
 import FadioFeatures
 
-/// La carte « Maintenant » : une seule chose à faire, avec son bouton.
+/// La carte « Maintenant » : une seule chose à faire, avec son bouton (les 9 règles de `NowRules`).
+/// La mascotte du moment est dans l'en-tête d'Aujourd'hui : une seule à l'écran.
 struct NowCard: View {
     let item: NowItem
     @Environment(TodayModel.self) private var today
     @Environment(AppRouter.self) private var router
 
     var body: some View {
-        TodayCard {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: symbol)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 44, height: 44)
-                    .background(tint.opacity(0.15), in: Circle())
-                    .accessibilityHidden(true)
+        FadioCard(style: .tinted(tint)) {
+            HStack(alignment: .top, spacing: FadioSpacing.s) {
+                FadioIconBadge(systemName: symbol, color: tint, size: 44)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("today.now.eyebrow")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                         .textCase(.uppercase)
                     Text(verbatim: title)
                         .font(.headline)
+                        .foregroundStyle(.fadioInk)
                         .fixedSize(horizontal: false, vertical: true)
                     if let detail {
                         Text(verbatim: detail)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.fadioInk2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -35,8 +32,8 @@ struct NowCard: View {
             .accessibilityElement(children: .combine)
 
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { buttons }
-                VStack(alignment: .leading, spacing: 8) { buttons }
+                HStack(spacing: FadioSpacing.xs) { buttons }
+                VStack(alignment: .leading, spacing: FadioSpacing.xs) { buttons }
             }
         }
     }
@@ -71,17 +68,20 @@ struct NowCard: View {
     }
 
     private func primary(_ key: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(key).frame(minHeight: 44).padding(.horizontal, 4)
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            Text(key).lineLimit(2)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(FadioSecondaryButtonStyle(color: tint, textColor: tintText))
     }
 
     private func secondary(_ key: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(key).frame(minHeight: 44).padding(.horizontal, 4)
+            Text(key).lineLimit(2)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(FadioSecondaryButtonStyle(color: .fadioInk3, textColor: .fadioInk))
     }
 
     private var symbol: String {
@@ -99,10 +99,20 @@ struct NowCard: View {
 
     private var tint: Color {
         switch item {
-        case .drinkWater: return Color("Sky")
-        case .dataIssue: return Color("Coral")
-        case .allDone: return Color("Success")
-        default: return Color.accentColor
+        case .drinkWater: return .fadioSky
+        case .dataIssue, .resumeWorkout, .plannedWorkout: return .fadioCoral
+        case .allDone: return .fadioSuccess
+        default: return .fadioViolet
+        }
+    }
+
+    /// La même teinte, lisible en texte (≥ 4,5:1).
+    private var tintText: Color {
+        switch item {
+        case .drinkWater: return .fadioSkyText
+        case .dataIssue, .resumeWorkout, .plannedWorkout: return .fadioCoralText
+        case .allDone: return .fadioSuccessText
+        default: return .fadioVioletText
         }
     }
 

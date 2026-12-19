@@ -29,31 +29,42 @@ private struct WeekContent: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        // Le navigateur reste là pendant le chargement et en cas d'erreur (semaine passée sans cache hors ligne).
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                WeekNavigator(model: model)
-                if model.days.value == nil, let error = model.days.error {
-                    ErrorStateView(message: error.userMessage) { await model.load() }
-                        .frame(minHeight: 320)
-                } else if model.days.value == nil {
-                    LoadingStateView()
-                        .frame(minHeight: 320)
-                } else {
-                    if model.days.isStale { StaleNotice() }
-                    WeekDaysCard(model: model)
-                    PlanCard(model: model)
-                    ProgramsCard(model: model)
-                    InsightCard(model: model)
-                    MonthCard(model: model)
-                }
+            LazyVStack(alignment: .leading, spacing: FadioSpacing.m) {
+                WeekSections(model: model)
             }
-            .padding(.horizontal)
-            .padding(.bottom, 24)
+            .padding(.horizontal, FadioSpacing.m)
+            .padding(.bottom, FadioSpacing.xxl)
         }
+        .background(.fadioBackground)
         .navigationTitle(Text("today.week.title"))
         .task(id: app.syncGeneration) { await model.load() }
         .refreshable { await model.load() }
+    }
+}
+
+/// Les sections de la semaine, sans défilement : posées dans l'onglet Semaine (Entraînement)
+/// et dans la vue « Semaine » d'Aujourd'hui. Le chargement est déclenché par la vue qui les accueille.
+struct WeekSections: View {
+    let model: WeekModel
+
+    var body: some View {
+        // Le navigateur reste là pendant le chargement et en cas d'erreur (semaine passée sans cache hors ligne).
+        WeekNavigator(model: model)
+        if model.days.value == nil, let error = model.days.error {
+            ErrorStateView(message: error.userMessage) { await model.load() }
+                .frame(minHeight: 320)
+        } else if model.days.value == nil {
+            LoadingStateView()
+                .frame(minHeight: 320)
+        } else {
+            if model.days.isStale { StaleNotice() }
+            WeekDaysCard(model: model)
+            PlanCard(model: model)
+            ProgramsCard(model: model)
+            InsightCard(model: model)
+            MonthCard(model: model)
+        }
     }
 }
 
@@ -65,17 +76,19 @@ private struct WeekNavigator: View {
             Button {
                 Task { await model.previousWeek() }
             } label: {
-                Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44)
+                Image(systemName: "chevron.left").font(.headline).frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(Text("today.week.nav.previous"))
             Spacer()
             Text(verbatim: rangeText)
                 .font(.headline)
+                .foregroundStyle(.fadioInk)
+                .multilineTextAlignment(.center)
             Spacer()
             Button {
                 Task { await model.nextWeek() }
             } label: {
-                Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44)
+                Image(systemName: "chevron.right").font(.headline).frame(minWidth: 44, minHeight: 44)
             }
             .disabled(model.isCurrentWeek)
             .accessibilityLabel(Text("today.week.nav.next"))
@@ -106,7 +119,7 @@ private struct WeekDaysCard: View {
                     let counts = WeekBuilder.workoutCounts(days)
                     Text(verbatim: String(localized: "today.week.workouts.count \(counts.done)"))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                 }
             }
             ForEach(model.days.value ?? []) { day in
@@ -139,7 +152,7 @@ private struct WeekDayRow: View {
         HStack(spacing: 12) {
             Text(verbatim: TodayText.shortDay(day.day, context: context))
                 .font(.subheadline.weight(day.isToday ? .bold : .regular))
-                .foregroundStyle(day.isToday ? Color.accentColor : Color.primary)
+                .foregroundStyle(day.isToday ? Color.fadioVioletText : Color.fadioInk)
                 .frame(minWidth: 64, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 if let kcal = day.kcalIn {
@@ -149,23 +162,23 @@ private struct WeekDayRow: View {
                 if let weight = day.weight {
                     Text(verbatim: Format.kg(weight))
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                 }
                 if !day.hasData && day.planned.isEmpty {
                     Text(day.isFuture ? LocalizedStringKey("today.week.day.future") : LocalizedStringKey("today.week.day.empty"))
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                 }
             }
             Spacer()
             ForEach(day.completed, id: \.id) { _ in
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Color("Success"))
+                    .foregroundStyle(Color.fadioSuccessText)
                     .accessibilityHidden(true)
             }
             ForEach(day.planned + day.inProgress, id: \.id) { _ in
                 Image(systemName: "circle.dashed")
-                    .foregroundStyle(Color("Coral"))
+                    .foregroundStyle(Color.fadioCoralText)
                     .accessibilityHidden(true)
             }
         }
@@ -206,18 +219,17 @@ private struct PlanCard: View {
                 if settings.goalPlan?.isAdaptive == true {
                     Label("today.week.plan.adaptive", systemImage: "bolt.fill")
                         .font(.footnote)
-                        .foregroundStyle(Color("Success"))
+                        .foregroundStyle(Color.fadioSuccessText)
                 }
             } else {
                 Text("today.week.plan.unknown")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk2)
             }
             Button("today.week.plan.edit") {
                 router.present(.settings(.goalPlan))
             }
-            .buttonStyle(.bordered)
-            .frame(minHeight: 44)
+            .buttonStyle(.fadioSecondary)
         }
     }
 }
@@ -234,7 +246,7 @@ private struct ProgramsCard: View {
             if model.routines.isEmpty {
                 Text("today.week.programs.empty")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk2)
             } else {
                 ForEach(model.routines.prefix(4)) { routine in
                     Button {
@@ -242,13 +254,13 @@ private struct ProgramsCard: View {
                     } label: {
                         HStack {
                             Image(systemName: "list.bullet.rectangle")
-                                .foregroundStyle(Color.accentColor)
+                                .foregroundStyle(.fadioViolet)
                                 .accessibilityHidden(true)
                             Text(verbatim: routine.name ?? String(localized: "today.week.programs.unnamed"))
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.caption.weight(.bold))
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.fadioInk3)
                                 .accessibilityHidden(true)
                         }
                         .frame(minHeight: 44)
@@ -267,11 +279,11 @@ private struct ProgramsCard: View {
     @ViewBuilder
     private var programButtons: some View {
         Button("today.week.programs.all") { router.present(.workout(.programs)) }
-            .buttonStyle(.bordered)
+            .buttonStyle(.fadioSecondary)
         Button("today.week.programs.schedule") { router.present(.workout(.schedule(routineId: nil))) }
-            .buttonStyle(.bordered)
+            .buttonStyle(.fadioSecondary)
         Button("today.week.programs.history") { router.present(.workout(.history)) }
-            .buttonStyle(.bordered)
+            .buttonStyle(.fadioSecondary)
     }
 }
 
@@ -292,14 +304,14 @@ private struct InsightCard: View {
                 Button("today.week.insight.open") {
                     router.present(.today(.insight(periodStart: model.insightWeekStart)))
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.fadioSecondary)
             case .none(let canGenerate):
                 Text(canGenerate ? LocalizedStringKey("today.week.insight.none") : LocalizedStringKey("today.week.insight.offline"))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk2)
                 if canGenerate {
                     Button("today.week.insight.generate") { Task { await model.generateInsight() } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.fadioPrimary)
                 }
             case .generating:
                 HStack(spacing: 8) {
@@ -310,15 +322,15 @@ private struct InsightCard: View {
             case .needsOpenAIKey:
                 Text("today.insight.needsKey")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk2)
                 Button("today.insight.addKey") { router.present(.settings(.openAIKey)) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.fadioPrimary)
             case .failed(let error):
                 Text(verbatim: error.userMessage)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk2)
                 Button("action.retry") { Task { await model.load() } }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.fadioSecondary)
             }
         }
     }
@@ -342,14 +354,14 @@ struct InsightBody: View {
                 Label {
                     Text(verbatim: line).fixedSize(horizontal: false, vertical: true)
                 } icon: {
-                    Image(systemName: "sparkle").foregroundStyle(Color.accentColor)
+                    Image(systemName: "sparkle").foregroundStyle(.fadioViolet)
                 }
                 .font(.subheadline)
             }
             if !insight.hasNarrative && insight.highlights.isEmpty {
                 Text("today.insight.numbersOnly")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk2)
             }
         }
     }
@@ -372,14 +384,14 @@ private struct MonthCard: View {
                     .textFieldStyle(.roundedBorder)
                 HStack {
                     Button("action.cancel") { isEditingFocus = false }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.fadioSecondary)
                     Button("today.week.month.focus.save") {
                         Task {
                             await model.saveMonthFocus(focusDraft)
                             isEditingFocus = false
                         }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.fadioPrimary)
                 }
             } else {
                 Button {
@@ -389,11 +401,11 @@ private struct MonthCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("today.week.month.focus")
                             .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.fadioInk2)
                         if let focus = model.monthFocus, !focus.isEmpty {
                             Text(verbatim: focus).font(.body)
                         } else {
-                            Text("today.week.month.focus.empty").font(.body).foregroundStyle(.secondary)
+                            Text("today.week.month.focus.empty").font(.body).foregroundStyle(.fadioInk2)
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -405,7 +417,7 @@ private struct MonthCard: View {
 
             Text("today.week.month.goals")
                 .font(.caption.weight(.bold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.fadioInk2)
             ForEach(Array(model.monthGoals.enumerated()), id: \.offset) { index, goal in
                 HStack {
                     Button {
@@ -416,7 +428,7 @@ private struct MonthCard: View {
                                 .strikethrough(goal.done == true)
                         } icon: {
                             Image(systemName: checkSymbol(goal.done == true))
-                                .foregroundStyle(goal.done == true ? Color("Success") : Color.secondary)
+                                .foregroundStyle(goal.done == true ? Color.fadioSuccessText : Color.fadioInk3)
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())

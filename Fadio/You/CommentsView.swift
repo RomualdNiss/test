@@ -113,6 +113,7 @@ private struct CommentsContent: View {
                 } label: {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.title2)
+                        .foregroundStyle(.fadioViolet)
                         .frame(width: 44, height: 44)
                 }
                 .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -160,7 +161,7 @@ private struct CommentRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !item.isPending {
                     HStack(spacing: 4) {
-                        YouReactionBar(reactions: item.reactions, toggle: react)
+                        SocialReactionBar(reactions: item.reactions, toggle: react)
                         Button("you.comments.reply", action: reply)
                             .font(.footnote.weight(.semibold))
                             .frame(minHeight: 44)

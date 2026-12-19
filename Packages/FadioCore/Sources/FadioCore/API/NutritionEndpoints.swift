@@ -125,6 +125,23 @@ public extension Endpoints {
         .write(.delete, "/nutrition/meals/\(LenientPath.component(mealID))/items/\(LenientPath.component(itemID))")
     }
 
+    // MARK: Repas favoris (modèles d'ajout rapide de type `meal`)
+
+    /// Mes repas favoris. Réponse : `LenientList<MealTemplate>` (les modèles sans élément sont ignorés).
+    static func mealTemplates() -> APIRequest {
+        .get("/quick-entry/templates", query: ["type": "meal"])
+    }
+
+    /// Enregistre un repas en favori. Réponse : `{ ok, template }`.
+    static func createMealTemplate(_ draft: MealTemplateDraft) throws -> APIRequest {
+        try .write(.post, "/quick-entry/templates", json: draft)
+    }
+
+    /// Retire un repas favori.
+    static func deleteMealTemplate(id: FlexibleID) -> APIRequest {
+        .write(.delete, "/quick-entry/templates/\(LenientPath.component(id.rawValue))")
+    }
+
     // MARK: IA et import
 
     /// Analyse IA d'un repas (texte ou photo). En ligne seulement ; 10 par minute ;

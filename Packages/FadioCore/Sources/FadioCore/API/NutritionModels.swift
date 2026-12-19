@@ -427,8 +427,19 @@ public struct MealItem: Decodable, Equatable, Identifiable, Sendable {
     public var protein: Double?
     public var carbs: Double?
     public var fat: Double?
+    /// Fibres, sucres, AG saturés (g) et sodium (mg) enregistrés par le serveur pour cet élément.
+    public var fiber: Double?
+    public var sugar: Double?
+    public var saturatedFat: Double?
+    public var sodiumMg: Double?
+    public var barcode: String?
+    /// `food` (aliment du catalogue) ou `manual` (saisie libre).
+    public var itemSource: String?
 
-    public var nutrition: NutritionValues { NutritionValues(kcal: kcal, protein: protein, carbs: carbs, fat: fat) }
+    public var nutrition: NutritionValues {
+        NutritionValues(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, sugar: sugar,
+                        saturatedFat: saturatedFat, sodiumMg: sodiumMg)
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LenientKey.self)
@@ -447,6 +458,12 @@ public struct MealItem: Decodable, Equatable, Identifiable, Sendable {
         protein = d("protein")
         carbs = d("carbs")
         fat = d("fat")
+        fiber = d("fiber")
+        sugar = d("sugar")
+        saturatedFat = d("saturatedFat")
+        sodiumMg = d("sodiumMg")
+        barcode = c.lenientString(LenientKey("barcode"))
+        itemSource = c.lenientString(LenientKey("itemSource"))
     }
 }
 
@@ -460,6 +477,8 @@ public struct Meal: Decodable, Equatable, Identifiable, Sendable {
     public var items: [MealItem]
     /// Les totaux du repas s'ils sont rendus par le serveur.
     public var serverTotals: NutritionValues?
+    /// L'heure du repas (`consumedAt`, sinon `createdAt`), horodatage ISO 8601.
+    public var consumedAt: String?
 
     public var day: DayKey? { date.flatMap { DayKey(String($0.prefix(10))) } }
 
@@ -480,6 +499,7 @@ public struct Meal: Decodable, Equatable, Identifiable, Sendable {
         notes = c.lenientString(LenientKey("notes"))
         items = c.lenient(LenientList<MealItem>.self, LenientKey("items"))?.items ?? []
         serverTotals = c.lenient(NutritionValues.self, LenientKey("totals"))
+        consumedAt = c.lenientString(LenientKey("consumedAt")) ?? c.lenientString(LenientKey("createdAt"))
     }
 }
 
@@ -525,6 +545,11 @@ public struct MealItemDraft: Encodable, Equatable, Sendable {
     public var protein: Double?
     public var carbs: Double?
     public var fat: Double?
+    /// Valeurs secondaires d'une saisie libre (copie d'un repas, favori) : acceptées par le serveur.
+    public var saturatedFat: Double?
+    public var fiber: Double?
+    public var sugar: Double?
+    public var sodiumMg: Double?
 
     /// Un aliment du catalogue, en grammes (avec ce que l'utilisateur a saisi, pour le réafficher).
     public static func food(id: FlexibleID, grams: Double, quantity: Double? = nil, quantityUnit: String? = nil) -> MealItemDraft {
@@ -702,5 +727,181 @@ public struct NutritionImportResult: Decodable, Equatable, Sendable {
         imported = ["imported", "count", "created"].lazy.compactMap { c.lenientInt(LenientKey($0)) }.first
         skipped = c.lenientInt(LenientKey("skipped"))
         duplicate = c.lenientBool(LenientKey("duplicate"))
+    }
+}
+
+// MARK: - Objectifs secondaires (micronutriments)
+
+/// Les objectifs secondaires des réglages (`GET /settings`) : les fibres sont une **cible** (l'atteindre est
+/// réussi), les sucres, AG saturés et sodium des **plafonds** (les dépasser est raté). 0 ou absent = désactivé.
+/// Décodé à part de `UserSettings` (domaine Réglages) : la réponse est la même, à plat ou sous `settings`.
+public struct NutritionMicroGoals: Decodable, Equatable, Sendable {
+    public var fiberGoal: Double?
+    public var sugarLimit: Double?
+    public var saturatedFatLimit: Double?
+    public var sodiumLimitMg: Double?
+
+    public init(fiberGoal: Double? = nil, sugarLimit: Double? = nil, saturatedFatLimit: Double? = nil, sodiumLimitMg: Double? = nil) {
+        self.fiberGoal = fiberGoal
+        self.sugarLimit = sugarLimit
+        self.saturatedFatLimit = saturatedFatLimit
+        self.sodiumLimitMg = sodiumLimitMg
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: LenientKey.self)
+        if let nested = c.lenient(NutritionMicroGoals.self, LenientKey("settings")), !nested.isEmpty {
+            self = nested
+            return
+        }
+        fiberGoal = c.lenientDouble(LenientKey("fiberGoal"))
+        sugarLimit = c.lenientDouble(LenientKey("sugarLimit"))
+        saturatedFatLimit = c.lenientDouble(LenientKey("saturatedFatLimit"))
+        sodiumLimitMg = c.lenientDouble(LenientKey("sodiumLimitMg"))
+    }
+
+    /// Aucun objectif secondaire réglé.
+    public var isEmpty: Bool {
+        [fiberGoal, sugarLimit, saturatedFatLimit, sodiumLimitMg].allSatisfy { ($0 ?? 0) <= 0 }
+    }
+}
+
+// MARK: - Repas favoris (modèles de repas)
+
+/// Un élément d'un repas favori (forme de l'app web : `buildMealItemPayloadFromItem`).
+public struct MealTemplateItem: Codable, Equatable, Sendable {
+    public var foodItemId: FlexibleID?
+    public var name: String
+    public var brand: String?
+    public var grams: Double
+    public var quantity: Double?
+    public var quantityUnit: String?
+    public var kcal: Double?
+    public var protein: Double?
+    public var carbs: Double?
+    public var fat: Double?
+    public var saturatedFat: Double?
+    public var fiber: Double?
+    public var sugar: Double?
+    public var sodiumMg: Double?
+
+    public init(foodItemId: FlexibleID? = nil, name: String, brand: String? = nil, grams: Double, quantity: Double? = nil,
+                quantityUnit: String? = nil, nutrition: NutritionValues = NutritionValues()) {
+        self.foodItemId = foodItemId
+        self.name = name
+        self.brand = brand
+        self.grams = grams
+        self.quantity = quantity
+        self.quantityUnit = quantityUnit
+        kcal = nutrition.kcal
+        protein = nutrition.protein
+        carbs = nutrition.carbs
+        fat = nutrition.fat
+        saturatedFat = nutrition.saturatedFat
+        fiber = nutrition.fiber
+        sugar = nutrition.sugar
+        sodiumMg = nutrition.sodiumMg
+    }
+
+    /// L'élément d'un repas enregistré, pour en faire un favori.
+    public init(item: MealItem) {
+        self.init(foodItemId: item.foodItemId, name: item.name ?? "", brand: item.brand, grams: item.grams ?? 0,
+                  quantity: item.quantity, quantityUnit: item.quantityUnit, nutrition: item.nutrition)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case foodItemId, name, brand, grams, quantity, quantityUnit, kcal, protein, carbs, fat, saturatedFat, fiber, sugar, sodiumMg
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func d(_ key: CodingKeys) -> Double? { c.lenientDouble(key) }
+        guard let grams = d(.grams) else {
+            throw DecodingError.keyNotFound(CodingKeys.grams, .init(codingPath: c.codingPath, debugDescription: "grams manquant"))
+        }
+        self.grams = grams
+        let rawID = c.lenient(FlexibleID.self, .foodItemId)
+        foodItemId = rawID?.rawValue == "0" ? nil : rawID
+        name = c.lenientString(.name) ?? ""
+        brand = c.lenientString(.brand)
+        quantity = d(.quantity)
+        quantityUnit = c.lenientString(.quantityUnit)
+        kcal = d(.kcal)
+        protein = d(.protein)
+        carbs = d(.carbs)
+        fat = d(.fat)
+        saturatedFat = d(.saturatedFat)
+        fiber = d(.fiber)
+        sugar = d(.sugar)
+        sodiumMg = d(.sodiumMg)
+    }
+
+    public var nutrition: NutritionValues {
+        NutritionValues(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, sugar: sugar,
+                        saturatedFat: saturatedFat, sodiumMg: sodiumMg)
+    }
+}
+
+/// Un repas favori : un modèle d'ajout rapide de type `meal` dont le `payload` porte les éléments
+/// (`{ version: 1, mealSlotKey, mealSlotLabel, items: […] }`, forme de l'app web). Les modèles sans élément
+/// (simple ajout de kcal) ne sont pas des repas favoris.
+public struct MealTemplate: Decodable, Equatable, Identifiable, Sendable {
+    public var id: FlexibleID
+    public var name: String
+    public var isFavorite: Bool?
+    public var mealSlotKey: String?
+    public var items: [MealTemplateItem]
+
+    public init(id: FlexibleID, name: String, isFavorite: Bool? = true, mealSlotKey: String? = nil, items: [MealTemplateItem]) {
+        self.id = id
+        self.name = name
+        self.isFavorite = isFavorite
+        self.mealSlotKey = mealSlotKey
+        self.items = items
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: LenientKey.self)
+        guard let id = c.lenient(FlexibleID.self, LenientKey("id")) else {
+            throw DecodingError.keyNotFound(LenientKey("id"), .init(codingPath: c.codingPath, debugDescription: "id manquant"))
+        }
+        if let type = c.lenientString(LenientKey("type")), type != "meal" {
+            throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "modèle \(type), pas un repas"))
+        }
+        let payload = try? c.nestedContainer(keyedBy: LenientKey.self, forKey: LenientKey("payload"))
+        let items = payload?.lenient(LenientList<MealTemplateItem>.self, LenientKey("items"))?.items ?? []
+        guard !items.isEmpty else {
+            throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "repas favori sans élément"))
+        }
+        self.id = id
+        self.items = items
+        mealSlotKey = payload?.lenientString(LenientKey("mealSlotKey"))
+        name = c.lenientString(LenientKey("name")) ?? payload?.lenientString(LenientKey("mealSlotLabel")) ?? ""
+        isFavorite = c.lenientBool(LenientKey("isFavorite"))
+    }
+
+    /// Les totaux des éléments (affichage).
+    public var totals: NutritionValues { items.reduce(NutritionValues()) { $0 + $1.nutrition } }
+}
+
+/// Corps de `POST /quick-entry/templates` pour un repas favori.
+public struct MealTemplateDraft: Encodable, Equatable, Sendable {
+    public struct Payload: Encodable, Equatable, Sendable {
+        public var version = 1
+        public var mealSlotKey: String
+        public var mealSlotLabel: String
+        public var mealType = "custom"
+        public var items: [MealTemplateItem]
+    }
+
+    public var name: String
+    public var type = "meal"
+    public var isFavorite = true
+    public var payload: Payload
+
+    public init(name: String, mealSlotKey: String, mealSlotLabel: String, items: [MealTemplateItem]) {
+        let clean = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        self.name = clean
+        payload = Payload(mealSlotKey: mealSlotKey, mealSlotLabel: mealSlotLabel, items: items)
     }
 }

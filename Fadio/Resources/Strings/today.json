@@ -95,10 +95,6 @@
     "en": "Undo",
     "fr": "Annuler"
   },
-  "today.add": {
-    "en": "Add",
-    "fr": "Ajouter"
-  },
   "today.add.meal": {
     "en": "A meal",
     "fr": "Un repas"
@@ -847,5 +843,722 @@
     "fr": "%@. Annulation possible pendant 10 secondes.",
     "en": "%@. You can undo for 10 seconds."
   },
-  "today.profile": {"fr": "Mon profil", "en": "My profile"}
+  "today.profile": {
+    "fr": "Mon profil",
+    "en": "My profile"
+  },
+  "today.range.day": {
+    "fr": "Jour",
+    "en": "Day"
+  },
+  "today.range.week": {
+    "fr": "Semaine",
+    "en": "Week"
+  },
+  "today.range.label": {
+    "fr": "Affichage",
+    "en": "View"
+  },
+  "today.greeting.morning": {
+    "fr": "Bonjour",
+    "en": "Good morning"
+  },
+  "today.greeting.afternoon": {
+    "fr": "Bon après-midi",
+    "en": "Good afternoon"
+  },
+  "today.greeting.evening": {
+    "fr": "Bonsoir",
+    "en": "Good evening"
+  },
+  "today.greeting.night": {
+    "fr": "Bonne nuit",
+    "en": "Good night"
+  },
+  "today.greeting.morning.named %@": {
+    "fr": "Bonjour %@",
+    "en": "Good morning, %@"
+  },
+  "today.greeting.afternoon.named %@": {
+    "fr": "Bon après-midi %@",
+    "en": "Good afternoon, %@"
+  },
+  "today.greeting.evening.named %@": {
+    "fr": "Bonsoir %@",
+    "en": "Good evening, %@"
+  },
+  "today.greeting.night.named %@": {
+    "fr": "Bonne nuit %@",
+    "en": "Good night, %@"
+  },
+  "today.mood.hello": {
+    "fr": "Prêt pour une belle journée ?",
+    "en": "Ready for a good day?"
+  },
+  "today.mood.letsGo": {
+    "fr": "Ta séance t'attend, on y va ?",
+    "en": "Your workout is waiting. Shall we?"
+  },
+  "today.mood.keepGoing": {
+    "fr": "Belle journée, continue comme ça.",
+    "en": "Great day so far, keep it up."
+  },
+  "today.mood.hydrate": {
+    "fr": "Pense à boire un verre d'eau.",
+    "en": "Remember to drink a glass of water."
+  },
+  "today.mood.celebrate": {
+    "fr": "Tout est fait pour aujourd'hui, bravo !",
+    "en": "All done for today, well done!"
+  },
+  "today.mood.insights": {
+    "fr": "Ton bilan de la semaine est prêt.",
+    "en": "Your weekly review is ready."
+  },
+  "today.mood.tip": {
+    "fr": "Commence par noter un repas ou un verre d'eau.",
+    "en": "Start by logging a meal or a glass of water."
+  },
+  "today.mood.rest": {
+    "fr": "Repos : ton corps se renforce aussi aujourd'hui.",
+    "en": "Rest day: your body gets stronger today too."
+  },
+  "today.mood.offline": {
+    "fr": "Hors ligne : tes gestes seront envoyés plus tard.",
+    "en": "Offline: your entries will be sent later."
+  },
+  "today.goals.eaten": {
+    "fr": "Mangé",
+    "en": "Eaten"
+  },
+  "today.goals.active": {
+    "fr": "Actif",
+    "en": "Active"
+  },
+  "today.goals.water": {
+    "fr": "Eau",
+    "en": "Water"
+  },
+  "today.goals.steps": {
+    "fr": "Pas",
+    "en": "Steps"
+  },
+  "today.goals.balance": {
+    "fr": "Balance",
+    "en": "Balance"
+  },
+  "today.goals.met %lld %lld": {
+    "fr": "%1$lld objectifs sur %2$lld",
+    "en": "%1$lld of %2$lld goals"
+  },
+  "today.goals.left.both %@ %@": {
+    "fr": "Encore %1$@ d'eau et %2$@ pas",
+    "en": "%1$@ of water and %2$@ steps to go"
+  },
+  "today.goals.left.water %@": {
+    "fr": "Encore %@ d'eau",
+    "en": "%@ of water to go"
+  },
+  "today.goals.left.steps %@": {
+    "fr": "Encore %@ pas",
+    "en": "%@ steps to go"
+  },
+  "today.goals.left.none": {
+    "fr": "Eau et pas : c'est bon pour aujourd'hui",
+    "en": "Water and steps: done for today"
+  },
+  "today.goals.water.hint": {
+    "fr": "Ajoute un verre de 250 ml, annulable quelques secondes",
+    "en": "Adds a 250 ml glass; you can undo it for a few seconds"
+  },
+  "today.goals.a11y.met": {
+    "fr": "Atteint",
+    "en": "Met"
+  },
+  "today.goals.a11y.value %@ %@": {
+    "fr": "%1$@ sur %2$@",
+    "en": "%1$@ of %2$@"
+  },
+  "today.widget.energy": {
+    "fr": "Balance énergétique",
+    "en": "Energy balance"
+  },
+  "today.widget.goals": {
+    "fr": "Objectifs du jour",
+    "en": "Today's goals"
+  },
+  "today.widget.macros": {
+    "fr": "Macros",
+    "en": "Macros"
+  },
+  "today.widget.workout": {
+    "fr": "Séance",
+    "en": "Workout"
+  },
+  "today.widget.sleep": {
+    "fr": "Sommeil",
+    "en": "Sleep"
+  },
+  "today.widget.streaks": {
+    "fr": "Séries",
+    "en": "Streaks"
+  },
+  "today.widget.friends": {
+    "fr": "Amis",
+    "en": "Friends"
+  },
+  "today.dashboard.edit": {
+    "fr": "Personnaliser",
+    "en": "Customize"
+  },
+  "today.dashboard.hide": {
+    "fr": "Masquer",
+    "en": "Hide"
+  },
+  "today.dashboard.editHint": {
+    "fr": "Réordonne avec les flèches ou en faisant glisser, masque ce qui ne te sert pas.",
+    "en": "Reorder with the arrows or by dragging, hide what you don't use."
+  },
+  "today.dashboard.done": {
+    "fr": "Terminé",
+    "en": "Done"
+  },
+  "today.dashboard.moveUp": {
+    "fr": "Monter",
+    "en": "Move up"
+  },
+  "today.dashboard.moveDown": {
+    "fr": "Descendre",
+    "en": "Move down"
+  },
+  "today.dashboard.add": {
+    "fr": "Ajouter un bloc",
+    "en": "Add a card"
+  },
+  "today.dashboard.allShown": {
+    "fr": "Tous les blocs sont affichés.",
+    "en": "All cards are shown."
+  },
+  "today.dashboard.addNamed %@": {
+    "fr": "Ajouter %@",
+    "en": "Add %@"
+  },
+  "today.dashboard.reset": {
+    "fr": "Rétablir l'ordre par défaut",
+    "en": "Restore default order"
+  },
+  "today.dashboard.footer": {
+    "fr": "Cette disposition est gardée sur cet iPhone.",
+    "en": "This layout is saved on this iPhone."
+  },
+  "today.empty.title": {
+    "fr": "Rien de noté pour l'instant",
+    "en": "Nothing logged yet"
+  },
+  "today.empty.detail": {
+    "fr": "Un repas, un verre d'eau ou une pesée : tout part de la barre Fadio.",
+    "en": "A meal, a glass of water or a weigh-in: it all starts from the Fadio bar."
+  },
+  "today.empty.action": {
+    "fr": "Noter quelque chose",
+    "en": "Log something"
+  },
+  "today.energy.eatenShort": {
+    "fr": "mangées",
+    "en": "eaten"
+  },
+  "today.energy.hint": {
+    "fr": "Ouvre le détail de la dépense et des 7 derniers jours",
+    "en": "Opens the burn breakdown and the last 7 days"
+  },
+  "today.energy.remainingOf %@": {
+    "fr": "restantes sur %@ kcal",
+    "en": "left of %@ kcal"
+  },
+  "today.energy.overOf %@": {
+    "fr": "au-delà de %@ kcal",
+    "en": "over %@ kcal"
+  },
+  "today.energy.eaten": {
+    "fr": "Mangé",
+    "en": "Eaten"
+  },
+  "today.energy.out": {
+    "fr": "Dépensé",
+    "en": "Burned"
+  },
+  "today.energy.balance": {
+    "fr": "Balance",
+    "en": "Balance"
+  },
+  "today.energy.base %@": {
+    "fr": "Base %@",
+    "en": "Base %@"
+  },
+  "today.energy.active %@": {
+    "fr": "Activité %@",
+    "en": "Activity %@"
+  },
+  "today.energy.tef %@": {
+    "fr": "Digestion %@",
+    "en": "Digestion %@"
+  },
+  "today.energy.a11y.out %@": {
+    "fr": "%@ kcal dépensées",
+    "en": "%@ kcal burned"
+  },
+  "today.energy.a11y.balance %@": {
+    "fr": "balance %@ kcal",
+    "en": "balance %@ kcal"
+  },
+  "today.energy.planGoal %@": {
+    "fr": "Ton plan vise %@ kcal par jour.",
+    "en": "Your plan aims for %@ kcal a day."
+  },
+  "today.energy.onTarget": {
+    "fr": "Dans la cible du plan",
+    "en": "On target for your plan"
+  },
+  "today.energy.outTitle": {
+    "fr": "Ce que tu dépenses",
+    "en": "What you burn"
+  },
+  "today.energy.baseTitle": {
+    "fr": "Base",
+    "en": "Base"
+  },
+  "today.energy.baseDetail": {
+    "fr": "Métabolisme de repos et mouvements du quotidien",
+    "en": "Resting metabolism and everyday movement"
+  },
+  "today.energy.activeTitle": {
+    "fr": "Activité",
+    "en": "Activity"
+  },
+  "today.energy.tefTitle": {
+    "fr": "Digestion",
+    "en": "Digestion"
+  },
+  "today.energy.tefDetail": {
+    "fr": "L'énergie utilisée pour digérer tes repas",
+    "en": "Energy used to digest your meals"
+  },
+  "today.energy.totalTitle": {
+    "fr": "Total dépensé",
+    "en": "Total burned"
+  },
+  "today.energy.inTitle": {
+    "fr": "Ce que tu manges",
+    "en": "What you eat"
+  },
+  "today.energy.week": {
+    "fr": "Balance des 7 derniers jours",
+    "en": "Balance over the last 7 days"
+  },
+  "today.energy.average %@": {
+    "fr": "Moyenne : %@ kcal par jour",
+    "en": "Average: %@ kcal a day"
+  },
+  "today.energy.footer": {
+    "fr": "La base est estimée à partir de ton profil ; l'activité vient de Santé et de tes séances.",
+    "en": "The base is estimated from your profile; activity comes from Health and your workouts."
+  },
+  "today.energy.sofar %@": {
+    "fr": "Balance du jour : %@ kcal",
+    "en": "Today's balance: %@ kcal"
+  },
+  "today.chart.day": {
+    "fr": "Jour",
+    "en": "Day"
+  },
+  "today.chart.balance": {
+    "fr": "Balance (kcal)",
+    "en": "Balance (kcal)"
+  },
+  "today.chart.goal": {
+    "fr": "Objectif",
+    "en": "Goal"
+  },
+  "today.chart.date": {
+    "fr": "Date",
+    "en": "Date"
+  },
+  "today.chart.weight": {
+    "fr": "Poids (kg)",
+    "en": "Weight (kg)"
+  },
+  "today.chart.series": {
+    "fr": "Série",
+    "en": "Series"
+  },
+  "today.evening.open": {
+    "fr": "Voir le résumé du soir",
+    "en": "See the evening recap"
+  },
+  "today.evening.title": {
+    "fr": "Résumé du soir",
+    "en": "Evening recap"
+  },
+  "today.evening.empty": {
+    "fr": "Pas encore assez de données aujourd'hui pour un résumé.",
+    "en": "Not enough data today for a recap yet."
+  },
+  "today.evening.headline %lld %lld": {
+    "fr": "%1$lld objectifs sur %2$lld atteints",
+    "en": "%1$lld of %2$lld goals met"
+  },
+  "today.evening.wins": {
+    "fr": "Ce qui a marché",
+    "en": "What went well"
+  },
+  "today.evening.catchUp": {
+    "fr": "À rattraper demain",
+    "en": "To catch up tomorrow"
+  },
+  "today.evening.tomorrow": {
+    "fr": "Demain",
+    "en": "Tomorrow"
+  },
+  "today.evening.noWorkout": {
+    "fr": "Pas de séance prévue : journée libre",
+    "en": "No workout planned: free day"
+  },
+  "today.evening.sleepTip": {
+    "fr": "Vise 7 h 30 de sommeil pour bien récupérer",
+    "en": "Aim for 7.5 hours of sleep to recover well"
+  },
+  "today.evening.plan": {
+    "fr": "Planifier ma semaine",
+    "en": "Plan my week"
+  },
+  "today.evening.calories": {
+    "fr": "Calories",
+    "en": "Calories"
+  },
+  "today.evening.calories.ok %@": {
+    "fr": "Balance %@ kcal, dans la cible",
+    "en": "Balance %@ kcal, on target"
+  },
+  "today.evening.calories.off %@": {
+    "fr": "Balance %@ kcal, hors de la cible",
+    "en": "Balance %@ kcal, off target"
+  },
+  "today.evening.workout.missed": {
+    "fr": "Prévue, pas faite",
+    "en": "Planned, not done"
+  },
+  "today.macros.hint": {
+    "fr": "Ouvre l'onglet Nutrition",
+    "en": "Opens the Nutrition tab"
+  },
+  "today.water.of %@": {
+    "fr": "sur %@",
+    "en": "of %@"
+  },
+  "today.water.hint": {
+    "fr": "Ajoute 250 ml",
+    "en": "Adds 250 ml"
+  },
+  "today.steps.of %lld %@": {
+    "fr": "%1$lld %% de %2$@ pas",
+    "en": "%1$lld%% of %2$@ steps"
+  },
+  "today.weight.week %@": {
+    "fr": "%@ par semaine",
+    "en": "%@ per week"
+  },
+  "today.weight.none": {
+    "fr": "Aucune pesée récente",
+    "en": "No recent weigh-in"
+  },
+  "today.weight.projection.title": {
+    "fr": "Projection du poids",
+    "en": "Weight projection"
+  },
+  "today.weight.projection.explain": {
+    "fr": "La tendance lisse les variations d'un jour à l'autre (eau, sel, repas) sur les 7 derniers jours.",
+    "en": "The trend smooths out day-to-day swings (water, salt, meals) over the last 7 days."
+  },
+  "today.weight.projection.notEnough": {
+    "fr": "Pas encore assez de pesées",
+    "en": "Not enough weigh-ins yet"
+  },
+  "today.weight.projection.notEnough.detail": {
+    "fr": "Pèse-toi au moins deux fois sur deux jours différents cette semaine pour voir ta tendance.",
+    "en": "Weigh yourself at least twice on two different days this week to see your trend."
+  },
+  "today.weight.history": {
+    "fr": "Historique",
+    "en": "History"
+  },
+  "today.weight.goal": {
+    "fr": "Mon objectif",
+    "en": "My goal"
+  },
+  "today.weight.latest": {
+    "fr": "Dernière pesée",
+    "en": "Latest weigh-in"
+  },
+  "today.weight.smoothed": {
+    "fr": "Tendance lissée",
+    "en": "Smoothed trend"
+  },
+  "today.weight.perWeek": {
+    "fr": "Par semaine",
+    "en": "Per week"
+  },
+  "today.weight.projection.noTarget": {
+    "fr": "Indique un poids visé dans ton objectif pour voir une date estimée.",
+    "en": "Set a target weight in your goal to see an estimated date."
+  },
+  "today.weight.projection.reached": {
+    "fr": "Tu es à ton poids visé. Bravo !",
+    "en": "You're at your target weight. Well done!"
+  },
+  "today.weight.projection.eta %@ %@": {
+    "fr": "À ce rythme, %1$@ vers le %2$@.",
+    "en": "At this pace, %1$@ around %2$@."
+  },
+  "today.weight.projection.wrongDirection %@": {
+    "fr": "Ta tendance s'éloigne de %@ en ce moment.",
+    "en": "Your trend is moving away from %@ right now."
+  },
+  "today.weight.projection.tooSlow": {
+    "fr": "Ta tendance est stable : pas de date estimée pour l'instant.",
+    "en": "Your trend is flat: no estimated date for now."
+  },
+  "today.weight.projection.chart": {
+    "fr": "Courbe du poids et projection",
+    "en": "Weight curve and projection"
+  },
+  "today.weight.projection.chart.value %@ %@": {
+    "fr": "Tendance %1$@, %2$@ par semaine",
+    "en": "Trend %1$@, %2$@ per week"
+  },
+  "today.workout.open": {
+    "fr": "Ouvrir la séance",
+    "en": "Open workout"
+  },
+  "today.workout.none": {
+    "fr": "Pas de séance aujourd'hui",
+    "en": "No workout today"
+  },
+  "today.workout.none.detail": {
+    "fr": "Lance une séance libre ou choisis un programme.",
+    "en": "Start a free workout or pick a program."
+  },
+  "today.workout.free": {
+    "fr": "Séance libre",
+    "en": "Free workout"
+  },
+  "today.sleep.ofSleep": {
+    "fr": "de sommeil",
+    "en": "of sleep"
+  },
+  "today.sleep.none": {
+    "fr": "Pas de données de sommeil",
+    "en": "No sleep data"
+  },
+  "today.sleep.hrv %@": {
+    "fr": "VFC %@ ms",
+    "en": "HRV %@ ms"
+  },
+  "today.sleep.hr %@": {
+    "fr": "FC repos %@",
+    "en": "Resting HR %@"
+  },
+  "today.sleep.title": {
+    "fr": "Sommeil et performances",
+    "en": "Sleep and performance"
+  },
+  "today.sleep.notEnough": {
+    "fr": "Il faut au moins deux séances après une nuit courte et deux après une nuit longue pour comparer.",
+    "en": "Comparing needs at least two workouts after a short night and two after a long night."
+  },
+  "today.sleep.average": {
+    "fr": "Sommeil moyen sur 7 jours",
+    "en": "7-day average sleep"
+  },
+  "today.sleep.average.detail %@ %@": {
+    "fr": "%1$@ par nuit, pour un objectif de %2$@",
+    "en": "%1$@ a night, against a %2$@ goal"
+  },
+  "today.sleep.debt": {
+    "fr": "Dette de sommeil",
+    "en": "Sleep debt"
+  },
+  "today.sleep.debt.detail %@": {
+    "fr": "%@ en retard sur la semaine",
+    "en": "%@ behind over the week"
+  },
+  "today.sleep.tip.title": {
+    "fr": "Le conseil",
+    "en": "Tip"
+  },
+  "today.sleep.tip %@": {
+    "fr": "Après une bonne nuit, tes séances sont %@ plus intenses : couche-toi un peu plus tôt la veille d'une grosse séance.",
+    "en": "After a good night, your workouts are %@ more intense: go to bed a bit earlier before a big session."
+  },
+  "today.sleep.footer": {
+    "fr": "Comparaison des calories actives de tes séances des 28 derniers jours selon la nuit précédente.",
+    "en": "Compares the active calories of your workouts over the last 28 days by the night before."
+  },
+  "today.sleep.short %@": {
+    "fr": "Après une nuit de moins de %@",
+    "en": "After a night under %@"
+  },
+  "today.sleep.long %@": {
+    "fr": "Après une nuit d'au moins %@",
+    "en": "After a night of %@ or more"
+  },
+  "today.streaks.best %lld": {
+    "fr": "Record : %lld",
+    "en": "Best: %lld"
+  },
+  "today.streaks.none": {
+    "fr": "Note quelque chose aujourd'hui pour lancer ta première série.",
+    "en": "Log something today to start your first streak."
+  },
+  "today.streaks.logging": {
+    "fr": "Journal",
+    "en": "Logging"
+  },
+  "today.streaks.workouts": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "today.streaks.hydration": {
+    "fr": "Hydratation",
+    "en": "Hydration"
+  },
+  "today.streaks.steps": {
+    "fr": "Pas",
+    "en": "Steps"
+  },
+  "today.streaks.protein": {
+    "fr": "Protéines",
+    "en": "Protein"
+  },
+  "today.friends.more": {
+    "fr": "Voir l'activité des amis",
+    "en": "See friends' activity"
+  },
+  "today.feed.all": {
+    "fr": "Tout voir",
+    "en": "See all"
+  },
+  "today.feed.less": {
+    "fr": "Moins",
+    "en": "Less"
+  },
+  "today.panel.title": {
+    "fr": "Noter quelque chose",
+    "en": "Log something"
+  },
+  "today.panel.hint": {
+    "fr": "Écris « 2 œufs et un café », « 72,4 kg » ou « 500 ml » : Fadio comprend.",
+    "en": "Type \"2 eggs and a coffee\", \"72.4 kg\" or \"500 ml\": Fadio understands."
+  },
+  "today.panel.quick": {
+    "fr": "Gestes rapides",
+    "en": "Quick actions"
+  },
+  "today.panel.more": {
+    "fr": "Aussi",
+    "en": "Also"
+  },
+  "today.panel.meal.detail": {
+    "fr": "Recherche, favoris, recettes",
+    "en": "Search, favorites, recipes"
+  },
+  "today.panel.photo.detail": {
+    "fr": "Code-barres ou assiette",
+    "en": "Barcode or plate"
+  },
+  "today.panel.water.detail": {
+    "fr": "Un verre, une gourde",
+    "en": "A glass, a bottle"
+  },
+  "today.panel.weight.detail": {
+    "fr": "La pesée du jour",
+    "en": "Today's weigh-in"
+  },
+  "today.panel.recovery.detail": {
+    "fr": "Sommeil, courbatures, humeur",
+    "en": "Sleep, soreness, mood"
+  },
+  "today.panel.workout.detail": {
+    "fr": "Libre ou programme",
+    "en": "Free or program"
+  },
+  "today.panel.search": {
+    "fr": "Rechercher dans Fadio",
+    "en": "Search Fadio"
+  },
+  "today.search.exercises": {
+    "fr": "Exercices",
+    "en": "Exercises"
+  },
+  "today.search.sessions": {
+    "fr": "Séances passées",
+    "en": "Past workouts"
+  },
+  "today.search.routines": {
+    "fr": "Programmes",
+    "en": "Programs"
+  },
+  "today.search.shortcuts": {
+    "fr": "Raccourcis",
+    "en": "Shortcuts"
+  },
+  "today.search.stale": {
+    "fr": "Résultats hors ligne : ils peuvent dater un peu.",
+    "en": "Offline results: they may be slightly out of date."
+  },
+  "today.search.routine": {
+    "fr": "Programme",
+    "en": "Program"
+  },
+  "today.search.energy": {
+    "fr": "Balance énergétique du jour",
+    "en": "Today's energy balance"
+  },
+  "today.search.empty %@": {
+    "fr": "Rien pour « %@ »",
+    "en": "Nothing for \"%@\""
+  },
+  "today.search.empty.detail": {
+    "fr": "Essaie un nom d'exercice, de programme ou d'écran.",
+    "en": "Try an exercise, program or screen name."
+  },
+  "today.streaks.days %lld": {
+    "fr": {
+      "one": "%lld jour",
+      "other": "%lld jours"
+    },
+    "en": {
+      "one": "%lld day",
+      "other": "%lld days"
+    }
+  },
+  "today.sleep.intro %lld": {
+    "fr": {
+      "one": "Basé sur %lld séance des 28 derniers jours",
+      "other": "Basé sur %lld séances des 28 derniers jours"
+    },
+    "en": {
+      "one": "Based on %lld workout from the last 28 days",
+      "other": "Based on %lld workouts from the last 28 days"
+    }
+  },
+  "today.panel.issues %lld": {
+    "fr": {
+      "one": "%lld incohérence à vérifier",
+      "other": "%lld incohérences à vérifier"
+    },
+    "en": {
+      "one": "%lld issue to check",
+      "other": "%lld issues to check"
+    }
+  }
 }

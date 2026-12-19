@@ -12,9 +12,12 @@ public struct LiveSet: Codable, Equatable, Identifiable, Sendable {
     public var completedAt: Date?
     /// Vrai si la série existe côté serveur (ou est en route dans la file).
     public var isPersisted: Bool
+    /// Effort ressenti (RPE 6 à 10), envoyé avec la série (facultatif pour relire les séances gardées avant ce champ).
+    public var rpe: Double?
 
     public init(id: String = LiveSet.plannedID(), weightKg: Double? = nil, reps: Int? = nil, setType: WorkoutSetType = .normal,
-                completed: Bool = false, completedAt: Date? = nil, isPersisted: Bool = false) {
+                completed: Bool = false, completedAt: Date? = nil, isPersisted: Bool = false, rpe: Double? = nil) {
+        self.rpe = rpe
         self.id = id
         self.weightKg = weightKg
         self.reps = reps

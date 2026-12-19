@@ -9,7 +9,7 @@ struct TodayScreen: View {
     var body: some View { TodayTabView() }
 }
 
-/// Onglet Semaine.
+/// La vue Semaine seule (l'onglet Entraînement l'utilise encore ; dans Aujourd'hui, c'est la bascule Jour / Semaine).
 struct WeekScreen: View {
     var body: some View { WeekTabView() }
 }
@@ -31,6 +31,10 @@ struct TodaySheetView: View {
         case .dataQuality: DataQualitySheet()
         case .actions: ActionPanelSheet()
         case .insight(let periodStart): InsightSheet(periodStart: periodStart)
+        case .energy(let day): EnergyDetailSheet(day: day)
+        case .weightProjection: WeightProjectionSheet()
+        case .evening(let day): EveningRecapSheet(day: day)
+        case .sleepPerformance: SleepPerformanceSheet()
         }
     }
 }
@@ -58,6 +62,9 @@ struct TodayDomain: ViewModifier {
             .environment(services.today)
             .environment(services.bar)
             .environment(services.celebrations)
+            .environment(services.dashboard)
+            .environment(services.history)
+            .environment(services.search)
             .task {
                 await services.celebrations.check()
             }

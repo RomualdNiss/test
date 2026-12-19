@@ -16,6 +16,12 @@ struct NutritionSheetView: View {
             RecipesView()
         case .myFoods:
             MyFoodsView()
+        case let .addToMeal(day, slotKey):
+            AddToMealView(day: day, slotKey: slotKey)
+        case .fasting:
+            FastingView()
+        case .shoppingList:
+            ShoppingListView()
         }
     }
 }
@@ -31,7 +37,44 @@ struct NutritionFullScreenView: View {
     }
 }
 
-/// Rien à injecter : chaque feuille crée son modèle à partir du contexte.
+/// Posé une fois à la racine connectée : le modèle de l'onglet Nutrition et la mémoire de l'iPhone
+/// (objectif par repas, jeûne, liste de courses), partagés par l'onglet et ses feuilles.
+@MainActor
 struct NutritionDomain: ViewModifier {
-    func body(content: Content) -> some View { content }
+    @Environment(AppModel.self) private var app
+    @State private var holder = NutritionServicesHolder()
+
+    func body(content: Content) -> some View {
+        let services = holder.services(for: app)
+        content
+            .environment(services.home)
+            .environment(services.memory)
+    }
+}
+
+/// Les objets partagés du domaine, créés une fois par compte connecté.
+@MainActor
+final class NutritionServices {
+    let home: NutritionHomeModel
+    let memory: NutritionMemory
+
+    init(app: AppModel) {
+        let context = app.context ?? FadioContext.stub()
+        home = NutritionHomeModel(context: context, labels: NutritionText.homeLabels)
+        memory = NutritionMemory(store: UserDefaultsNutritionStore(defaults: .standard, accountID: app.userID))
+    }
+}
+
+@MainActor
+final class NutritionServicesHolder {
+    private var services: NutritionServices?
+    private var accountID: String?
+
+    func services(for app: AppModel) -> NutritionServices {
+        if let services, accountID == app.userID { return services }
+        let created = NutritionServices(app: app)
+        services = created
+        accountID = app.userID
+        return created
+    }
 }

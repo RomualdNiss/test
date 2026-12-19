@@ -15,9 +15,14 @@ public struct ProgressionPoint: Decodable, Equatable, Sendable {
     public var estimatedOneRepMaxKg: Double?
     public var volumeKg: Double?
     public var setCount: Int?
+    /// Le nom de la séance (`sessionName`).
+    public var sessionName: String?
+    /// Les séries de la séance pour cet exercice (`sets`), si le serveur les donne.
+    public var sets: [ProgressionSet]?
 
     public init(sessionId: String? = nil, date: String? = nil, bestReps: Int? = nil, bestWeightKg: Double? = nil,
-                estimatedOneRepMaxKg: Double? = nil, volumeKg: Double? = nil, setCount: Int? = nil) {
+                estimatedOneRepMaxKg: Double? = nil, volumeKg: Double? = nil, setCount: Int? = nil,
+                sessionName: String? = nil, sets: [ProgressionSet]? = nil) {
         self.sessionId = sessionId
         self.date = date
         self.bestReps = bestReps
@@ -25,9 +30,11 @@ public struct ProgressionPoint: Decodable, Equatable, Sendable {
         self.estimatedOneRepMaxKg = estimatedOneRepMaxKg
         self.volumeKg = volumeKg
         self.setCount = setCount
+        self.sessionName = sessionName
+        self.sets = sets
     }
 
-    static let oneRepMaxKeys = ["e1rm", "e1RM", "estimated1RM", "estimated1Rm", "estimatedOneRepMax", "oneRepMax", "est1rm", "e1rmKg"]
+    static let oneRepMaxKeys = ["e1rm", "e1RM", "estimated1RM", "estimated1Rm", "estimatedOneRepMax", "oneRepMax", "est1rm", "e1rmKg", "bestE1rmKg"]
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: WorkoutAnyKey.self)
@@ -39,22 +46,58 @@ public struct ProgressionPoint: Decodable, Equatable, Sendable {
         estimatedOneRepMaxKg = c.workoutNumber(Self.oneRepMaxKeys) ?? best?.workoutNumber(Self.oneRepMaxKeys)
         volumeKg = c.workoutNumber(["volume", "volumeKg", "totalVolume", "totalVolumeKg"])
         setCount = c.workoutNumber(["setCount", "sets", "totalSets"]).map { Int($0) }
+        sessionName = c.workoutFirst(String.self, ["sessionName"])
+        sets = c.workoutList(ProgressionSet.self, ["sets"])
     }
 
     public var day: DayKey? { date.flatMap { DayKey(String($0.prefix(10))) } }
 }
 
-/// `GET /workouts/progression/exercises/:id`
+/// Une série d'une séance, dans la progression d'un exercice.
+public struct ProgressionSet: Decodable, Equatable, Sendable {
+    public var setIndex: Int?
+    public var reps: Int?
+    public var weightKg: Double?
+    public var durationSec: Double?
+    public var distanceKm: Double?
+    public var isWarmup: Bool?
+
+    public init(setIndex: Int? = nil, reps: Int? = nil, weightKg: Double? = nil, durationSec: Double? = nil,
+                distanceKm: Double? = nil, isWarmup: Bool? = nil) {
+        self.setIndex = setIndex
+        self.reps = reps
+        self.weightKg = weightKg
+        self.durationSec = durationSec
+        self.distanceKm = distanceKm
+        self.isWarmup = isWarmup
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: WorkoutAnyKey.self)
+        setIndex = c.workoutNumber(["setIndex"]).map { Int($0) }
+        reps = c.workoutNumber(["reps"]).map { Int($0) }
+        weightKg = c.workoutNumber(["weightKg", "weight"])
+        durationSec = c.workoutNumber(["durationSec"])
+        distanceKm = c.workoutNumber(["distanceKm"])
+        isWarmup = c.workoutFirst(Bool.self, ["isWarmup"])
+    }
+}
+
+/// `GET /workouts/progression/exercises/:id` : l'exercice complet (avec ses consignes), les points
+/// par séance et les records de l'exercice.
 public struct ExerciseProgression: Decodable, Equatable, Sendable {
     public var exerciseId: String?
     public var exercise: Exercise?
     /// Du plus ancien au plus récent, comme le serveur les donne.
     public var points: [ProgressionPoint]
+    /// Les records de l'exercice (`prs`), s'ils sont joints.
+    public var records: [PersonalRecord]
 
-    public init(exerciseId: String? = nil, exercise: Exercise? = nil, points: [ProgressionPoint]) {
+    public init(exerciseId: String? = nil, exercise: Exercise? = nil, points: [ProgressionPoint], records: [PersonalRecord] = []) {
         self.exerciseId = exerciseId
         self.exercise = exercise
         self.points = points
+        self.records = records
     }
 
     static let pointKeys = ["points", "progression", "sessions", "history", "items", "data"]
@@ -62,6 +105,7 @@ public struct ExerciseProgression: Decodable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         guard let root = try? decoder.container(keyedBy: WorkoutAnyKey.self) else {
             points = try workoutDecodeList(ProgressionPoint.self, from: decoder, keys: [])
+            records = []
             return
         }
         // `{ progression: { exercise, points } }` ou l'objet à plat.
@@ -69,6 +113,7 @@ public struct ExerciseProgression: Decodable, Equatable, Sendable {
         exercise = c.workoutFirst(Exercise.self, ["exercise"])
         exerciseId = c.workoutID(["exerciseId"]) ?? exercise?.id
         points = c.workoutList(ProgressionPoint.self, Self.pointKeys) ?? []
+        records = root.workoutList(PersonalRecord.self, ["prs", "records"]) ?? c.workoutList(PersonalRecord.self, ["prs", "records"]) ?? []
     }
 
     /// Le meilleur 1RM estimé de la période (valeur serveur, pas de calcul).
@@ -88,6 +133,8 @@ public struct PersonalRecord: Decodable, Equatable, Identifiable, Sendable {
     public var estimatedOneRepMaxKg: Double?
     public var sessionId: String?
     public var achievedAt: String?
+    /// L'unité de `value` (`kg`, `reps`…), brute.
+    public var unit: String?
 
     public init(id: String, exerciseId: String? = nil, exerciseName: String? = nil, type: String? = nil, value: Double? = nil,
                 reps: Int? = nil, weightKg: Double? = nil, estimatedOneRepMaxKg: Double? = nil, sessionId: String? = nil,
@@ -108,8 +155,10 @@ public struct PersonalRecord: Decodable, Equatable, Identifiable, Sendable {
         let c = try decoder.container(keyedBy: WorkoutAnyKey.self)
         let exercise = try? c.nestedContainer(keyedBy: WorkoutAnyKey.self, forKey: WorkoutAnyKey("exercise"))
         exerciseId = c.workoutID(["exerciseId"]) ?? exercise?.workoutID(["id"])
-        exerciseName = c.workoutFirst(String.self, ["exerciseName", "name"]) ?? exercise?.workoutFirst(String.self, ["name"])
-        type = c.workoutFirst(String.self, ["type", "kind", "recordType", "metric"])
+        exerciseName = c.workoutFirst(String.self, ["exerciseName", "name"])
+            ?? exercise?.workoutFirst(String.self, ["label"]) ?? exercise?.workoutFirst(String.self, ["name"])
+        type = c.workoutFirst(String.self, ["type", "prType", "kind", "recordType", "metric"])
+        unit = c.workoutFirst(String.self, ["unit"])
         value = c.workoutNumber(["value"])
         reps = c.workoutNumber(["reps"]).map { Int($0) }
         weightKg = c.workoutNumber(["weightKg", "weight"])
@@ -170,8 +219,12 @@ public struct LoadSummary: Decodable, Equatable, Sendable {
     public var groups: [MuscleLoad]
     public var totalSets: Double?
     public var totalVolumeKg: Double?
+    /// Forme du serveur FitTrack : un résumé par séance terminée (`sessions`), chacun avec `byMuscle`.
+    public var sessions: [LoadSessionSummary] = []
 
-    public init(from: String? = nil, to: String? = nil, groups: [MuscleLoad], totalSets: Double? = nil, totalVolumeKg: Double? = nil) {
+    public init(from: String? = nil, to: String? = nil, groups: [MuscleLoad], totalSets: Double? = nil, totalVolumeKg: Double? = nil,
+                sessions: [LoadSessionSummary] = []) {
+        self.sessions = sessions
         self.from = from
         self.to = to
         self.groups = groups
@@ -193,6 +246,7 @@ public struct LoadSummary: Decodable, Equatable, Sendable {
         to = c.workoutFirst(String.self, ["to", "end", "periodEnd"])
         totalSets = c.workoutNumber(["totalSets", "sets"])
         totalVolumeKg = c.workoutNumber(["totalVolume", "totalVolumeKg", "volume"])
+        sessions = c.workoutList(LoadSessionSummary.self, ["sessions"]) ?? []
         groups = []
         for key in Self.groupKeys.map(WorkoutAnyKey.init) where c.contains(key) {
             if let list = try? c.nestedUnkeyedContainer(forKey: key) {
@@ -232,4 +286,66 @@ public struct LoadSummary: Decodable, Equatable, Sendable {
             return nil
         }
     }
+}
+
+/// Une séance terminée dans `GET /workouts/load-summary` (séries de travail, hors échauffement).
+public struct LoadSessionSummary: Decodable, Equatable, Sendable {
+    public var sessionId: String?
+    public var entryDate: String?
+    public var name: String?
+    public var durationSec: Double?
+    public var volumeKg: Double?
+    public var sets: Double?
+    public var workSets: Double?
+    public var reps: Double?
+    public var avgRpe: Double?
+    public var distanceKm: Double?
+    public var isCardio: Bool?
+    public var byMuscle: [MuscleLoad]
+
+    public init(sessionId: String? = nil, entryDate: String? = nil, name: String? = nil, durationSec: Double? = nil,
+                volumeKg: Double? = nil, sets: Double? = nil, workSets: Double? = nil, reps: Double? = nil,
+                avgRpe: Double? = nil, distanceKm: Double? = nil, isCardio: Bool? = nil, byMuscle: [MuscleLoad] = []) {
+        self.sessionId = sessionId
+        self.entryDate = entryDate
+        self.name = name
+        self.durationSec = durationSec
+        self.volumeKg = volumeKg
+        self.sets = sets
+        self.workSets = workSets
+        self.reps = reps
+        self.avgRpe = avgRpe
+        self.distanceKm = distanceKm
+        self.isCardio = isCardio
+        self.byMuscle = byMuscle
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: WorkoutAnyKey.self)
+        sessionId = c.workoutID(["sessionId", "id"])
+        entryDate = c.workoutFirst(String.self, ["entryDate", "date"])
+        name = c.workoutFirst(String.self, ["name"])
+        durationSec = c.workoutNumber(["durationSec"])
+        volumeKg = c.workoutNumber(["volumeKg", "volume"])
+        sets = c.workoutNumber(["sets"])
+        workSets = c.workoutNumber(["workSets"])
+        reps = c.workoutNumber(["reps"])
+        avgRpe = c.workoutNumber(["avgRpe"])
+        distanceKm = c.workoutNumber(["distanceKm"])
+        isCardio = c.workoutFirst(Bool.self, ["isCardio"])
+        var muscles: [MuscleLoad] = []
+        if let list = try? c.nestedUnkeyedContainer(forKey: WorkoutAnyKey("byMuscle")) {
+            var items = list
+            while !items.isAtEnd {
+                if let item = try? items.nestedContainer(keyedBy: WorkoutAnyKey.self) {
+                    if let load = MuscleLoad(muscle: nil, container: item) { muscles.append(load) }
+                } else {
+                    _ = try? items.decode(WorkoutSkip.self)
+                }
+            }
+        }
+        byMuscle = muscles
+    }
+
+    public var day: DayKey? { entryDate.flatMap { DayKey(String($0.prefix(10))) } }
 }

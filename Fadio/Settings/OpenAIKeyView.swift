@@ -47,7 +47,7 @@ struct OpenAIKeyView: View {
                 } else if let error = model.errors.error {
                     Text(verbatim: error.userMessage)
                         .font(.footnote)
-                        .foregroundStyle(Color("Coral"))
+                        .foregroundStyle(Color.fadioCoralText)
                 }
                 Button {
                     Task { await save() }
@@ -77,6 +77,7 @@ struct OpenAIKeyView: View {
                 Section { SettingsOnlineOnlyNote() }
             }
         }
+        .settingsFormStyle()
         .navigationTitle(Text("settings.openai.title"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load(using: context.reader) }
@@ -108,7 +109,7 @@ struct OpenAIKeyView: View {
             Label("settings.openai.status.none", systemImage: "key.slash")
         case .saved:
             Label("settings.openai.status.saved", systemImage: "checkmark.seal.fill")
-                .foregroundStyle(Color("Success"))
+                .foregroundStyle(Color.fadioSuccessText)
         case .failed(let error):
             VStack(alignment: .leading, spacing: 8) {
                 Text(verbatim: error.userMessage)

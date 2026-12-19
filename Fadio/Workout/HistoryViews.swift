@@ -151,7 +151,7 @@ struct WorkoutSessionDetailView: View {
                             Text(verbatim: exercise.name ?? "—")
                             Spacer()
                             if let exerciseId = exercise.exerciseId {
-                                NavigationLink(value: WorkoutSheet.exerciseProgress(exerciseId: exerciseId, name: exercise.name)) {
+                                NavigationLink(value: WorkoutSheet.exercise(exerciseId: exerciseId, name: exercise.name)) {
                                     Label("workout.progress.open", systemImage: "chart.line.uptrend.xyaxis")
                                         .labelStyle(.iconOnly)
                                         .frame(width: 44, height: 44)
@@ -325,7 +325,7 @@ struct ExerciseProgressView: View {
     }
 }
 
-private struct ProgressChart: View {
+struct ProgressChart: View {
     let points: [ProgressionPoint]
 
     var body: some View {
@@ -336,7 +336,7 @@ private struct ProgressChart: View {
                         LineMark(x: .value(String(localized: "workout.chart.date"), date),
                                  y: .value(String(localized: "workout.chart.kg"), e1rm),
                                  series: .value(String(localized: "workout.chart.series"), String(localized: "workout.progress.e1rm")))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Color.fadioViolet)
                             .symbol(.circle)
                     }
                     if let best = item.element.bestWeightKg {

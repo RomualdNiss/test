@@ -81,6 +81,7 @@ enum WorkoutText {
         case "traps", "trapezius": return String(localized: "workout.muscle.traps")
         case "full_body", "fullbody": return String(localized: "workout.muscle.fullBody")
         case "legs": return String(localized: "workout.muscle.legs")
+        case "arms": return String(localized: "workout.muscle.arms")
         default: return pretty(raw)
         }
     }
@@ -111,6 +112,65 @@ enum WorkoutText {
         var style = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.abbreviated)
         style.timeZone = calendar.timeZone
         return date.formatted(style)
+    }
+
+    /// L'initiale du jour (« L », « M »…) pour le programme de la semaine.
+    static func weekdayInitial(_ day: DayKey) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) else { return "" }
+        var style = Date.FormatStyle.dateTime.weekday(.narrow)
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
+    }
+
+    /// « 14 déc. » (axes de graphiques, frise des records).
+    static func shortDay(_ day: DayKey) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        guard let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) else { return day.rawValue }
+        var style = Date.FormatStyle.dateTime.day().month(.abbreviated)
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
+    }
+
+    /// Une date de calendrier pour Swift Charts (midi UTC, pour ne jamais changer de jour).
+    static func chartDate(_ day: DayKey) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12)) ?? .now
+    }
+
+    /// Un record : « 82,5 kg », « 12 répétitions ».
+    static func record(_ record: PersonalRecord) -> String {
+        if let weight = record.weightKg, let reps = record.reps { return setLine(weightKg: weight, reps: reps) }
+        guard let value = record.value ?? record.estimatedOneRepMaxKg ?? record.weightKg else { return "—" }
+        switch RecordKind(record.type) {
+        case .reps:
+            return String(localized: "workout.record.reps \(Int(value))")
+        case .weight, .oneRepMax, .volume, .other:
+            return record.unit == nil || record.unit == "kg" ? Format.kg(value) : Format.whole(value)
+        }
+    }
+
+    /// Le genre d'un record (« Charge max », « 1RM estimé »…).
+    static func recordKind(_ record: PersonalRecord) -> String {
+        switch RecordKind(record.type) {
+        case .weight: return String(localized: "workout.record.kind.weight")
+        case .reps: return String(localized: "workout.record.kind.reps")
+        case .oneRepMax: return String(localized: "workout.record.kind.e1rm")
+        case .volume: return String(localized: "workout.record.kind.volume")
+        case .other: return String(localized: "workout.record.generic")
+        }
+    }
+
+    /// « 4 350 kg » ou « 4,3 t » au-delà de 10 tonnes.
+    static func volume(_ kg: Double) -> String {
+        if kg >= 10_000 {
+            let tonnes = (kg / 100).rounded() / 10
+            return String(localized: "workout.volume.tonnes \(tonnes.formatted(.number.precision(.fractionLength(0...1))))")
+        }
+        return Format.kg(kg)
     }
 
     /// « décembre 2026 » à partir de « 2026-12 ».

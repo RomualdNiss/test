@@ -53,8 +53,9 @@ private struct LiveWorkoutContent: View {
                     }
                 }
             }
-            .background(benchMode ? Color.black : Color("Background"))
-            .environment(\.colorScheme, benchMode ? .dark : colorScheme)
+            .background { LiveWorkoutBackground(bench: benchMode) }
+            // Mode séance (refonte) : toujours sombre, lisible de loin, dégradé autorisé.
+            .environment(\.colorScheme, .dark)
             .toolbar { toolbar }
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showsList) {
@@ -86,8 +87,6 @@ private struct LiveWorkoutContent: View {
         .sensoryFeedback(.warning, trigger: engine.state?.rest != nil) { wasResting, isResting in wasResting && !isResting }
     }
 
-    @Environment(\.colorScheme) private var colorScheme
-
     @ViewBuilder
     private func active(_ state: LiveWorkoutState) -> some View {
         VStack(spacing: 0) {
@@ -96,7 +95,7 @@ private struct LiveWorkoutContent: View {
                     .font(.headline)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity)
-                    .background(Color("Coral").opacity(0.15))
+                    .background(Color.fadioCoral.opacity(0.25))
             }
             if let rest = state.rest, !state.isPaused {
                 RestView(engine: engine, rest: rest, bench: benchMode)
@@ -135,6 +134,7 @@ private struct LiveWorkoutContent: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
+                .tint(.white)
                 .padding()
             }
         }
@@ -233,7 +233,10 @@ private struct CurrentSetView: View {
     let bench: Bool
 
     @ScaledMetric(relativeTo: .largeTitle) private var bigSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .body) private var thumbSize: CGFloat = 64
     @State private var editing: EditedValue?
+    @State private var tool: LiveTool?
+    @State private var center = WorkoutCenter.shared
 
     private enum EditedValue: String, Identifiable {
         case weight, reps
@@ -244,14 +247,24 @@ private struct CurrentSetView: View {
         VStack(spacing: 16) {
             if !bench {
                 VStack(spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(verbatim: exercise.name)
-                            .font(.title2.weight(.bold))
-                            .multilineTextAlignment(.leading)
-                        Spacer()
-                        Text("workout.setOf \(setNumber) \(exercise.sets.count)")
-                            .font(.headline.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                    HStack(alignment: .center, spacing: 12) {
+                        Button {
+                            tool = .exercise
+                        } label: {
+                            ExerciseGIFView(exercise: catalogExercise, cornerRadius: FadioRadius.control)
+                                .frame(width: thumbSize, height: thumbSize)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("workout.live.technique"))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: exercise.name)
+                                .font(.title2.weight(.bold))
+                                .multilineTextAlignment(.leading)
+                            Text("workout.setOf \(setNumber) \(exercise.sets.count)")
+                                .font(.headline.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
                     }
                     HStack {
                         if exercise.supersetGroup != nil {
@@ -279,9 +292,18 @@ private struct CurrentSetView: View {
             .padding(.horizontal)
 
             if !bench, let previous = exercise.previous, previous.weightKg != nil || previous.reps != nil {
-                Text("workout.lastTime \(WorkoutText.setLine(weightKg: previous.weightKg, reps: previous.reps))")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { previousLine(previous); helpers }
+                    VStack(spacing: 8) { previousLine(previous); helpers }
+                }
+                .padding(.horizontal)
+            }
+
+            if !bench {
+                RPEPicker(value: set.rpe) { engine.setCurrentRPE($0) }
+                    .padding(.horizontal)
+                LiveToolsRow(exercise: exercise, engine: engine, tool: $tool)
+                    .padding(.horizontal)
             }
 
             Spacer(minLength: 0)
@@ -294,7 +316,7 @@ private struct CurrentSetView: View {
                     .frame(maxWidth: .infinity, minHeight: bench ? 160 : 110)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Color("Success"))
+            .tint(Color.fadioSuccess)
             .padding(.horizontal)
             .accessibilityHint(Text("workout.done.hint"))
         }
@@ -311,6 +333,60 @@ private struct CurrentSetView: View {
                 }
             }
             .presentationDetents([.height(260)])
+        }
+        .sheet(item: $tool) { value in
+            LiveToolSheet(tool: value, engine: engine, exercise: exercise, weightKg: set.weightKg, catalogExercise: catalogExercise)
+        }
+    }
+
+    /// L'exercice du catalogue (muscles, GIF), s'il est connu.
+    private var catalogExercise: Exercise? {
+        center.catalog?.exercise(id: exercise.exerciseId) ?? Exercise(id: exercise.exerciseId, name: exercise.name)
+    }
+
+    private func previousLine(_ previous: LivePrevious) -> some View {
+        Text("workout.lastTime \(WorkoutText.setLine(weightKg: previous.weightKg, reps: previous.reps))")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+    }
+
+    /// « Appliquer la perf précédente » et la charge suggérée.
+    @ViewBuilder
+    private var helpers: some View {
+        Button {
+            engine.applyPreviousToRemaining(exerciseID: exercise.id)
+            Haptics.tap()
+        } label: {
+            Label("workout.live.applyPrevious", systemImage: "arrow.uturn.backward")
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(.bordered)
+        .tint(.white)
+        if let suggestion = engine.suggestion(for: exercise) {
+            Button {
+                engine.applyLoad(weightKg: suggestion.weightKg, reps: suggestion.reps, to: exercise.id)
+                Haptics.tap()
+            } label: {
+                Label {
+                    Text("workout.live.suggestion \(WorkoutText.setLine(weightKg: suggestion.weightKg, reps: suggestion.reps))")
+                } icon: {
+                    Image(systemName: "sparkles")
+                }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+            .tint(Color.fadioViolet)
+            .accessibilityHint(Text(Self.suggestionHint(suggestion.reason)))
+        }
+    }
+
+    private static func suggestionHint(_ reason: LoadSuggestion.Reason) -> LocalizedStringKey {
+        switch reason {
+        case .topOfRange: return "workout.live.suggestion.heavier"
+        case .addRep: return "workout.live.suggestion.addRep"
+        case .repeatLast: return "workout.live.suggestion.repeat"
         }
     }
 
@@ -455,13 +531,11 @@ private struct RestView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .accessibilityLabel(Text("workout.rest.remaining"))
-            ProgressView(timerInterval: rest.startedAt...max(rest.startedAt, rest.endsAt), countsDown: true) {
-                EmptyView()
-            } currentValueLabel: {
-                EmptyView()
+            // L'anneau du repos (se vide jusqu'à la fin), le compte à rebours au centre.
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                RestRing(rest: rest, now: context.date)
             }
-            .tint(Color("Sky"))
-            .padding(.horizontal, 40)
+            .frame(width: bench ? 120 : 96, height: bench ? 120 : 96)
             .accessibilityHidden(true)
 
             ViewThatFits(in: .horizontal) {
@@ -501,5 +575,151 @@ private struct RestView: View {
             Text("workout.rest.skip").frame(maxWidth: .infinity, minHeight: 52)
         }
         .buttonStyle(.borderedProminent)
+    }
+}
+
+// MARK: Mode séance (refonte, lot 3)
+
+/// Le fond du mode séance : sombre (#15131F) avec deux halos violet et corail. Noir pur au banc.
+private struct LiveWorkoutBackground: View {
+    let bench: Bool
+
+    var body: some View {
+        if bench {
+            Color.black.ignoresSafeArea()
+        } else {
+            ZStack {
+                Color(red: 0x15 / 255, green: 0x13 / 255, blue: 0x1F / 255)
+                RadialGradient(colors: [Color.fadioViolet.opacity(0.45), .clear], center: .topLeading, startRadius: 0, endRadius: 420)
+                RadialGradient(colors: [Color.fadioCoral.opacity(0.28), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 380)
+            }
+            .ignoresSafeArea()
+        }
+    }
+}
+
+/// L'effort ressenti de la série (RPE 6 à 10) ; un second appui l'efface.
+private struct RPEPicker: View {
+    let value: Double?
+    let select: (Double?) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("workout.live.rpe")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                ForEach(RPEScale.values, id: \.self) { rpe in
+                    let selected = value.map { Int($0.rounded()) } == rpe
+                    Button {
+                        select(selected ? nil : Double(rpe))
+                        Haptics.selection()
+                    } label: {
+                        Text(verbatim: String(rpe))
+                            .font(.headline.monospacedDigit())
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .foregroundStyle(selected ? Color.white : Color.primary)
+                            .background(selected ? Color.fadioViolet : Color.white.opacity(0.08),
+                                        in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("workout.live.rpe.a11y \(rpe) \(RPEScale.repsInReserve(rpe))"))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+        }
+    }
+}
+
+/// Les outils de la série : disques, échauffement, remplacer, superset avec l'exercice suivant.
+private enum LiveTool: String, Identifiable {
+    case plates, warmup, swap, exercise
+    var id: String { rawValue }
+}
+
+private struct LiveToolsRow: View {
+    let exercise: LiveExercise
+    let engine: LiveWorkoutModel
+    @Binding var tool: LiveTool?
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { buttons }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) { buttons }
+        }
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        toolButton("workout.plates.title", symbol: "circle.grid.2x1") { tool = .plates }
+        toolButton("workout.warmup.title", symbol: "flame") { tool = .warmup }
+        toolButton("workout.live.swap", symbol: "arrow.left.arrow.right") { tool = .swap }
+        toolButton(exercise.supersetGroup == nil ? LocalizedStringKey("workout.live.superset.add") : LocalizedStringKey("workout.live.superset.remove"),
+                   symbol: "link") {
+            Task { await engine.toggleSupersetWithNext(exercise.id) }
+        }
+    }
+
+    private func toolButton(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .font(.caption.weight(.semibold))
+                .labelStyle(.titleAndIcon)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.bordered)
+        .tint(.white)
+    }
+}
+
+/// La feuille d'un outil, ouverte au-dessus de la séance.
+private struct LiveToolSheet: View {
+    let tool: LiveTool
+    let engine: LiveWorkoutModel
+    let exercise: LiveExercise
+    let weightKg: Double?
+    let catalogExercise: Exercise?
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        switch tool {
+        case .swap:
+            ExerciseSwapView(engine: engine, exercise: exercise)
+        case .plates, .warmup, .exercise:
+            NavigationStack {
+                content
+                    .navigationDestination(for: WorkoutSheet.self) { WorkoutRouteView(route: $0) }
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("action.done") { dismiss() }
+                        }
+                    }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch tool {
+        case .plates:
+            PlateCalculatorView(initialWeightKg: weightKg)
+        case .warmup:
+            WarmupView(initialWeightKg: weightKg)
+        case .exercise, .swap:
+            ExerciseDetailView(exerciseId: exercise.exerciseId, name: exercise.name)
+        }
+    }
+}
+
+/// L'anneau du repos : la part qui reste, calculée à chaque seconde.
+private struct RestRing: View {
+    let rest: RestTimer
+    let now: Date
+
+    var body: some View {
+        let total = max(1, rest.endsAt.timeIntervalSince(rest.startedAt))
+        let left = max(0, rest.endsAt.timeIntervalSince(now))
+        FadioRing(progress: left / total, color: .fadioSky, lineWidth: 10)
     }
 }

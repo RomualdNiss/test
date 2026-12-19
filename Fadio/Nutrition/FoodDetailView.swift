@@ -43,6 +43,30 @@ struct FoodDetailView: View {
                     .accessibilityAddTraits(.isHeader)
                 }
 
+                // Le Nutri-Score estimé et les alertes douces (pour 100 g), seulement si les valeurs le permettent.
+                let grade = NutriScore.grade(of: food)
+                let alerts = FoodAlert.alerts(for: food)
+                if grade != nil || !alerts.isEmpty {
+                    Section {
+                        if let grade {
+                            NutriScoreStrip(grade: grade)
+                        }
+                        ForEach(alerts, id: \.self) { alert in
+                            Label {
+                                Text(alert.title)
+                            } icon: {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.fadioCoral)
+                            }
+                            .font(.subheadline)
+                        }
+                    } footer: {
+                        if grade != nil {
+                            Text("nutrition.nutriscore.footer")
+                        }
+                    }
+                }
+
                 Section("nutrition.detail.quantity") {
                     let units = PortionChoice.units(for: food)
                     if units.count > 1 {
@@ -128,8 +152,7 @@ struct FoodDetailView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.fadioPrimary)
                 .disabled(!choice.isValid || isAdding)
                 .padding()
                 .background(.bar)
@@ -158,6 +181,52 @@ struct FoodDetailView: View {
         if await onAdd(choice) {
             addedCount += 1
             dismiss()
+        }
+    }
+}
+
+/// La bande Nutri-Score : les cinq lettres, celle de l'aliment mise en avant, et le mot « estimé ».
+struct NutriScoreStrip: View {
+    let grade: NutriScoreGrade
+
+    var body: some View {
+        HStack(spacing: FadioSpacing.s) {
+            Text("nutrition.nutriscore.title")
+                .font(.subheadline.weight(.semibold))
+            Spacer(minLength: 4)
+            HStack(spacing: 2) {
+                ForEach(NutriScoreGrade.allCases, id: \.self) { candidate in
+                    let selected = candidate == grade
+                    Text(verbatim: candidate.letter)
+                        .font((selected ? Font.headline : Font.caption).weight(.heavy))
+                        .foregroundStyle(selected ? Color.white : Self.color(candidate))
+                        .frame(width: selected ? 32 : 22, height: selected ? 32 : 22)
+                        .background(Self.color(candidate).opacity(selected ? 1 : 0.2),
+                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
+            }
+        }
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("nutrition.nutriscore.title"))
+        .accessibilityValue(Text("nutrition.nutriscore.a11y \(grade.letter)"))
+    }
+
+    static func color(_ grade: NutriScoreGrade) -> Color {
+        switch grade {
+        case .a, .b: return .fadioSuccess
+        case .c: return .fadioAmber
+        case .d, .e: return .fadioCoral
+        }
+    }
+}
+
+extension FoodAlert {
+    var title: LocalizedStringKey {
+        switch self {
+        case .sugar: return "nutrition.alert.sugar"
+        case .saturatedFat: return "nutrition.alert.saturatedFat"
+        case .salt: return "nutrition.alert.salt"
         }
     }
 }

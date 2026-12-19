@@ -10,6 +10,7 @@ enum FadioShared {
     enum WidgetKind {
         static let today = "today"
         static let lockScreen = "lockscreen"
+        static let water = "water"
     }
 
     /// Le dossier partagé, ou nil (app non signée : simulateur de CI, aperçus).

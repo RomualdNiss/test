@@ -36,6 +36,16 @@ public enum QuickAction: String, CaseIterable, Sendable {
         }
     }
 
+    /// Clé du sous-titre : où mène l'action dans la nouvelle navigation (onglets Aujourd'hui, Entraînement, Nutrition).
+    public func subtitleKey(hasLiveWorkout: Bool) -> String {
+        switch self {
+        case .water: return "surfaces.quick.water.subtitle"
+        case .meal: return "surfaces.quick.meal.subtitle"
+        case .workout: return hasLiveWorkout ? "surfaces.quick.workout.resume.subtitle" : "surfaces.quick.workout.start.subtitle"
+        case .camera: return "surfaces.quick.camera.subtitle"
+        }
+    }
+
     /// Nom du symbole SF.
     public var symbolName: String {
         switch self {

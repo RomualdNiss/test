@@ -8,14 +8,32 @@ import FadioFeatures
 /// Posé une fois à la racine connectée (l'app est `ready`) :
 /// - applique les destinations en attente (liens `fadiotest://`, actions rapides, intents) ;
 /// - tient à jour les actions rapides de l'icône ;
+/// - montre la visite guidée après l'onboarding (une fois sur cet iPhone) ;
 /// - réécrit l'instantané des widgets après chaque synchronisation et au retour au premier plan.
 struct SurfacesDomain: ViewModifier {
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scenePhase
     @State private var inbox = SurfaceInbox.shared
+    @State private var tour = GuidedTourCenter.tour
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
+            .overlay {
+                // Visite guidée courte, une seule fois après l'onboarding (jamais en mode démo).
+                if let step = tour.step {
+                    GuidedTourOverlay(tour: tour, step: step)
+                }
+            }
+            .task {
+                guard !app.isDemo, tour.isPending else { return }
+                // Laisse l'accueil se dessiner avant de le commenter.
+                try? await Task.sleep(for: .milliseconds(900))
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : FadioMotion.smooth) {
+                    _ = tour.startIfPending()
+                }
+            }
             .onOpenURL { url in inbox.receive(url: url) }
             .onAppear {
                 // Au cas où le délégué d'app n'est pas branché : les intents restent utilisables.
@@ -87,7 +105,7 @@ struct SurfacesDomain: ViewModifier {
             UIApplicationShortcutItem(
                 type: action.type,
                 localizedTitle: String(localized: String.LocalizationValue(action.titleKey(hasLiveWorkout: live))),
-                localizedSubtitle: nil,
+                localizedSubtitle: String(localized: String.LocalizationValue(action.subtitleKey(hasLiveWorkout: live))),
                 icon: UIApplicationShortcutIcon(systemImageName: action.symbolName),
                 userInfo: nil
             )

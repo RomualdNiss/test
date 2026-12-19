@@ -2,7 +2,7 @@ import AuthenticationServices
 import SwiftUI
 import Supabase
 
-/// Connexion : Apple en un geste, ou e-mail et mot de passe.
+/// Connexion : Apple en un geste, ou e-mail et mot de passe. En-tête au dégradé de la marque, mascotte « Hello ».
 struct SignInView: View {
     @Environment(AppModel.self) private var model
     @State private var email = ""
@@ -16,85 +16,119 @@ struct SignInView: View {
         email.contains("@") && password.count >= 6 && !isWorking
     }
 
+    @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .largeTitle) private var mascotSize: CGFloat = 150
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
-                VStack(spacing: 8) {
-                    Text("signin.title")
-                        .font(.largeTitle.bold())
-                        .foregroundStyle(Color("Ink"))
-                    Text("signin.subtitle")
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.top, 48)
+            VStack(spacing: FadioSpacing.l) {
+                hero
 
-                SignInWithAppleButton(.continue) { request in
-                    nonce = AppleNonce()
-                    request.requestedScopes = [.email, .fullName]
-                    request.nonce = nonce.sha256
-                } onCompletion: { result in
-                    Task { await handleApple(result) }
-                }
-                .signInWithAppleButtonStyle(.black)
-                .frame(height: 52)
-                .accessibilityIdentifier("signin.apple")
+                VStack(spacing: FadioSpacing.m) {
+                    SignInWithAppleButton(.continue) { request in
+                        nonce = AppleNonce()
+                        request.requestedScopes = [.email, .fullName]
+                        request.nonce = nonce.sha256
+                    } onCompletion: { result in
+                        Task { await handleApple(result) }
+                    }
+                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                    .frame(height: 52)
+                    .clipShape(Capsule())
+                    .accessibilityIdentifier("signin.apple")
 
-                HStack {
-                    VStack { Divider() }
-                    Text("signin.or").font(.footnote).foregroundStyle(.secondary)
-                    VStack { Divider() }
-                }
+                    HStack(spacing: FadioSpacing.s) {
+                        Rectangle().fill(Color.fadioLine).frame(height: 1)
+                        Text("signin.or")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.fadioInk2)
+                        Rectangle().fill(Color.fadioLine).frame(height: 1)
+                    }
+                    .accessibilityElement(children: .combine)
 
-                VStack(spacing: 12) {
-                    TextField("signin.email", text: $email)
-                        .textContentType(.emailAddress)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    SecureField("signin.password", text: $password)
-                        .textContentType(isCreatingAccount ? .newPassword : .password)
-                }
-                .textFieldStyle(.roundedBorder)
-                .controlSize(.large)
+                    VStack(spacing: FadioSpacing.s) {
+                        TextField("signin.email", text: $email)
+                            .textContentType(.emailAddress)
+                            .keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .modifier(SignInFieldStyle())
+                        SecureField("signin.password", text: $password)
+                            .textContentType(isCreatingAccount ? .newPassword : .password)
+                            .modifier(SignInFieldStyle())
+                    }
 
-                Button {
-                    Task { await submit() }
-                } label: {
-                    Group {
-                        if isWorking {
-                            ProgressView()
-                        } else if isCreatingAccount {
-                            Text("signin.createAccount")
-                        } else {
-                            Text("signin.submit")
+                    Button {
+                        Task { await submit() }
+                    } label: {
+                        Group {
+                            if isWorking {
+                                ProgressView()
+                                    .tint(.white)
+                                    .accessibilityLabel(Text("state.loading"))
+                            } else if isCreatingAccount {
+                                Text("signin.createAccount")
+                            } else {
+                                Text("signin.submit")
+                            }
                         }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(!canSubmit)
+                    .buttonStyle(.fadioPrimary)
+                    .disabled(!canSubmit)
 
-                Button(isCreatingAccount ? LocalizedStringKey("signin.switchToSignIn") : LocalizedStringKey("signin.switchToCreate")) {
-                    isCreatingAccount.toggle()
-                    message = nil
-                }
-                .frame(minHeight: 44)
+                    Button(isCreatingAccount ? LocalizedStringKey("signin.switchToSignIn") : LocalizedStringKey("signin.switchToCreate")) {
+                        isCreatingAccount.toggle()
+                        message = nil
+                    }
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.fadioVioletText)
+                    .frame(minHeight: 44)
 
-                if let message {
-                    Text(verbatim: message)
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+                    if let message {
+                        Text(verbatim: message)
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(.fadioInk2)
+                            .multilineTextAlignment(.center)
+                    }
                 }
+                .padding(.horizontal, FadioSpacing.xl)
             }
-            .padding(24)
+            .padding(.bottom, FadioSpacing.xxl)
         }
-        .background(Color("Background"))
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color.fadioBackground)
         .onChange(of: message) { _, newValue in
             // VoiceOver annonce l'échec : sinon rien ne signale que le bouton n'a rien fait.
             if let newValue { AccessibilityNotification.Announcement(newValue).post() }
+        }
+    }
+
+    /// L'en-tête : dégradé de la marque, logo, mascotte « Hello », titre et promesse.
+    private var hero: some View {
+        VStack(spacing: FadioSpacing.s) {
+            HStack {
+                FadioLogoMark(size: 34, nameColor: .white)
+                Spacer()
+            }
+            MascotView(pose: .hello, size: min(mascotSize, 200))
+            Text("signin.title")
+                .font(.largeTitle.weight(.black))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            Text("signin.subtitle")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.white.opacity(0.9))
+                .multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, FadioSpacing.xl)
+        .padding(.top, FadioSpacing.xl)
+        .padding(.bottom, FadioSpacing.xl)
+        .frame(maxWidth: .infinity)
+        .background {
+            UnevenRoundedRectangle(bottomLeadingRadius: FadioRadius.hero, bottomTrailingRadius: FadioRadius.hero, style: .continuous)
+                .fill(LinearGradient.fadio)
+                .ignoresSafeArea(edges: .top)
         }
     }
 
@@ -148,5 +182,21 @@ struct SignInView: View {
                 message = String(localized: "signin.failed")
             }
         }
+    }
+}
+
+/// Champ de connexion : surface blanche, coins de 12, 52 pt de haut.
+private struct SignInFieldStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(.body.weight(.medium))
+            .foregroundStyle(.fadioInk)
+            .padding(.horizontal, FadioSpacing.m)
+            .frame(minHeight: 52)
+            .background(Color.fadioSurface, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous)
+                    .strokeBorder(Color.fadioLine, lineWidth: 1)
+            }
     }
 }

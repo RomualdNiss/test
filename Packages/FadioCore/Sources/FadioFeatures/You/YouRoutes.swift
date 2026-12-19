@@ -20,4 +20,13 @@ public enum YouSheet: Hashable, Sendable {
     case leaderboard
     /// CONTRAT : poids et mensurations dans le temps.
     case weightHistory
+
+    /// Mon mois : récap et objectifs du mois (refonte).
+    case monthGoals
+    /// Le bilan de la semaine du coach (refonte).
+    case weeklyCoach
+    /// Le journal en tableau ou en calendrier (refonte).
+    case journal
+    /// Connexions et données : Apple Santé, ChatGPT, imports, export (refonte).
+    case connections
 }

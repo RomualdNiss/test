@@ -10,9 +10,15 @@ public final class YouHomeModel {
     public private(set) var unlocks: Loadable<[BadgeUnlock]> = .idle
     public private(set) var objectives: Loadable<[PerformanceObjective]> = .idle
     public private(set) var friends: Loadable<[PersonRow]> = .idle
-    public private(set) var weight: Loadable<[WeightPoint]> = .idle
+    public private(set) var weight: Loadable<[ProfileWeightPoint]> = .idle
     public private(set) var weeklyWorkouts: Loadable<[WeekCount]> = .idle
     public private(set) var unreadNotifications = 0
+    /// Nombre de records personnels (`/workouts/prs`), pour l'identité sportive.
+    public private(set) var records: Loadable<Int> = .idle
+    /// Les journées lues pour le poids (90 jours) : série, mensurations.
+    public private(set) var entries: [DayEntry] = []
+    /// Les jours où une séance a été terminée (12 dernières semaines).
+    public private(set) var workoutDays: Set<DayKey> = []
 
     public static let weightDays = 90
     public static let workoutWeeks = 12
@@ -48,6 +54,7 @@ public final class YouHomeModel {
         friends.startLoading()
         weight.startLoading()
         weeklyWorkouts.startLoading()
+        records.startLoading()
 
         let previousProfile = profile
         let previousGamification = gamification
@@ -60,6 +67,7 @@ public final class YouHomeModel {
         async let s: Loadable<WorkoutSessionPage> = reader.load(
             Endpoints.workoutSessions(WorkoutSessionQuery(view: .summary, status: .completed, from: weekStart, to: today, limit: WorkoutSessionQuery.maximumLimit)),
             previous: .idle)
+        async let r: Loadable<PersonalRecordList> = reader.load(Endpoints.personalRecords(limit: Self.recordLimit), previous: .idle)
         async let n: Loadable<LooseList<SocialNotification>> = reader.load(Endpoints.socialNotifications(unreadOnly: true, limit: Self.unreadCap), previous: .idle)
 
         profile = await p
@@ -67,11 +75,45 @@ public final class YouHomeModel {
         unlocks = keep(await u, as: \.items, previous: unlocks)
         objectives = keep(await o, as: \.items, previous: objectives)
         friends = keep(await f, as: { $0.items.map { PersonRow($0.user) } }, previous: friends)
-        weight = keep(await w, as: { WeightSeries.points(from: $0.items) }, previous: weight)
-        weeklyWorkouts = keep(await s, as: { WeeklyWorkouts.counts($0.sessions, weeks: Self.workoutWeeks, context: ctx) }, previous: weeklyWorkouts)
+        let loadedEntries = await w
+        if let list = loadedEntries.value { entries = list.items }
+        weight = keep(loadedEntries, as: { WeightSeries.points(from: $0.items) }, previous: weight)
+        let loadedSessions = await s
+        if let page = loadedSessions.value { workoutDays = Set(WorkoutDays.byDay(page.sessions, context: ctx).keys) }
+        weeklyWorkouts = keep(loadedSessions, as: { WeeklyWorkouts.counts($0.sessions, weeks: Self.workoutWeeks, context: ctx) }, previous: weeklyWorkouts)
+        records = keep(await r, as: { $0.records.count }, previous: records)
         if let unread = await n.value {
             unreadNotifications = unread.items.filter { !$0.isRead }.count
         }
+    }
+
+    /// Au-delà, l'écran affiche « 200+ ».
+    public static let recordLimit = 200
+
+    /// Le calendrier de série (semaine passée et semaine en cours).
+    public var streakDays: [StreakDay] {
+        let today = context.today
+        return StreakCalendar.days(entries: entries, workoutDays: workoutDays, today: today,
+                                   weekStart: context.weekStart(containing: today))
+    }
+
+    /// La tendance du poids (moyenne sur 7 jours, écart sur 30 jours).
+    public var weightTrend: WeightTrendSummary? {
+        weight.value.flatMap { ProfileWeightTrend.summary($0, today: context.today) }
+    }
+
+    /// Les 30 derniers jours de pesées, pour la courbe du profil.
+    public var recentWeight: [ProfileWeightPoint] {
+        let start = context.today.adding(days: -29)
+        return (weight.value ?? []).filter { $0.day >= start }
+    }
+
+    /// Les mensurations de la période (dernière valeur, écart).
+    public var measurements: [MeasurementChange] { Measurements.changes(entries) }
+
+    /// Les séances terminées des 12 dernières semaines.
+    public var recentWorkoutCount: Int? {
+        weeklyWorkouts.value.map { $0.reduce(0) { $0 + $1.count } }
     }
 
     /// Les objectifs en cours (non atteints), pour l'aperçu.

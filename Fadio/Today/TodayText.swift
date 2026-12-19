@@ -106,3 +106,154 @@ enum TodayText {
         return context.startOfDay(day).formatted(style)
     }
 }
+
+// MARK: - Refonte : mascotte, salutations, objectifs du jour
+
+extension TodayMascotPose {
+    /// L'image de la mascotte pour cette pose (direction artistique, « usage par pose »).
+    var mascot: MascotPose {
+        switch self {
+        case .hello: return .hello
+        case .letsGo: return .letsgo
+        case .keepGoing: return .thumbs
+        case .hydrate: return .hydrate
+        case .celebrate: return .celebrate
+        case .insights: return .insights
+        case .tip: return .tip
+        case .rest: return .rest
+        case .offline: return .nap
+        }
+    }
+}
+
+extension TodayText {
+    /// « Bonjour Camille », selon le moment.
+    static func greeting(_ greeting: TodayGreeting, name: String?) -> String {
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        switch (greeting, trimmed.isEmpty) {
+        case (.morning, false): return String(localized: "today.greeting.morning.named \(trimmed)")
+        case (.afternoon, false): return String(localized: "today.greeting.afternoon.named \(trimmed)")
+        case (.evening, false): return String(localized: "today.greeting.evening.named \(trimmed)")
+        case (.night, false): return String(localized: "today.greeting.night.named \(trimmed)")
+        case (.morning, true): return String(localized: "today.greeting.morning")
+        case (.afternoon, true): return String(localized: "today.greeting.afternoon")
+        case (.evening, true): return String(localized: "today.greeting.evening")
+        case (.night, true): return String(localized: "today.greeting.night")
+        }
+    }
+
+    /// Une phrase courte sous la salutation, selon la pose.
+    static func mood(_ pose: TodayMascotPose) -> String {
+        switch pose {
+        case .hello: return String(localized: "today.mood.hello")
+        case .letsGo: return String(localized: "today.mood.letsGo")
+        case .keepGoing: return String(localized: "today.mood.keepGoing")
+        case .hydrate: return String(localized: "today.mood.hydrate")
+        case .celebrate: return String(localized: "today.mood.celebrate")
+        case .insights: return String(localized: "today.mood.insights")
+        case .tip: return String(localized: "today.mood.tip")
+        case .rest: return String(localized: "today.mood.rest")
+        case .offline: return String(localized: "today.mood.offline")
+        }
+    }
+
+    static func goalName(_ kind: DailyGoalKind) -> String {
+        switch kind {
+        case .eaten: return String(localized: "today.goals.eaten")
+        case .active: return String(localized: "today.goals.active")
+        case .water: return String(localized: "today.goals.water")
+        case .steps: return String(localized: "today.goals.steps")
+        case .balance: return String(localized: "today.goals.balance")
+        }
+    }
+
+    static func goalSymbol(_ kind: DailyGoalKind) -> String {
+        switch kind {
+        case .eaten: return "fork.knife"
+        case .active: return "flame.fill"
+        case .water: return "drop.fill"
+        case .steps: return "figure.walk"
+        case .balance: return "scalemass.fill"
+        }
+    }
+
+    /// La valeur d'un objectif, courte (« 1 110 », « 1,2 L », « −410 »).
+    static func goalValue(_ goal: DailyGoal) -> String {
+        guard let value = goal.value else { return "—" }
+        switch goal.kind {
+        case .water: return Format.liters(value)
+        case .balance: return signed(value)
+        default: return Format.whole(value)
+        }
+    }
+
+    /// Un nombre signé avec le vrai signe moins (« −410 », « +120 »).
+    static func signed(_ value: Double) -> String {
+        let rounded = value.rounded()
+        if rounded < 0 { return "−" + Format.whole(-rounded) }
+        if rounded > 0 { return "+" + Format.whole(rounded) }
+        return "0"
+    }
+
+    static func signedKg(_ value: Double) -> String {
+        let text = Format.kg(abs(value))
+        if value < -0.05 { return "−" + text }
+        if value > 0.05 { return "+" + text }
+        return text
+    }
+
+    static func streakName(_ key: String) -> String {
+        switch key {
+        case "logging": return String(localized: "today.streaks.logging")
+        case "workouts", "workout": return String(localized: "today.streaks.workouts")
+        case "hydration", "water": return String(localized: "today.streaks.hydration")
+        case "steps": return String(localized: "today.streaks.steps")
+        case "protein": return String(localized: "today.streaks.protein")
+        default: return key.replacingOccurrences(of: "_", with: " ").capitalized
+        }
+    }
+
+    static func widgetName(_ widget: DashboardWidget) -> String {
+        switch widget {
+        case .energy: return String(localized: "today.widget.energy")
+        case .now: return String(localized: "today.now.eyebrow")
+        case .goals: return String(localized: "today.widget.goals")
+        case .macros: return String(localized: "today.widget.macros")
+        case .water: return String(localized: "home.water.title")
+        case .steps: return String(localized: "today.feed.steps")
+        case .weight: return String(localized: "today.feed.weight")
+        case .workout: return String(localized: "today.widget.workout")
+        case .sleep: return String(localized: "today.widget.sleep")
+        case .streaks: return String(localized: "today.widget.streaks")
+        case .journal: return String(localized: "today.feed.title")
+        case .friends: return String(localized: "today.widget.friends")
+        }
+    }
+
+    static func widgetSymbol(_ widget: DashboardWidget) -> String {
+        switch widget {
+        case .energy: return "flame.fill"
+        case .now: return "sparkles"
+        case .goals: return "target"
+        case .macros: return "fork.knife"
+        case .water: return "drop.fill"
+        case .steps: return "figure.walk"
+        case .weight: return "scalemass.fill"
+        case .workout: return "dumbbell.fill"
+        case .sleep: return "bed.double.fill"
+        case .streaks: return "flame"
+        case .journal: return "book.fill"
+        case .friends: return "person.2.fill"
+        }
+    }
+
+    static func sleepDuration(_ hours: Double) -> String {
+        let minutes = Int((hours * 60).rounded())
+        return Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
+
+    static func percent(_ fraction: Double) -> String {
+        let value = Int((fraction * 100).rounded())
+        return value > 0 ? "+\(value) %" : value < 0 ? "−\(-value) %" : "0 %"
+    }
+}

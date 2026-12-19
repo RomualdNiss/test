@@ -38,6 +38,8 @@ private struct BadgesContent: View {
                 .padding()
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.fadioBackground)
         .navigationTitle("you.badges.title")
         .task(id: app.syncGeneration) { await model.load() }
     }
@@ -59,14 +61,17 @@ struct YouBadgeCell: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else if let progress = badge.progress {
-                ProgressView(value: min(max(progress, 0), 1))
-                    .tint(Color("Sky"))
-                    .accessibilityHidden(true)
+                FadioProgressBar(progress: min(max(progress, 0), 1), color: .fadioAmber, height: 6)
+                Text(min(max(progress, 0), 1), format: .percent.precision(.fractionLength(0)))
+                    .font(.caption2.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.fadioInk2)
             }
         }
         .padding(10)
         .frame(maxWidth: .infinity, minHeight: 120)
-        .background(Color("Surface"), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.fadioSurface, in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
+        .fadioShadow()
         .opacity(badge.isUnlocked ? 1 : 0.55)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: badge.name ?? ""))
@@ -92,13 +97,13 @@ struct YouBadgeIcon: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(unlocked ? Color("Coral").opacity(0.2) : Color.secondary.opacity(0.12))
+                .fill(unlocked ? Color.fadioAmber.opacity(0.22) : Color.fadioSurface2)
             if let icon, icon.count <= 2, !icon.contains("/") {
                 Text(verbatim: icon).font(.title2)
             } else {
                 Image(systemName: unlocked ? "rosette" : "lock.fill")
                     .font(.title3)
-                    .foregroundStyle(unlocked ? Color("Coral") : .secondary)
+                    .foregroundStyle(unlocked ? Color.fadioAmberText : Color.fadioInk3)
             }
         }
         .frame(width: side, height: side)
@@ -160,6 +165,8 @@ private struct ObjectivesContent: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.fadioBackground)
         .navigationTitle("you.objectives.title")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -218,7 +225,7 @@ struct YouObjectiveLine: View {
                         .accessibilityLabel(Text("you.objectives.pending"))
                 } else if isCompleted {
                     Image(systemName: "checkmark.seal.fill")
-                        .foregroundStyle(Color("Success"))
+                        .foregroundStyle(Color.fadioSuccessText)
                         .accessibilityLabel(Text("you.objectives.done"))
                 }
             }
@@ -233,9 +240,8 @@ struct YouObjectiveLine: View {
             .foregroundStyle(.secondary)
             if let target {
                 if let current {
-                    ProgressView(value: min(max(current / max(target, 1e-9), 0), 1))
-                        .tint(isCompleted ? Color("Success") : Color.accentColor)
-                        .accessibilityHidden(true)
+                    FadioProgressBar(progress: min(max(current / max(target, 1e-9), 0), 1),
+                                     color: isCompleted ? .fadioSuccess : .fadioViolet)
                     Text("you.objectives.progress \(Format.whole(current)) \(Format.whole(target))")
                         .font(.caption)
                         .monospacedDigit()
@@ -387,7 +393,7 @@ private struct ExercisePicker: View {
                         Text(verbatim: exercise.displayName ?? "")
                         Spacer()
                         if exercise.id == selection?.id {
-                            Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                            Image(systemName: "checkmark").foregroundStyle(Color.fadioVioletText)
                         }
                     }
                     .frame(minHeight: 44)
@@ -460,7 +466,7 @@ private struct LeaderboardContent: View {
                             Text("you.leaderboard.rank \(ranked.rank)")
                                 .font(.headline.monospacedDigit())
                                 .frame(minWidth: 32)
-                                .foregroundStyle(ranked.rank <= 3 ? Color("Coral") : .secondary)
+                                .foregroundStyle(ranked.rank <= 3 ? Color.fadioAmberText : Color.fadioInk2)
                             YouPersonLine(person: ranked.entry.user.map(PersonRow.init))
                             Spacer()
                             if let value = ranked.entry.value {
@@ -468,13 +474,15 @@ private struct LeaderboardContent: View {
                                     .font(.body.monospacedDigit().weight(.semibold))
                             }
                         }
-                        .listRowBackground(model.isMe(ranked) ? Color.accentColor.opacity(0.12) : nil)
+                        .listRowBackground(model.isMe(ranked) ? Color.fadioViolet.opacity(0.12) : Color.fadioSurface)
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(model.isMe(ranked) ? .isSelected : [])
                     }
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.fadioBackground)
         .navigationTitle("you.leaderboard.title")
         .task(id: "\(model.days)-\(app.syncGeneration)") { await model.load() }
     }

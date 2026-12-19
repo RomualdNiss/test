@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 import FadioFeatures
@@ -62,14 +63,34 @@ struct SnapshotProvider: TimelineProvider {
     }
 }
 
-/// La palette de l'app (contraste AA vérifié), recopiée ici : l'extension n'a pas le catalogue de couleurs.
+/// La palette de la DA (docs/redesign/03-direction-artistique.md), recopiée ici : l'extension n'embarque pas
+/// le catalogue de couleurs de l'app. « …Fill » remplit (anneaux, barres) ; sans suffixe, la teinte se lit en texte.
 enum WidgetPalette {
-    static let accent = dynamic(light: 0x6D51C8, dark: 0x9F82FF)
-    static let sky = dynamic(light: 0x196D95, dark: 0x5CC3F5)
-    static let coral = dynamic(light: 0xA64C30, dark: 0xFF9A8C)
-    static let success = dynamic(light: 0x047454, dark: 0x3FD19E)
-    static let surface = dynamic(light: 0xF9F8FC, dark: 0x1C1B26)
-    static let ink = dynamic(light: 0x2C314C, dark: 0xECEBF3)
+    static let violet = dynamic(light: 0x7C5CFC, dark: 0x9A80FF)
+    static let violetText = dynamic(light: 0x5B3FD9, dark: 0xB9A8FF)
+    static let coralFill = dynamic(light: 0xFF6F61, dark: 0xFF8A7E)
+    static let coral = dynamic(light: 0xBF3F35, dark: 0xFF9F95)
+    static let skyFill = dynamic(light: 0x2BA4F7, dark: 0x5BBBFA)
+    static let sky = dynamic(light: 0x0B6BAE, dark: 0x7FCCFF)
+    static let amberFill = dynamic(light: 0xFFB547, dark: 0xFFC56E)
+    static let successFill = dynamic(light: 0x1FB57A, dark: 0x3FD19E)
+    static let success = dynamic(light: 0x0B7650, dark: 0x55DBA9)
+    static let background = dynamic(light: 0xF6F5FB, dark: 0x12121C)
+    static let surface = dynamic(light: 0xFFFFFF, dark: 0x1C1C2B)
+    static let ink = dynamic(light: 0x17162B, dark: 0xF4F3FA)
+    static let ink2 = dynamic(light: 0x5C5A73, dark: 0xADABC3)
+    static let track = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.12) : UIColor(red: 23 / 255, green: 22 / 255, blue: 43 / 255, alpha: 0.08)
+    })
+
+    /// Anciens noms, gardés pour le code qui les lit encore.
+    static var accent: Color { violet }
+
+    /// Le dégradé de la marque (violet → corail) : réservé au mode séance (Live Activity) et au héros.
+    static var gradient: LinearGradient {
+        LinearGradient(colors: [color(0x7C5CFC).swiftUI, color(0xA05CF0).swiftUI, color(0xFF6F61).swiftUI],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -83,6 +104,116 @@ enum WidgetPalette {
     }
 }
 
+private extension UIColor {
+    var swiftUI: Color { Color(uiColor: self) }
+}
+
+/// Surtitre de widget : pastille d'icône et libellé en capitales espacées (token `caption` de la DA).
+struct WidgetHeader: View {
+    let titleKey: LocalizedStringKey
+    let systemImage: String
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: systemImage)
+                .font(.caption2.weight(.bold))
+                .widgetAccentable()
+            Text(titleKey)
+                .font(.caption2.weight(.heavy))
+                .textCase(.uppercase)
+                .tracking(0.6)
+                .lineLimit(1)
+        }
+        .foregroundStyle(color)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Anneau de progression : la piste garde sa silhouette en rendu teinté (iOS 26), la valeur est accentuable.
+struct WidgetRing: View {
+    let fraction: Double
+    let color: Color
+    var lineWidth: CGFloat = 6
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(WidgetPalette.track, lineWidth: lineWidth)
+            Circle()
+                .trim(from: 0, to: min(max(fraction, 0), 1))
+                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .widgetAccentable()
+        }
+        .padding(lineWidth / 2)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Barre de progression horizontale (pas, protéines, eau).
+struct WidgetBar: View {
+    let fraction: Double
+    let color: Color
+    var height: CGFloat = 6
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(WidgetPalette.track)
+                Capsule()
+                    .fill(color)
+                    .frame(width: max(height, geometry.size.width * min(max(fraction, 0), 1)))
+                    .opacity(fraction > 0 ? 1 : 0)
+                    .widgetAccentable()
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// La mascotte d'un widget (catalogue `WidgetAssets`), montrée seulement en couleurs réelles :
+/// en rendu teinté ou transparent, une illustration 3D devient une tache.
+struct WidgetMascotImage: View {
+    let mascot: WidgetMascot
+    var size: CGFloat = 40
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        if renderingMode == .fullColor {
+            Image(mascotImageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var mascotImageName: String { "widget-mascot-" + mascot.rawValue }
+}
+
+/// Le bouton « +250 ml » (intent exécuté dans l'app, fonctionne hors ligne). 44 pt de haut.
+struct AddWaterButton: View {
+    var expands = false
+
+    var body: some View {
+        Button(intent: SurfaceAddWaterIntent(milliliters: 250)) {
+            Label("surfaces.widget.addWater", systemImage: "plus")
+                .font(.caption.weight(.heavy))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .foregroundStyle(WidgetPalette.sky)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: expands ? .infinity : nil, minHeight: 32)
+                .background(WidgetPalette.skyFill.opacity(0.16), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .widgetAccentable()
+        .accessibilityLabel(Text("surfaces.widget.addWater.a11y"))
+    }
+}
+
 /// Formats des widgets (l'extension n'a pas les aides de l'app).
 enum WidgetFormat {
     static func liters(_ value: Double) -> String {
@@ -92,6 +223,18 @@ enum WidgetFormat {
     }
 
     static func whole(_ value: Double) -> Int { Int(value.rounded()) }
+
+    static func grams(_ value: Double) -> String {
+        Measurement(value: value, unit: UnitMass.grams)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                    numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+
+    static func kilograms(_ value: Double) -> String {
+        Measurement(value: value, unit: UnitMass.kilograms)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                    numberFormatStyle: .number.precision(.fractionLength(0...1))))
+    }
 }
 
 /// Le texte de la prochaine action.
@@ -120,19 +263,30 @@ extension WidgetSnapshot.NextAction {
 /// Ce qu'affiche un widget sans données du jour : pas connecté, ou nouvelle journée pas encore ouverte.
 struct WidgetEmptyState: View {
     let entry: SnapshotEntry
+    @Environment(\.widgetFamily) private var family
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: "sun.max.fill")
-                .foregroundStyle(WidgetPalette.accent)
-                .accessibilityHidden(true)
+            if family != .accessoryRectangular {
+                Image("fadio-logo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 30, height: 30)
+                    .widgetAccentable()
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+            }
             Text(entry.snapshot == nil ? LocalizedStringKey("surfaces.widget.empty.title")
                                        : LocalizedStringKey("surfaces.widget.stale.title"))
-                .font(.headline)
+                .font(.headline.weight(.heavy))
+                .foregroundStyle(WidgetPalette.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
             Text(entry.snapshot == nil ? LocalizedStringKey("surfaces.widget.empty.message")
                                        : LocalizedStringKey("surfaces.widget.stale.message"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(WidgetPalette.ink2)
+                .lineLimit(3)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

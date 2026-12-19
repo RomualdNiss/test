@@ -93,7 +93,7 @@ struct ExerciseCatalogView: View {
     private func row(_ exercise: Exercise) -> some View {
         switch mode {
         case .browse:
-            NavigationLink(value: WorkoutSheet.exerciseProgress(exerciseId: exercise.id, name: exercise.displayName)) {
+            NavigationLink(value: WorkoutSheet.exercise(exerciseId: exercise.id, name: exercise.displayName)) {
                 ExerciseRow(exercise: exercise)
             }
         case .pick(let onPick):

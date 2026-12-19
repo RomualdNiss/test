@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Une pesée.
-public struct WeightPoint: Equatable, Identifiable, Sendable {
+public struct ProfileWeightPoint: Equatable, Identifiable, Sendable {
     public var day: DayKey
     public var kg: Double
     public var bodyFatPercent: Double?
@@ -13,11 +13,11 @@ public struct WeightPoint: Equatable, Identifiable, Sendable {
 public enum WeightSeries {
     /// Les pesées enregistrées, du plus ancien au plus récent (une par jour). Aucune moyenne n'est
     /// calculée ici : l'API n'en fournit pas, on montre les points bruts.
-    public static func points(from entries: [DayEntry]) -> [WeightPoint] {
-        var byDay: [DayKey: WeightPoint] = [:]
+    public static func points(from entries: [DayEntry]) -> [ProfileWeightPoint] {
+        var byDay: [DayKey: ProfileWeightPoint] = [:]
         for entry in entries {
             guard let day = entry.day, let kg = entry.weight, kg > 0 else { continue }
-            byDay[day] = WeightPoint(day: day, kg: kg, bodyFatPercent: entry.bodyFatPercent, waistCm: entry.waistCm)
+            byDay[day] = ProfileWeightPoint(day: day, kg: kg, bodyFatPercent: entry.bodyFatPercent, waistCm: entry.waistCm)
         }
         return byDay.values.sorted { $0.day < $1.day }
     }
@@ -55,7 +55,7 @@ public final class WeightHistoryModel {
         case month = 30, quarter = 90, year = 365
     }
 
-    public private(set) var state: Loadable<[WeightPoint]> = .idle
+    public private(set) var state: Loadable<[ProfileWeightPoint]> = .idle
     public var range: Range = .quarter
     private let context: FadioContext
 

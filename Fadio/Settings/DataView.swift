@@ -20,6 +20,7 @@ struct DataView: View {
                 Section { SettingsOnlineOnlyNote() }
             }
         }
+        .settingsFormStyle()
         .navigationTitle(Text("settings.data.title"))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { model.cleanUpExport() }
@@ -54,7 +55,7 @@ struct DataView: View {
                 .frame(minHeight: 44)
             }
             if let error = model.exportError {
-                Text(verbatim: error.userMessage).foregroundStyle(Color("Coral"))
+                Text(verbatim: error.userMessage).foregroundStyle(Color.fadioCoralText)
             }
         } header: {
             Text("settings.data.export")
@@ -111,7 +112,7 @@ struct DataView: View {
             }
             .frame(minHeight: 44)
         case .failed(let error):
-            Text(verbatim: error.userMessage).foregroundStyle(Color("Coral"))
+            Text(verbatim: error.userMessage).foregroundStyle(Color.fadioCoralText)
             chooseFileButton
         }
     }
@@ -153,10 +154,10 @@ private struct ImportResultView: View {
             if result.succeeded {
                 Label(isCheck ? LocalizedStringKey("settings.data.import.valid") : "settings.data.import.done",
                       systemImage: "checkmark.circle.fill")
-                    .foregroundStyle(Color("Success"))
+                    .foregroundStyle(Color.fadioSuccessText)
             } else {
                 Label("settings.data.import.invalid", systemImage: "xmark.octagon.fill")
-                    .foregroundStyle(Color("Coral"))
+                    .foregroundStyle(Color.fadioCoralText)
             }
             if let count = result.imported {
                 Text("settings.data.import.count \(count)")
@@ -168,7 +169,7 @@ private struct ImportResultView: View {
                 Text("settings.data.import.duplicate").foregroundStyle(.secondary)
             }
             ForEach(Array(result.errors.prefix(5).enumerated()), id: \.offset) { item in
-                Text(verbatim: "• \(item.element)").font(.footnote).foregroundStyle(Color("Coral"))
+                Text(verbatim: "• \(item.element)").font(.footnote).foregroundStyle(Color.fadioCoralText)
             }
             ForEach(Array(result.warnings.prefix(5).enumerated()), id: \.offset) { item in
                 Text(verbatim: "• \(item.element)").font(.footnote).foregroundStyle(.secondary)

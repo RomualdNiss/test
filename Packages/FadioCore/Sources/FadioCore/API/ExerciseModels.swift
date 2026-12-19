@@ -26,9 +26,33 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
     /// Nom personnel choisi par l'utilisateur (étiquette), si l'API le fournit.
     public var label: String?
 
+    // Champs du jeu de données du catalogue (fiche exercice). Tous facultatifs : absents des
+    // exercices perso, et `instructions` / `instructionSteps` seulement dans la progression.
+    /// Le nom anglais d'origine (`nameEn`).
+    public var nameEn: String?
+    /// Tous les muscles principaux (`primaryMuscles`), le premier étant `primaryMuscle`.
+    public var primaryMuscles: [String]?
+    /// L'animation de l'exercice (`gifUrl`).
+    public var gifUrl: String?
+    public var imageUrl: String?
+    /// Le muscle visé du jeu de données (`target`).
+    public var target: String?
+    public var bodyPart: String?
+    public var attribution: String?
+    public var difficulty: String?
+    public var movementPattern: String?
+    public var isCompound: Bool?
+    /// Consigne courte (`instructionsShort`).
+    public var instructionsShort: String?
+    /// Consignes par langue : `{ fr: "…", en: "…" }`.
+    public var instructions: [String: String]?
+    /// Étapes par langue : `{ fr: ["…", "…"] }` (une chaîne seule est lue comme une étape).
+    public var instructionSteps: [String: [String]]?
+
     public init(id: String, key: String? = nil, name: String? = nil, category: String? = nil, primaryMuscle: String? = nil,
                 secondaryMuscles: [String]? = nil, equipment: String? = nil, defaultUnit: String? = nil,
-                isCustom: Bool? = nil, archived: Bool? = nil, archivedAt: String? = nil, label: String? = nil) {
+                isCustom: Bool? = nil, archived: Bool? = nil, archivedAt: String? = nil, label: String? = nil,
+                gifUrl: String? = nil, instructions: [String: String]? = nil, instructionSteps: [String: [String]]? = nil) {
         self.id = id
         self.key = key
         self.name = name
@@ -41,10 +65,14 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
         self.archived = archived
         self.archivedAt = archivedAt
         self.label = label
+        self.gifUrl = gifUrl
+        self.instructions = instructions
+        self.instructionSteps = instructionSteps
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, key, name, category, primaryMuscles, isGlobal, isArchived, primaryMuscle, secondaryMuscles, equipment, defaultUnit, isCustom, archived, archivedAt, label
+        case nameEn, gifUrl, imageUrl, target, bodyPart, attribution, difficulty, movementPattern, isCompound, instructionsShort, instructions, instructionSteps
     }
 
     public init(from decoder: Decoder) throws {
@@ -64,6 +92,58 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
         if archived == nil { archived = try? c.decode(Bool.self, forKey: .isArchived) }
         archivedAt = try? c.decodeIfPresent(String.self, forKey: .archivedAt)
         label = try? c.decodeIfPresent(String.self, forKey: .label)
+        primaryMuscles = try? c.decodeIfPresent([String].self, forKey: .primaryMuscles)
+        nameEn = try? c.decodeIfPresent(String.self, forKey: .nameEn)
+        let gif: String? = try? c.decodeIfPresent(String.self, forKey: .gifUrl)
+        gifUrl = (gif?.isEmpty ?? true) ? nil : gif
+        let image: String? = try? c.decodeIfPresent(String.self, forKey: .imageUrl)
+        imageUrl = (image?.isEmpty ?? true) ? nil : image
+        target = try? c.decodeIfPresent(String.self, forKey: .target)
+        bodyPart = try? c.decodeIfPresent(String.self, forKey: .bodyPart)
+        attribution = try? c.decodeIfPresent(String.self, forKey: .attribution)
+        difficulty = try? c.decodeIfPresent(String.self, forKey: .difficulty)
+        movementPattern = try? c.decodeIfPresent(String.self, forKey: .movementPattern)
+        isCompound = try? c.decodeIfPresent(Bool.self, forKey: .isCompound)
+        instructionsShort = try? c.decodeIfPresent(String.self, forKey: .instructionsShort)
+        let texts: [String: JSONValue]? = try? c.decodeIfPresent([String: JSONValue].self, forKey: .instructions)
+        instructions = Self.localizedTexts(texts)
+        let steps: [String: JSONValue]? = try? c.decodeIfPresent([String: JSONValue].self, forKey: .instructionSteps)
+        instructionSteps = Self.localizedSteps(steps)
+    }
+
+    /// `{ fr: "…" }` : seules les chaînes non vides sont gardées.
+    static func localizedTexts(_ raw: [String: JSONValue]?) -> [String: String]? {
+        guard let map = raw else { return nil }
+        var result: [String: String] = [:]
+        for (lang, value) in map {
+            if case .string(let text) = value {
+                let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty { result[lang] = trimmed }
+            }
+        }
+        return result.isEmpty ? nil : result
+    }
+
+    /// `{ fr: ["…"] }` ou `{ fr: "…" }` (une seule étape).
+    static func localizedSteps(_ raw: [String: JSONValue]?) -> [String: [String]]? {
+        guard let map = raw else { return nil }
+        var result: [String: [String]] = [:]
+        for (lang, value) in map {
+            var steps: [String] = []
+            switch value {
+            case .string(let text):
+                steps = [text]
+            case .array(let items):
+                for item in items {
+                    if case .string(let text) = item { steps.append(text) }
+                }
+            default:
+                break
+            }
+            let cleaned = steps.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            if !cleaned.isEmpty { result[lang] = cleaned }
+        }
+        return result.isEmpty ? nil : result
     }
 
     public var categoryValue: ExerciseCategory? { category.flatMap(ExerciseCategory.init(rawValue:)) }

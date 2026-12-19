@@ -9,10 +9,19 @@ final class TodayServices {
     let today: TodayModel
     let bar: FadioBarModel
     let celebrations: CelebrationCenter
+    /// L'ordre des widgets d'Aujourd'hui, gardé sur cet iPhone (par compte).
+    let dashboard: DashboardModel
+    /// Les 4 dernières semaines, les séances, les séries : poids, balance, sommeil.
+    let history: TodayHistoryModel
+    let search: GlobalSearchModel
 
     init(app: AppModel) {
         let context = app.context ?? FadioContext.stub()
-        memory = TodayMemory(store: UserDefaultsTodayStore(userID: app.userID))
+        let store = UserDefaultsTodayStore(userID: app.userID)
+        memory = TodayMemory(store: store)
+        dashboard = DashboardModel(store: store)
+        history = TodayHistoryModel(context: context)
+        search = GlobalSearchModel(context: context)
         today = TodayModel(context: context, memory: memory)
         bar = FadioBarModel(today: today, router: app.router)
         celebrations = CelebrationCenter(context: context, memory: memory, router: app.router)

@@ -43,11 +43,8 @@ struct WorkoutSummaryView: View {
         ScrollView {
             VStack(spacing: 24) {
                 VStack(spacing: 8) {
-                    Image(systemName: "flag.checkered.circle.fill")
-                        .font(.system(size: iconSize))
-                        .foregroundStyle(Color("Success"))
+                    MascotView(pose: .celebrate, size: min(96, iconSize * 1.5))
                         .scaleEffect(appeared || reduceMotion ? 1 : 0.6)
-                        .accessibilityHidden(true)
                     Text("workout.summary.title")
                         .font(.largeTitle.weight(.bold))
                     if let name = model.name {
@@ -82,9 +79,7 @@ struct WorkoutSummaryView: View {
                     } else {
                         ForEach(model.records) { record in
                             HStack {
-                                Image(systemName: "trophy.fill")
-                                    .foregroundStyle(Color("Coral"))
-                                    .accessibilityHidden(true)
+                                FadioIconBadge(systemName: "trophy.fill", color: .fadioAmber, size: 32)
                                 Text(verbatim: record.exerciseName ?? String(localized: "workout.record.generic"))
                                 Spacer()
                                 Text(verbatim: recordValue(record))
@@ -96,7 +91,8 @@ struct WorkoutSummaryView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
-                .background(Color("Surface"), in: RoundedRectangle(cornerRadius: 16))
+                .background(Color.fadioSurface, in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
+                .fadioShadow()
                 .padding(.horizontal)
 
                 if !model.isWaitingForSync {
@@ -110,15 +106,15 @@ struct WorkoutSummaryView: View {
                         }
                     } label: {
                         Label("workout.summary.share", systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.fadioPrimary)
                     .padding(.horizontal)
                 }
             }
             .padding(.bottom, 32)
         }
-        .background(Color("Background"))
+        .background(Color.fadioBackground)
     }
 
     private func recordValue(_ record: PersonalRecord) -> String {

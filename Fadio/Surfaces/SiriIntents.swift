@@ -49,6 +49,44 @@ struct SurfaceOpenTodayIntent: AppIntent {
     }
 }
 
+/// Les espaces de l'app, tels que Siri et Raccourcis les proposent (les quatre onglets et le profil).
+enum SurfaceSectionOption: String, AppEnum, CaseIterable {
+    case today, training, nutrition, social, profile
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "surfaces.section.type"
+    static let caseDisplayRepresentations: [SurfaceSectionOption: DisplayRepresentation] = [
+        .today: DisplayRepresentation(title: "surfaces.section.today", image: DisplayRepresentation.Image(systemName: "sun.max.fill")),
+        .training: DisplayRepresentation(title: "surfaces.section.training", image: DisplayRepresentation.Image(systemName: "dumbbell.fill")),
+        .nutrition: DisplayRepresentation(title: "surfaces.section.nutrition", image: DisplayRepresentation.Image(systemName: "fork.knife")),
+        .social: DisplayRepresentation(title: "surfaces.section.social", image: DisplayRepresentation.Image(systemName: "person.2.fill")),
+        .profile: DisplayRepresentation(title: "surfaces.section.profile", image: DisplayRepresentation.Image(systemName: "person.crop.circle.fill")),
+    ]
+
+    var section: SurfaceSection { SurfaceSection(rawValue: rawValue) ?? .today }
+}
+
+/// Ouvre un espace de l'app : Aujourd'hui, Entraînement, Nutrition, Social ou le profil.
+struct SurfaceOpenSectionIntent: AppIntent {
+    static let title: LocalizedStringResource = "surfaces.intent.section.title"
+    static let description = IntentDescription("surfaces.intent.section.description")
+    static let openAppWhenRun = true
+
+    @Parameter(title: "surfaces.intent.section.value")
+    var section: SurfaceSectionOption
+
+    init() {}
+
+    init(section: SurfaceSectionOption) {
+        self.section = section
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        SurfaceInbox.shared.receive(section.section.link)
+        return .result()
+    }
+}
+
 /// « Que me reste-t-il aujourd'hui ? » : les restes calculés par l'API, lus à voix haute.
 struct SurfaceRemainingTodayIntent: AppIntent {
     static let title: LocalizedStringResource = "surfaces.intent.remaining.title"
@@ -144,6 +182,15 @@ struct FadioShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "surfaces.shortcut.today",
             systemImageName: "sun.max.fill"
+        )
+        AppShortcut(
+            intent: SurfaceOpenSectionIntent(),
+            phrases: [
+                "Ouvre \(\.$section) dans \(.applicationName)",
+                "Montre-moi \(\.$section) dans \(.applicationName)"
+            ],
+            shortTitle: "surfaces.shortcut.section",
+            systemImageName: "square.grid.2x2.fill"
         )
     }
 }

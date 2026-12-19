@@ -8,6 +8,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var preferences: PreferencesModel?
     @State private var showsSync = false
+    @State private var device: DeviceProfileModel?
 
     var body: some View {
         NavigationStack {
@@ -15,7 +16,7 @@ struct SettingsView: View {
                 accountSection
                 Section("settings.section.goal") {
                     NavigationLink { GoalPlanView() } label: {
-                        Label("settings.goalPlan.title", systemImage: "target")
+                        SettingsRowLabel("settings.goalPlan.title", symbol: "target", color: .fadioViolet)
                     }
                 }
                 if let preferences {
@@ -23,18 +24,24 @@ struct SettingsView: View {
                 }
                 Section {
                     NavigationLink { IntegrationsView() } label: {
-                        Label("settings.integrations.title", systemImage: "heart.text.square")
+                        SettingsRowLabel("settings.integrations.title", symbol: "heart.text.square", color: .fadioCoral)
                     }
                     NavigationLink { OpenAIKeyView() } label: {
-                        Label("settings.openai.title", systemImage: "sparkles")
+                        SettingsRowLabel("settings.openai.title", symbol: "sparkles", color: .fadioViolet)
                     }
                 } header: {
                     Text("settings.section.connections")
                 }
+                if let device {
+                    deviceSection(device)
+                }
                 syncSection
                 Section {
                     NavigationLink { DataView() } label: {
-                        Label("settings.data.title", systemImage: "externaldrive")
+                        SettingsRowLabel("settings.data.title", symbol: "externaldrive", color: .fadioSky)
+                    }
+                    NavigationLink { HistoryImportView() } label: {
+                        SettingsRowLabel("settings.imports.title", symbol: "square.and.arrow.down", color: .fadioSky)
                     }
                 }
                 Section {
@@ -45,9 +52,11 @@ struct SettingsView: View {
                         }
                     }
                     .frame(minHeight: 44)
+                    .foregroundStyle(Color.fadioVioletText)
                 }
                 DeleteAccountSection()
             }
+            .settingsFormStyle()
             .navigationTitle(Text("settings.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -59,6 +68,7 @@ struct SettingsView: View {
                 SyncDetailView().environment(app)
             }
             .task {
+                if device == nil { device = DeviceProfileModel(store: UserDefaultsDeviceProfileStore(userID: app.userID)) }
                 if preferences == nil { preferences = PreferencesModel(profile: app.profile) }
                 await preferences?.load(using: context.reader)
             }
@@ -72,7 +82,7 @@ struct SettingsView: View {
                 HStack(spacing: 12) {
                     Image(systemName: "person.crop.circle.fill")
                         .font(.largeTitle)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.fadioViolet)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         if let name = app.profile?.displayName ?? app.profile?.username, !name.isEmpty {
@@ -82,12 +92,31 @@ struct SettingsView: View {
                         }
                         Text("settings.profile.edit")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.fadioInk2)
                     }
                 }
                 .padding(.vertical, 4)
                 .accessibilityElement(children: .combine)
             }
+        }
+    }
+
+    /// Cycle, vacances, rappels : gardés sur cet iPhone, faute de route côté serveur.
+    private func deviceSection(_ device: DeviceProfileModel) -> some View {
+        Section {
+            NavigationLink { RemindersView(model: device) } label: {
+                SettingsRowLabel("settings.reminders.title", symbol: "bell.badge", color: .fadioAmber)
+            }
+            NavigationLink { CycleView(model: device) } label: {
+                SettingsRowLabel("settings.cycle.title", symbol: "drop", color: .fadioCoral)
+            }
+            NavigationLink { VacationView(model: device) } label: {
+                SettingsRowLabel("settings.vacation.title", symbol: "beach.umbrella", color: .fadioSky)
+            }
+        } header: {
+            Text("settings.section.device")
+        } footer: {
+            Text("settings.section.device.footer")
         }
     }
 
@@ -99,7 +128,7 @@ struct SettingsView: View {
                     showsSync = true
                 } label: {
                     LabeledContent("settings.sync.failed") {
-                        Text(app.failedCount, format: .number).foregroundStyle(Color("Coral"))
+                        Text(app.failedCount, format: .number).foregroundStyle(Color.fadioCoralText)
                     }
                 }
                 .frame(minHeight: 44)
@@ -146,7 +175,7 @@ private struct PreferencesSection: View {
             if let error = model.lastError {
                 Text(verbatim: error.userMessage)
                     .font(.footnote)
-                    .foregroundStyle(Color("Coral"))
+                    .foregroundStyle(Color.fadioCoralText)
             }
         } header: {
             Text("settings.section.preferences")
@@ -206,7 +235,7 @@ struct DeleteAccountSection: View {
             .disabled(isDeleting || !app.isOnline)
         } footer: {
             if let deleteError {
-                Text(verbatim: deleteError).foregroundStyle(Color("Coral"))
+                Text(verbatim: deleteError).foregroundStyle(Color.fadioCoralText)
             } else if !app.isOnline {
                 Text("settings.delete.offline")
             } else {
