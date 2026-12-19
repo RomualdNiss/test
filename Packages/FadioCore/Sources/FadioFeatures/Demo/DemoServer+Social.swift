@@ -67,25 +67,31 @@ extension DemoData {
     }
 
     private var socialSharedWorkoutJSON: String {
-        Self.json(["postId": "p1", "session": [
-            "id": "lea-s1", "name": "Jambes", "entryDate": today.rawValue, "durationSec": 3_480,
-            "exercises": [
-                ["name": "Squat", "sets": [["reps": 8, "weightKg": 60, "setType": "warmup"], ["reps": 5, "weightKg": 90],
-                                           ["reps": 5, "weightKg": 92.5], ["reps": 5, "weightKg": 95], ["reps": 5, "weightKg": 95]]],
-                ["name": "Presse à cuisses", "sets": [["reps": 10, "weightKg": 160], ["reps": 10, "weightKg": 170],
-                                                      ["reps": 10, "weightKg": 180], ["reps": 10, "weightKg": 180]]],
-                ["name": "Fentes marchées", "sets": [["reps": 12, "weightKg": 20], ["reps": 12, "weightKg": 20], ["reps": 12, "weightKg": 20]]],
-                ["name": "Leg curl", "sets": [["reps": 12, "weightKg": 40], ["reps": 12, "weightKg": 40], ["reps": 10, "weightKg": 40]]],
-                ["name": "Mollets debout", "sets": [["reps": 15, "weightKg": 60], ["reps": 15, "weightKg": 60],
-                                                    ["reps": 15, "weightKg": 60], ["reps": 12, "weightKg": 60]]],
-                ["name": "Gainage", "sets": [["durationSec": 60], ["durationSec": 60]]],
-            ],
-        ] as [String: Any]])
+        // Construit par morceaux typés : un seul littéral imbriqué dépasse le temps de vérification des types.
+        func set(_ reps: Int, _ kg: Double) -> [String: Any] { ["reps": reps, "weightKg": kg] }
+        var squat: [[String: Any]] = [["reps": 8, "weightKg": 60.0, "setType": "warmup"]]
+        squat += [set(5, 90), set(5, 92.5), set(5, 95), set(5, 95)]
+        let press: [[String: Any]] = [set(10, 160), set(10, 170), set(10, 180), set(10, 180)]
+        let lunges: [[String: Any]] = [set(12, 20), set(12, 20), set(12, 20)]
+        let curl: [[String: Any]] = [set(12, 40), set(12, 40), set(10, 40)]
+        let calves: [[String: Any]] = [set(15, 60), set(15, 60), set(15, 60), set(12, 60)]
+        let plank: [[String: Any]] = [["durationSec": 60], ["durationSec": 60]]
+        let exercises: [[String: Any]] = [
+            ["name": "Squat", "sets": squat],
+            ["name": "Presse à cuisses", "sets": press],
+            ["name": "Fentes marchées", "sets": lunges],
+            ["name": "Leg curl", "sets": curl],
+            ["name": "Mollets debout", "sets": calves],
+            ["name": "Gainage", "sets": plank],
+        ]
+        var session: [String: Any] = ["id": "lea-s1", "name": "Jambes", "entryDate": today.rawValue, "durationSec": 3_480]
+        session["exercises"] = exercises
+        return Self.json(["postId": "p1", "session": session])
     }
 
     /// Quatre lignes (les tests de démo comptent quatre personnes), avec les deux formes : `value` et XP / niveau / série.
     private var socialLeaderboardJSON: String {
-        Self.json(["entries": [
+        let entries: [[String: Any]] = [
             ["rank": 1, "userId": "u-lea", "username": "lea", "displayName": "Léa", "xp": 1_840, "level": 8, "streak": 5,
              "value": 5, "isSelf": false, "isMe": false],
             ["rank": 2, "userId": Self.userID, "username": "camille", "displayName": "Camille", "xp": 1_450, "level": 7, "streak": 12,
@@ -94,6 +100,7 @@ extension DemoData {
              "value": 3, "isSelf": false],
             ["rank": 4, "userId": "u-ines", "username": "ines", "displayName": "Inès", "xp": 980, "level": 5, "streak": 3,
              "value": 2, "isSelf": false],
-        ]])
+        ]
+        return Self.json(["entries": entries])
     }
 }

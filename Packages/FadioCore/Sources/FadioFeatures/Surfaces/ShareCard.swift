@@ -210,9 +210,13 @@ public struct ShareCardContent: Equatable, Sendable {
     /// Le record le plus parlant : la plus lourde charge, sinon le meilleur 1RM estimé.
     static func bestRecord(in records: [PersonalRecord]) -> PersonalRecord? {
         let usable = records.filter { recordStat($0) != nil }
-        return usable.max { lhs, rhs in
-            (lhs.weightKg ?? lhs.estimatedOneRepMaxKg ?? lhs.value ?? 0) < (rhs.weightKg ?? rhs.estimatedOneRepMaxKg ?? rhs.value ?? 0)
-        }
+        return usable.max { lhs, rhs in recordWeight(lhs) < recordWeight(rhs) }
+    }
+
+    private static func recordWeight(_ record: PersonalRecord) -> Double {
+        if let weight = record.weightKg { return weight }
+        if let e1rm = record.estimatedOneRepMaxKg { return e1rm }
+        return record.value ?? 0
     }
 
     static func recordStat(_ record: PersonalRecord) -> ShareStat? {
