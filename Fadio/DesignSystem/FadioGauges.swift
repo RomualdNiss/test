@@ -64,7 +64,7 @@ struct FadioSemiGauge: View {
 }
 
 /// Barre de progression horizontale (macros, objectifs du mois).
-struct FadioBar: View {
+struct FadioProgressBar: View {
     var progress: Double
     var color: Color
     var height: CGFloat = 8
