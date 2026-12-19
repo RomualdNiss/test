@@ -2,7 +2,7 @@
 
 La version native utilise le bundle `fr.pixelprestige.fadio.test`, le groupe dédié `group.fr.pixelprestige.fadio.test` et les liens `fadiotest://`. Elle peut cohabiter avec Fadio sur le même iPhone. Les deux apps accèdent au même serveur FitTrack. Utiliser un compte dédié pour les essais.
 
-App iOS native (SwiftUI, iOS 17+) du produit FitTrack : nutrition, séances, eau, poids, amis — pensée hors ligne d'abord.
+App iOS native (SwiftUI, iOS 26+) du produit FitTrack : nutrition, séances, eau, poids, amis — pensée hors ligne d'abord.
 
 - **Concept validé (phase 0) :** [docs/phase-0-proposition.md](docs/phase-0-proposition.md)
 - **Règles et architecture :** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)

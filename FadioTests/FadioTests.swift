@@ -29,6 +29,20 @@ final class FadioTests: XCTestCase {
         XCTAssertEqual(String.localizedStringWithFormat(format, 3), "Hors ligne · 3 gestes en attente")
     }
 
+    func testDesignSystemTokensAndMascotShip() throws {
+        let tokens = ["Violet", "VioletText", "GradientMid", "CoralFill", "SkyFill", "AmberFill", "Amber",
+                      "SuccessFill", "Surface2", "Ink2", "Ink3", "Line", "Track"]
+        for name in tokens {
+            let color = try XCTUnwrap(UIColor(named: name), name)
+            let light = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+            let dark = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+            XCTAssertNotEqual(light, dark, "\(name) doit avoir une variante sombre")
+        }
+        for pose in MascotPose.allCases {
+            XCTAssertNotNil(UIImage(named: pose.imageName), pose.rawValue)
+        }
+    }
+
     func testBrandColorsExistInLightAndDark() throws {
         for name in ["AccentColor", "Sky", "Coral", "Success", "Background", "Surface", "Ink"] {
             let color = try XCTUnwrap(UIColor(named: name), name)

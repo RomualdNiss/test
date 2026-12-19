@@ -34,10 +34,16 @@ jobs:
     name: App iOS (simulateur)
     # Les minutes macOS coûtent 10 fois plus : on ne lance l'app que si le cœur passe.
     needs: [core, strings]
-    runs-on: macos-15
+    # iOS 26 minimum : il faut le SDK d'Xcode 26 (l'image macOS 15 compile par défaut avec Xcode 16).
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+      - name: Choisir Xcode 26
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE/Contents/Developer"; fi
+          xcodebuild -version | grep -q "^Xcode 26" || { echo "::error::Xcode 26 introuvable sur l'image"; exit 1; }
       - name: Versions
         run: xcodebuild -version && swift --version
       - name: Installer XcodeGen

@@ -149,6 +149,7 @@ struct TodayCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
-            .background(Color("Surface"), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Color("Surface"), in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
+            .fadioShadow()
     }
 }
