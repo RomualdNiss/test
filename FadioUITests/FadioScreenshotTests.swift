@@ -42,22 +42,22 @@ final class FadioScreenshotTests: XCTestCase {
         add(attachment)
     }
 
+    /// Chaque onglet est ouvert par son lien : la barre se réduit au défilement, ses boutons changent alors de place.
     private func captureTabs(_ look: Look, prefix: String) {
-        let app = launch(look)
-        let tabs = app.tabBars.firstMatch.buttons
-        // Quatre onglets, plus la recherche (rôle `.search`, parfois rendue à part de la barre).
-        XCTAssertGreaterThanOrEqual(tabs.count, 4, "quatre onglets attendus")
-        let names = ["1-aujourdhui", "2-entrainement", "3-nutrition", "4-social"]
-        for (index, name) in names.enumerated() where index < tabs.count {
-            tabs.element(boundBy: index).tap()
+        let tabs: [(String, String)] = [
+            ("1-aujourdhui", "fadiotest://today"),
+            ("2-entrainement", "fadiotest://training"),
+            ("3-nutrition", "fadiotest://nutrition"),
+            ("4-social", "fadiotest://social"),
+        ]
+        for (name, link) in tabs {
+            let app = launch(look, link: link)
+            XCTAssertGreaterThanOrEqual(app.tabBars.firstMatch.buttons.count, 4, "quatre onglets attendus")
             capture("\(prefix)-\(look.name)-\(name)")
-            if index == 0 {
-                // Le bas de la journée (fil, amis).
-                app.swipeUp()
-                capture("\(prefix)-\(look.name)-\(name)-suite")
-            }
+            app.swipeUp()
+            capture("\(prefix)-\(look.name)-\(name)-suite")
+            app.terminate()
         }
-        app.terminate()
     }
 
     func testTabsFrenchLight() { captureTabs(frLight, prefix: "a") }

@@ -24,7 +24,7 @@ struct MainShell: View {
                 stack { TodayScreen() }
             }
             Tab("tab.training", systemImage: "dumbbell.fill", value: AppTab.training) {
-                stack { WeekScreen() }
+                stack { TrainingScreen() }
             }
             Tab("tab.nutrition", systemImage: "fork.knife", value: AppTab.nutrition) {
                 stack { NutritionScreen() }
@@ -221,6 +221,7 @@ private struct SheetHost: View {
         case .workout(let sheet): WorkoutSheetView(route: sheet)
         case .you(let sheet): YouSheetView(route: sheet)
         case .settings(let sheet): SettingsSheetView(route: sheet)
+        case .social(let sheet): SocialSheetView(route: sheet)
         }
     }
 }

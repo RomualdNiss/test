@@ -146,6 +146,13 @@ struct DemoData {
     // MARK: Réponses (une par « MÉTHODE /chemin »)
 
     func responses() -> [(String, String)] {
+        baseResponses() + todayResponses() + workoutResponses() + nutritionResponses()
+            + socialResponses() + profileResponses() + surfacesResponses()
+    }
+
+    /// Les réponses communes. Chaque domaine ajoute (ou remplace : la dernière gagne) les siennes
+    /// dans `DemoServer+<Domaine>.swift`.
+    private func baseResponses() -> [(String, String)] {
         [
             ("GET /users/me", Self.profileJSON),
             ("GET /users/me/private", Self.json(["medicalNotes": "", "openaiApiKey": "demo-cle-factice"])),

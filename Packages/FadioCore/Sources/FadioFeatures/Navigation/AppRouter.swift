@@ -13,6 +13,7 @@ public enum SheetRoute: Hashable, Identifiable, Sendable {
     case workout(WorkoutSheet)
     case you(YouSheet)
     case settings(SettingsSheet)
+    case social(SocialSheet)
 
     public var id: Self { self }
 }
