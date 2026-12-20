@@ -44,7 +44,19 @@ struct FreeformItemView: View {
                 } footer: {
                     Text("nutrition.freeform.values.footer")
                 }
+                if hasMacros {
+                    Section {
+                        VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+                            FadioMacroStack(protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, height: 8)
+                            ItemMacrosLine(values: values)
+                        }
+                        .padding(.vertical, FadioSpacing.xxs)
+                    }
+                }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.fadioBackground.ignoresSafeArea())
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("nutrition.freeform.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -53,17 +65,46 @@ struct FreeformItemView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("nutrition.freeform.add") {
-                        Task {
-                            guard let grams else { return }
-                            isAdding = true
-                            let ok = await onAdd(name, grams, kcal, protein, carbs, fat)
-                            isAdding = false
-                            if ok { dismiss() }
-                        }
+                        Task { await add() }
                     }
                     .disabled(!canAdd || isAdding)
                 }
             }
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    Task { await add() }
+                } label: {
+                    if isAdding {
+                        ProgressView().tint(Color.white)
+                    } else {
+                        Text("nutrition.detail.add \(slotName)")
+                    }
+                }
+                .buttonStyle(.fadioPrimary)
+                .disabled(!canAdd || isAdding)
+                .padding(.horizontal, FadioSpacing.m)
+                .padding(.vertical, FadioSpacing.s)
+                .background(.bar)
+            }
+        }
+    }
+
+    private var hasMacros: Bool { protein != nil || carbs != nil || fat != nil }
+
+    private var values: NutritionValues {
+        NutritionValues(kcal: kcal, protein: protein, carbs: carbs, fat: fat)
+    }
+
+    private func add() async {
+        guard let grams, !isAdding else { return }
+        isAdding = true
+        let ok = await onAdd(name, grams, kcal, protein, carbs, fat)
+        isAdding = false
+        if ok {
+            Haptics.success()
+            dismiss()
+        } else {
+            Haptics.warning()
         }
     }
 }

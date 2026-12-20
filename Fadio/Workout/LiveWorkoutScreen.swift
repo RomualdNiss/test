@@ -101,41 +101,68 @@ private struct LiveWorkoutContent: View {
                 RestView(engine: engine, rest: rest, bench: benchMode)
             } else if state.exercises.isEmpty {
                 ContentUnavailableView {
-                    Label("workout.empty.title", systemImage: "dumbbell")
+                    VStack(spacing: FadioSpacing.s) {
+                        MascotView(pose: .letsgo, size: 96)
+                        Text("workout.empty.title")
+                    }
                 } description: {
                     Text("workout.empty.message")
                 } actions: {
-                    Button("workout.addExercise") { showsPicker = true }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                    Button {
+                        showsPicker = true
+                    } label: {
+                        Label("workout.addExercise", systemImage: "plus")
+                    }
+                    .buttonStyle(.fadioPrimary)
+                    .frame(maxWidth: 320)
                 }
             } else if let current = engine.current {
                 CurrentSetView(engine: engine, exercise: current.exercise, set: current.set, setNumber: current.setNumber, bench: benchMode)
             } else {
                 ContentUnavailableView {
-                    Label("workout.allDone.title", systemImage: "checkmark.seal.fill")
+                    Label {
+                        Text("workout.allDone.title")
+                    } icon: {
+                        Image(systemName: "checkmark.seal.fill")
+                            .foregroundStyle(Color.fadioSuccess)
+                    }
                 } description: {
                     Text("workout.allDone.message")
                 } actions: {
-                    Button("workout.end.finish") { Task { await finish() } }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                    VStack(spacing: FadioSpacing.s) {
+                        Button {
+                            Task { await finish() }
+                        } label: {
+                            Label("workout.end.finish", systemImage: "flag.checkered")
+                        }
+                        .buttonStyle(.fadioPrimary)
                         .disabled(isFinishing)
-                    Button("workout.addExercise") { showsPicker = true }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                        Button {
+                            showsPicker = true
+                        } label: {
+                            Label("workout.addExercise", systemImage: "plus")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(LiveGlassButtonStyle())
+                    }
+                    .frame(maxWidth: 320)
                 }
             }
             if !benchMode {
                 Button {
                     showsList = true
                 } label: {
-                    Label("workout.showSession \(state.completedSets) \(state.totalSets)", systemImage: "list.bullet")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                    Label {
+                        Text("workout.showSession \(state.completedSets) \(state.totalSets)")
+                            .monospacedDigit()
+                    } icon: {
+                        Image(systemName: "list.bullet")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .tint(.white)
-                .padding()
+                .buttonStyle(LiveGlassButtonStyle())
+                .padding(.horizontal)
+                .padding(.bottom, FadioSpacing.s)
             }
         }
     }
@@ -214,8 +241,8 @@ private struct SessionClock: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                 Text(verbatim: WorkoutText.clock(elapsed))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Color.fadioCoralText)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: state.name ?? String(localized: "workout.defaultName")))
@@ -244,9 +271,13 @@ private struct CurrentSetView: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: FadioSpacing.m) {
+            if !bench, let state = engine.state, state.exercises.count > 1 {
+                ExerciseProgressDots(state: state)
+                    .padding(.horizontal)
+            }
             if !bench {
-                VStack(spacing: 4) {
+                VStack(spacing: FadioSpacing.xxs) {
                     HStack(alignment: .center, spacing: 12) {
                         Button {
                             tool = .exercise
@@ -262,7 +293,7 @@ private struct CurrentSetView: View {
                                 .multilineTextAlignment(.leading)
                             Text("workout.setOf \(setNumber) \(exercise.sets.count)")
                                 .font(.headline.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.fadioCoralText)
                         }
                         Spacer(minLength: 0)
                     }
@@ -270,7 +301,7 @@ private struct CurrentSetView: View {
                         if exercise.supersetGroup != nil {
                             Label("workout.superset", systemImage: "link")
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(Color("Sky"))
+                                .foregroundStyle(Color.fadioSkyText)
                         }
                         if let target = exercise.target.flatMap({ WorkoutText.target($0.setTarget) }) {
                             Text("workout.goal \(target)")
@@ -286,8 +317,8 @@ private struct CurrentSetView: View {
             Spacer(minLength: 0)
 
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 24) { weightControl; repsControl }
-                VStack(spacing: 16) { weightControl; repsControl }
+                HStack(alignment: .top, spacing: FadioSpacing.s) { weightControl; repsControl }
+                VStack(spacing: FadioSpacing.s) { weightControl; repsControl }
             }
             .padding(.horizontal)
 
@@ -311,12 +342,12 @@ private struct CurrentSetView: View {
             Button {
                 Task { await engine.completeCurrentSet() }
             } label: {
-                Text("workout.done")
+                Label("workout.done", systemImage: "checkmark")
                     .font(.title.weight(.heavy))
-                    .frame(maxWidth: .infinity, minHeight: bench ? 160 : 110)
+                    .frame(maxWidth: .infinity, minHeight: bench ? 160 : 84)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color.fadioSuccess)
+            .buttonStyle(.fadioPrimary)
+            .shadow(color: Color.fadioCoral.opacity(0.35), radius: 16, y: 10)
             .padding(.horizontal)
             .accessibilityHint(Text("workout.done.hint"))
         }
@@ -358,11 +389,8 @@ private struct CurrentSetView: View {
             Haptics.tap()
         } label: {
             Label("workout.live.applyPrevious", systemImage: "arrow.uturn.backward")
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: 44)
         }
-        .buttonStyle(.bordered)
-        .tint(.white)
+        .buttonStyle(LiveGlassButtonStyle())
         if let suggestion = engine.suggestion(for: exercise) {
             Button {
                 engine.applyLoad(weightKg: suggestion.weightKg, reps: suggestion.reps, to: exercise.id)
@@ -373,11 +401,8 @@ private struct CurrentSetView: View {
                 } icon: {
                     Image(systemName: "sparkles")
                 }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: 44)
             }
-            .buttonStyle(.bordered)
-            .tint(Color.fadioViolet)
+            .buttonStyle(LiveGlassButtonStyle(tint: .fadioViolet))
             .accessibilityHint(Text(Self.suggestionHint(suggestion.reason)))
         }
     }
@@ -423,22 +448,30 @@ private struct ValueControl: View {
     let edit: () -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: FadioSpacing.xs) {
+            Text(title)
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
             Button(action: edit) {
                 Text(verbatim: value)
-                    .font(.system(size: size, weight: .bold, design: .rounded))
+                    .font(.system(size: size, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity)
             }
             .buttonStyle(.plain)
-            HStack(spacing: 12) {
+            HStack(spacing: FadioSpacing.s) {
                 stepButton("minus", action: decrement)
+                Spacer(minLength: 0)
                 stepButton("plus", action: increment)
             }
         }
+        .padding(FadioSpacing.s)
         .frame(maxWidth: .infinity)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
         .accessibilityValue(Text(verbatim: value))
@@ -456,9 +489,12 @@ private struct ValueControl: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.title2.weight(.bold))
-                .frame(width: 64, height: 52)
+                .foregroundStyle(Color.white)
+                .frame(width: 56, height: 52)
+                .background(Color.white.opacity(0.14), in: Capsule())
+                .contentShape(Capsule())
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.plain)
         .buttonRepeatBehavior(.enabled)
     }
 }
@@ -517,38 +553,47 @@ private struct RestView: View {
     let rest: RestTimer
     let bench: Bool
 
-    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 88
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 72
+    @ScaledMetric(relativeTo: .largeTitle) private var ringSize: CGFloat = 240
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: FadioSpacing.xl) {
             Spacer(minLength: 0)
             Text("workout.rest")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text(timerInterval: Date.now...max(Date.now, rest.endsAt), countsDown: true)
-                .font(.system(size: bench ? clockSize * 1.4 : clockSize, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-                .accessibilityLabel(Text("workout.rest.remaining"))
-            // L'anneau du repos (se vide jusqu'à la fin), le compte à rebours au centre.
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                RestRing(rest: rest, now: context.date)
+            // Le grand anneau du repos (se vide jusqu'à la fin), le compte à rebours au centre.
+            ZStack {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    RestRing(rest: rest, now: context.date)
+                }
+                .accessibilityHidden(true)
+                Text(timerInterval: Date.now...max(Date.now, rest.endsAt), countsDown: true)
+                    .font(.system(size: bench ? clockSize * 1.4 : clockSize, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .padding(.horizontal, FadioSpacing.xl)
+                    .accessibilityLabel(Text("workout.rest.remaining"))
             }
-            .frame(width: bench ? 120 : 96, height: bench ? 120 : 96)
-            .accessibilityHidden(true)
+            .frame(width: min(ringSize * (bench ? 1.2 : 1), 340), height: min(ringSize * (bench ? 1.2 : 1), 340))
 
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { buttons }
-                VStack(spacing: 12) { buttons }
+                HStack(spacing: FadioSpacing.xs) { buttons }
+                VStack(spacing: FadioSpacing.xs) { buttons }
             }
             .padding(.horizontal)
 
             if !bench, let next = engine.current {
-                Text("workout.next \(next.exercise.name) \(WorkoutText.setLine(next.set))")
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
+                VStack(spacing: FadioSpacing.xxs) {
+                    Text("workout.next \(next.exercise.name) \(WorkoutText.setLine(next.set))")
+                        .font(.headline.monospacedDigit())
+                        .multilineTextAlignment(.center)
+                }
+                .padding(FadioSpacing.m)
+                .frame(maxWidth: .infinity)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
+                .padding(.horizontal)
             }
             Spacer(minLength: 0)
         }
@@ -564,17 +609,17 @@ private struct RestView: View {
     @ViewBuilder
     private var buttons: some View {
         Button { engine.addRest(-15) } label: {
-            Text("workout.rest.minus15").frame(maxWidth: .infinity, minHeight: 52)
+            Text("workout.rest.minus15").frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(LiveGlassButtonStyle(height: 52))
         Button { engine.addRest(30) } label: {
-            Text("workout.rest.plus30").frame(maxWidth: .infinity, minHeight: 52)
+            Text("workout.rest.plus30").frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(LiveGlassButtonStyle(height: 52))
         Button { engine.skipRest() } label: {
-            Text("workout.rest.skip").frame(maxWidth: .infinity, minHeight: 52)
+            Text("workout.rest.skip").frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(LiveGlassButtonStyle(height: 52, filled: true))
     }
 }
 
@@ -663,12 +708,10 @@ private struct LiveToolsRow: View {
     private func toolButton(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: symbol)
-                .font(.caption.weight(.semibold))
                 .labelStyle(.titleAndIcon)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
-        .tint(.white)
+        .buttonStyle(LiveGlassButtonStyle(font: .caption.weight(.bold)))
     }
 }
 
@@ -720,6 +763,67 @@ private struct RestRing: View {
     var body: some View {
         let total = max(1, rest.endsAt.timeIntervalSince(rest.startedAt))
         let left = max(0, rest.endsAt.timeIntervalSince(now))
-        FadioRing(progress: left / total, color: .fadioSky, lineWidth: 10)
+        let progress = min(max(left / total, 0), 1)
+        ZStack {
+            Circle()
+                .stroke(Color.white.opacity(0.1), lineWidth: 12)
+            Circle()
+                .trim(from: 0, to: progress)
+                .stroke(LinearGradient.fadio, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .padding(6)
+    }
+}
+
+/// Bouton du mode séance : capsule translucide sur le fond sombre (ou blanche, pour « Passer »).
+private struct LiveGlassButtonStyle: ButtonStyle {
+    var tint: Color = .white
+    var height: CGFloat = 44
+    var filled = false
+    var font: Font = .subheadline.weight(.bold)
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(font)
+            .foregroundStyle(filled ? Color(red: 0x15 / 255, green: 0x13 / 255, blue: 0x1F / 255) : Color.white)
+            .padding(.horizontal, FadioSpacing.m)
+            .frame(minHeight: height)
+            .background(background(pressed: configuration.isPressed), in: Capsule())
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(Capsule())
+    }
+
+    private func background(pressed: Bool) -> Color {
+        if filled { return Color.white.opacity(pressed ? 0.8 : 1) }
+        return tint.opacity(pressed ? 0.28 : (tint == .white ? 0.12 : 0.3))
+    }
+}
+
+/// L'avancement de la séance : un trait par exercice, corail quand il est fini.
+private struct ExerciseProgressDots: View {
+    let state: LiveWorkoutState
+
+    var body: some View {
+        let current = state.position?.exerciseIndex
+        let doneCount = state.exercises.filter { exercise in !exercise.sets.isEmpty && exercise.sets.allSatisfy { $0.completed } }.count
+        HStack(spacing: 6) {
+            ForEach(Array(state.exercises.enumerated()), id: \.element.id) { item in
+                Capsule()
+                    .fill(Self.fill(done: !item.element.sets.isEmpty && item.element.sets.allSatisfy { $0.completed },
+                                    isCurrent: item.offset == current))
+                    .frame(height: 5)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("workout.live.exerciseProgress \(doneCount) \(state.exercises.count)"))
+    }
+
+    private static func fill(done: Bool, isCurrent: Bool) -> Color {
+        if done { return .fadioCoral }
+        if isCurrent { return Color.fadioCoral.opacity(0.55) }
+        return Color.white.opacity(0.16)
     }
 }

@@ -713,22 +713,6 @@
     "fr": "Mesure",
     "en": "Measure"
   },
-  "workout.record.weight": {
-    "fr": "Charge maximale",
-    "en": "Heaviest weight"
-  },
-  "workout.record.e1rm": {
-    "fr": "1RM estimé",
-    "en": "Estimated 1RM"
-  },
-  "workout.record.reps": {
-    "fr": "Répétitions maximales",
-    "en": "Most reps"
-  },
-  "workout.record.volume": {
-    "fr": "Tonnage",
-    "en": "Volume"
-  },
   "workout.record.generic": {
     "fr": "Record",
     "en": "Record"
@@ -1410,5 +1394,27 @@
   "workout.volume.tonnes %@": {
     "fr": "%@ t",
     "en": "%@ t"
+  },
+  "workout.history.sessions %lld": {
+    "fr": {
+      "one": "%lld séance",
+      "other": "%lld séances"
+    },
+    "en": {
+      "one": "%lld workout",
+      "other": "%lld workouts"
+    }
+  },
+  "workout.set.rpe %@": {
+    "fr": "RPE %@",
+    "en": "RPE %@"
+  },
+  "workout.list.setsDone %lld %lld": {
+    "fr": "%1$lld/%2$lld séries",
+    "en": "%1$lld/%2$lld sets"
+  },
+  "workout.live.exerciseProgress %lld %lld": {
+    "fr": "%1$lld exercices finis sur %2$lld",
+    "en": "%1$lld of %2$lld exercises done"
   }
 }

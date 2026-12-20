@@ -332,4 +332,54 @@ final class TodayRedesignTests: XCTestCase {
         search.query = "push"
         XCTAssertFalse(search.sessionHits.isEmpty)
     }
+
+    // MARK: Feuilles restylées (eau, récupération)
+
+    func testWaterProgressFillsTheGlassAndStopsAtTheGoal() {
+        let half = WaterProgress(liters: 1.25, goal: 2.5)
+        XCTAssertEqual(half.fraction, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(half.percent, 50)
+        XCTAssertFalse(half.reached)
+        XCTAssertEqual(half.remaining ?? 0, 1.25, accuracy: 0.0001)
+
+        let over = WaterProgress(liters: 3, goal: 2.5)
+        XCTAssertEqual(over.fraction, 1, "le verre ne déborde pas")
+        XCTAssertEqual(over.percent, 120)
+        XCTAssertTrue(over.reached)
+        XCTAssertNil(over.remaining)
+
+        let noGoal = WaterProgress(liters: 1, goal: nil)
+        XCTAssertEqual(noGoal.fraction, 0)
+        XCTAssertNil(noGoal.percent)
+        XCTAssertFalse(noGoal.reached)
+        XCTAssertNil(WaterProgress(liters: 1, goal: 0).goal, "un objectif nul ne compte pas")
+    }
+
+    func testWaterFeaturedAmountsAreQuickAddsAndOthersKeepTheRest() {
+        XCTAssertEqual(WaterProgress.featured, [0.25, 0.5])
+        XCTAssertTrue(WaterProgress.featured.allSatisfy { WaterPresets.amounts.contains($0) })
+        XCTAssertEqual(WaterProgress.others.count + WaterProgress.featured.count, WaterPresets.amounts.count)
+        XCTAssertFalse(WaterProgress.others.contains(0.25))
+    }
+
+    func testRecoveryReadinessUsesOnlyWhatWasNoted() {
+        XCTAssertNil(RecoveryReadiness.score(RecoveryValues()))
+        XCTAssertNil(RecoveryReadiness.score(RecoveryValues(restingHr: 55, hrv: 60)), "FC et VFC seules ne suffisent pas")
+
+        let rested = RecoveryValues(sleepHours: 8, sleepQuality: 5, soreness: 1, mood: 5)
+        XCTAssertEqual(RecoveryReadiness.points(rested), 100)
+        XCTAssertEqual(RecoveryReadiness.level(rested), .good)
+
+        let tired = RecoveryValues(sleepHours: 4, sleepQuality: 1, soreness: 5, mood: 2)
+        // (0,5 + 0 + 0 + 0,25) / 4 = 0,1875
+        XCTAssertEqual(RecoveryReadiness.score(tired) ?? -1, 0.1875, accuracy: 0.0001)
+        XCTAssertEqual(RecoveryReadiness.level(tired), .low)
+
+        let middle = RecoveryValues(sleepHours: 6, sleepQuality: 3)
+        // (0,75 + 0,5) / 2 = 0,625
+        XCTAssertEqual(RecoveryReadiness.points(middle), 63)
+        XCTAssertEqual(RecoveryReadiness.level(middle), .fair)
+
+        XCTAssertEqual(RecoveryReadiness.score(RecoveryValues(sleepHours: 11)), 1, "plus de 8 h ne dépasse pas le plein")
+    }
 }

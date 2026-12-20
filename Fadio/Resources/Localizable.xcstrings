@@ -1684,6 +1684,74 @@
         }
       }
     },
+    "nutrition.camera.mode.a11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viewfinder mode"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode du viseur"
+          }
+        }
+      }
+    },
+    "nutrition.camera.mode.auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        }
+      }
+    },
+    "nutrition.camera.mode.barcode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barcode"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code-barres"
+          }
+        }
+      }
+    },
+    "nutrition.camera.mode.plate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plate"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assiette"
+          }
+        }
+      }
+    },
     "nutrition.camera.offline": {
       "extractionState": "manual",
       "localizations": {
@@ -1697,6 +1765,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hors ligne : la recherche par code-barres demande une connexion."
+          }
+        }
+      }
+    },
+    "nutrition.camera.recent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent foods"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aliments récents"
+          }
+        }
+      }
+    },
+    "nutrition.camera.recent.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the food to choose the amount."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre la fiche pour choisir la quantité."
           }
         }
       }
@@ -5825,6 +5927,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aliment"
+          }
+        }
+      }
+    },
+    "nutrition.review.remove %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove “%@”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer « %@ »"
           }
         }
       }
@@ -21212,6 +21331,193 @@
         }
       }
     },
+    "today.recovery.readiness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated readiness"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forme estimée"
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.a11y %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld out of 100"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sur 100"
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your sleep, soreness or mood to estimate today's readiness."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note ton sommeil, tes courbatures ou ton humeur pour estimer ta forme du jour."
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.fair": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fair"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correcte"
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.fair.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can train, just go easy on the intensity."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu peux t'entraîner, sans forcer sur l'intensité."
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worked out on this iPhone from what you log here: sleep duration and quality, soreness, mood."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculée sur cet iPhone à partir de ce que tu notes ici : durée et qualité du sommeil, courbatures, humeur."
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.good": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to go"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En forme"
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.good.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A good day for a demanding workout."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonne journée pour une séance soutenue."
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.low": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take it easy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À ménager"
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.low.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favor a light session, mobility work or rest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privilégie une séance légère, de la mobilité ou du repos."
+          }
+        }
+      }
+    },
+    "today.recovery.readiness.of": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "out of 100"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sur 100"
+          }
+        }
+      }
+    },
     "today.recovery.restDay": {
       "extractionState": "manual",
       "localizations": {
@@ -21263,19 +21569,19 @@
         }
       }
     },
-    "today.recovery.scale.none": {
+    "today.recovery.scale.a11y %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "—"
+            "value": "%lld out of 5"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "—"
+            "value": "%lld sur 5"
           }
         }
       }
@@ -22450,23 +22756,6 @@
         }
       }
     },
-    "today.water.goal": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Goal"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objectif"
-          }
-        }
-      }
-    },
     "today.water.goal.edit": {
       "extractionState": "manual",
       "localizations": {
@@ -22582,6 +22871,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajout rapide"
+          }
+        }
+      }
+    },
+    "today.water.reached": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal reached"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif atteint"
           }
         }
       }
@@ -23304,6 +23610,23 @@
         }
       }
     },
+    "today.weight.delta %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ since your last weigh-in"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ depuis la dernière pesée"
+          }
+        }
+      }
+    },
     "today.weight.goal": {
       "extractionState": "manual",
       "localizations": {
@@ -23657,6 +23980,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tendance lissée"
+          }
+        }
+      }
+    },
+    "today.weight.trend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-day trend"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tendance sur 7 jours"
           }
         }
       }
@@ -26378,6 +26718,47 @@
         }
       }
     },
+    "workout.history.sessions %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workout"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workouts"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld séance"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld séances"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "workout.history.title": {
       "extractionState": "manual",
       "localizations": {
@@ -26412,6 +26793,23 @@
         }
       }
     },
+    "workout.list.setsDone %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld sets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld/%2$lld séries"
+          }
+        }
+      }
+    },
     "workout.list.title": {
       "extractionState": "manual",
       "localizations": {
@@ -26442,6 +26840,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reprendre la dernière fois"
+          }
+        }
+      }
+    },
+    "workout.live.exerciseProgress %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld exercises done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld exercices finis sur %2$lld"
           }
         }
       }
@@ -27888,23 +28303,6 @@
         }
       }
     },
-    "workout.record.e1rm": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimated 1RM"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1RM estimé"
-          }
-        }
-      }
-    },
     "workout.record.generic": {
       "extractionState": "manual",
       "localizations": {
@@ -27990,23 +28388,6 @@
         }
       }
     },
-    "workout.record.reps": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Most reps"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Répétitions maximales"
-          }
-        }
-      }
-    },
     "workout.record.reps %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -28044,40 +28425,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "workout.record.volume": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volume"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tonnage"
-          }
-        }
-      }
-    },
-    "workout.record.weight": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heaviest weight"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Charge maximale"
           }
         }
       }
@@ -28833,6 +29180,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Série %lld"
+          }
+        }
+      }
+    },
+    "workout.set.rpe %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPE %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPE %@"
           }
         }
       }

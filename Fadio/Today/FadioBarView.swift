@@ -129,10 +129,15 @@ private struct PendingBanner: View {
                 .accessibilityHidden(true)
             Text(verbatim: text)
                 .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.fadioInk)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button("bar.undo", action: undo)
-                .font(.subheadline.weight(.bold))
-                .frame(minHeight: 44)
+            Button("bar.undo") {
+                Haptics.warning()
+                undo()
+            }
+            .font(.subheadline.weight(.heavy))
+            .foregroundStyle(.fadioVioletText)
+            .frame(minWidth: 44, minHeight: 44)
         }
         .padding(.horizontal, 14)
         .background(.fadioSurface, in: Capsule())
@@ -203,8 +208,9 @@ private struct ChoiceChips: View {
                         .buttonStyle(.plain)
                     }
                     Button("action.cancel", action: dismiss)
-                        .font(.footnote)
-                        .frame(minHeight: 44)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.fadioInk2)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
             }
         }

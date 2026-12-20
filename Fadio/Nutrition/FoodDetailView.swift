@@ -28,110 +28,17 @@ struct FoodDetailView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: food.name)
-                            .font(.title2.weight(.bold))
-                            .foregroundStyle(Color("Ink"))
-                        if let brand = food.brand, !brand.isEmpty {
-                            Text(verbatim: brand)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
+            ScrollView {
+                VStack(alignment: .leading, spacing: FadioSpacing.m) {
+                    header
+                    ratingCard
+                    quantityCard
+                    previewCard
                 }
-
-                // Le Nutri-Score estimé et les alertes douces (pour 100 g), seulement si les valeurs le permettent.
-                let grade = NutriScore.grade(of: food)
-                let alerts = FoodAlert.alerts(for: food)
-                if grade != nil || !alerts.isEmpty {
-                    Section {
-                        if let grade {
-                            NutriScoreStrip(grade: grade)
-                        }
-                        ForEach(alerts, id: \.self) { alert in
-                            Label {
-                                Text(alert.title)
-                            } icon: {
-                                Image(systemName: "exclamationmark.triangle.fill")
-                                    .foregroundStyle(.fadioCoral)
-                            }
-                            .font(.subheadline)
-                        }
-                    } footer: {
-                        if grade != nil {
-                            Text("nutrition.nutriscore.footer")
-                        }
-                    }
-                }
-
-                Section("nutrition.detail.quantity") {
-                    let units = PortionChoice.units(for: food)
-                    if units.count > 1 {
-                        Picker("nutrition.detail.unit", selection: unitBinding) {
-                            ForEach(units, id: \.self) { unit in
-                                Text(verbatim: NutritionText.unitName(unit)).tag(unit)
-                            }
-                        }
-                    }
-                    // Aux tailles d'accessibilité, les boutons passent au-dessus et au-dessous du champ.
-                    let stepperLayout = typeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
-                    stepperLayout {
-                        Button {
-                            choice.decrement()
-                            quantity = choice.quantity
-                        } label: {
-                            Image(systemName: "minus")
-                                .frame(width: 44, height: 44)
-                        }
-                        .buttonStyle(.bordered)
-                        .accessibilityLabel(Text("nutrition.detail.less"))
-
-                        NumberField(titleKey: "nutrition.detail.amount", value: $quantity,
-                                    unit: choice.unit == .grams ? String(localized: "nutrition.unit.g") : nil)
-
-                        Button {
-                            choice.increment()
-                            quantity = choice.quantity
-                        } label: {
-                            Image(systemName: "plus")
-                                .frame(width: 44, height: 44)
-                        }
-                        .buttonStyle(.bordered)
-                        .accessibilityLabel(Text("nutrition.detail.more"))
-                    }
-                    if case .portion = choice.unit, choice.isValid {
-                        Text("nutrition.detail.equals \(Format.grams(choice.grams))")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-
-                Section {
-                    let preview = choice.preview(of: food)
-                    if let kcal = preview.kcal, choice.isValid {
-                        LabeledContent("nutrition.detail.energy") {
-                            Text(verbatim: NutritionText.kcal(kcal))
-                                .monospacedDigit()
-                        }
-                        if let macros = NutritionText.macros(preview) {
-                            Text(verbatim: macros)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                    } else if food.kcalPer100g == nil {
-                        Text("nutrition.detail.noValues")
-                            .foregroundStyle(.secondary)
-                    }
-                } header: {
-                    Text("nutrition.detail.preview")
-                } footer: {
-                    Text("nutrition.detail.preview.footer")
-                }
+                .padding(FadioSpacing.m)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.fadioBackground.ignoresSafeArea())
             .navigationTitle(Text(verbatim: food.name))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -154,7 +61,8 @@ struct FoodDetailView: View {
                 }
                 .buttonStyle(.fadioPrimary)
                 .disabled(!choice.isValid || isAdding)
-                .padding()
+                .padding(.horizontal, FadioSpacing.m)
+                .padding(.vertical, FadioSpacing.s)
                 .background(.bar)
             }
             .onChange(of: quantity) { _, newValue in
@@ -163,6 +71,179 @@ struct FoodDetailView: View {
             .sensoryFeedback(.success, trigger: addedCount)
         }
         .presentationDetents([.medium, .large])
+    }
+
+    // MARK: Parties
+
+    /// Nom, marque et valeurs pour 100 g (kcal et macros P/G/L).
+    private var header: some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+            Text(verbatim: food.name)
+                .font(.title2.weight(.heavy))
+                .foregroundStyle(.fadioInk)
+                .accessibilityAddTraits(.isHeader)
+            if let brand = food.brand, !brand.isEmpty {
+                Text(verbatim: brand)
+                    .font(.subheadline)
+                    .foregroundStyle(.fadioInk2)
+            }
+            if let kcal = food.kcalPer100g {
+                HStack(spacing: FadioSpacing.xs) {
+                    Text("nutrition.per100g \(Format.whole(kcal))")
+                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.fadioInk2)
+                    ItemMacrosLine(values: per100g)
+                }
+                .padding(.top, 2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var per100g: NutritionValues { food.per100gValues }
+
+    /// Le Nutri-Score estimé et les alertes douces (pour 100 g), seulement si les valeurs le permettent.
+    @ViewBuilder
+    private var ratingCard: some View {
+        let grade = NutriScore.grade(of: food)
+        let alerts = FoodAlert.alerts(for: food)
+        if grade != nil || !alerts.isEmpty {
+            VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+                FadioCard(spacing: FadioSpacing.xs) {
+                    if let grade {
+                        NutriScoreStrip(grade: grade)
+                    }
+                    ForEach(alerts, id: \.self) { alert in
+                        Label {
+                            Text(alert.title)
+                                .foregroundStyle(.fadioInk)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.fadioCoral)
+                        }
+                        .font(.subheadline)
+                        .frame(minHeight: 32)
+                    }
+                }
+                if grade != nil {
+                    Text("nutrition.nutriscore.footer")
+                        .font(.footnote)
+                        .foregroundStyle(.fadioInk2)
+                        .padding(.horizontal, FadioSpacing.xxs)
+                }
+            }
+        }
+    }
+
+    private var quantityCard: some View {
+        FadioCard {
+            Text("nutrition.detail.quantity")
+                .font(.headline)
+                .foregroundStyle(.fadioInk)
+                .accessibilityAddTraits(.isHeader)
+            let units = PortionChoice.units(for: food)
+            if units.count > 1 {
+                Picker("nutrition.detail.unit", selection: unitBinding) {
+                    ForEach(units, id: \.self) { unit in
+                        Text(verbatim: NutritionText.unitName(unit)).tag(unit)
+                    }
+                }
+                .pickerStyle(.menu)
+                .tint(Color.fadioVioletText)
+                .frame(minHeight: 44)
+            }
+            // Aux tailles d'accessibilité, les boutons passent au-dessus et au-dessous du champ.
+            let stepperLayout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: FadioSpacing.s)) : AnyLayout(HStackLayout(spacing: FadioSpacing.s))
+            stepperLayout {
+                Button {
+                    choice.decrement()
+                    quantity = choice.quantity
+                    Haptics.selection()
+                } label: {
+                    Image(systemName: "minus")
+                }
+                .buttonStyle(.fadioIcon)
+                .accessibilityLabel(Text("nutrition.detail.less"))
+
+                NumberField(titleKey: "nutrition.detail.amount", value: $quantity,
+                            unit: choice.unit == .grams ? String(localized: "nutrition.unit.g") : nil)
+                    .font(.title3.weight(.bold).monospacedDigit())
+                    .padding(.horizontal, FadioSpacing.s)
+                    .background(Color.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+
+                Button {
+                    choice.increment()
+                    quantity = choice.quantity
+                    Haptics.selection()
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .buttonStyle(.fadioIcon)
+                .accessibilityLabel(Text("nutrition.detail.more"))
+            }
+            if case .portion = choice.unit, choice.isValid {
+                Text("nutrition.detail.equals \(Format.grams(choice.grams))")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(.fadioInk2)
+            }
+        }
+    }
+
+    private var previewCard: some View {
+        let preview = choice.preview(of: food)
+        return VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            FadioCard {
+                Text("nutrition.detail.preview")
+                    .font(.headline)
+                    .foregroundStyle(.fadioInk)
+                    .accessibilityAddTraits(.isHeader)
+                if let kcal = preview.kcal, choice.isValid {
+                    Text(verbatim: NutritionText.kcal(kcal))
+                        .font(.largeTitle.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(.fadioInk)
+                        .accessibilityLabel(Text("nutrition.detail.energy"))
+                        .accessibilityValue(Text(verbatim: NutritionText.kcal(kcal)))
+                    FadioMacroStack(protein: MacroKey.protein.grams(in: preview), carbs: MacroKey.carbs.grams(in: preview),
+                                    fat: MacroKey.fat.grams(in: preview), height: 8)
+                    macroTiles(preview)
+                } else if food.kcalPer100g == nil {
+                    Text("nutrition.detail.noValues")
+                        .font(.subheadline)
+                        .foregroundStyle(.fadioInk2)
+                }
+            }
+            Text("nutrition.detail.preview.footer")
+                .font(.footnote)
+                .foregroundStyle(.fadioInk2)
+                .padding(.horizontal, FadioSpacing.xxs)
+        }
+    }
+
+    private func macroTiles(_ values: NutritionValues) -> some View {
+        let columns = typeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : Array(repeating: GridItem(.flexible(), spacing: FadioSpacing.xs), count: 3)
+        return LazyVGrid(columns: columns, spacing: FadioSpacing.xs) {
+            ForEach(MacroKey.allCases, id: \.self) { macro in
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 4) {
+                        MacroDot(macro: macro)
+                        Text(macro.name)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.fadioInk2)
+                    }
+                    Text(verbatim: NutritionText.preciseGrams(macro.grams(in: values)))
+                        .font(.headline.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(macro.kind.text)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(FadioSpacing.xs)
+                .background(macro.kind.fill.opacity(0.10), in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 
     private var unitBinding: Binding<PortionUnit> {
@@ -218,6 +299,13 @@ struct NutriScoreStrip: View {
         case .c: return .fadioAmber
         case .d, .e: return .fadioCoral
         }
+    }
+}
+
+extension Food {
+    /// Les valeurs pour 100 g (kcal et macros), pour la ligne « P/G/L » d'un aliment.
+    var per100gValues: NutritionValues {
+        NutritionValues(kcal: kcalPer100g, protein: proteinPer100g, carbs: carbsPer100g, fat: fatPer100g)
     }
 }
 

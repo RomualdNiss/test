@@ -425,6 +425,43 @@ final class NutritionRedesignTests: XCTestCase {
         XCTAssertFalse(suggestions.isEmpty, "« Pour boucler ta journée » a des idées en démo")
         XCTAssertTrue(home.history.value?.isEmpty ?? false, "le serveur de démo ignore la date : rien avant aujourd'hui")
     }
+
+    // MARK: Relecture de l'analyse IA
+
+    func testReviewTotalsSumIncludedItemsOnly() {
+        var editor = ParsedMealEditor(items: [
+            EditableMealItem(name: "Riz", grams: 150, kcal: 195, protein: 4, carbs: 42, fat: 0.5),
+            EditableMealItem(name: "Poulet", grams: 120, kcal: 198, protein: 37, carbs: nil, fat: 4.3),
+            EditableMealItem(name: "Sauce", grams: 30, kcal: 120, protein: 1, carbs: 2, fat: 12, isIncluded: false),
+        ])
+        let totals = editor.estimatedTotals
+        XCTAssertEqual(totals.kcal, 393)
+        XCTAssertEqual(totals.protein, 41)
+        XCTAssertEqual(totals.carbs, 42, "une macro absente d'un élément ne bloque pas la somme des autres")
+        XCTAssertEqual(totals.fat ?? 0, 4.8, accuracy: 0.001)
+        XCTAssertEqual(totals.kcal, editor.estimatedKcal)
+
+        editor.items[2].isIncluded = true
+        XCTAssertEqual(editor.estimatedTotals.fat ?? 0, 16.8, accuracy: 0.001)
+    }
+
+    func testReviewTotalsStayEmptyWithoutValues() {
+        let editor = ParsedMealEditor(items: [
+            EditableMealItem(name: "Pomme", grams: 150, kcal: nil, foodItemId: FlexibleID("12")),
+        ])
+        let totals = editor.estimatedTotals
+        XCTAssertNil(totals.kcal)
+        XCTAssertNil(totals.protein)
+        XCTAssertFalse(editor.items[0].hasMacros)
+        XCTAssertEqual(editor.items[0].nutrition, NutritionValues())
+    }
+
+    func testReviewItemValuesFollowGrams() {
+        var item = EditableMealItem(name: "Pâtes", grams: 100, kcal: 150, protein: 5, carbs: 30, fat: 1)
+        XCTAssertTrue(item.hasMacros)
+        item.setGrams(200)
+        XCTAssertEqual(item.nutrition, NutritionValues(kcal: 300, protein: 10, carbs: 60, fat: 2))
+    }
 }
 
 private extension ReadyItem {

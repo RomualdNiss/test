@@ -74,23 +74,29 @@ private struct WeekNavigator: View {
     var body: some View {
         HStack {
             Button {
+                Haptics.selection()
                 Task { await model.previousWeek() }
             } label: {
-                Image(systemName: "chevron.left").font(.headline).frame(minWidth: 44, minHeight: 44)
+                Image(systemName: "chevron.left")
             }
+            .buttonStyle(.fadioIcon)
             .accessibilityLabel(Text("today.week.nav.previous"))
             Spacer()
             Text(verbatim: rangeText)
-                .font(.headline)
+                .font(.headline.weight(.heavy))
                 .foregroundStyle(.fadioInk)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Button {
+                Haptics.selection()
                 Task { await model.nextWeek() }
             } label: {
-                Image(systemName: "chevron.right").font(.headline).frame(minWidth: 44, minHeight: 44)
+                Image(systemName: "chevron.right")
             }
+            .buttonStyle(.fadioIcon)
             .disabled(model.isCurrentWeek)
+            .opacity(model.isCurrentWeek ? 0.4 : 1)
             .accessibilityLabel(Text("today.week.nav.next"))
         }
     }
@@ -208,13 +214,13 @@ private struct PlanCard: View {
                 .accessibilityAddTraits(.isHeader)
             if let settings = model.settings {
                 if let goal = settings.kcalInGoal {
-                    LabeledContent("today.week.plan.kcal") { Text(verbatim: TodayText.kcal(goal)) }
+                    LabeledContent("today.week.plan.kcal") { Text(verbatim: TodayText.kcal(goal)).monospacedDigit().foregroundStyle(.fadioInk) }
                 }
                 if let steps = settings.stepGoal {
-                    LabeledContent("today.week.plan.steps") { Text(verbatim: TodayText.steps(steps)) }
+                    LabeledContent("today.week.plan.steps") { Text(verbatim: TodayText.steps(steps)).monospacedDigit().foregroundStyle(.fadioInk) }
                 }
                 if let water = settings.hydrationGoal {
-                    LabeledContent("today.week.plan.water") { Text(verbatim: Format.liters(water)) }
+                    LabeledContent("today.week.plan.water") { Text(verbatim: Format.liters(water)).monospacedDigit().foregroundStyle(.fadioInk) }
                 }
                 if settings.goalPlan?.isAdaptive == true {
                     Label("today.week.plan.adaptive", systemImage: "bolt.fill")
@@ -381,7 +387,10 @@ private struct MonthCard: View {
 
             if isEditingFocus {
                 TextField("today.week.month.focus.placeholder", text: $focusDraft, axis: .vertical)
-                    .textFieldStyle(.roundedBorder)
+                    .padding(.horizontal, FadioSpacing.s)
+                    .padding(.vertical, FadioSpacing.xs)
+                    .frame(minHeight: 44)
+                    .background(.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
                 HStack {
                     Button("action.cancel") { isEditingFocus = false }
                         .buttonStyle(.fadioSecondary)
@@ -438,18 +447,29 @@ private struct MonthCard: View {
                     Button(role: .destructive) {
                         Task { await model.removeGoal(at: index) }
                     } label: {
-                        Image(systemName: "trash").frame(minWidth: 44, minHeight: 44)
+                        Image(systemName: "trash")
+                            .foregroundStyle(.fadioCoralText)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .accessibilityLabel(Text("today.week.month.goal.remove"))
                 }
             }
             HStack {
                 TextField("today.week.month.goal.placeholder", text: $newGoal)
-                    .textFieldStyle(.roundedBorder)
                     .onSubmit(addGoal)
+                    .padding(.horizontal, FadioSpacing.s)
+                    .frame(minHeight: 44)
+                    .background(.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
                 Button(action: addGoal) {
-                    Image(systemName: "plus.circle.fill").font(.title3).frame(minWidth: 44, minHeight: 44)
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(.fadioViolet)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .disabled(newGoal.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityLabel(Text("today.week.month.goal.add"))
             }

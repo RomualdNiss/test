@@ -641,6 +641,13 @@
     "fr": "Ouvrir Réglages",
     "en": "Open Settings"
   },
+  "nutrition.camera.mode.plate": {"fr": "Assiette", "en": "Plate"},
+  "nutrition.camera.mode.auto": {"fr": "Auto", "en": "Auto"},
+  "nutrition.camera.mode.barcode": {"fr": "Code-barres", "en": "Barcode"},
+  "nutrition.camera.mode.a11y": {"fr": "Mode du viseur", "en": "Viewfinder mode"},
+  "nutrition.camera.recent": {"fr": "Aliments récents", "en": "Recent foods"},
+  "nutrition.camera.recent.hint": {"fr": "Ouvre la fiche pour choisir la quantité.", "en": "Opens the food to choose the amount."},
+  "nutrition.review.remove %@": {"fr": "Retirer « %@ »", "en": "Remove “%@”"},
   "nutrition.recipe.locked %lld": {
     "fr": {
       "one": "%lld ingrédient sans aliment n'est pas modifiable ici : la liste reste telle quelle. Tu peux renommer la recette ou changer ses portions.",

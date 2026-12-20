@@ -16,13 +16,16 @@ struct CelebrationView: View {
             Spacer()
             ZStack(alignment: .bottomTrailing) {
                 MascotView(pose: .celebrate, size: medalSize * 1.4)
+                // Les badges sont ambrés (direction artistique) : le dégradé reste réservé aux héros.
                 ZStack {
                     Circle()
-                        .fill(LinearGradient.fadio)
+                        .fill(Color.fadioAmber)
                         .frame(width: medalSize * 0.45, height: medalSize * 0.45)
+                        .overlay(Circle().strokeBorder(Color.fadioSurface, lineWidth: 3))
+                        .fadioShadow(1.6)
                     Image(systemName: "rosette")
                         .font(.system(size: medalSize * 0.22, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.black.opacity(0.78))
                 }
             }
             .scaleEffect(appeared || reduceMotion ? 1 : 0.6)
@@ -32,7 +35,8 @@ struct CelebrationView: View {
             VStack(spacing: 8) {
                 Text("today.celebration.eyebrow")
                     .font(.headline)
-                    .foregroundStyle(.fadioCoralText)
+                    .textCase(.uppercase)
+                    .foregroundStyle(.fadioAmberText)
                 Text(verbatim: unlock?.badge?.name ?? String(localized: "today.celebration.fallback"))
                     .font(.largeTitle.weight(.heavy))
                     .foregroundStyle(.fadioInk)
@@ -45,8 +49,11 @@ struct CelebrationView: View {
                 }
                 if let xp = unlock?.xp, xp > 0 {
                     Text(verbatim: String(localized: "today.celebration.xp \(Format.whole(xp))"))
-                        .font(.headline)
-                        .foregroundStyle(.fadioSuccessText)
+                        .font(.headline.monospacedDigit())
+                        .foregroundStyle(.fadioAmberText)
+                        .padding(.horizontal, FadioSpacing.s)
+                        .padding(.vertical, FadioSpacing.xxs)
+                        .background(Color.fadioAmber.opacity(0.16), in: Capsule())
                 }
             }
             .padding(.horizontal)

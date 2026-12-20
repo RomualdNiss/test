@@ -39,11 +39,13 @@ struct ExerciseCatalogView: View {
         List {
             if catalog.isStale {
                 Label("workout.catalog.offline", systemImage: "wifi.slash")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.fadioInk2)
+                    .listRowBackground(Color.clear)
             }
             ForEach(exercises) { exercise in
                 row(exercise)
+                    .listRowBackground(Color.fadioSurface)
                     .swipeActions {
                         if exercise.isCustom == true {
                             Button("workout.catalog.archive", role: .destructive) {
@@ -53,6 +55,7 @@ struct ExerciseCatalogView: View {
                     }
             }
         }
+        .workoutListBackground()
         .overlay {
             if exercises.isEmpty {
                 if catalog.isLoading {
@@ -65,6 +68,11 @@ struct ExerciseCatalogView: View {
                     ContentUnavailableView("workout.catalog.empty", systemImage: "dumbbell")
                 }
             }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            CategoryChips(selection: $catalog.category)
+                .padding(.vertical, FadioSpacing.xxs)
+                .background(Color.fadioBackground)
         }
         .searchable(text: $catalog.searchText, prompt: Text("workout.catalog.search"))
         .refreshable { await catalog.refresh() }
@@ -152,28 +160,95 @@ struct ExerciseRow: View {
     let exercise: Exercise
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(verbatim: exercise.displayName ?? "—")
-                    .font(.body.weight(.medium))
-                if exercise.isCustom == true {
-                    Text("workout.catalog.customBadge")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color("Coral").opacity(0.15), in: Capsule())
+        HStack(spacing: FadioSpacing.s) {
+            FadioIconBadge(systemName: ExerciseCategoryStyle.symbol(exercise.category),
+                           color: ExerciseCategoryStyle.color(exercise.category), size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: FadioSpacing.xs) {
+                    Text(verbatim: exercise.displayName ?? "—")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.fadioInk)
+                        .multilineTextAlignment(.leading)
+                    if exercise.isCustom == true {
+                        Text("workout.catalog.customBadge")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Color.fadioCoralText)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.fadioCoral.opacity(0.15), in: Capsule())
+                    }
+                }
+                let details = [exercise.primaryMuscle.map(WorkoutText.muscle), exercise.equipment.map(WorkoutText.equipment)].compactMap { $0 }
+                if !details.isEmpty {
+                    Text(verbatim: details.joined(separator: " · "))
+                        .font(.caption)
+                        .foregroundStyle(Color.fadioInk2)
                 }
             }
-            let details = [exercise.primaryMuscle.map(WorkoutText.muscle), exercise.equipment.map(WorkoutText.equipment)].compactMap { $0 }
-            if !details.isEmpty {
-                Text(verbatim: details.joined(separator: " · "))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Spacer(minLength: 0)
         }
-        .frame(minHeight: 44, alignment: .leading)
+        .frame(minHeight: 52, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// La pastille d'un exercice selon sa catégorie : corail pour la force (l'effort), bleu pour le cardio.
+enum ExerciseCategoryStyle {
+    static func symbol(_ raw: String?) -> String {
+        guard let symbolCategory = ExerciseCategory(rawValue: raw ?? "") else { return "figure.strengthtraining.traditional" }
+        switch symbolCategory {
+        case .strength: return "dumbbell.fill"
+        case .cardio: return "heart.fill"
+        case .mobility: return "figure.flexibility"
+        case .sport: return "sportscourt.fill"
+        case .other: return "figure.strengthtraining.traditional"
+        }
+    }
+
+    static func color(_ raw: String?) -> Color {
+        guard let category = ExerciseCategory(rawValue: raw ?? "") else { return .fadioViolet }
+        switch category {
+        case .strength: return .fadioCoral
+        case .cardio: return .fadioSky
+        case .mobility, .sport, .other: return .fadioViolet
+        }
+    }
+}
+
+/// Filtre rapide par catégorie, au-dessus de la liste (le menu Filtres garde tous les critères).
+private struct CategoryChips: View {
+    @Binding var selection: ExerciseCategory?
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: FadioSpacing.xs) {
+                chip(title: Text("workout.catalog.all"), isOn: selection == nil) { selection = nil }
+                ForEach(ExerciseCategory.allCases, id: \.self) { category in
+                    chip(title: Text(verbatim: WorkoutText.category(category)), isOn: selection == category) {
+                        selection = selection == category ? nil : category
+                    }
+                }
+            }
+            .padding(.horizontal, FadioSpacing.m)
+        }
+    }
+
+    private func chip(title: Text, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            Haptics.selection()
+        } label: {
+            title
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(isOn ? Color.white : Color.fadioVioletText)
+                .padding(.horizontal, FadioSpacing.m)
+                .frame(minHeight: 44)
+                .background(isOn ? Color.fadioViolet : Color.fadioViolet.opacity(0.12), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }
 
@@ -207,28 +282,33 @@ private struct CustomExerciseForm: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("workout.custom.name", text: $name)
-                Picker("workout.catalog.category", selection: $category) {
-                    ForEach(ExerciseCategory.allCases, id: \.self) { category in
-                        Text(verbatim: WorkoutText.category(category)).tag(category)
+                Section {
+                    TextField("workout.custom.name", text: $name)
+                    Picker("workout.catalog.category", selection: $category) {
+                        ForEach(ExerciseCategory.allCases, id: \.self) { category in
+                            Text(verbatim: WorkoutText.category(category)).tag(category)
+                        }
+                    }
+                    Picker("workout.catalog.muscle", selection: $muscle) {
+                        Text("workout.custom.none").tag("")
+                        ForEach(catalog.muscles, id: \.self) { muscle in
+                            Text(verbatim: WorkoutText.muscle(muscle)).tag(muscle)
+                        }
+                    }
+                    Picker("workout.catalog.equipment", selection: $equipment) {
+                        Text("workout.custom.none").tag("")
+                        ForEach(catalog.equipments, id: \.self) { equipment in
+                            Text(verbatim: WorkoutText.equipment(equipment)).tag(equipment)
+                        }
+                    }
+                    if let error {
+                        Text(verbatim: error).foregroundStyle(Color.fadioCoralText)
                     }
                 }
-                Picker("workout.catalog.muscle", selection: $muscle) {
-                    Text("workout.custom.none").tag("")
-                    ForEach(catalog.muscles, id: \.self) { muscle in
-                        Text(verbatim: WorkoutText.muscle(muscle)).tag(muscle)
-                    }
-                }
-                Picker("workout.catalog.equipment", selection: $equipment) {
-                    Text("workout.custom.none").tag("")
-                    ForEach(catalog.equipments, id: \.self) { equipment in
-                        Text(verbatim: WorkoutText.equipment(equipment)).tag(equipment)
-                    }
-                }
-                if let error {
-                    Text(verbatim: error).foregroundStyle(Color("Coral"))
-                }
+                .listRowBackground(Color.fadioSurface)
             }
+            .workoutListBackground()
+            .tint(Color.fadioViolet)
             .navigationTitle("workout.custom.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

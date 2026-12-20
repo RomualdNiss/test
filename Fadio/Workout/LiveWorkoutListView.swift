@@ -28,11 +28,15 @@ struct LiveWorkoutListView: View {
                     Button {
                         showsPicker = true
                     } label: {
-                        Label("workout.addExercise", systemImage: "plus.circle.fill")
-                            .frame(minHeight: 44)
+                        Label("workout.addExercise", systemImage: "plus")
                     }
+                    .buttonStyle(.fadioSecondaryWide)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: FadioSpacing.xs, leading: 0, bottom: FadioSpacing.xs, trailing: 0))
                 }
             }
+            .workoutListBackground()
+            .tint(Color.fadioViolet)
             .navigationTitle("workout.list.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -71,6 +75,7 @@ struct LiveWorkoutListView: View {
                 } edit: {
                     editedSet = EditedSet(exercise: exercise, set: set)
                 }
+                .listRowBackground(isCurrent(exercise, index, state) ? Color.fadioViolet.opacity(0.14) : Color.fadioSurface)
                 .swipeActions {
                     Button("workout.set.delete", role: .destructive) {
                         Task { await engine.deleteSet(exerciseID: exercise.id, setID: set.id) }
@@ -79,10 +84,14 @@ struct LiveWorkoutListView: View {
             }
             Button {
                 engine.addSet(to: exercise.id)
+                Haptics.tap()
             } label: {
                 Label("workout.set.add", systemImage: "plus")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.fadioVioletText)
                     .frame(minHeight: 44)
             }
+            .listRowBackground(Color.fadioSurface)
         } header: {
             header(for: exercise, in: state)
         }
@@ -94,22 +103,32 @@ struct LiveWorkoutListView: View {
     }
 
     private func header(for exercise: LiveExercise, in state: LiveWorkoutState) -> some View {
-        HStack {
+        let done = exercise.sets.filter(\.completed).count
+        let finished = done == exercise.sets.count && !exercise.sets.isEmpty
+        let headerSymbol = finished ? "checkmark" : "dumbbell.fill"
+        return HStack(spacing: FadioSpacing.s) {
+            FadioIconBadge(systemName: headerSymbol, color: finished ? .fadioSuccess : .fadioCoral, size: 32)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: exercise.name)
                     .font(.headline)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.fadioInk)
                     .textCase(nil)
-                HStack(spacing: 8) {
+                HStack(spacing: FadioSpacing.xs) {
+                    Text("workout.list.setsDone \(done) \(exercise.sets.count)")
+                        .monospacedDigit()
                     if exercise.supersetGroup != nil {
                         Label("workout.superset", systemImage: "link")
-                            .foregroundStyle(Color("Sky"))
+                            .foregroundStyle(Color.fadioSkyText)
                     }
                     Text("workout.restShort \(WorkoutText.clock(exercise.restSec ?? engine.defaultRestSec))")
+                        .monospacedDigit()
                 }
-                .font(.caption)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.fadioInk2)
                 .textCase(nil)
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
             Spacer()
             Menu {
                 Button {
@@ -161,6 +180,7 @@ struct LiveWorkoutListView: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.title3)
+                    .foregroundStyle(Color.fadioVioletText)
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(Text("workout.exercise.actions \(exercise.name)"))
@@ -185,38 +205,48 @@ private struct SetRow: View {
     private var checkSymbol: String { self.set.completed ? "checkmark.circle.fill" : "circle" }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Button(action: toggle) {
-                Image(systemName: checkSymbol)
-                    .font(.title2)
-                    .foregroundStyle(set.completed ? Color("Success") : Color.secondary)
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(set.completed ? LocalizedStringKey("workout.set.markUndone") : LocalizedStringKey("workout.set.markDone")))
+        HStack(spacing: FadioSpacing.s) {
             Button(action: edit) {
-                HStack {
+                HStack(spacing: FadioSpacing.s) {
+                    Text(verbatim: String(index + 1))
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundStyle(isCurrent ? Color.white : Color.fadioInk2)
+                        .frame(width: 30, height: 30)
+                        .background(isCurrent ? Color.fadioViolet : Color.fadioSurface2, in: Circle())
+                        .accessibilityHidden(true)
                     Text("workout.set.number \(index + 1)")
-                        .foregroundStyle(.secondary)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.fadioInk2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     if set.setType != .normal {
                         Text(verbatim: WorkoutText.setType(set.setType))
                             .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.fadioSkyText)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Color("Sky").opacity(0.15), in: Capsule())
+                            .background(Color.fadioSky.opacity(0.15), in: Capsule())
                     }
-                    Spacer()
+                    Spacer(minLength: FadioSpacing.xs)
                     Text(verbatim: WorkoutText.setLine(set))
-                        .font(.body.monospacedDigit().weight(isCurrent ? .bold : .regular))
-                        .foregroundStyle(.primary)
+                        .font(.body.monospacedDigit().weight(isCurrent || set.completed ? .bold : .regular))
+                        .foregroundStyle(set.completed || isCurrent ? Color.fadioInk : Color.fadioInk2)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text("workout.set.editHint"))
+            Button(action: toggle) {
+                Image(systemName: checkSymbol)
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(set.completed ? Color.fadioSuccessText : Color.fadioInk3)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(set.completed ? LocalizedStringKey("workout.set.markUndone") : LocalizedStringKey("workout.set.markDone")))
         }
-        .listRowBackground(isCurrent ? Color.accentColor.opacity(0.12) : nil)
     }
 }
 
@@ -237,8 +267,10 @@ private struct SetEditor: View {
                 Section {
                     TextField("workout.weight.placeholder", text: $weight)
                         .keyboardType(.decimalPad)
+                        .font(.title3.monospacedDigit())
                     TextField("workout.reps.placeholder", text: $reps)
                         .keyboardType(.numberPad)
+                        .font(.title3.monospacedDigit())
                     Picker("workout.set.type", selection: $type) {
                         ForEach(WorkoutSetType.allCases, id: \.self) { type in
                             Text(verbatim: WorkoutText.setType(type)).tag(type)
@@ -247,7 +279,10 @@ private struct SetEditor: View {
                 } header: {
                     Text(verbatim: exercise.name)
                 }
+                .listRowBackground(Color.fadioSurface)
             }
+            .workoutListBackground()
+            .tint(Color.fadioViolet)
             .navigationTitle("workout.set.edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -289,11 +324,15 @@ private struct RestPicker: View {
                     }
                 }
                 .pickerStyle(.wheel)
+                .listRowBackground(Color.fadioSurface)
                 Button("workout.rest.makeDefault") {
                     WorkoutCenter.shared.setDefaultRest(seconds)
                 }
                 .disabled(seconds == 0)
+                .listRowBackground(Color.fadioSurface)
             }
+            .workoutListBackground()
+            .tint(Color.fadioViolet)
             .navigationTitle(Text(verbatim: exercise.name))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

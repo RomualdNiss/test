@@ -493,10 +493,6 @@
     "en": "Save",
     "fr": "Enregistrer"
   },
-  "today.recovery.scale.none": {
-    "en": "—",
-    "fr": "—"
-  },
   "today.recovery.section.body": {
     "en": "Body and mood",
     "fr": "Corps et moral"
@@ -624,10 +620,6 @@
   "today.water.footer": {
     "en": "Added water shows right away and is sent even offline.",
     "fr": "L'eau ajoutée s'affiche tout de suite et part même hors ligne."
-  },
-  "today.water.goal": {
-    "en": "Goal",
-    "fr": "Objectif"
   },
   "today.water.goal.edit": {
     "en": "My daily goal",
@@ -1560,5 +1552,65 @@
       "one": "%lld issue to check",
       "other": "%lld issues to check"
     }
+  },
+  "today.water.reached": {
+    "fr": "Objectif atteint",
+    "en": "Goal reached"
+  },
+  "today.weight.delta %@": {
+    "fr": "%@ depuis la dernière pesée",
+    "en": "%@ since your last weigh-in"
+  },
+  "today.weight.trend": {
+    "fr": "Tendance sur 7 jours",
+    "en": "7-day trend"
+  },
+  "today.recovery.readiness": {
+    "fr": "Forme estimée",
+    "en": "Estimated readiness"
+  },
+  "today.recovery.readiness.of": {
+    "fr": "sur 100",
+    "en": "out of 100"
+  },
+  "today.recovery.readiness.a11y %lld": {
+    "fr": "%lld sur 100",
+    "en": "%lld out of 100"
+  },
+  "today.recovery.readiness.empty": {
+    "fr": "Note ton sommeil, tes courbatures ou ton humeur pour estimer ta forme du jour.",
+    "en": "Log your sleep, soreness or mood to estimate today's readiness."
+  },
+  "today.recovery.readiness.footer": {
+    "fr": "Calculée sur cet iPhone à partir de ce que tu notes ici : durée et qualité du sommeil, courbatures, humeur.",
+    "en": "Worked out on this iPhone from what you log here: sleep duration and quality, soreness, mood."
+  },
+  "today.recovery.readiness.good": {
+    "fr": "En forme",
+    "en": "Ready to go"
+  },
+  "today.recovery.readiness.good.detail": {
+    "fr": "Bonne journée pour une séance soutenue.",
+    "en": "A good day for a demanding workout."
+  },
+  "today.recovery.readiness.fair": {
+    "fr": "Correcte",
+    "en": "Fair"
+  },
+  "today.recovery.readiness.fair.detail": {
+    "fr": "Tu peux t'entraîner, sans forcer sur l'intensité.",
+    "en": "You can train, just go easy on the intensity."
+  },
+  "today.recovery.readiness.low": {
+    "fr": "À ménager",
+    "en": "Take it easy"
+  },
+  "today.recovery.readiness.low.detail": {
+    "fr": "Privilégie une séance légère, de la mobilité ou du repos.",
+    "en": "Favor a light session, mobility work or rest."
+  },
+  "today.recovery.scale.a11y %lld": {
+    "fr": "%lld sur 5",
+    "en": "%lld out of 5"
   }
 }

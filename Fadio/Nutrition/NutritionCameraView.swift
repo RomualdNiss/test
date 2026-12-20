@@ -4,6 +4,7 @@ import UIKit
 import FadioFeatures
 
 /// Le viseur unique : un code-barres se lit tout seul, l'assiette se photographie pour l'analyse IA.
+/// Maquette `camHTML` : cadre à coins, capsule de mode (assiette, auto, code-barres), commandes en verre.
 struct NutritionCameraView: View {
     let day: DayKey
     let slotKey: String?
@@ -52,6 +53,7 @@ private struct CameraContent: View {
     @Environment(AppRouter.self) private var router
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var access: CameraAccess = CameraAccess.current
     @State private var handle = ScannerHandle()
     @State private var filter = BarcodeScanFilter()
@@ -66,6 +68,11 @@ private struct CameraContent: View {
     @State private var typedBarcode = ""
     @State private var toast: String?
     @State private var closesAfterReview = false
+    /// Le mode choisi dans la capsule (nil = celui demandé à l'ouverture).
+    @State private var chosenMode: CameraMode?
+    @State private var scanAtBottom = false
+
+    private var currentMode: CameraMode { chosenMode ?? mode }
 
     private var slotName: String { NutritionText.slotName(model.slotKey, slots: model.slots) }
 
@@ -78,13 +85,22 @@ private struct CameraContent: View {
         return false
     }
 
+    private var scannerReady: Bool { access == .granted && ScannerSupport.isUsable }
+
     var body: some View {
         ZStack {
             cameraLayer
                 .ignoresSafeArea()
+            if access != .denied {
+                legibilityShade
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                viewfinderFrame
+                    .allowsHitTesting(false)
+            }
             VStack(spacing: 0) {
                 topBar
-                Spacer()
+                Spacer(minLength: FadioSpacing.m)
                 bottomPanel
             }
             .environment(\.colorScheme, .dark)
@@ -167,74 +183,149 @@ private struct CameraContent: View {
             }
             .accessibilityLabel(Text("nutrition.camera.viewfinder"))
         case .granted, .undetermined:
-            Color.black
+            Color(red: 12 / 255, green: 11 / 255, blue: 18 / 255)
         case .denied:
-            ContentUnavailableView {
-                Label("nutrition.camera.denied.title", systemImage: "camera.fill")
-            } description: {
+            deniedState
+        }
+    }
+
+    /// Accès refusé : la mascotte, le message et le chemin vers les réglages.
+    private var deniedState: some View {
+        ZStack {
+            Color(red: 12 / 255, green: 11 / 255, blue: 18 / 255)
+            VStack(spacing: FadioSpacing.m) {
+                MascotView(pose: .sad, size: 96)
+                Text("nutrition.camera.denied.title")
+                    .font(.title3.weight(.heavy))
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
                 Text("nutrition.camera.denied.message")
-            } actions: {
-                Button("nutrition.camera.denied.action") {
+                    .font(.subheadline)
+                    .foregroundStyle(Color.white.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
                         UIApplication.shared.open(url)
                     }
+                } label: {
+                    Text("nutrition.camera.denied.action")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.fadioPrimary)
             }
-            .environment(\.colorScheme, .dark)
+            .foregroundStyle(.white)
+            .padding(FadioSpacing.xl)
+            .frame(maxWidth: 420)
+        }
+        .environment(\.colorScheme, .dark)
+    }
+
+    /// Un voile en haut et en bas : les commandes restent lisibles sur une image claire.
+    private var legibilityShade: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [Color.black.opacity(0.55), Color.black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 180)
+            Spacer(minLength: 0)
+            LinearGradient(colors: [Color.black.opacity(0), Color.black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 320)
+        }
+    }
+
+    /// Le cadre à coins : plus large pour un code-barres, carré pour une assiette.
+    private var viewfinderFrame: some View {
+        let size = frameSize
+        return ZStack {
+            ViewfinderCorners()
+                .stroke(Color.white, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+            if showsScanLine {
+                Capsule()
+                    .fill(Color.fadioViolet)
+                    .frame(width: size.width - 36, height: 3)
+                    .shadow(color: Color.fadioViolet.opacity(0.8), radius: 6)
+                    .offset(y: scanAtBottom ? size.height / 2 - 18 : -size.height / 2 + 18)
+                    .onAppear(perform: startScanLine)
+                    .onDisappear { scanAtBottom = false }
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .animation(reduceMotion ? nil : FadioMotion.smooth, value: currentMode)
+        .offset(y: -40)
+        .accessibilityHidden(true)
+    }
+
+    private var frameSize: CGSize {
+        switch currentMode {
+        case .barcode: return CGSize(width: 280, height: 160)
+        case .plate: return CGSize(width: 290, height: 290)
+        case .auto: return CGSize(width: 280, height: 220)
+        }
+    }
+
+    private var showsScanLine: Bool {
+        scannerReady && currentMode != .plate && !sheetIsOpen && !reduceMotion
+    }
+
+    private func startScanLine() {
+        guard !reduceMotion else { return }
+        withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) {
+            scanAtBottom = true
         }
     }
 
     private var topBar: some View {
-        HStack {
+        HStack(spacing: FadioSpacing.s) {
             Button {
                 router.dismissFullScreen()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.bold))
                     .frame(width: 44, height: 44)
-                    .background(.ultraThinMaterial, in: Circle())
+                    .cameraGlass(in: Circle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(Text("nutrition.camera.close"))
-            Spacer()
+            Spacer(minLength: 0)
             Text(verbatim: slotName)
                 .font(.headline)
-                .padding(.horizontal, 14)
+                .lineLimit(1)
+                .padding(.horizontal, FadioSpacing.m)
                 .frame(minHeight: 44)
-                .background(.ultraThinMaterial, in: Capsule())
-            Spacer()
+                .cameraGlass(in: Capsule())
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
             Button {
                 typesBarcode = true
             } label: {
                 Image(systemName: "keyboard")
+                    .font(.body.weight(.semibold))
                     .frame(width: 44, height: 44)
-                    .background(.ultraThinMaterial, in: Circle())
+                    .cameraGlass(in: Circle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(Text("nutrition.camera.typeBarcode"))
         }
         .foregroundStyle(.white)
-        .padding(.horizontal)
-        .padding(.top, 8)
+        .padding(.horizontal, FadioSpacing.m)
+        .padding(.top, FadioSpacing.xs)
     }
 
     private var bottomPanel: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: FadioSpacing.m) {
             if let toast {
-                Label(toast, systemImage: "checkmark.circle.fill")
-                    .font(.footnote.weight(.semibold))
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)
-                    .background(.ultraThinMaterial, in: Capsule())
+                NutritionToast(message: toast)
                     .transition(reduceMotion ? AnyTransition.identity : AnyTransition.move(edge: .bottom).combined(with: .opacity))
             }
             statusView
-                .padding(14)
+                .font(.subheadline.weight(.semibold))
+                .padding(FadioSpacing.s + 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .cameraGlass(in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
+            modePicker
             controls
+            recentChips
         }
         .foregroundStyle(.white)
-        .padding()
+        .padding(.horizontal, FadioSpacing.m)
+        .padding(.bottom, FadioSpacing.xs)
     }
 
     @ViewBuilder
@@ -250,27 +341,83 @@ private struct CameraContent: View {
         } else {
             switch status {
             case .idle:
-                Text(hint)
-                    .font(.callout)
+                Label {
+                    Text(hint)
+                } icon: {
+                    Image(systemName: hintSymbol)
+                        .foregroundStyle(Color.white.opacity(0.85))
+                }
             case .searching:
-                HStack(spacing: 12) {
+                HStack(spacing: FadioSpacing.s) {
                     ProgressView()
                     Text("nutrition.camera.searching")
                 }
+                .accessibilityElement(children: .combine)
             case .offline:
                 Label("nutrition.camera.offline", systemImage: "wifi.slash")
             case .error(let message):
-                Text(verbatim: message)
+                Label {
+                    Text(verbatim: message)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.fadioCoral)
+                }
             }
         }
     }
 
     private var hint: LocalizedStringKey {
-        let scannerReady = access == .granted && ScannerSupport.isUsable
-        switch mode {
+        switch currentMode {
         case .barcode: return scannerReady ? "nutrition.camera.hint.barcode" : "nutrition.camera.hint.noScanner"
         case .plate: return "nutrition.camera.hint.plate"
         case .auto: return scannerReady ? "nutrition.camera.hint.auto" : "nutrition.camera.hint.noScanner"
+        }
+    }
+
+    private var hintSymbol: String {
+        switch currentMode {
+        case .barcode: return "barcode.viewfinder"
+        case .plate: return "fork.knife"
+        case .auto: return "sparkles"
+        }
+    }
+
+    /// La capsule de mode : assiette, auto, code-barres. Le code-barres se lit dans tous les modes.
+    private var modePicker: some View {
+        HStack(spacing: 4) {
+            ForEach(Self.modes, id: \.self) { candidate in
+                let selected = candidate == currentMode
+                Button {
+                    chosenMode = candidate
+                    Haptics.selection()
+                } label: {
+                    Text(modeTitle(candidate))
+                        .font(.subheadline.weight(.bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .foregroundStyle(selected ? Color.black : Color.white)
+                        .padding(.horizontal, FadioSpacing.s)
+                        .frame(minWidth: 72, minHeight: 44)
+                        .background(selected ? Color.white : Color.clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .cameraGlass(in: Capsule())
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("nutrition.camera.mode.a11y"))
+    }
+
+    private static let modes: [CameraMode] = [.plate, .auto, .barcode]
+
+    private func modeTitle(_ candidate: CameraMode) -> LocalizedStringKey {
+        switch candidate {
+        case .plate: return "nutrition.camera.mode.plate"
+        case .auto: return "nutrition.camera.mode.auto"
+        case .barcode: return "nutrition.camera.mode.barcode"
         }
     }
 
@@ -278,12 +425,14 @@ private struct CameraContent: View {
         HStack(alignment: .center) {
             PhotosPicker(selection: $pickedPhoto, matching: .images) {
                 Image(systemName: "photo.on.rectangle")
-                    .font(.title3)
+                    .font(.title3.weight(.semibold))
                     .frame(width: 56, height: 56)
-                    .background(.ultraThinMaterial, in: Circle())
+                    .cameraGlass(in: Circle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(Text("nutrition.camera.library"))
             .disabled(!app.isOnline)
+            .opacity(app.isOnline ? 1 : 0.45)
 
             Spacer()
 
@@ -291,17 +440,24 @@ private struct CameraContent: View {
                 Task { await capture() }
             } label: {
                 ZStack {
-                    Circle().fill(.white).frame(width: 72, height: 72)
-                    Circle().stroke(.white, lineWidth: 4).frame(width: 84, height: 84)
+                    Circle()
+                        .stroke(Color.white, lineWidth: 4)
+                        .frame(width: 84, height: 84)
+                    Circle()
+                        .fill(Color.white)
+                        .frame(width: 70, height: 70)
                     if isCapturing || model.analysis == .analyzing {
-                        ProgressView().tint(.black)
+                        ProgressView().tint(Color.fadioViolet)
                     } else {
                         Image(systemName: "fork.knife")
-                            .font(.title2)
-                            .foregroundStyle(.black)
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(.fadioViolet)
                     }
                 }
+                .opacity(canShoot ? 1 : 0.5)
+                .contentShape(Circle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(Text("nutrition.camera.shoot"))
             .accessibilityHint(Text("nutrition.camera.shoot.hint"))
             .disabled(!canShoot)
@@ -312,13 +468,49 @@ private struct CameraContent: View {
                 router.present(.nutrition(.logMeal(day: model.day, slotKey: model.slotKey, query: nil)))
             } label: {
                 Image(systemName: "magnifyingglass")
-                    .font(.title3)
+                    .font(.title3.weight(.semibold))
                     .frame(width: 56, height: 56)
-                    .background(.ultraThinMaterial, in: Circle())
+                    .cameraGlass(in: Circle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(Text("nutrition.camera.search.manual"))
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, FadioSpacing.xs)
+    }
+
+    /// Les aliments récents de ce moment, en un geste (la fiche s'ouvre pour choisir la dose).
+    @ViewBuilder
+    private var recentChips: some View {
+        let items = Array((model.recent.value ?? []).prefix(6))
+        if !items.isEmpty && !typeSize.isAccessibilitySize {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: FadioSpacing.xs) {
+                    ForEach(items, id: \.food.stableKey) { item in
+                        Button {
+                            selection = FoodSelection(food: item.food, lastGrams: item.lastGrams)
+                        } label: {
+                            Label {
+                                Text(verbatim: item.food.name)
+                                    .lineLimit(1)
+                            } icon: {
+                                Image(systemName: "plus")
+                                    .font(.caption.weight(.bold))
+                            }
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, FadioSpacing.s)
+                            .frame(minHeight: 44)
+                            .background(Color.white.opacity(0.16), in: Capsule())
+                            .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("nutrition.camera.recent.hint"))
+                    }
+                }
+                .padding(.horizontal, 2)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text("nutrition.camera.recent"))
+        }
     }
 
     private var canShoot: Bool {
@@ -387,5 +579,39 @@ private struct CameraContent: View {
             get: { isReviewing },
             set: { presented in if !presented, isReviewing { model.analysis = .idle } }
         )
+    }
+}
+
+/// Les quatre coins du cadre de visée.
+private struct ViewfinderCorners: Shape {
+    var length: CGFloat = 30
+
+    func path(in rect: CGRect) -> Path {
+        let side = min(length, rect.width / 2, rect.height / 2)
+        var path = Path()
+        // Haut gauche
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY + side))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX + side, y: rect.minY))
+        // Haut droit
+        path.move(to: CGPoint(x: rect.maxX - side, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + side))
+        // Bas droit
+        path.move(to: CGPoint(x: rect.maxX, y: rect.maxY - side))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX - side, y: rect.maxY))
+        // Bas gauche
+        path.move(to: CGPoint(x: rect.minX + side, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - side))
+        return path
+    }
+}
+
+private extension View {
+    /// Les commandes du viseur : verre Liquid Glass d'iOS 26.
+    func cameraGlass<S: Shape>(in shape: S) -> some View {
+        glassEffect(.regular, in: shape)
     }
 }

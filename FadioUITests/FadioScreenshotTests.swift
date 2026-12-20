@@ -100,6 +100,9 @@ final class FadioScreenshotTests: XCTestCase {
             ("za-confidentialite", "fadiotest://screen/privacy"),
             ("zb-actions", "fadiotest://screen/actions"),
             ("zc-activites", "fadiotest://screen/activities"),
+            ("zd-poids", "fadiotest://log/weight"),
+            ("ze-recuperation", "fadiotest://log/recovery"),
+            ("zf-camera", "fadiotest://camera"),
         ]
         for (name, link) in screens {
             let app = launch(frLight, link: link)

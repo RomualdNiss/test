@@ -84,33 +84,69 @@ private struct RecipesContent: View {
         default:
             let recipes = model.recipes.value ?? []
             if recipes.isEmpty {
-                ContentUnavailableView {
-                    Label("nutrition.recipes.empty.title", systemImage: "book.closed")
-                } description: {
-                    Text("nutrition.recipes.empty.message")
-                } actions: {
-                    Button("nutrition.recipes.new") { editing = RecipeEditing(recipe: nil) }
-                        .buttonStyle(.borderedProminent)
+                ScrollView {
+                    VStack(spacing: FadioSpacing.s) {
+                        MascotView(pose: .tip, size: 96)
+                        Text("nutrition.recipes.empty.title")
+                            .font(.title3.weight(.heavy))
+                            .foregroundStyle(.fadioInk)
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("nutrition.recipes.empty.message")
+                            .font(.subheadline)
+                            .foregroundStyle(.fadioInk2)
+                            .multilineTextAlignment(.center)
+                        Button {
+                            editing = RecipeEditing(recipe: nil)
+                        } label: {
+                            Label("nutrition.recipes.new", systemImage: "plus")
+                        }
+                        .buttonStyle(.fadioPrimary)
+                        .padding(.top, FadioSpacing.xs)
+                    }
+                    .padding(FadioSpacing.xl)
+                    .frame(maxWidth: 480)
+                    .frame(maxWidth: .infinity)
                 }
+                .background(Color.fadioBackground.ignoresSafeArea())
             } else {
                 List {
                     if model.recipes.isStale {
                         Label("nutrition.edit.stale", systemImage: "wifi.slash")
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.fadioInk2)
                     }
                     ForEach(recipes, id: \.id) { recipe in
                         Button {
                             editing = RecipeEditing(recipe: recipe)
                         } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: recipe.name)
-                                    .foregroundStyle(Color("Ink"))
-                                Text("nutrition.recipes.ingredients \(recipe.ingredients.count)")
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
+                            HStack(alignment: .center, spacing: FadioSpacing.s) {
+                                FadioIconBadge(systemName: "book.closed.fill", color: .fadioCoral, size: 32)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: recipe.name)
+                                        .font(.subheadline.weight(.semibold))
+                                        .foregroundStyle(.fadioInk)
+                                    HStack(spacing: 4) {
+                                        Text("nutrition.recipes.ingredients \(recipe.ingredients.count)")
+                                        if let kcal = recipe.kcalPer100g {
+                                            Text(verbatim: "·")
+                                            Text("nutrition.per100g \(Format.whole(kcal))")
+                                                .monospacedDigit()
+                                        }
+                                    }
+                                    .font(.caption)
+                                    .foregroundStyle(.fadioInk2)
+                                    if recipe.kcalPer100g != nil {
+                                        ItemMacrosLine(values: NutritionText.food(from: recipe).per100gValues)
+                                    }
+                                }
+                                Spacer(minLength: FadioSpacing.xs)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.fadioInk3)
+                                    .accessibilityHidden(true)
                             }
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -125,6 +161,8 @@ private struct RecipesContent: View {
                         .accessibilityAction(named: Text("nutrition.action.delete")) { pendingDelete = recipe }
                     }
                 }
+                .scrollContentBackground(.hidden)
+                .background(Color.fadioBackground.ignoresSafeArea())
             }
         }
     }
@@ -215,9 +253,13 @@ private struct RecipeEditorContent: View {
                     Text("nutrition.recipe.locked \(model.hiddenIngredientCount)")
                 } else if model.totalGrams > 0 {
                     Text("nutrition.recipe.total \(Format.grams(model.totalGrams))")
+                        .monospacedDigit()
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.fadioBackground.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(model.isNew ? LocalizedStringKey("nutrition.recipe.new") : LocalizedStringKey("nutrition.recipe.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -315,8 +357,9 @@ private struct FoodPickerList: View {
                 Section("nutrition.log.results") {
                     if model.results.isLoading {
                         ProgressView()
+                            .frame(maxWidth: .infinity)
                     } else if let error = model.results.error {
-                        Text(verbatim: error.userMessage).foregroundStyle(.secondary)
+                        Text(verbatim: error.userMessage).foregroundStyle(.fadioInk2)
                     }
                     ForEach(model.results.value ?? [], id: \.stableKey) { food in
                         Button { pick(food) } label: { FoodRow(food: food) }
@@ -327,12 +370,16 @@ private struct FoodPickerList: View {
                             Task { await model.searchExternally() }
                         } label: {
                             Label("nutrition.log.searchOFF", systemImage: "globe")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(.fadioVioletText)
                                 .frame(minHeight: 44)
                         }
                     }
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.fadioBackground.ignoresSafeArea())
         .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text("nutrition.log.search.prompt"))
         .task(id: model.query) {

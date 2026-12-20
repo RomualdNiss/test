@@ -1,6 +1,9 @@
 import SwiftUI
 import FadioFeatures
 
+// Feuilles d'Aujourd'hui (eau, pesée, récupération, brouillon, qualité des données, bilans),
+// dans le style des feuilles de détail : fond lavande, cartes, boutons FADIO. Règles : FadioFeatures/Today.
+
 /// Le modèle d'Aujourd'hui pour une feuille : celui de la session, sinon un modèle neuf sur le même contexte.
 private struct TodayModelResolver {
     let shared: TodayModel?
@@ -23,6 +26,97 @@ private struct CloseToolbar: ToolbarContent {
     }
 }
 
+/// La colonne de cartes d'une feuille, sur le fond lavande.
+private struct SheetColumn<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: FadioSpacing.s) { content }
+                .padding(.horizontal, FadioSpacing.m)
+                .padding(.top, FadioSpacing.xs)
+                .padding(.bottom, FadioSpacing.xxl)
+        }
+        .background(.fadioBackground)
+        .scrollDismissesKeyboard(.interactively)
+    }
+}
+
+/// Titre d'une carte.
+private struct CardTitle: View {
+    let key: LocalizedStringKey
+
+    init(_ key: LocalizedStringKey) {
+        self.key = key
+    }
+
+    var body: some View {
+        Text(key)
+            .font(.headline)
+            .foregroundStyle(.fadioInk)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Un surtitre en capitales (au-dessus d'un chiffre).
+private struct Eyebrow: View {
+    let key: LocalizedStringKey
+
+    init(_ key: LocalizedStringKey) {
+        self.key = key
+    }
+
+    var body: some View {
+        Text(key)
+            .font(.caption.weight(.bold))
+            .textCase(.uppercase)
+            .foregroundStyle(.fadioInk2)
+    }
+}
+
+/// Une erreur d'écriture, en corail lisible.
+private struct SheetError: View {
+    let message: String
+
+    var body: some View {
+        Label {
+            Text(verbatim: message)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill")
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(.fadioCoralText)
+    }
+}
+
+/// Une note de bas de feuille.
+private struct SheetFootnote: View {
+    let key: LocalizedStringKey
+
+    init(_ key: LocalizedStringKey) {
+        self.key = key
+    }
+
+    var body: some View {
+        Text(key)
+            .font(.footnote)
+            .foregroundStyle(.fadioInk3)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Un champ de saisie sur fond teinté, 44 pt au moins.
+private struct SheetFieldBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, FadioSpacing.s)
+            .frame(minHeight: 44)
+            .background(.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+    }
+}
+
 // MARK: - Eau
 
 struct WaterSheet: View {
@@ -30,6 +124,8 @@ struct WaterSheet: View {
     @Environment(TodayModel.self) private var shared: TodayModel?
     @Environment(\.fadioContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var glassHeight = 128
     @State private var custom = ""
     @State private var goalModel: HydrationGoalModel?
     @State private var goalDraft = ""
@@ -37,73 +133,75 @@ struct WaterSheet: View {
 
     var body: some View {
         let today = TodayModelResolver(shared: shared, context: context).resolve()
+        let progress = WaterProgress(liters: today.day == day ? today.waterLiters : added, goal: goal(today))
         NavigationStack {
-            Form {
-                Section {
-                    LabeledContent("today.water.today") {
-                        Text(verbatim: Format.liters(today.day == day ? today.waterLiters : added))
-                            .monospacedDigit()
-                    }
-                    if let goal = goalModel?.goal.value ?? nil {
-                        LabeledContent("today.water.goal") { Text(verbatim: Format.liters(goal)) }
-                    }
-                }
-                Section {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 8)], spacing: 8) {
-                        ForEach(WaterPresets.amounts, id: \.self) { liters in
-                            Button {
-                                Task {
-                                    if await today.logWater(liters: liters, on: day) { added += liters }
-                                }
-                            } label: {
-                                Text(verbatim: "+\(Format.liters(liters))")
-                                    .font(.body.weight(.semibold))
-                                    .frame(maxWidth: .infinity, minHeight: 44)
-                            }
-                            .buttonStyle(.bordered)
-                            .accessibilityLabel(Text("today.water.add \(Format.liters(liters))"))
+            SheetColumn {
+                hero(progress)
+
+                FadioCard {
+                    CardTitle("today.water.quick")
+                    let featuredLayout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(spacing: FadioSpacing.xs))
+                        : AnyLayout(HStackLayout(spacing: FadioSpacing.xs))
+                    featuredLayout {
+                        ForEach(WaterProgress.featured, id: \.self) { liters in
+                            addButton(liters, today: today, featured: true)
                         }
                     }
-                    .padding(.vertical, 4)
-                } header: {
-                    Text("today.water.quick")
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: FadioSpacing.xs)], spacing: FadioSpacing.xs) {
+                        ForEach(WaterProgress.others, id: \.self) { liters in
+                            addButton(liters, today: today, featured: false)
+                        }
+                    }
                 }
-                Section {
-                    HStack {
-                        TextField("today.water.custom.placeholder", text: $custom)
-                            .keyboardType(.numberPad)
-                        Text("today.water.custom.unit").foregroundStyle(.secondary)
+
+                FadioCard {
+                    CardTitle("today.water.custom")
+                    let customLayout = rowLayout
+                    customLayout {
+                        HStack(spacing: FadioSpacing.xs) {
+                            TextField("today.water.custom.placeholder", text: $custom)
+                                .keyboardType(.numberPad)
+                                .font(.body.monospacedDigit())
+                            Text("today.water.custom.unit")
+                                .foregroundStyle(.fadioInk2)
+                        }
+                        .modifier(SheetFieldBackground())
                         Button("today.water.custom.add") {
                             guard let liters = WaterPresets.liters(fromMilliliters: custom) else { return }
                             custom = ""
                             Task { if await today.logWater(liters: liters, on: day) { added += liters } }
                         }
+                        .buttonStyle(FadioSecondaryButtonStyle(color: .fadioSky, textColor: .fadioSkyText))
                         .disabled(WaterPresets.liters(fromMilliliters: custom) == nil)
                     }
-                    .frame(minHeight: 44)
-                } header: {
-                    Text("today.water.custom")
                 }
-                Section {
-                    HStack {
-                        TextField("today.water.goal.placeholder", text: $goalDraft)
-                            .keyboardType(.decimalPad)
-                        Text("today.water.goal.unit").foregroundStyle(.secondary)
+
+                FadioCard {
+                    CardTitle("today.water.goal.edit")
+                    let goalLayout = rowLayout
+                    goalLayout {
+                        HStack(spacing: FadioSpacing.xs) {
+                            TextField("today.water.goal.placeholder", text: $goalDraft)
+                                .keyboardType(.decimalPad)
+                                .font(.body.monospacedDigit())
+                            Text("today.water.goal.unit")
+                                .foregroundStyle(.fadioInk2)
+                        }
+                        .modifier(SheetFieldBackground())
                         Button("today.water.goal.save") {
                             let cleaned = goalDraft.replacingOccurrences(of: ",", with: ".")
                             guard let liters = Double(cleaned), liters > 0, liters <= 10 else { return }
                             Task { await goalModel?.set(liters: liters) }
                         }
+                        .buttonStyle(.fadioSecondary)
                     }
-                    .frame(minHeight: 44)
-                } header: {
-                    Text("today.water.goal.edit")
-                } footer: {
-                    Text("today.water.footer")
                 }
+
                 if let error = today.writeError ?? goalModel?.writeError {
-                    Section { Text(verbatim: error.userMessage).foregroundStyle(Color("Coral")) }
+                    SheetError(message: error.userMessage)
                 }
+                SheetFootnote("today.water.footer")
             }
             .navigationTitle(Text("home.water.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -116,6 +214,72 @@ struct WaterSheet: View {
                 if let goal = model.goal.value ?? nil { goalDraft = goal.formatted(.number.precision(.fractionLength(0...2))) }
             }
         }
+        .presentationDragIndicator(.visible)
+    }
+
+    /// Le verre qui se remplit, la quantité bue et l'objectif.
+    private func hero(_ progress: WaterProgress) -> some View {
+        FadioCard(style: .tinted(.fadioSky), padding: FadioSpacing.l) {
+            let heroLayout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.m))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: FadioSpacing.l))
+            heroLayout {
+                TodayWaterGlass(progress: progress.fraction)
+                    .frame(height: min(glassHeight, 180))
+                VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+                    Eyebrow("today.water.today")
+                    Text(verbatim: Format.liters(progress.liters))
+                        .font(.largeTitle.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(.fadioInk)
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                    if let goal = progress.goal {
+                        Text(verbatim: String(localized: "today.water.of \(Format.liters(goal))"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.fadioInk2)
+                    }
+                    if progress.reached {
+                        Label("today.water.reached", systemImage: "checkmark.circle.fill")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.fadioSuccessText)
+                    } else if let remaining = progress.remaining {
+                        Text(verbatim: String(localized: "today.now.water.remaining \(Format.liters(remaining))"))
+                            .font(.footnote)
+                            .foregroundStyle(.fadioInk2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func addButton(_ liters: Double, today: TodayModel, featured: Bool) -> some View {
+        Button {
+            Task { if await today.logWater(liters: liters, on: day) { added += liters } }
+        } label: {
+            Text(verbatim: "+\(Format.liters(liters))")
+                .font(featured ? Font.title3.weight(.heavy).monospacedDigit() : Font.subheadline.weight(.heavy).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: featured ? 56 : 44)
+        }
+        .buttonStyle(FadioSecondaryButtonStyle(color: .fadioSky, textColor: .fadioSkyText, expands: true))
+        .accessibilityLabel(Text("today.water.add \(Format.liters(liters))"))
+    }
+
+    /// Champ et bouton côte à côte, en colonne aux tailles d'accessibilité.
+    private var rowLayout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: FadioSpacing.xs))
+    }
+
+    /// L'objectif enregistré, sinon celui du jour affiché.
+    private func goal(_ today: TodayModel) -> Double? {
+        if let stored = goalModel?.goal.value ?? nil { return stored }
+        return today.day == day ? today.hydrationGoal : nil
     }
 }
 
@@ -124,38 +288,66 @@ struct WaterSheet: View {
 struct WeightSheet: View {
     let day: DayKey
     @Environment(TodayModel.self) private var shared: TodayModel?
+    @Environment(TodayHistoryModel.self) private var history: TodayHistoryModel?
     @Environment(\.fadioContext) private var context
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 56
     @State private var text = ""
     @FocusState private var focused: Bool
 
     var body: some View {
         let today = TodayModelResolver(shared: shared, context: context).resolve()
+        let entered = WeightInput.kilograms(from: text)
         NavigationStack {
-            Form {
-                Section {
-                    HStack {
+            SheetColumn {
+                FadioCard(padding: FadioSpacing.l) {
+                    HStack(alignment: .firstTextBaseline, spacing: FadioSpacing.xs) {
                         TextField("today.weight.placeholder", text: $text)
                             .keyboardType(.decimalPad)
-                            .font(.largeTitle.weight(.bold).monospacedDigit())
+                            .font(.system(size: numberSize, weight: .heavy, design: .rounded).monospacedDigit())
+                            .foregroundStyle(.fadioInk)
+                            .multilineTextAlignment(.center)
                             .focused($focused)
                         Text("today.weight.unit")
-                            .font(.title2)
-                            .foregroundStyle(.secondary)
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(.fadioInk2)
                     }
-                    .frame(minHeight: 64)
-                } footer: {
+                    .frame(maxWidth: .infinity, minHeight: 72)
                     if let last = lastWeight {
                         Text(verbatim: String(localized: "today.weight.last \(Format.kg(last))"))
+                            .font(.subheadline)
+                            .foregroundStyle(.fadioInk2)
+                            .frame(maxWidth: .infinity)
+                            .multilineTextAlignment(.center)
+                        if let kg = entered, abs(kg - last) >= 0.05 {
+                            Text(verbatim: String(localized: "today.weight.delta \(TodayText.signedKg(kg - last))"))
+                                .font(.subheadline.weight(.bold).monospacedDigit())
+                                .foregroundStyle(.fadioVioletText)
+                                .frame(maxWidth: .infinity)
+                                .multilineTextAlignment(.center)
+                        }
                     }
                 }
-                if !text.isEmpty, WeightInput.kilograms(from: text) == nil {
-                    Section { Text("today.weight.invalid").foregroundStyle(Color("Coral")) }
+
+                if let history, day == history.endDay {
+                    WeightTrendStrip(history: history, todayWeight: today.day == day ? (entered ?? today.weightKg) : entered)
+                }
+
+                if !text.isEmpty, entered == nil {
+                    SheetError(message: String(localized: "today.weight.invalid"))
                 }
                 if let error = today.writeError {
-                    Section { Text(verbatim: error.userMessage).foregroundStyle(Color("Coral")) }
+                    SheetError(message: error.userMessage)
                 }
+
+                Button {
+                    save(today)
+                } label: {
+                    Label("today.weight.save", systemImage: "checkmark")
+                }
+                .buttonStyle(.fadioPrimary)
+                .disabled(entered == nil)
             }
             .navigationTitle(Text(verbatim: TodayText.dayTitle(day, context: context)))
             .navigationBarTitleDisplayMode(.inline)
@@ -164,13 +356,8 @@ struct WeightSheet: View {
                     Button("action.cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("today.weight.save") {
-                        guard let kg = WeightInput.kilograms(from: text) else { return }
-                        Task {
-                            if await today.logWeight(kg: kg, on: day) { dismiss() }
-                        }
-                    }
-                    .disabled(WeightInput.kilograms(from: text) == nil)
+                    Button("today.weight.save") { save(today) }
+                        .disabled(entered == nil)
                 }
             }
             .onAppear {
@@ -180,10 +367,50 @@ struct WeightSheet: View {
                 focused = true
             }
         }
+        .presentationDragIndicator(.visible)
+    }
+
+    private func save(_ today: TodayModel) {
+        guard let kg = WeightInput.kilograms(from: text) else { return }
+        Task {
+            if await today.logWeight(kg: kg, on: day) { dismiss() }
+        }
     }
 
     private var lastWeight: Double? {
         app.profile?.currentWeightKg
+    }
+}
+
+/// La tendance de la semaine sous la pesée : pente et petite courbe.
+private struct WeightTrendStrip: View {
+    let history: TodayHistoryModel
+    let todayWeight: Double?
+
+    var body: some View {
+        let points = history.lastWeekWeights(todayWeight: todayWeight)
+        let trend = history.weightTrend(todayWeight: todayWeight)
+        if points.count > 1 || trend != nil {
+            FadioCard {
+                HStack(alignment: .center, spacing: FadioSpacing.s) {
+                    FadioIconBadge(systemName: "chart.line.uptrend.xyaxis", color: .fadioViolet, size: 32)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Eyebrow("today.weight.trend")
+                        if let trend {
+                            Text(verbatim: String(localized: "today.weight.week \(TodayText.signedKg(trend.slopePerWeek))"))
+                                .font(.subheadline.weight(.heavy).monospacedDigit())
+                                .foregroundStyle(.fadioInk)
+                        }
+                    }
+                    Spacer(minLength: FadioSpacing.xs)
+                    if points.count > 1 {
+                        TodaySparkline(values: points.map(\.kg), color: .fadioViolet)
+                            .frame(width: 88, height: 32)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 }
 
@@ -200,38 +427,58 @@ struct RecoverySheet: View {
     var body: some View {
         let today = TodayModelResolver(shared: shared, context: context).resolve()
         NavigationStack {
-            Form {
-                Section {
-                    OptionalStepper(title: "today.recovery.sleep", value: $values.sleepHours, range: 0...16, step: 0.5, defaultValue: 7.5) {
+            SheetColumn {
+                ReadinessCard(values: values)
+
+                FadioSectionHeader("today.recovery.section.sleep")
+                FadioCard {
+                    OptionalStepper(title: "today.recovery.sleep", symbol: "moon.fill", color: .fadioViolet,
+                                    value: $values.sleepHours, range: 0...16, step: 0.5, defaultValue: 7.5) {
                         TodayText.hours($0)
                     }
-                    ScalePicker(title: "today.recovery.sleepQuality", value: $values.sleepQuality)
-                } header: {
-                    Text("today.recovery.section.sleep")
+                    Divider()
+                    ScaleRow(title: "today.recovery.sleepQuality", value: $values.sleepQuality)
                 }
-                Section {
-                    ScalePicker(title: "today.recovery.soreness", value: $values.soreness)
-                    ScalePicker(title: "today.recovery.mood", value: $values.mood)
-                    Toggle("today.recovery.restDay", isOn: Binding(get: { values.restDay ?? false }, set: { values.restDay = $0 }))
-                        .frame(minHeight: 44)
-                } header: {
-                    Text("today.recovery.section.body")
+
+                FadioSectionHeader("today.recovery.section.body")
+                FadioCard {
+                    ScaleRow(title: "today.recovery.soreness", value: $values.soreness)
+                    Divider()
+                    ScaleRow(title: "today.recovery.mood", value: $values.mood)
+                    Divider()
+                    Toggle(isOn: Binding(get: { values.restDay ?? false }, set: { values.restDay = $0 })) {
+                        Text("today.recovery.restDay")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.fadioInk)
+                    }
+                    .tint(.fadioViolet)
+                    .frame(minHeight: 44)
                 }
-                Section {
-                    OptionalStepper(title: "today.recovery.restingHr", value: $values.restingHr, range: 30...120, step: 1, defaultValue: 60) {
+
+                FadioSectionHeader("today.recovery.section.heart")
+                FadioCard {
+                    OptionalStepper(title: "today.recovery.restingHr", symbol: "heart.fill", color: .fadioCoral,
+                                    value: $values.restingHr, range: 30...120, step: 1, defaultValue: 60) {
                         String(localized: "today.recovery.bpm \(Format.whole($0))")
                     }
-                    OptionalStepper(title: "today.recovery.hrv", value: $values.hrv, range: 5...200, step: 1, defaultValue: 50) {
+                    Divider()
+                    OptionalStepper(title: "today.recovery.hrv", symbol: "waveform.path.ecg", color: .fadioViolet,
+                                    value: $values.hrv, range: 5...200, step: 1, defaultValue: 50) {
                         String(localized: "today.recovery.ms \(Format.whole($0))")
                     }
-                } header: {
-                    Text("today.recovery.section.heart")
-                } footer: {
-                    Text("today.recovery.footer")
                 }
+
                 if let error = today.writeError {
-                    Section { Text(verbatim: error.userMessage).foregroundStyle(Color("Coral")) }
+                    SheetError(message: error.userMessage)
                 }
+                Button {
+                    save(today)
+                } label: {
+                    Label("today.recovery.save", systemImage: "checkmark")
+                }
+                .buttonStyle(.fadioPrimary)
+                .disabled(values.isEmpty || !values.isValid)
+                SheetFootnote("today.recovery.footer")
             }
             .navigationTitle(Text("today.recovery.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -240,10 +487,8 @@ struct RecoverySheet: View {
                     Button("action.cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("today.recovery.save") {
-                        Task { if await today.logRecovery(values, on: day) { dismiss() } }
-                    }
-                    .disabled(values.isEmpty || !values.isValid)
+                    Button("today.recovery.save") { save(today) }
+                        .disabled(values.isEmpty || !values.isValid)
                 }
             }
             .onAppear {
@@ -252,12 +497,112 @@ struct RecoverySheet: View {
                 if today.day == day { values = RecoveryValues(entry: today.entry) }
             }
         }
+        .presentationDragIndicator(.visible)
+    }
+
+    private func save(_ today: TodayModel) {
+        Task { if await today.logRecovery(values, on: day) { dismiss() } }
     }
 }
 
-/// Un nombre facultatif : « Ajouter », puis un pas à pas.
+/// La forme estimée : demi-jauge, score sur 100 écrit au centre, conseil à côté.
+private struct ReadinessCard: View {
+    let values: RecoveryValues
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var gaugeWidth = 148
+
+    var body: some View {
+        let level = RecoveryReadiness.level(values)
+        let score = RecoveryReadiness.score(values) ?? 0
+        let points = RecoveryReadiness.points(values) ?? 0
+        FadioCard(style: .tinted(tint(level))) {
+            Eyebrow("today.recovery.readiness")
+            if let level {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.s))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: FadioSpacing.l))
+                layout {
+                    ZStack(alignment: .bottom) {
+                        FadioSemiGauge(progress: score, color: tint(level), lineWidth: 12)
+                        VStack(spacing: 0) {
+                            Text(verbatim: "\(points)")
+                                .font(.title.weight(.heavy).monospacedDigit())
+                                .foregroundStyle(.fadioInk)
+                                .minimumScaleFactor(0.6)
+                                .lineLimit(1)
+                            Text("today.recovery.readiness.of")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.fadioInk2)
+                        }
+                    }
+                    .frame(width: min(gaugeWidth, 220))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("today.recovery.readiness"))
+                    .accessibilityValue(Text("today.recovery.readiness.a11y \(points)"))
+                    VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+                        Text(levelTitle(level))
+                            .font(.headline)
+                            .foregroundStyle(textTint(level))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(levelAdvice(level))
+                            .font(.subheadline)
+                            .foregroundStyle(.fadioInk2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            } else {
+                Text("today.recovery.readiness.empty")
+                    .font(.subheadline)
+                    .foregroundStyle(.fadioInk2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text("today.recovery.readiness.footer")
+                .font(.caption)
+                .foregroundStyle(.fadioInk3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func tint(_ level: RecoveryReadiness?) -> Color {
+        guard let level else { return .fadioViolet }
+        switch level {
+        case .good: return .fadioSuccess
+        case .low: return .fadioCoral
+        case .fair: return .fadioViolet
+        }
+    }
+
+    private func textTint(_ level: RecoveryReadiness) -> Color {
+        switch level {
+        case .good: return .fadioSuccessText
+        case .low: return .fadioCoralText
+        case .fair: return .fadioVioletText
+        }
+    }
+
+    private func levelTitle(_ level: RecoveryReadiness) -> LocalizedStringKey {
+        switch level {
+        case .good: return "today.recovery.readiness.good"
+        case .fair: return "today.recovery.readiness.fair"
+        case .low: return "today.recovery.readiness.low"
+        }
+    }
+
+    private func levelAdvice(_ level: RecoveryReadiness) -> LocalizedStringKey {
+        switch level {
+        case .good: return "today.recovery.readiness.good.detail"
+        case .fair: return "today.recovery.readiness.fair.detail"
+        case .low: return "today.recovery.readiness.low.detail"
+        }
+    }
+}
+
+/// Un nombre facultatif : « Ajouter », puis un pas à pas avec la valeur en gros.
 private struct OptionalStepper: View {
     let title: LocalizedStringKey
+    let symbol: String
+    let color: Color
     @Binding var value: Double?
     let range: ClosedRange<Double>
     let step: Double
@@ -265,38 +610,90 @@ private struct OptionalStepper: View {
     let format: (Double) -> String
 
     var body: some View {
-        if let current = value {
-            Stepper(value: Binding(get: { current }, set: { value = $0 }), in: range, step: step) {
-                LabeledContent(title) { Text(verbatim: format(current)).monospacedDigit() }
+        HStack(spacing: FadioSpacing.s) {
+            FadioIconBadge(systemName: symbol, color: color, size: 32)
+            if let current = value {
+                Stepper(value: Binding(get: { current }, set: { value = $0 }), in: range, step: step) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(title)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.fadioInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: format(current))
+                            .font(.title3.weight(.heavy).monospacedDigit())
+                            .foregroundStyle(.fadioInk)
+                    }
+                }
+                Button {
+                    value = nil
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.fadioInk3)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("today.recovery.clear"))
+            } else {
+                Text(title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.fadioInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: FadioSpacing.xs)
+                Button {
+                    Haptics.selection()
+                    value = defaultValue
+                } label: {
+                    Label("today.recovery.add", systemImage: "plus")
+                }
+                .buttonStyle(.fadioSecondary)
             }
-            .frame(minHeight: 44)
-            .swipeActions {
-                Button("today.recovery.clear", role: .destructive) { value = nil }
-            }
-        } else {
-            Button {
-                value = defaultValue
-            } label: {
-                LabeledContent(title) { Text("today.recovery.add").foregroundStyle(Color.accentColor) }
-            }
-            .frame(minHeight: 44)
         }
+        .frame(minHeight: 44)
     }
 }
 
-/// Une échelle de 1 à 5.
-private struct ScalePicker: View {
+/// Une échelle de 1 à 5 : cinq pastilles, toucher la pastille choisie l'efface.
+private struct ScaleRow: View {
     let title: LocalizedStringKey
     @Binding var value: Double?
 
     var body: some View {
-        Picker(title, selection: Binding(get: { value.map { Int($0) } ?? 0 }, set: { value = $0 == 0 ? nil : Double($0) })) {
-            Text("today.recovery.scale.none").tag(0)
-            ForEach(1...5, id: \.self) { level in
-                Text(verbatim: "\(level)").tag(level)
+        VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            Text(title)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.fadioInk)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: FadioSpacing.xs) {
+                ForEach(1...5, id: \.self) { level in
+                    levelButton(level)
+                }
             }
         }
-        .frame(minHeight: 44)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func levelButton(_ level: Int) -> some View {
+        let selected = value.map { Int($0) } == level
+        let shape = RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous)
+        return Button {
+            Haptics.selection()
+            value = selected ? nil : Double(level)
+        } label: {
+            Text(verbatim: "\(level)")
+                .font(.headline.monospacedDigit())
+                .foregroundStyle(selected ? Color.fadioVioletText : Color.fadioInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(selected ? Color.fadioViolet.opacity(0.18) : Color.fadioSurface2, in: shape)
+                .overlay(shape.strokeBorder(selected ? Color.fadioViolet : Color.clear, lineWidth: 2))
+                .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("today.recovery.scale.a11y \(level)"))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -319,6 +716,7 @@ struct DraftSheet: View {
                     LoadingStateView()
                 }
             }
+            .background(.fadioBackground)
             .navigationTitle(Text("today.draft.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { CloseToolbar(dismiss: dismiss) }
@@ -329,15 +727,12 @@ struct DraftSheet: View {
                 await created.load()
             }
         }
+        .presentationDragIndicator(.visible)
     }
 }
 
 private struct DraftContent: View {
     let model: DraftModel
-
-    private func outcomeSymbol(_ outcome: DraftModel.Outcome) -> String {
-        outcome == .approved ? "checkmark.circle.fill" : "xmark.circle"
-    }
 
     var body: some View {
         if model.draft.value == nil, let error = model.draft.error {
@@ -345,58 +740,112 @@ private struct DraftContent: View {
                 await model.load()
             }
         } else if let preview = model.preview, let draft = model.draft.value {
-            Form {
-                Section {
-                    Text(verbatim: preview.title ?? String(localized: "today.draft.untitled"))
-                        .font(.headline)
-                    LabeledContent("today.draft.kind") {
-                        Text(draft.kindValue == .routine ? LocalizedStringKey("today.draft.kind.routine") : LocalizedStringKey("today.draft.kind.workout"))
+            let isRoutine = draft.kindValue == .routine
+            SheetColumn {
+                FadioCard(style: .tinted(.fadioViolet)) {
+                    HStack(alignment: .top, spacing: FadioSpacing.s) {
+                        FadioIconBadge(systemName: kindSymbol(isRoutine: isRoutine), color: .fadioViolet, size: 44)
+                        VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+                            Text(isRoutine ? LocalizedStringKey("today.draft.kind.routine") : LocalizedStringKey("today.draft.kind.workout"))
+                                .font(.caption.weight(.bold))
+                                .textCase(.uppercase)
+                                .foregroundStyle(.fadioInk2)
+                                .accessibilityLabel(Text("today.draft.kind"))
+                                .accessibilityValue(Text(isRoutine ? LocalizedStringKey("today.draft.kind.routine") : LocalizedStringKey("today.draft.kind.workout")))
+                            Text(verbatim: preview.title ?? String(localized: "today.draft.untitled"))
+                                .font(.title3.weight(.heavy))
+                                .foregroundStyle(.fadioInk)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityAddTraits(.isHeader)
+                            if let expires = draft.expiresAt.flatMap(CelebrationDates.parse) {
+                                HStack(spacing: FadioSpacing.xxs) {
+                                    Text("today.draft.expires")
+                                    Text(expires, style: .relative)
+                                }
+                                .font(.footnote)
+                                .foregroundStyle(.fadioInk2)
+                                .accessibilityElement(children: .combine)
+                            }
+                        }
                     }
-                    if let expires = draft.expiresAt.flatMap(CelebrationDates.parse) {
-                        LabeledContent("today.draft.expires") { Text(expires, style: .relative) }
-                    }
-                } footer: {
                     Text("today.draft.footer")
+                        .font(.footnote)
+                        .foregroundStyle(.fadioInk2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+
                 if !preview.lines.isEmpty {
-                    Section("today.draft.content") {
-                        ForEach(Array(preview.lines.enumerated()), id: \.offset) { _, line in
-                            Text(verbatim: line)
+                    FadioSectionHeader("today.draft.content")
+                    FadioCard {
+                        ForEach(Array(preview.lines.enumerated()), id: \.offset) { pair in
+                            HStack(alignment: .firstTextBaseline, spacing: FadioSpacing.xs) {
+                                Circle()
+                                    .fill(Color.fadioViolet)
+                                    .frame(width: 6, height: 6)
+                                    .accessibilityHidden(true)
+                                Text(verbatim: pair.element)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.fadioInk)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                 }
-                Section {
-                    if model.belongsToAnotherAccount {
-                        Text("today.draft.otherAccount").foregroundStyle(Color("Coral"))
-                    } else if let outcome = model.outcome {
-                        Label(outcome == .approved ? LocalizedStringKey("today.draft.approved") : LocalizedStringKey("today.draft.declined"),
-                              systemImage: outcomeSymbol(outcome))
-                            .foregroundStyle(outcome == .approved ? Color("Success") : Color.secondary)
-                    } else if model.canDecide {
-                        Button {
-                            Task { await model.decide(approve: true) }
-                        } label: {
-                            Text("today.draft.approve").frame(maxWidth: .infinity, minHeight: 44)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(model.isSending)
-                        Button(role: .destructive) {
-                            Task { await model.decide(approve: false) }
-                        } label: {
-                            Text("today.draft.decline").frame(maxWidth: .infinity, minHeight: 44)
-                        }
-                        .disabled(model.isSending)
-                    } else {
-                        Text("today.draft.closed").foregroundStyle(.secondary)
-                    }
-                    if let error = model.error {
-                        Text(verbatim: error.userMessage).foregroundStyle(Color("Coral"))
-                    }
-                }
+
+                decision
             }
         } else {
             LoadingStateView()
         }
+    }
+
+    @ViewBuilder
+    private var decision: some View {
+        if model.belongsToAnotherAccount {
+            SheetError(message: String(localized: "today.draft.otherAccount"))
+        } else if let outcome = model.outcome {
+            FadioCard(style: .tinted(outcome == .approved ? Color.fadioSuccess : Color.fadioInk3)) {
+                Label(outcome == .approved ? LocalizedStringKey("today.draft.approved") : LocalizedStringKey("today.draft.declined"),
+                      systemImage: outcomeSymbol(outcome))
+                    .font(.headline)
+                    .foregroundStyle(outcome == .approved ? Color.fadioSuccessText : Color.fadioInk2)
+            }
+        } else if model.canDecide {
+            Button {
+                Task { await model.decide(approve: true) }
+            } label: {
+                if model.isSending {
+                    ProgressView().tint(.white)
+                } else {
+                    Label("today.draft.approve", systemImage: "checkmark")
+                }
+            }
+            .buttonStyle(.fadioPrimary)
+            .disabled(model.isSending)
+            Button {
+                Task { await model.decide(approve: false) }
+            } label: {
+                Text("today.draft.decline")
+            }
+            .buttonStyle(FadioSecondaryButtonStyle(color: .fadioCoral, textColor: .fadioCoralText, expands: true))
+            .disabled(model.isSending)
+        } else {
+            Text("today.draft.closed")
+                .font(.subheadline)
+                .foregroundStyle(.fadioInk2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if let error = model.error {
+            SheetError(message: error.userMessage)
+        }
+    }
+
+    private func outcomeSymbol(_ outcome: DraftModel.Outcome) -> String {
+        outcome == .approved ? "checkmark.circle.fill" : "xmark.circle"
+    }
+
+    private func kindSymbol(isRoutine: Bool) -> String {
+        isRoutine ? "list.bullet.rectangle" : "dumbbell.fill"
     }
 }
 
@@ -416,6 +865,7 @@ struct DataQualitySheet: View {
                     LoadingStateView()
                 }
             }
+            .background(.fadioBackground)
             .navigationTitle(Text("today.quality.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { CloseToolbar(dismiss: dismiss) }
@@ -425,6 +875,7 @@ struct DataQualitySheet: View {
                 await created.load()
             }
         }
+        .presentationDragIndicator(.visible)
     }
 }
 
@@ -436,56 +887,99 @@ private struct DataQualityContent: View {
         if model.issues.value == nil, let error = model.issues.error {
             ErrorStateView(message: error.userMessage) { await model.load() }
         } else if let issues = model.issues.value {
-            List {
+            SheetColumn {
                 if model.issues.isStale {
-                    StaleNotice().listRowBackground(Color.clear)
+                    StaleNotice()
                 }
                 if issues.isEmpty {
-                    ContentUnavailableView("today.quality.empty", systemImage: "checkmark.shield",
-                                           description: Text("today.quality.empty.detail"))
+                    SheetEmptyState(pose: .thumbs, title: "today.quality.empty", detail: "today.quality.empty.detail")
                 }
                 ForEach(issues) { issue in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(verbatim: issue.title ?? String(localized: "today.quality.issue"))
-                            .font(.headline)
-                        if let message = issue.message {
-                            Text(verbatim: message).font(.subheadline).foregroundStyle(.secondary)
+                    FadioCard {
+                        HStack(alignment: .top, spacing: FadioSpacing.s) {
+                            FadioIconBadge(systemName: "exclamationmark.shield.fill", color: .fadioCoral, size: 32)
+                            VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+                                Text(verbatim: issue.title ?? String(localized: "today.quality.issue"))
+                                    .font(.headline)
+                                    .foregroundStyle(.fadioInk)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if let message = issue.message {
+                                    Text(verbatim: message)
+                                        .font(.subheadline)
+                                        .foregroundStyle(.fadioInk2)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                if let date = issue.date.flatMap({ DayKey(String($0.prefix(10))) }) {
+                                    Text(verbatim: TodayText.format(date, context: context, .dateTime.day().month(.wide).year()))
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.fadioInk3)
+                                }
+                            }
                         }
-                        if let date = issue.date.flatMap({ DayKey(String($0.prefix(10))) }) {
-                            Text(verbatim: TodayText.format(date, context: context, .dateTime.day().month(.wide).year()))
-                                .font(.caption).foregroundStyle(.secondary)
+                        .accessibilityElement(children: .combine)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: FadioSpacing.xs) { actions(issue.id) }
+                            VStack(alignment: .leading, spacing: FadioSpacing.xs) { actions(issue.id) }
                         }
-                        HStack {
-                            Button("today.quality.resolve") { Task { await model.resolve(issue.id) } }
-                                .buttonStyle(.bordered)
-                            Button("today.quality.snooze") { Task { await model.snooze(issue.id) } }
-                                .buttonStyle(.bordered)
-                        }
-                        .frame(minHeight: 44)
                     }
-                    .padding(.vertical, 4)
-                    .accessibilityElement(children: .contain)
                 }
                 if let error = model.writeError {
-                    Text(verbatim: error.userMessage).foregroundStyle(Color("Coral"))
+                    SheetError(message: error.userMessage)
                 }
-                Section {
-                    Button {
-                        Task { await model.refresh() }
-                    } label: {
-                        HStack {
-                            Text("today.quality.refresh")
-                            if model.isRefreshing { Spacer(); ProgressView() }
+                Button {
+                    Task { await model.refresh() }
+                } label: {
+                    HStack(spacing: FadioSpacing.xs) {
+                        if model.isRefreshing {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                                .accessibilityHidden(true)
                         }
-                        .frame(minHeight: 44)
+                        Text("today.quality.refresh")
                     }
-                    .disabled(model.isRefreshing)
-                } footer: {
-                    Text("today.quality.footer")
                 }
+                .buttonStyle(.fadioSecondaryWide)
+                .disabled(model.isRefreshing)
+                SheetFootnote("today.quality.footer")
             }
         } else {
             LoadingStateView()
+        }
+    }
+
+    @ViewBuilder
+    private func actions(_ id: String) -> some View {
+        Button("today.quality.resolve") { Task { await model.resolve(id) } }
+            .buttonStyle(.fadioSecondary)
+        Button("today.quality.snooze") { Task { await model.snooze(id) } }
+            .buttonStyle(FadioSecondaryButtonStyle(color: .fadioInk3, textColor: .fadioInk))
+    }
+}
+
+/// Un état vide : la mascotte (96 pt au plus), un titre et une phrase.
+private struct SheetEmptyState: View {
+    let pose: MascotPose
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+
+    var body: some View {
+        FadioCard {
+            VStack(spacing: FadioSpacing.s) {
+                MascotView(pose: pose, size: 96)
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(.fadioInk)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(.fadioInk2)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
         }
     }
 }
@@ -509,6 +1003,7 @@ struct InsightSheet: View {
                     LoadingStateView()
                 }
             }
+            .background(.fadioBackground)
             .navigationTitle(Text("today.insight.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { CloseToolbar(dismiss: dismiss) }
@@ -519,6 +1014,7 @@ struct InsightSheet: View {
                 await created.load()
             }
         }
+        .presentationDragIndicator(.visible)
     }
 }
 
@@ -531,48 +1027,71 @@ private struct InsightsContent: View {
         if model.insights.value == nil, let error = model.insights.error {
             ErrorStateView(message: error.userMessage) { await model.load() }
         } else if let insights = model.insights.value {
-            List {
+            SheetColumn {
                 if model.insights.isStale {
-                    StaleNotice().listRowBackground(Color.clear)
+                    StaleNotice()
                 }
                 if insights.isEmpty {
-                    ContentUnavailableView("today.insight.empty", systemImage: "text.bubble",
-                                           description: Text("today.insight.empty.detail"))
+                    SheetEmptyState(pose: .insights, title: "today.insight.empty", detail: "today.insight.empty.detail")
                 }
                 ForEach(insights) { insight in
-                    Section {
-                        InsightBody(insight: insight)
-                    } header: {
+                    VStack(alignment: .leading, spacing: FadioSpacing.xs) {
                         if let start = insight.periodStart {
                             Text(verbatim: periodLabel(start: start, end: insight.periodEnd, type: insight.periodType))
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(.fadioInk2)
+                                .padding(.top, FadioSpacing.xs)
+                                .accessibilityAddTraits(.isHeader)
+                        }
+                        FadioCard {
+                            InsightBody(insight: insight)
                         }
                     }
                 }
-                Section {
-                    switch model.generation {
-                    case .generating:
-                        HStack { ProgressView(); Text("today.week.insight.generating") }
-                    case .needsOpenAIKey:
-                        Text("today.insight.needsKey").foregroundStyle(.secondary)
-                        Button("today.insight.addKey", action: openKeySettings)
-                    case .failed(let error):
-                        Text(verbatim: error.userMessage).foregroundStyle(Color("Coral"))
-                        generateButton
-                    default:
-                        generateButton
-                    }
-                } footer: {
-                    Text("today.insight.footer")
+                FadioCard(style: .tinted(.fadioViolet)) {
+                    generation
                 }
+                SheetFootnote("today.insight.footer")
             }
         } else {
             LoadingStateView()
         }
     }
 
-    private var generateButton: some View {
-        Button("today.week.insight.generate") { Task { await model.generate() } }
+    @ViewBuilder
+    private var generation: some View {
+        switch model.generation {
+        case .generating:
+            HStack(spacing: FadioSpacing.xs) {
+                ProgressView()
+                Text("today.week.insight.generating")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.fadioInk)
+            }
             .frame(minHeight: 44)
+            .accessibilityElement(children: .combine)
+        case .needsOpenAIKey:
+            Text("today.insight.needsKey")
+                .font(.subheadline)
+                .foregroundStyle(.fadioInk2)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("today.insight.addKey", action: openKeySettings)
+                .buttonStyle(.fadioSecondary)
+        case .failed(let error):
+            SheetError(message: error.userMessage)
+            generateButton
+        default:
+            generateButton
+        }
+    }
+
+    private var generateButton: some View {
+        Button {
+            Task { await model.generate() }
+        } label: {
+            Label("today.week.insight.generate", systemImage: "sparkles")
+        }
+        .buttonStyle(.fadioPrimary)
     }
 
     private func periodLabel(start: String, end: String?, type: String?) -> String {

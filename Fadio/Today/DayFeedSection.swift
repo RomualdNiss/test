@@ -112,14 +112,15 @@ private struct FeedRow: View {
                 if let subtitle {
                     Text(verbatim: subtitle)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 8)
             if let trailing {
                 Text(verbatim: trailing)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(.fadioInk)
             }
             if isPlaceholder {
                 Image(systemName: "plus.circle")
