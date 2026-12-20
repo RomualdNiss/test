@@ -167,7 +167,8 @@ final class TodayRedesignTests: XCTestCase {
         XCTAssertEqual(WeightProjection.project(trend, target: 70.1), .reached)
         XCTAssertEqual(WeightProjection.project(trend, target: 75), .wrongDirection)
         XCTAssertEqual(WeightProjection.project(trend, target: nil), .noTarget)
-        XCTAssertEqual(WeightProjection.project(trend, target: 20), .tooSlow, "plus de deux ans")
+        XCTAssertEqual(WeightProjection.project(trend, target: 20), .eta(day("2028-04-30"), daysAway: 500), "moins de deux ans")
+        XCTAssertEqual(WeightProjection.project(trend, target: -10), .tooSlow, "plus de deux ans")
         XCTAssertEqual(WeightProjection.requiredWeeklyPace(from: trend, target: 68, by: day("2027-01-14")) ?? 0, -0.5, accuracy: 0.0001)
     }
 

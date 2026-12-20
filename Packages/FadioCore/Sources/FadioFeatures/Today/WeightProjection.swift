@@ -100,7 +100,8 @@ public enum WeightProjection: Equatable, Sendable {
         if abs(gap) <= tolerance { return .reached }
         if abs(trend.slopePerWeek) < 0.05 { return .tooSlow }
         guard (gap < 0) == (trend.slopePerDay < 0) else { return .wrongDirection }
-        let days = Int((gap / trend.slopePerDay).rounded(.up))
+        // La petite marge évite qu'une erreur d'arrondi (20,000…01 jours) ajoute un jour.
+        let days = Int((gap / trend.slopePerDay - 1e-9).rounded(.up))
         guard days > 0, days <= maxDays else { return .tooSlow }
         return .eta(trend.endDay.adding(days: days), daysAway: days)
     }
