@@ -235,7 +235,7 @@ struct VacationView: View {
             }
             Section {
                 LabeledContent("settings.vacation.status") {
-                    Text(stateText)
+                    stateText
                         .foregroundStyle(model.vacationState(today: context.today) == .active ? Color.fadioSkyText : Color.fadioInk2)
                 }
             }
