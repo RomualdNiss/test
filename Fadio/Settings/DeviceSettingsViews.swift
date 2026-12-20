@@ -239,7 +239,7 @@ struct VacationView: View {
                         .foregroundStyle(model.vacationState(today: context.today) == .active ? Color.fadioSkyText : Color.fadioInk2)
                 }
             }
-            Section("settings.vacation.period") {
+            Section {
                 DatePicker("settings.vacation.start", selection: $start, displayedComponents: .date)
                     .frame(minHeight: 44)
                 DatePicker("settings.vacation.end", selection: $end, in: start..., displayedComponents: .date)
@@ -250,6 +250,8 @@ struct VacationView: View {
                 }
                 .frame(minHeight: 44)
                 .disabled(!isValid)
+            } header: {
+                Text("settings.vacation.period")
             } footer: {
                 if !isValid {
                     Text("settings.vacation.invalid")
