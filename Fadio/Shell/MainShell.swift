@@ -38,6 +38,13 @@ struct MainShell: View {
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tabViewBottomAccessory { BottomAccessory() }
+        .overlay {
+            if let step = GuidedTourCenter.tour.step {
+                GuidedTourOverlay(tour: GuidedTourCenter.tour, step: step)
+                    .transition(.opacity)
+            }
+        }
+        .task { GuidedTourCenter.tour.startIfPending() }
         .sheet(item: sheetBinding, onDismiss: presentationDidDismiss) { route in
             SheetHost(route: route)
                 .environment(router)

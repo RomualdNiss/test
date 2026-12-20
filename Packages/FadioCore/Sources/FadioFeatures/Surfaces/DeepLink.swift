@@ -30,6 +30,8 @@ public enum DeepLink: Hashable, Sendable {
     case notifications
     case friends
     case settings
+    /// Un écran sans paramètre (`fadiotest://screen/energy`, `…/screen/leaderboard`…).
+    case screen(AppScreen)
 
     public static let scheme = "fadiotest"
 
@@ -85,6 +87,9 @@ public enum DeepLink: Hashable, Sendable {
             case "history": return .history
             default: return nil
             }
+        case "screen":
+            guard path.count == 2, let screen = AppScreen(rawValue: path[1]) else { return nil }
+            return .screen(screen)
         case "draft":
             guard original.count == 2, !original[1].isEmpty else { return nil }
             return .draft(id: original[1])
@@ -147,6 +152,9 @@ public enum DeepLink: Hashable, Sendable {
         case .draft(let id):
             components.host = "draft"
             components.path = "/" + id
+        case .screen(let screen):
+            components.host = "screen"
+            components.path = "/" + screen.rawValue
         }
         components.queryItems = items.isEmpty ? nil : items
         return components.url ?? URL(string: "fadiotest://today")!
@@ -177,6 +185,7 @@ public enum DeepLink: Hashable, Sendable {
         case .notifications: return .present(.you(.notifications), on: .social)
         case .friends: return .present(.you(.friends), on: .social)
         case .settings: return .present(.settings(.settings), on: .today)
+        case .screen(let screen): return screen.command(today: today)
         }
     }
 }

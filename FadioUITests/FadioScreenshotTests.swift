@@ -84,6 +84,22 @@ final class FadioScreenshotTests: XCTestCase {
             ("k-reglages", "fadiotest://settings"),
             ("l-qualite", "fadiotest://data-quality"),
             ("m-profil", "fadiotest://profile"),
+            ("n-energie", "fadiotest://screen/energy"),
+            ("o-projection-poids", "fadiotest://screen/weight-projection"),
+            ("p-soiree", "fadiotest://screen/evening"),
+            ("q-exercices", "fadiotest://screen/exercises"),
+            ("r-progression", "fadiotest://screen/progression"),
+            ("s-charge", "fadiotest://screen/training-load"),
+            ("t-express", "fadiotest://screen/express"),
+            ("u-recettes", "fadiotest://screen/recipes"),
+            ("v-mes-aliments", "fadiotest://screen/my-foods"),
+            ("w-jeune", "fadiotest://screen/fasting"),
+            ("x-courses", "fadiotest://screen/shopping-list"),
+            ("y-defis", "fadiotest://screen/challenges"),
+            ("z-classement", "fadiotest://screen/leaderboard"),
+            ("za-confidentialite", "fadiotest://screen/privacy"),
+            ("zb-actions", "fadiotest://screen/actions"),
+            ("zc-activites", "fadiotest://screen/activities"),
         ]
         for (name, link) in screens {
             let app = launch(frLight, link: link)

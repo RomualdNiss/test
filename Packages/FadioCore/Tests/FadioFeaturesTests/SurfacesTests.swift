@@ -61,6 +61,18 @@ final class SurfacesDeepLinkTests: XCTestCase {
         }
     }
 
+    func testScreenLinksRoundTripAndOpenTheirSheet() {
+        for screen in AppScreen.allCases {
+            let original = DeepLink.screen(screen)
+            XCTAssertEqual(DeepLink(url: original.url), original, original.url.absoluteString)
+        }
+        XCTAssertEqual(link("fadiotest://screen/energy")?.command(today: today), .present(.today(.energy(day: today)), on: .today))
+        XCTAssertEqual(link("fadiotest://screen/leaderboard")?.command(today: today), .present(.social(.leaderboard), on: .social))
+        XCTAssertEqual(link("fadiotest://screen/shopping-list")?.command(today: today), .present(.nutrition(.shoppingList), on: .nutrition))
+        XCTAssertNil(link("fadiotest://screen/unknown"))
+        XCTAssertNil(link("fadiotest://screen"))
+    }
+
     func testCommandsUseTheUsersDay() {
         XCTAssertEqual(DeepLink.water(milliliters: 250).command(today: today), .present(.today(.water(day: today)), on: .today))
         XCTAssertEqual(DeepLink.meal(slotKey: "lunch", query: nil).command(today: today),

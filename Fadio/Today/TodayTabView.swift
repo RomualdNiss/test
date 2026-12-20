@@ -216,13 +216,18 @@ private struct DayStrip: View {
             HStack(spacing: 2) {
                 Button {
                     Haptics.selection()
-                    Task { await today.show(today.day.adding(days: -7)) }
+                    // En très grand texte, la bande n'affiche qu'un jour : les chevrons avancent d'un jour.
+                    if typeSize.isAccessibilitySize {
+                        Task { await today.previousDay() }
+                    } else {
+                        Task { await today.show(today.day.adding(days: -7)) }
+                    }
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.body.weight(.semibold))
                         .frame(minWidth: 32, minHeight: 44)
                 }
-                .accessibilityLabel(Text("today.week.nav.previous"))
+                .accessibilityLabel(Text(typeSize.isAccessibilitySize ? LocalizedStringKey("today.nav.previous") : "today.week.nav.previous"))
 
                 if typeSize.isAccessibilitySize {
                     Text(verbatim: TodayText.format(today.day, context: today.context, .dateTime.weekday(.abbreviated).day().month(.abbreviated)))
@@ -236,34 +241,21 @@ private struct DayStrip: View {
 
                 Button {
                     Haptics.selection()
-                    Task { await today.show(min(today.day.adding(days: 7), today.context.today)) }
+                    if typeSize.isAccessibilitySize {
+                        Task { await today.nextDay() }
+                    } else {
+                        Task { await today.show(min(today.day.adding(days: 7), today.context.today)) }
+                    }
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.body.weight(.semibold))
                         .frame(minWidth: 32, minHeight: 44)
                 }
                 .disabled(!today.canGoForward)
-                .accessibilityLabel(Text("today.week.nav.next"))
+                .accessibilityLabel(Text(typeSize.isAccessibilitySize ? LocalizedStringKey("today.nav.next") : "today.week.nav.next"))
             }
             .foregroundStyle(.fadioInk)
 
-            if typeSize.isAccessibilitySize {
-                HStack {
-                    Button {
-                        Task { await today.previousDay() }
-                    } label: {
-                        Label("today.nav.previous", systemImage: "chevron.left")
-                    }
-                    .buttonStyle(.fadioSecondary)
-                    Button {
-                        Task { await today.nextDay() }
-                    } label: {
-                        Label("today.nav.next", systemImage: "chevron.right")
-                    }
-                    .buttonStyle(.fadioSecondary)
-                    .disabled(!today.canGoForward)
-                }
-            }
             if !today.isToday {
                 Button("today.nav.backToToday") {
                     Task { await today.goToToday() }

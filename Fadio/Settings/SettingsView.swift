@@ -45,6 +45,17 @@ struct SettingsView: View {
                     }
                 }
                 Section {
+                    // Ferme les réglages puis relance la visite par-dessus l'app.
+                    Button {
+                        dismiss()
+                        GuidedTourCenter.tour.replay()
+                    } label: {
+                        SettingsRowLabel("settings.tour.replay", symbol: "sparkles", color: .fadioViolet)
+                    }
+                    .frame(minHeight: 44)
+                    .foregroundStyle(Color.fadioInk)
+                }
+                Section {
                     Button("settings.signOut") {
                         Task {
                             await app.signOut()

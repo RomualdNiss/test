@@ -11651,6 +11651,23 @@
         }
       }
     },
+    "settings.tour.replay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replay the guided tour"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoir la visite guidée"
+          }
+        }
+      }
+    },
     "settings.unit.cm": {
       "extractionState": "manual",
       "localizations": {

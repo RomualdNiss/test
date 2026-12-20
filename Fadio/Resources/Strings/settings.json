@@ -1062,5 +1062,9 @@
   "settings.imports.issue.tooLarge": {
     "fr": "Le fichier dépasse 20 Mo.",
     "en": "The file is larger than 20 MB."
+  },
+  "settings.tour.replay": {
+    "fr": "Revoir la visite guidée",
+    "en": "Replay the guided tour"
   }
 }
