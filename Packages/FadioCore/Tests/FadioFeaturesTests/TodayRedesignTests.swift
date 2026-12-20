@@ -168,7 +168,11 @@ final class TodayRedesignTests: XCTestCase {
         XCTAssertEqual(WeightProjection.project(trend, target: 75), .wrongDirection)
         XCTAssertEqual(WeightProjection.project(trend, target: nil), .noTarget)
         XCTAssertEqual(WeightProjection.project(trend, target: 20), .eta(day("2028-04-30"), daysAway: 500), "moins de deux ans")
-        XCTAssertEqual(WeightProjection.project(trend, target: -10), .tooSlow, "plus de deux ans")
+        // Une pente lente (−0,07 kg/semaine) : 10 kg demanderaient environ 1 000 jours.
+        let slow = try XCTUnwrap(WeightTrend.compute(points: [WeightPoint(day: day("2026-12-11"), kg: 70.06),
+                                                              WeightPoint(day: day("2026-12-17"), kg: 70.0)],
+                                                     endingAt: day("2026-12-17")))
+        XCTAssertEqual(WeightProjection.project(slow, target: 60), .tooSlow, "plus de deux ans")
         XCTAssertEqual(WeightProjection.requiredWeeklyPace(from: trend, target: 68, by: day("2027-01-14")) ?? 0, -0.5, accuracy: 0.0001)
     }
 

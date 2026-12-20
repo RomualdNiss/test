@@ -42,72 +42,48 @@ final class DemoServerTests: XCTestCase {
     private func loadEverything(_ ctx: FadioContext) async -> [String: Any] {
         var models: [String: Any] = [:]
         let today = TodayModel(context: ctx, memory: TodayMemory(store: InMemoryTodayStore()))
-        FileHandle.standardError.write(Data("[diag] chargement : today\n".utf8))
         await today.load(); models["today"] = today
         let week = WeekModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : week\n".utf8))
         await week.load(); models["week"] = week
         let you = YouHomeModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : you\n".utf8))
         await you.load(); models["you"] = you
         let feed = FeedModel(context: ctx, currentUserID: DemoData.userID)
-        FileHandle.standardError.write(Data("[diag] chargement : feed\n".utf8))
         await feed.load(); models["feed"] = feed
         let notifications = NotificationsModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : notifications\n".utf8))
         await notifications.load(); models["notifications"] = notifications
         let badges = BadgesModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : badges\n".utf8))
         await badges.load(); models["badges"] = badges
         let leaderboard = LeaderboardModel(context: ctx, currentUserID: DemoData.userID)
-        FileHandle.standardError.write(Data("[diag] chargement : leaderboard\n".utf8))
         await leaderboard.load(); models["leaderboard"] = leaderboard
         let objectives = ObjectivesModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : objectives\n".utf8))
         await objectives.load(); models["objectives"] = objectives
         let friends = FriendsModel(context: ctx, currentUserID: DemoData.userID)
-        FileHandle.standardError.write(Data("[diag] chargement : friends\n".utf8))
         await friends.load(); models["friends"] = friends
         let weight = WeightHistoryModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : weight\n".utf8))
         await weight.load(); models["weight"] = weight
         let programs = ProgramsModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : programs\n".utf8))
         await programs.load(); models["programs"] = programs
         let history = WorkoutHistoryModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : history\n".utf8))
         await history.load(); models["history"] = history
         let catalog = ExerciseCatalogModel(context: ctx, persistence: MemoryExerciseCatalogPersistence())
-        FileHandle.standardError.write(Data("[diag] chargement : catalog\n".utf8))
         await catalog.refresh(); models["catalog"] = catalog
         let mealLog = MealLogModel(context: ctx, day: ctx.today, slotKey: nil, query: nil)
-        FileHandle.standardError.write(Data("[diag] chargement : mealLog\n".utf8))
         await mealLog.load(); models["mealLog"] = mealLog
         let recipes = RecipesModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : recipes\n".utf8))
         await recipes.load(); models["recipes"] = recipes
         let myFoods = MyFoodsModel(context: ctx)
-        FileHandle.standardError.write(Data("[diag] chargement : myFoods\n".utf8))
         await myFoods.load(); models["myFoods"] = myFoods
-        FileHandle.standardError.write(Data("[diag] chargement : HydrationGoalModel\n".utf8))
         await HydrationGoalModel(context: ctx).load()
-        FileHandle.standardError.write(Data("[diag] chargement : DataQualityModel\n".utf8))
         await DataQualityModel(context: ctx).load()
-        FileHandle.standardError.write(Data("[diag] chargement : InsightsModel\n".utf8))
         await InsightsModel(context: ctx, memory: TodayMemory(store: InMemoryTodayStore()), periodStart: nil).load()
         let preferences = PreferencesModel(profile: DemoServer.profile())
-        FileHandle.standardError.write(Data("[diag] chargement : preferences\n".utf8))
         await preferences.load(using: ctx.reader); models["preferences"] = preferences
         let plan = GoalPlanEditorModel(profile: DemoServer.profile(), today: ctx.today)
-        FileHandle.standardError.write(Data("[diag] chargement : plan\n".utf8))
         await plan.load(using: ctx.reader)
-        FileHandle.standardError.write(Data("[diag] chargement : plan\n".utf8))
         await plan.loadHistory(using: ctx.reader); models["plan"] = plan
         let integrations = IntegrationsModel()
-        FileHandle.standardError.write(Data("[diag] chargement : integrations\n".utf8))
         await integrations.load(using: ctx.reader); models["integrations"] = integrations
         let key = OpenAIKeyModel()
-        FileHandle.standardError.write(Data("[diag] chargement : key\n".utf8))
         await key.load(using: ctx.reader); models["key"] = key
         return models
     }
