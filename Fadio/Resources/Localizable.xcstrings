@@ -18966,7 +18966,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld objectifs sur %2$lld atteints"
+            "value": "Objectifs atteints : %1$lld sur %2$lld"
           }
         }
       }
@@ -19619,7 +19619,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld objectifs sur %2$lld"
+            "value": "Objectifs : %1$lld sur %2$lld"
           }
         }
       }
