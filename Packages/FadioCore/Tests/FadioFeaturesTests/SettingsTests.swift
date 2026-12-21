@@ -326,6 +326,26 @@ final class IntegrationsTests: XCTestCase {
     }
 
     @MainActor
+    func testAvailabilityOfLinkableProviders() async {
+        let sender = StubSender()
+        sender.respond("GET /integrations", json: #"{"providers":{"appleHealth":{"connected":true},"garmin":{"connected":false,"configured":false}}}"#)
+        let model = IntegrationsModel()
+        XCTAssertEqual(model.availability(of: .garmin), .unknown, "état du serveur pas encore lu")
+        await model.loadStatus(using: FadioContext.stub(sender).reader)
+        XCTAssertEqual(IntegrationsModel.linkableProviders, [.garmin, .myFitnessPal])
+        XCTAssertEqual(model.availability(of: .garmin), .soon, "annoncé sans ses accès")
+        XCTAssertEqual(model.availability(of: .myFitnessPal), .soon, "non annoncé : bientôt, pas « à connecter »")
+
+        let configured = StubSender()
+        configured.respond("GET /integrations", json: #"{"providers":{"garmin":{"connected":true,"configured":false},"myFitnessPal":{"connected":false}}}"#)
+        await model.loadStatus(using: FadioContext.stub(configured).reader)
+        XCTAssertEqual(model.availability(of: .garmin), .connected)
+        XCTAssertEqual(model.availability(of: .myFitnessPal), .notConnected)
+        XCTAssertEqual(IntegrationsSection(provider: .garmin)?.provider, .garmin)
+        XCTAssertNil(IntegrationsSection(provider: .appleHealth))
+    }
+
+    @MainActor
     func testRevokeRemovesTheConnection() async {
         let sender = StubSender()
         sender.respond("GET /mcp/connections", json: #"[{"id":"c1"},{"id":"c2"}]"#)

@@ -1376,5 +1376,9 @@
   "workout.progression.empty.message": {
     "fr": "Termine une séance avec des charges : tes courbes et tes records apparaîtront ici.",
     "en": "Finish a session with weights: your curves and records will show up here."
+  },
+  "workout.load.thisWeek.none": {
+    "fr": "Pas encore de séance cette semaine.",
+    "en": "No session yet this week."
   }
 }

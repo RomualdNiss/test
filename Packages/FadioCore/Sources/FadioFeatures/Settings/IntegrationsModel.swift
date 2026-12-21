@@ -60,6 +60,29 @@ public final class IntegrationsModel {
         return state?.connected == true || state?.configured != false
     }
 
+    /// Les services tiers que l'app sait relier, annoncés ou non par le serveur : les connexions du profil
+    /// les montrent toujours (« Bientôt disponible » tant que le serveur ne peut pas les relier).
+    public static let linkableProviders: [IntegrationProvider] = IntegrationProvider.allCases.filter { $0 != .appleHealth }
+
+    /// Ce que la ligne d'un service tiers peut affirmer.
+    public enum Availability: Equatable, Sendable {
+        /// L'état du serveur n'est pas lu (chargement, échec) : rien à affirmer.
+        case unknown
+        /// Le serveur ne l'annonce pas, ou sans ses accès : « Bientôt disponible », pas de bouton Connecter.
+        case soon
+        case connected
+        case notConnected
+    }
+
+    /// Même règle que `canConnect`, mais un service que le serveur n'annonce pas est « bientôt », pas « à connecter ».
+    public func availability(of provider: IntegrationProvider) -> Availability {
+        if refusedAsUnconfigured.contains(provider) { return .soon }
+        guard let status = status.value else { return .unknown }
+        guard let state = status.state(for: provider) else { return .soon }
+        if state.connected { return .connected }
+        return state.configured == false ? .soon : .notConnected
+    }
+
     public var appleHealthBridge: BridgeState? { state(for: .appleHealth)?.bridge }
 
     // MARK: Fournisseurs tiers

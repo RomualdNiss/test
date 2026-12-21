@@ -26,10 +26,39 @@ final class FadioScreenshotTests: XCTestCase {
     private let frLargeText = Look(name: "fr-texte-XL", language: "fr", locale: "fr_FR", dark: false,
                                    textSize: "UICTContentSizeCategoryAccessibilityL")
 
+    /// Le tableau de bord iOS : les alertes d'autorisation (caméra…) lui appartiennent, pas à l'app.
+    private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
+
+    /// Ferme une alerte système restée ouverte. Elle survit à `terminate()` et masquerait les captures suivantes.
+    /// Rend vrai si une alerte a été fermée.
+    @discardableResult
+    private func dismissSystemAlert(timeout: TimeInterval) -> Bool {
+        let alert = springboard.alerts.firstMatch
+        guard alert.waitForExistence(timeout: timeout) else { return false }
+        // Simulateur en anglais ou en français, apostrophe droite ou typographique.
+        for label in ["Allow", "OK", "Autoriser", "Don’t Allow", "Don't Allow", "Ne pas autoriser"] {
+            let button = alert.buttons[label]
+            if button.exists {
+                button.tap()
+                return true
+            }
+        }
+        // Libellés inattendus : le dernier bouton (l'acceptation sur iOS) plutôt qu'une alerte laissée ouverte.
+        let count = alert.buttons.count
+        guard count > 0 else { return false }
+        alert.buttons.element(boundBy: count - 1).tap()
+        return true
+    }
+
     private func launch(_ look: Look, link: String? = nil) -> XCUIApplication {
+        // Une alerte d'une capture précédente encore ouverte : fermée avant de lancer.
+        dismissSystemAlert(timeout: 0)
         let app = XCUIApplication()
         var arguments = ["-FadioDemo", "-AppleLanguages", "(\(look.language))", "-AppleLocale", look.locale]
         if look.dark { arguments.append("-FadioDemoDark") }
+        // Réglages › Apparence lit ce choix (`@AppStorage("appearance")`) : passé par le domaine d'arguments
+        // pour que la section coche le thème forcé de la capture (« Sombre » en sombre), sans rien écrire.
+        arguments += ["-appearance", look.dark ? "dark" : "light"]
         if let size = look.textSize { arguments += ["-UIPreferredContentSizeCategoryName", size] }
         if let link { arguments += ["-FadioDemoLink", link] }
         app.launchArguments = arguments
@@ -114,6 +143,10 @@ final class FadioScreenshotTests: XCTestCase {
         XCTAssertTrue(screen.waitForExistence(timeout: 10), "l'écran Connexions ne s'ouvre pas depuis le profil")
         XCTAssertFalse(row.exists && row.isHittable, "le profil est resté affiché")
         capture("zi-profil-connexions-\(frLight.name)")
+        // Le bas de l'écran (Sauvegarde, Mes données) doit remonter au-dessus de la barre flottante.
+        app.swipeUp()
+        app.swipeUp()
+        capture("zi-profil-connexions-\(frLight.name)-suite")
         app.terminate()
     }
 
@@ -165,7 +198,6 @@ final class FadioScreenshotTests: XCTestCase {
             ("zb-actions", "fadiotest://screen/actions"),
             ("zd-poids", "fadiotest://log/weight"),
             ("ze-recuperation", "fadiotest://log/recovery"),
-            ("zf-camera", "fadiotest://camera"),
             ("zg-connexions", "fadiotest://screen/connections"),
             ("zh-integrations", "fadiotest://screen/integrations"),
         ]
@@ -174,5 +206,19 @@ final class FadioScreenshotTests: XCTestCase {
             capture("\(name)-\(frLight.name)")
             app.terminate()
         }
+        captureCamera()
+    }
+
+    /// La caméra en dernier : elle ouvre l'alerte d'autorisation du système, qui masquerait les écrans suivants.
+    /// L'alerte est capturée (texte d'usage à relire), fermée, puis l'écran caméra est capturé sans elle.
+    private func captureCamera() {
+        let app = launch(frLight, link: "fadiotest://camera")
+        capture("zf-camera-\(frLight.name)")
+        if dismissSystemAlert(timeout: 5) {
+            capture("zf-camera-\(frLight.name)-apres-alerte")
+        }
+        app.terminate()
+        // Filet : une alerte réapparue pendant la fermeture ne doit pas gêner les tests suivants.
+        dismissSystemAlert(timeout: 1)
     }
 }

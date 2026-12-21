@@ -186,3 +186,29 @@ final class NotificationVisualTests: XCTestCase {
         XCTAssertNil(NotificationDetails(text).objectiveTitle, "un titre vide est ignoré")
     }
 }
+
+final class DayMomentTests: XCTestCase {
+    /// Lundi 21 décembre 2026, 8 h 30 à Paris.
+    private let context = FadioContext.stub(now: { SocialTime.date("2026-12-21T07:30:00Z")! })
+
+    private func moment(_ stamp: String) -> DayMoment {
+        DayMoment.of(SocialTime.date(stamp)!, in: context)
+    }
+
+    func testCountsCalendarDaysNotRoundedGaps() {
+        XCTAssertEqual(moment("2026-12-21T06:00:00Z"), .today)
+        XCTAssertEqual(moment("2026-12-20T23:30:00Z"), .today, "0 h 30 à Paris : déjà lundi")
+        XCTAssertEqual(moment("2026-12-20T20:40:00Z"), .yesterday)
+        XCTAssertEqual(moment("2026-12-19T23:30:00Z"), .yesterday, "dimanche 0 h 30 à Paris")
+        XCTAssertEqual(moment("2026-12-19T18:50:00Z"), .day(DayKey("2026-12-19")!), "avant-hier : on nomme le jour")
+        // Vendredi soir vu lundi matin : ~2,5 jours, que le format relatif arrondit en « avant-hier ».
+        XCTAssertEqual(moment("2026-12-18T19:00:00Z"), .day(DayKey("2026-12-18")!))
+        XCTAssertEqual(moment("2026-12-22T09:00:00Z"), .day(DayKey("2026-12-22")!), "un jour à venir est nommé")
+    }
+
+    func testSectionHeadersUseTheSameRule() {
+        XCTAssertEqual(DayMoment.of(DayKey("2026-12-21")!, in: context), .today)
+        XCTAssertEqual(DayMoment.of(DayKey("2026-12-20")!, in: context), .yesterday)
+        XCTAssertEqual(DayMoment.of(DayKey("2026-12-18")!, in: context), .day(DayKey("2026-12-18")!))
+    }
+}

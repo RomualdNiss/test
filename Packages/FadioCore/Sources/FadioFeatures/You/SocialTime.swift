@@ -26,6 +26,28 @@ public enum SocialTime {
     }
 }
 
+/// Quand une chose s'est passée, au calendrier du profil. On compte en jours du calendrier et non en
+/// écart arrondi : vendredi soir vu lundi matin fait ~2,5 jours, que le format relatif du système
+/// dit « avant-hier » alors que c'était il y a trois jours.
+public enum DayMoment: Equatable, Sendable {
+    /// Aujourd'hui : l'écart court suffit (« il y a 2 h »).
+    case today
+    case yesterday
+    /// Avant-hier, plus tôt, ou un jour à venir (horloge décalée) : on nomme le jour.
+    case day(DayKey)
+
+    public static func of(_ day: DayKey, in context: FadioContext) -> DayMoment {
+        let today = context.today
+        if day == today { return .today }
+        if day == today.adding(days: -1) { return .yesterday }
+        return .day(day)
+    }
+
+    public static func of(_ date: Date, in context: FadioContext) -> DayMoment {
+        of(context.day(for: date), in: context)
+    }
+}
+
 /// Une personne telle que les écrans du social la montrent (ami, auteur, résultat de recherche).
 public struct PersonRow: Equatable, Hashable, Identifiable, Sendable {
     public var id: String

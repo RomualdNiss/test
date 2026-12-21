@@ -1299,6 +1299,14 @@
     "fr": "Brouillons de repas et de séances via MCP",
     "en": "Meal and workout drafts via MCP"
   },
+  "you.connections.garmin.subtitle": {
+    "fr": "Séances, pas et sommeil de ta montre",
+    "en": "Workouts, steps and sleep from your watch"
+  },
+  "you.connections.myFitnessPal.subtitle": {
+    "fr": "Repas synchronisés automatiquement",
+    "en": "Meals synced automatically"
+  },
   "you.connections.drafts": {
     "fr": "Brouillons ChatGPT",
     "en": "ChatGPT drafts"

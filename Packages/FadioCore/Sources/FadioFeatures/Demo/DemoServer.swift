@@ -213,8 +213,12 @@ struct DemoData {
                  "createdAt": stamp(today.adding(days: -1), "20:05")],
             ]])),
             ("GET /social/posts/p3/comments", Self.json(["comments": []])),
-            ("GET /integrations", Self.json(["providers": ["appleHealth": ["connected": true, "lastSyncAt": stamp(today, "06:40"),
-                                                                           "bridge": ["active": false]]]])),
+            // Comme le vrai serveur : Garmin et MyFitnessPal annoncés sans leurs accès (« Bientôt disponible »).
+            ("GET /integrations", Self.json(["providers": [
+                "appleHealth": ["connected": true, "lastSyncAt": stamp(today, "06:40"), "bridge": ["active": false]] as [String: Any],
+                "garmin": ["connected": false, "configured": false],
+                "myFitnessPal": ["connected": false, "configured": false],
+            ] as [String: Any]])),
             ("GET /mcp/connections", Self.json(["connections": [
                 ["id": "c1", "clientName": "ChatGPT", "scope": "read write", "createdAt": "2026-11-20T19:00:00.000Z"],
             ]])),

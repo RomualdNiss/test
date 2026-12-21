@@ -385,3 +385,39 @@ final class SocialPrivacyInviteTests: XCTestCase {
         XCTAssertNil(SocialInvite.username(from: try XCTUnwrap(URL(string: "https://example.com/#/nutrition"))))
     }
 }
+
+final class ChallengeStandingPhotoTests: XCTestCase {
+    private func standing(id: String, username: String?, isMe: Bool = false) -> ChallengeSummary.Standing {
+        ChallengeSummary.Standing(id: id, name: "Léa", username: username, value: 1, isMe: isMe, rank: 1)
+    }
+
+    func testFriendFoundByIdThenByUsername() {
+        let lea = PersonRow(id: "u-lea", name: "Léa", username: "lea", avatarURL: URL(string: "https://example.com/lea.jpg"))
+        let friends = [PersonRow(id: "u-hugo", name: "Hugo", username: "hugo"), lea]
+        XCTAssertEqual(standing(id: "u-lea", username: nil).friend(among: friends), lea)
+        XCTAssertEqual(standing(id: "autre-id", username: "@Lea ").friend(among: friends), lea, "pseudo sans @, casse ignorée")
+        XCTAssertNil(standing(id: "autre-id", username: nil).friend(among: friends))
+        XCTAssertNil(standing(id: "autre-id", username: "nora").friend(among: friends))
+        XCTAssertNil(standing(id: "u-lea", username: "lea", isMe: true).friend(among: friends), "moi : ma propre photo, pas un ami")
+    }
+
+    /// Le défi d'exemple montre les photos de Léa et Hugo : ses participants sont les amis de la démo.
+    @MainActor
+    func testDemoChallengeParticipantsAreDemoFriends() async throws {
+        let now = try XCTUnwrap(SocialTime.date("2026-12-21T09:00:00Z"))
+        let zone = try XCTUnwrap(TimeZone(identifier: "Europe/Paris"))
+        let context = DemoServer.context(now: now, timeZone: zone)
+        let home = SocialHomeModel(context: context, currentUserID: nil)
+        await home.load()
+        XCTAssertFalse(home.friendList.isEmpty)
+        let challenge = try XCTUnwrap(SocialChallengeDemo.samples(today: context.today, context: context).first)
+        let summary = ChallengeSummary.make(challenge, sessions: [], today: context.today, context: context)
+        let others = summary.standings.filter { !$0.isMe }
+        XCTAssertEqual(others.count, 3)
+        for standing in others {
+            XCTAssertNotNil(standing.friend(among: home.friendList), standing.id)
+        }
+        let withPhoto = others.filter { $0.friend(among: home.friendList)?.avatarURL != nil }.compactMap(\.name)
+        XCTAssertEqual(Set(withPhoto), ["Léa", "Hugo"])
+    }
+}

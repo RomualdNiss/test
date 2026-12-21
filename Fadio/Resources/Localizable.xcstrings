@@ -27769,6 +27769,23 @@
         }
       }
     },
+    "workout.load.thisWeek.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No session yet this week."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de séance cette semaine."
+          }
+        }
+      }
+    },
     "workout.load.title": {
       "extractionState": "manual",
       "localizations": {
@@ -31799,6 +31816,23 @@
         }
       }
     },
+    "you.connections.garmin.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts, steps and sleep from your watch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séances, pas et sommeil de ta montre"
+          }
+        }
+      }
+    },
     "you.connections.health.subtitle": {
       "extractionState": "manual",
       "localizations": {
@@ -31829,6 +31863,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Importer"
+          }
+        }
+      }
+    },
+    "you.connections.myFitnessPal.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meals synced automatically"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repas synchronisés automatiquement"
           }
         }
       }

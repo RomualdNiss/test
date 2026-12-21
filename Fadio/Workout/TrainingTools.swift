@@ -685,8 +685,14 @@ struct WeeklyVolumeCard: View {
             .accessibilityLabel(Text("workout.load.weekly"))
             .accessibilityValue(Text(verbatim: series.map { WorkoutText.shortDay($0.weekStart) + " " + LoadText.value($0.value, metric: metric) }.joined(separator: ", ")))
             if let last = series.last {
-                Text("workout.load.thisWeek \(LoadText.value(last.value, metric: metric))")
-                    .font(.subheadline.monospacedDigit())
+                if last.value > 0 {
+                    Text("workout.load.thisWeek \(LoadText.value(last.value, metric: metric))")
+                        .font(.subheadline.monospacedDigit())
+                } else {
+                    Text("workout.load.thisWeek.none")
+                        .font(.subheadline)
+                        .foregroundStyle(Color.fadioInk2)
+                }
             }
         }
     }
@@ -727,6 +733,8 @@ struct MuscleLoadCard: View {
 struct ProgressionOverviewView: View {
     /// Dans l'onglet Entraînement (section Progression) : charge et volume en tête, titre de l'onglet.
     var embedded = false
+    /// Le sélecteur de l'onglet, en tête du contenu qui défile quand l'écran y est intégré.
+    var header: AnyView? = nil
 
     @Environment(\.fadioContext) private var context
     @Environment(AppModel.self) private var app
@@ -738,7 +746,10 @@ struct ProgressionOverviewView: View {
             if let model {
                 content(model)
             } else {
-                LoadingStateView()
+                VStack(spacing: 0) {
+                    header.padding(.horizontal)
+                    LoadingStateView()
+                }
             }
         }
         .background(Color.fadioBackground)
@@ -766,6 +777,9 @@ struct ProgressionOverviewView: View {
     private func content(_ model: TrainingHomeModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FadioSpacing.m) {
+                if let header {
+                    header
+                }
                 if model.records.isStale {
                     Label("workout.offlineData", systemImage: "wifi.slash")
                         .font(.footnote)

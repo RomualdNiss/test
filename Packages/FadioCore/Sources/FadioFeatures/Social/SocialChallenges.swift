@@ -25,11 +25,14 @@ public enum ChallengePeriod: String, Codable, CaseIterable, Sendable {
 public struct ChallengeParticipant: Codable, Equatable, Identifiable, Sendable {
     public var id: String
     public var name: String
+    /// Le pseudo : retrouve l'ami (et sa photo) si l'identifiant ne correspond pas.
+    public var username: String?
     public var value: Double
 
-    public init(id: String, name: String, value: Double) {
+    public init(id: String, name: String, username: String? = nil, value: Double) {
         self.id = id
         self.name = name
+        self.username = username
         self.value = value
     }
 }
@@ -163,9 +166,26 @@ public struct ChallengeSummary: Equatable, Identifiable, Sendable {
         public var id: String
         /// `nil` pour moi.
         public var name: String?
+        public var username: String? = nil
         public var value: Double
         public var isMe: Bool
         public var rank: Int
+
+        /// L'ami qui correspond : par identifiant, sinon par pseudo (sans « @ », casse ignorée).
+        /// C'est lui qui porte la photo ; `nil` pour moi ou un inconnu.
+        public func friend(among friends: [PersonRow]) -> PersonRow? {
+            guard !isMe else { return nil }
+            if let match = friends.first(where: { $0.id == id }) { return match }
+            guard let wanted = Self.normalized(username) else { return nil }
+            return friends.first { Self.normalized($0.username) == wanted }
+        }
+
+        private static func normalized(_ username: String?) -> String? {
+            guard let username else { return nil }
+            let trimmed = username.trimmingCharacters(in: .whitespacesAndNewlines)
+            let bare = trimmed.hasPrefix("@") ? String(trimmed.dropFirst()) : trimmed
+            return bare.isEmpty ? nil : bare.lowercased()
+        }
     }
 
     public var challenge: SocialChallenge
@@ -194,9 +214,12 @@ public struct ChallengeSummary: Equatable, Identifiable, Sendable {
         } else {
             status = .active
         }
-        var entries: [(id: String, name: String?, value: Double, isMe: Bool)] = [(id: meID, name: nil, value: mine, isMe: true)]
+        var entries: [(id: String, name: String?, username: String?, value: Double, isMe: Bool)] = [
+            (id: meID, name: nil, username: nil, value: mine, isMe: true),
+        ]
         for participant in challenge.demoParticipants {
-            entries.append((id: participant.id, name: participant.name, value: participant.value, isMe: false))
+            entries.append((id: participant.id, name: participant.name, username: participant.username,
+                            value: participant.value, isMe: false))
         }
         let sorted = entries.enumerated().sorted { lhs, rhs in
             lhs.element.value != rhs.element.value ? lhs.element.value > rhs.element.value : lhs.offset < rhs.offset
@@ -209,7 +232,8 @@ public struct ChallengeSummary: Equatable, Identifiable, Sendable {
             } else {
                 rank = index + 1
             }
-            standings.append(Standing(id: entry.id, name: entry.name, value: entry.value, isMe: entry.isMe, rank: rank))
+            standings.append(Standing(id: entry.id, name: entry.name, username: entry.username, value: entry.value,
+                                      isMe: entry.isMe, rank: rank))
         }
         return ChallengeSummary(challenge: challenge, myValue: mine, progress: progress, status: status,
                                 daysLeft: ChallengeRules.daysLeft(challenge, today: today, context: context),
@@ -276,9 +300,10 @@ public enum SocialChallengeDemo {
             SocialChallenge(id: "demo-month", metric: .workouts, period: .month, target: 12, start: month.start, end: month.end,
                             invitedFriendIDs: ["u-lea", "u-hugo", "u-ines"], isDemo: true,
                             demoParticipants: [
-                                ChallengeParticipant(id: "u-lea", name: "Léa", value: 9),
-                                ChallengeParticipant(id: "u-hugo", name: "Hugo", value: 6),
-                                ChallengeParticipant(id: "u-ines", name: "Inès", value: 4),
+                                // Mêmes identifiants et pseudos que les amis de `DemoServer` : leurs photos suivent.
+                                ChallengeParticipant(id: "u-lea", name: "Léa", username: "lea", value: 9),
+                                ChallengeParticipant(id: "u-hugo", name: "Hugo", username: "hugo", value: 6),
+                                ChallengeParticipant(id: "u-ines", name: "Inès", username: "ines", value: 4),
                             ]),
         ]
     }

@@ -47,6 +47,8 @@ private struct NotificationsContent: View {
                                 .buttonStyle(.plain)
                             }
                         }
+                        // Fond de ligne explicite : c'est aussi la couleur du liseré des pastilles.
+                        .listRowBackground(Color.fadioSurface)
                     } header: {
                         YouDayHeader(day: section.day, context: context)
                     }
@@ -167,6 +169,8 @@ private struct NotificationRow: View {
 private struct NotificationVisualView: View {
     let group: NotificationGroup
     @ScaledMetric private var side: CGFloat = 40
+    /// La pastille de la sorte, petite : un repère, pas un second avatar.
+    @ScaledMetric private var kindBadgeSide: CGFloat = 15
 
     var body: some View {
         Group {
@@ -175,10 +179,15 @@ private struct NotificationVisualView: View {
                 ZStack(alignment: .bottomTrailing) {
                     YouAvatar(person: group.actors.first, size: 40)
                     Image(systemName: kindSymbol)
-                        .font(.caption2.weight(.bold))
+                        .font(.system(size: kindBadgeSide * 0.5, weight: .bold))
                         .foregroundStyle(.white)
-                        .padding(4)
+                        .frame(width: kindBadgeSide, height: kindBadgeSide)
                         .background(kindColor, in: Circle())
+                        // Liseré de la couleur de la ligne : la pastille se détache de la photo.
+                        .padding(2)
+                        .background(Color.fadioSurface, in: Circle())
+                        // Poussée hors du coin : elle ne mord jamais sur les initiales.
+                        .offset(x: kindBadgeSide * 0.35, y: kindBadgeSide * 0.35)
                 }
             case .mascot:
                 MascotView(pose: .thumbs, size: side * 0.86)
@@ -257,12 +266,10 @@ struct YouDayHeader: View {
 
     var body: some View {
         if let day {
-            if day == context.today {
-                Text("you.day.today")
-            } else if day == context.today.adding(days: -1) {
-                Text("you.day.yesterday")
-            } else {
-                Text(context.startOfDay(day), format: style)
+            switch DayMoment.of(day, in: context) {
+            case .today: Text("you.day.today")
+            case .yesterday: Text("you.day.yesterday")
+            case .day: Text(context.startOfDay(day), format: style)
             }
         } else {
             Text("you.day.earlier")

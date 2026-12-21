@@ -127,10 +127,11 @@ struct SocialChallengeCard: View {
         }
     }
 
-    /// Moi (ma photo de profil), un ami connu (sa photo), sinon le nom seul (initiales).
+    /// Moi (ma photo de profil), un ami connu par identifiant ou pseudo (sa photo), sinon le nom seul (initiales).
     private func person(for standing: ChallengeSummary.Standing) -> PersonRow {
         if standing.isMe { return app.youMe ?? PersonRow(id: standing.id) }
-        return friends.first { $0.id == standing.id } ?? PersonRow(id: standing.id, name: standing.name)
+        return standing.friend(among: friends)
+            ?? PersonRow(id: standing.id, name: standing.name, username: standing.username)
     }
 
     private func standingRow(_ standing: ChallengeSummary.Standing) -> some View {
@@ -197,29 +198,36 @@ struct SocialChallengesScreen: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        SocialChallengesScreenContent(model: SocialChallengesModel(
-            context: context,
-            book: SocialChallengeBook(store: UserDefaultsSocialChallengeStore(userID: app.userID)),
-            includeDemo: app.isDemo))
+        SocialChallengesScreenContent(
+            model: SocialChallengesModel(
+                context: context,
+                book: SocialChallengeBook(store: UserDefaultsSocialChallengeStore(userID: app.userID)),
+                includeDemo: app.isDemo),
+            home: SocialHomeModel(context: context, currentUserID: app.profile?.id))
     }
 }
 
 private struct SocialChallengesScreenContent: View {
     @State private var model: SocialChallengesModel
+    /// Ouverte seule (lien profond, feuille), la liste n'a pas les amis de l'onglet Social : elle les lit
+    /// elle-même, pour les photos des participants.
+    @State private var home: SocialHomeModel
     @Environment(AppModel.self) private var app
 
-    init(model: SocialChallengesModel) {
+    init(model: SocialChallengesModel, home: SocialHomeModel) {
         _model = State(wrappedValue: model)
+        _home = State(wrappedValue: home)
     }
 
     var body: some View {
         ScrollView {
-            SocialChallengesSection(model: model)
+            SocialChallengesSection(model: model, friends: home.friendList)
                 .padding(FadioSpacing.m)
         }
         .background(.fadioBackground)
         .navigationTitle("social.section.challenges")
         .task(id: app.syncGeneration) { await model.load() }
+        .task(id: app.syncGeneration) { await home.load() }
     }
 }
 

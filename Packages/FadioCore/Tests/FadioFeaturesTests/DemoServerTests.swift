@@ -206,6 +206,8 @@ final class DemoServerTests: XCTestCase {
         XCTAssertNotNil(plan.history.value)
         let integrations = try XCTUnwrap(models["integrations"] as? IntegrationsModel)
         XCTAssertNotNil(integrations.status.value)
+        XCTAssertEqual(integrations.availability(of: .garmin), .soon, "la démo montre Garmin « Bientôt disponible »")
+        XCTAssertEqual(integrations.availability(of: .myFitnessPal), .soon)
         XCTAssertEqual(integrations.connections.value?.count, 1)
     }
 

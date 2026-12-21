@@ -26,9 +26,16 @@ struct IntegrationsView: View {
                 appleHealthSection
                 bridgeSection
             }
-            if shows(.services) {
+            if let provider = focus?.provider {
+                // Un seul service (ligne Garmin ou MyFitnessPal du profil) : sa ligne, même s'il n'est pas annoncé.
+                if model.status.value == nil {
+                    servicesPendingSection
+                } else {
+                    thirdPartySection([provider])
+                }
+            } else if shows(.services) {
                 if !model.thirdPartyProviders.isEmpty {
-                    thirdPartySection
+                    thirdPartySection(model.thirdPartyProviders)
                 } else if focus == .services {
                     servicesPendingSection
                 }
@@ -82,6 +89,8 @@ struct IntegrationsView: View {
         case .none: return "settings.integrations.title"
         case .appleHealth: return "settings.integrations.appleHealth"
         case .services: return "settings.integrations.others"
+        case .garmin: return IntegrationProvider.garmin.settingsTitleKey
+        case .myFitnessPal: return IntegrationProvider.myFitnessPal.settingsTitleKey
         case .chatGPT: return "settings.chatgpt.title"
         }
     }
@@ -229,11 +238,12 @@ struct IntegrationsView: View {
 
     // MARK: Services tiers
 
-    private var thirdPartySection: some View {
+    private func thirdPartySection(_ providers: [IntegrationProvider]) -> some View {
         Section("settings.integrations.others") {
-            ForEach(model.thirdPartyProviders, id: \.self) { provider in
+            ForEach(providers, id: \.self) { provider in
                 let state = model.state(for: provider)
-                if !model.canConnect(provider) {
+                // Non annoncé par le serveur, ou sans ses accès : « Bientôt disponible ».
+                if model.availability(of: provider) == .soon {
                     // Le serveur n'a pas encore les accès de ce service : pas de faux bouton.
                     VStack(alignment: .leading, spacing: 4) {
                         LabeledContent {

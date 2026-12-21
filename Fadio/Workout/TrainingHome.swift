@@ -20,24 +20,27 @@ struct TrainingScreen: View {
     @SceneStorage("trainingSection") private var section: TrainingSection = .program
 
     var body: some View {
+        // Le sélecteur est la première ligne du contenu qui défile (et non un encart fixe au-dessus) :
+        // sinon iOS ne relie plus le grand titre « Entraînement » au défilement et ne l'affiche pas.
+        let picker = AnyView(TrainingSectionPicker(section: $section))
         Group {
             switch section {
             case .program:
                 if let model {
-                    TrainingContent(model: model)
+                    TrainingContent(model: model, header: picker)
                 } else {
-                    LoadingStateView()
+                    VStack(spacing: 0) {
+                        picker.padding(.horizontal)
+                        LoadingStateView()
+                    }
                 }
             case .exercises:
-                ExerciseCatalogView(mode: .browse, embedded: true)
+                ExerciseCatalogView(mode: .browse, embedded: true, header: picker)
             case .progression:
-                ProgressionOverviewView(embedded: true)
+                ProgressionOverviewView(embedded: true, header: picker)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            TrainingSectionPicker(section: $section)
-        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.fadioBackground)
         .navigationTitle(Text("workout.training.title"))
         .navigationBarTitleDisplayMode(.large)
@@ -51,10 +54,12 @@ struct TrainingScreen: View {
 
 private struct TrainingContent: View {
     let model: TrainingHomeModel
+    let header: AnyView
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: FadioSpacing.m) {
+                header
                 if model.isFirstLoad {
                     LoadingStateView()
                         .frame(minHeight: 320)
@@ -128,6 +133,8 @@ private struct TodayTrainingCard: View {
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .foregroundStyle(Color.fadioVioletText)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+                // Le fond reste blanc en sombre : le violet doit rester celui du thème clair (sinon lavande sur blanc).
+                .environment(\.colorScheme, .light)
         }
         .buttonStyle(.plain)
         NavigationLink(value: WorkoutSheet.express) {
@@ -284,9 +291,7 @@ private struct TrainingSectionPicker: View {
             Text("workout.training.section.progression").tag(TrainingSection.progression)
         }
         .pickerStyle(.segmented)
-        .padding(.horizontal)
         .padding(.vertical, FadioSpacing.xs)
-        .background(Color.fadioBackground)
         .sensoryFeedback(.selection, trigger: section)
     }
 }

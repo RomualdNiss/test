@@ -811,17 +811,17 @@ struct YouConnectionsView: View {
                             status(health.isEnabled)
                         }
                     }
-                    ForEach(integrations.thirdPartyProviders, id: \.self) { provider in
+                    // Garmin et MyFitnessPal toujours listés : chacun ouvre sa propre partie des intégrations,
+                    // qui dit « Bientôt disponible » tant que le serveur ne peut pas le relier.
+                    ForEach(IntegrationsModel.linkableProviders, id: \.self) { provider in
                         Button {
-                            router.present(.settings(.integrationsSection(.services)))
+                            if let section = IntegrationsSection(provider: provider) {
+                                router.present(.settings(.integrationsSection(section)))
+                            }
                         } label: {
-                            YouRow(title: provider.settingsTitleKey, symbol: "link", color: .fadioSky) {
-                                // Même règle que l'écran des intégrations : pas d'accès serveur, « Bientôt ».
-                                if integrations.canConnect(provider) {
-                                    status(integrations.state(for: provider)?.connected == true)
-                                } else {
-                                    YouTag(text: "you.tag.soon", color: .fadioSky, textColor: .fadioSkyText)
-                                }
+                            YouRow(title: provider.settingsTitleKey, subtitle: Text(providerSubtitle(provider)),
+                                   symbol: providerSymbol(provider), color: .fadioSky) {
+                                providerStatus(provider)
                             }
                         }
                     }
@@ -877,8 +877,9 @@ struct YouConnectionsView: View {
                     Button {
                         router.present(.settings(.importsFrom(.myFitnessPal)))
                     } label: {
+                        // L'import CSV reste possible sans connexion MyFitnessPal (rubrique « Importer », distincte de la ligne du haut).
                         YouRow(title: "settings.imports.myFitnessPal", subtitle: Text("settings.imports.myFitnessPal.subtitle"),
-                               symbol: "fork.knife", color: .fadioCoral)
+                               symbol: "doc.text", color: .fadioCoral)
                     }
                     Button {
                         router.present(.settings(.importsFrom(.hevy)))
@@ -917,6 +918,8 @@ struct YouConnectionsView: View {
             }
             .padding(FadioSpacing.m)
         }
+        // La barre d'onglets et son accessoire flottent au-dessus du bas : la dernière ligne doit pouvoir remonter au-dessus.
+        .contentMargins(.bottom, FadioSpacing.xxl * 3, for: .scrollContent)
         // Test UI : prouve que l'écran Connexions est bien affiché.
         .accessibilityIdentifier("you.connections.screen")
         .background(Color.fadioBackground.ignoresSafeArea())
@@ -924,6 +927,36 @@ struct YouConnectionsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await integrations.load(using: context.reader)
+        }
+    }
+
+    @ViewBuilder
+    private func providerStatus(_ provider: IntegrationProvider) -> some View {
+        switch integrations.availability(of: provider) {
+        case .unknown:
+            EmptyView()
+        case .soon:
+            YouTag(text: "settings.integrations.soon", color: .fadioSky, textColor: .fadioSkyText)
+        case .connected:
+            status(true)
+        case .notConnected:
+            status(false)
+        }
+    }
+
+    private func providerSubtitle(_ provider: IntegrationProvider) -> LocalizedStringKey {
+        switch provider {
+        case .appleHealth: return "you.connections.health.subtitle"
+        case .garmin: return "you.connections.garmin.subtitle"
+        case .myFitnessPal: return "you.connections.myFitnessPal.subtitle"
+        }
+    }
+
+    private func providerSymbol(_ provider: IntegrationProvider) -> String {
+        switch provider {
+        case .appleHealth: return "heart.fill"
+        case .garmin: return "applewatch"
+        case .myFitnessPal: return "fork.knife"
         }
     }
 

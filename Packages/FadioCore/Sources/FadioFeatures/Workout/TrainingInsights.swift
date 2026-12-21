@@ -119,8 +119,9 @@ public struct WeeklyVolume: Equatable, Identifiable, Sendable {
     }
 
     /// Évolution de la dernière semaine par rapport à la moyenne des précédentes (en %), nil sans base.
+    /// Nil aussi tant que la semaine en cours est vide : un lundi sans séance n'est pas une chute de 100 %.
     public static func trendPercent(_ series: [WeeklyVolume]) -> Int? {
-        guard series.count > 1, let last = series.last else { return nil }
+        guard series.count > 1, let last = series.last, last.value > 0 else { return nil }
         let previous = series.dropLast().filter { $0.value > 0 }
         guard !previous.isEmpty else { return nil }
         let average = previous.reduce(0) { $0 + $1.value } / Double(previous.count)

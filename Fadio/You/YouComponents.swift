@@ -158,13 +158,28 @@ struct YouEmptyView: View {
     }
 }
 
-/// Une date relative courte (« il y a 2 h »).
+/// Quand : « il y a 2 h » aujourd'hui, « Hier », sinon le jour (« vendredi 18 décembre »), au calendrier
+/// du profil. Le format relatif seul arrondit l'écart (vendredi soir vu lundi matin → « avant-hier »).
 struct YouRelativeTime: View {
     let date: Date?
+    @Environment(\.fadioContext) private var context
+
+    private var dayStyle: Date.FormatStyle {
+        var style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
+        style.timeZone = context.timeZone()
+        return style
+    }
 
     var body: some View {
         if let date {
-            Text(date, format: .relative(presentation: .named))
+            switch DayMoment.of(date, in: context) {
+            case .today:
+                Text(date, format: .relative(presentation: .named))
+            case .yesterday:
+                Text("you.day.yesterday")
+            case .day:
+                Text(date, format: dayStyle)
+            }
         }
     }
 }

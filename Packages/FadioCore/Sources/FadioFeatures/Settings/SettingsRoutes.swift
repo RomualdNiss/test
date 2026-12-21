@@ -35,6 +35,27 @@ public enum IntegrationsSection: String, Hashable, Sendable {
     case appleHealth
     /// Garmin, MyFitnessPal… (« Bientôt disponible » tant que le serveur n'a pas leurs accès).
     case services
+    /// Un seul service tiers (ligne Garmin ou MyFitnessPal du profil), montré même si le serveur ne l'annonce pas.
+    case garmin
+    case myFitnessPal
     /// Les connexions ChatGPT (connecteur MCP).
     case chatGPT
+
+    /// La partie d'un service tiers ; nil pour Apple Santé (sa propre partie).
+    public init?(provider: IntegrationProvider) {
+        switch provider {
+        case .appleHealth: return nil
+        case .garmin: self = .garmin
+        case .myFitnessPal: self = .myFitnessPal
+        }
+    }
+
+    /// Le service tiers de cette partie, s'il n'y en a qu'un.
+    public var provider: IntegrationProvider? {
+        switch self {
+        case .garmin: return .garmin
+        case .myFitnessPal: return .myFitnessPal
+        case .appleHealth, .services, .chatGPT: return nil
+        }
+    }
 }

@@ -129,6 +129,10 @@ final class WorkoutRedesignTests: XCTestCase {
         XCTAssertEqual(series.map(\.value), [2000, 0, 2000, 4000])
         XCTAssertEqual(WeeklyVolume.trendPercent(series), 100)
         XCTAssertNil(WeeklyVolume.trendPercent([]))
+        // Semaine en cours encore vide : pas de « −100 % ».
+        var emptyThisWeek = series
+        emptyThisWeek[emptyThisWeek.count - 1].value = 0
+        XCTAssertNil(WeeklyVolume.trendPercent(emptyThisWeek))
     }
 
     func testWeekDaysAndTodayTraining() throws {

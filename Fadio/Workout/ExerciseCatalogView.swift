@@ -12,6 +12,8 @@ struct ExerciseCatalogView: View {
     let mode: Mode
     /// Dans l'onglet Entraînement (section Exercices) : le titre reste celui de l'onglet.
     var embedded = false
+    /// Le sélecteur de l'onglet, en première ligne de la liste quand le catalogue y est intégré.
+    var header: AnyView? = nil
 
     @State private var center = WorkoutCenter.shared
     @State private var showsCreate = false
@@ -32,7 +34,10 @@ struct ExerciseCatalogView: View {
             if let catalog = center.catalog {
                 content(catalog)
             } else {
-                LoadingStateView()
+                VStack(spacing: 0) {
+                    header.padding(.horizontal)
+                    LoadingStateView()
+                }
             }
         }
     }
@@ -47,6 +52,13 @@ struct ExerciseCatalogView: View {
         @Bindable var catalog = catalog
         let exercises = catalog.exercises
         List {
+            if let header {
+                header
+                    .padding(.horizontal)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
             if catalog.isStale {
                 Label("workout.catalog.offline", systemImage: "wifi.slash")
                     .font(.footnote.weight(.semibold))
