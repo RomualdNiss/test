@@ -19,6 +19,7 @@ struct SettingsView: View {
                         SettingsRowLabel("settings.goalPlan.title", symbol: "target", color: .fadioViolet)
                     }
                 }
+                .listRowBackground(Color.fadioSurface)
                 if let preferences {
                     PreferencesSection(model: preferences)
                 }
@@ -33,6 +34,7 @@ struct SettingsView: View {
                 } header: {
                     Text("settings.section.connections")
                 }
+                .listRowBackground(Color.fadioSurface)
                 if let device {
                     deviceSection(device)
                 }
@@ -45,6 +47,7 @@ struct SettingsView: View {
                         SettingsRowLabel("settings.imports.title", symbol: "square.and.arrow.down", color: .fadioSky)
                     }
                 }
+                .listRowBackground(Color.fadioSurface)
                 Section {
                     // Ferme les réglages puis relance la visite par-dessus l'app.
                     Button {
@@ -56,6 +59,7 @@ struct SettingsView: View {
                     .frame(minHeight: 44)
                     .foregroundStyle(Color.fadioInk)
                 }
+                .listRowBackground(Color.fadioSurface)
                 Section {
                     Button("settings.signOut") {
                         Task {
@@ -66,6 +70,7 @@ struct SettingsView: View {
                     .frame(minHeight: 44)
                     .foregroundStyle(Color.fadioVioletText)
                 }
+                .listRowBackground(Color.fadioSurface)
                 DeleteAccountSection()
             }
             .settingsFormStyle()
@@ -108,6 +113,7 @@ struct SettingsView: View {
                 .accessibilityElement(children: .combine)
             }
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     /// Cycle, vacances, rappels : gardés sur cet iPhone, faute de route côté serveur.
@@ -127,6 +133,7 @@ struct SettingsView: View {
         } footer: {
             Text("settings.section.device.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     private var syncSection: some View {
@@ -151,6 +158,7 @@ struct SettingsView: View {
         } footer: {
             Text("settings.sync.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 }
 
@@ -191,6 +199,7 @@ private struct PreferencesSection: View {
         } footer: {
             Text("settings.preferences.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     @ViewBuilder
@@ -251,6 +260,7 @@ struct DeleteAccountSection: View {
                 Text("settings.delete.footer")
             }
         }
+        .listRowBackground(Color.fadioSurface)
         .alert(Text("settings.delete.confirm.title"), isPresented: $confirming) {
             TextField("settings.delete.confirm.placeholder", text: $typed)
                 .textInputAutocapitalization(.characters)

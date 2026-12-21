@@ -142,10 +142,9 @@ extension DayKey {
 // MARK: Refonte (lot Profil) : style commun des écrans Réglages
 
 extension View {
-    /// Fond lavande de la DA sous un `Form` : les lignes restent sur des surfaces blanches.
+    /// Fond de la DA sous un `Form` ; les lignes prennent `fadioSurface` section par section.
     func settingsFormStyle() -> some View {
-        scrollContentBackground(.hidden)
-            .background(Color.fadioBackground)
+        fadioGroupedBackground()
             .tint(Color.fadioViolet)
     }
 }

@@ -47,9 +47,11 @@ struct IntegrationsView: View {
                 Section {
                     Text(verbatim: error.userMessage).foregroundStyle(Color.fadioCoralText)
                 }
+                .listRowBackground(Color.fadioSurface)
             }
             if !app.isOnline {
                 Section { SettingsOnlineOnlyNote() }
+                .listRowBackground(Color.fadioSurface)
             }
         }
         .settingsFormStyle()
@@ -109,6 +111,7 @@ struct IntegrationsView: View {
                 Text("settings.integrations.soon.detail").foregroundStyle(.secondary)
             }
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     // MARK: Apple Santé
@@ -155,6 +158,7 @@ struct IntegrationsView: View {
         } footer: {
             Text("settings.health.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     @ViewBuilder
@@ -234,6 +238,7 @@ struct IntegrationsView: View {
         } footer: {
             Text("settings.bridge.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     // MARK: Services tiers
@@ -298,6 +303,7 @@ struct IntegrationsView: View {
                 }
             }
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     // MARK: ChatGPT
@@ -331,6 +337,7 @@ struct IntegrationsView: View {
         } footer: {
             Text("settings.chatgpt.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 }
 

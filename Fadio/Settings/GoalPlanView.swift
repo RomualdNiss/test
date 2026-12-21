@@ -44,6 +44,7 @@ private struct GoalPlanForm: View {
                 }
                 issue(.stepGoal)
             }
+            .listRowBackground(Color.fadioSurface)
             caloriesSection
             previewSection
             refreshSection
@@ -57,6 +58,7 @@ private struct GoalPlanForm: View {
             } footer: {
                 Text("settings.goalPlan.body.footer")
             }
+            .listRowBackground(Color.fadioSurface)
         }
         .safeAreaInset(edge: .bottom) { saveBar }
         .task(id: model.draft) {
@@ -110,6 +112,7 @@ private struct GoalPlanForm: View {
         } header: {
             Text("settings.goalPlan.goal")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     private var targetDateBinding: Binding<Date> {
@@ -142,6 +145,7 @@ private struct GoalPlanForm: View {
         } footer: {
             Text(model.form.calorieMode == .auto ? LocalizedStringKey("settings.goalPlan.calorieMode.auto.footer") : "settings.goalPlan.calorieMode.manual.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     // MARK: Aperçu
@@ -182,6 +186,7 @@ private struct GoalPlanForm: View {
         } footer: {
             Text("onboarding.plan.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     // MARK: Rafraîchir
@@ -224,6 +229,7 @@ private struct GoalPlanForm: View {
         } footer: {
             Text("settings.goalPlan.refresh.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     // MARK: Enregistrer
@@ -348,9 +354,11 @@ struct GoalHistoryView: View {
                     List {
                         if history.isStale {
                             Label("sync.offline", systemImage: "wifi.slash").foregroundStyle(.secondary)
+                                .listRowBackground(Color.fadioSurface)
                         }
                         ForEach(Array(value.history.reversed().enumerated()), id: \.offset) { item in
                             GoalHistoryRow(entry: item.element, timeZone: context.timeZone())
+                                .listRowBackground(Color.fadioSurface)
                         }
                     }
                 }

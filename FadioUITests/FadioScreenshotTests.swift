@@ -4,9 +4,11 @@ import XCTest
 /// en français et en anglais, clair et sombre, et en très grande taille de texte.
 /// La CI exporte les captures (artefact « screenshots ») pour les relire sans Mac.
 ///
-/// Petit écran : un test UI ne choisit pas son appareil, c'est la destination de `xcodebuild` qui le fait
-/// (un seul simulateur en CI, voir `scripts/ci-simulator.sh`). Pour un passage iPhone SE / mini, il faudra
-/// relancer `xcodebuild test` avec une seconde destination (par ex. une matrice dans `.github/workflows/ci.yml`).
+/// Petit écran : un test UI ne choisit pas son appareil, c'est la destination de `xcodebuild` qui le fait.
+/// La CI lance toute la suite sur l'iPhone principal (`scripts/ci-simulator.sh`), puis rejoue sur le build
+/// quelques tests de cette classe sur un petit iPhone (SE, mini ou 16e) : artefact « screenshots-small ».
+/// La liste de ces tests est dans `.github/workflows/ci.yml` (étape « Captures petit écran ») : un test
+/// renommé ici doit l'être là-bas aussi.
 final class FadioScreenshotTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
@@ -161,6 +163,13 @@ final class FadioScreenshotTests: XCTestCase {
         }
     }
 
+    /// Le panneau d'actions, à part de `testKeyScreens` pour que la CI puisse le rejouer seul sur petit écran.
+    func testActionsPanel() {
+        let app = launch(frLight, link: "fadiotest://screen/actions")
+        capture("zb-actions-\(frLight.name)")
+        app.terminate()
+    }
+
     func testTodayLargeText() {
         let app = launch(frLargeText)
         capture("c-\(frLargeText.name)-aujourdhui")
@@ -195,7 +204,6 @@ final class FadioScreenshotTests: XCTestCase {
             ("y-defis", "fadiotest://screen/challenges"),
             ("z-classement", "fadiotest://screen/leaderboard"),
             ("za-confidentialite", "fadiotest://screen/privacy"),
-            ("zb-actions", "fadiotest://screen/actions"),
             ("zd-poids", "fadiotest://log/weight"),
             ("ze-recuperation", "fadiotest://log/recovery"),
             ("zg-connexions", "fadiotest://screen/connections"),

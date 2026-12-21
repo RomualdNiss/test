@@ -18,6 +18,7 @@ struct DataView: View {
             DeleteAccountSection()
             if !app.isOnline {
                 Section { SettingsOnlineOnlyNote() }
+                .listRowBackground(Color.fadioSurface)
             }
         }
         .settingsFormStyle()
@@ -62,6 +63,7 @@ struct DataView: View {
         } footer: {
             Text("settings.data.export.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     // MARK: Import
@@ -81,6 +83,7 @@ struct DataView: View {
         } footer: {
             Text(importKind == .full ? LocalizedStringKey("settings.data.import.full.footer") : "settings.data.import.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     @ViewBuilder

@@ -61,13 +61,16 @@ private struct ProfileForm: View {
             } footer: {
                 Text("settings.profile.timeZone.footer")
             }
+            .listRowBackground(Color.fadioSurface)
             if !app.isOnline {
                 Section { SettingsOnlineOnlyNote() }
+                .listRowBackground(Color.fadioSurface)
             }
             if let error = model.serverErrors.error, model.serverErrors.byField.isEmpty {
                 Section {
                     Text(verbatim: error.userMessage).foregroundStyle(Color.fadioCoralText)
                 }
+                .listRowBackground(Color.fadioSurface)
             }
             if saved && !model.hasChanges {
                 Section {
@@ -75,6 +78,7 @@ private struct ProfileForm: View {
                           systemImage: "checkmark.circle.fill")
                         .foregroundStyle(Color.fadioSuccessText)
                 }
+                .listRowBackground(Color.fadioSurface)
             }
         }
         .toolbar {
@@ -123,6 +127,7 @@ private struct ProfileForm: View {
                 .lineLimit(2...6)
             message(.bio)
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     private var bodySection: some View {
@@ -174,6 +179,7 @@ private struct ProfileForm: View {
         } footer: {
             Text("settings.profile.body.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 
     private func numberField(_ title: LocalizedStringKey, value: Binding<Double?>, unit: LocalizedStringKey, field: Field) -> some View {
@@ -245,6 +251,7 @@ struct TimeZonePicker: View {
                 }
                 .frame(minHeight: 44)
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 ForEach(identifiers, id: \.self) { identifier in
                     Button {
@@ -264,6 +271,7 @@ struct TimeZonePicker: View {
                     .accessibilityAddTraits(identifier == selection ? .isSelected : [])
                 }
             }
+            .listRowBackground(Color.fadioSurface)
         }
         .searchable(text: $query)
         .settingsFormStyle()

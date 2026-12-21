@@ -311,6 +311,7 @@ private struct MonthGoalForm: View {
                     }
                 }
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 Toggle("you.month.form.measured", isOn: $measured.animation(FadioMotion.snappy))
                 if measured {
@@ -329,9 +330,9 @@ private struct MonthGoalForm: View {
             } footer: {
                 Text(measured ? LocalizedStringKey("you.month.form.measured.footer") : "you.month.form.check.footer")
             }
+            .listRowBackground(Color.fadioSurface)
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.fadioBackground)
+        .fadioGroupedBackground()
         .navigationTitle("you.month.add")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

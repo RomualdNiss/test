@@ -105,3 +105,13 @@ extension View {
         modifier(FadioShadow(strength: strength))
     }
 }
+
+extension View {
+    /// Form ou List groupée aux couleurs de l'app : fond FADIO au lieu du gris système.
+    /// Les lignes, elles, prennent `Color.fadioSurface` via `.listRowBackground` posé sur chaque `Section`
+    /// (sinon le système garde `secondarySystemGroupedBackground`, gris neutre en sombre).
+    func fadioGroupedBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Color.fadioBackground.ignoresSafeArea())
+    }
+}

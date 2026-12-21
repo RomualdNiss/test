@@ -449,9 +449,7 @@ struct ProgressChart: View {
 extension View {
     /// Une liste ou un formulaire au fond lavande : les lignes se posent sur la surface des cartes.
     func workoutListBackground() -> some View {
-        self
-            .scrollContentBackground(.hidden)
-            .background(Color.fadioBackground)
+        fadioGroupedBackground()
     }
 }
 

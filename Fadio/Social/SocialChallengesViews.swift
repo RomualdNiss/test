@@ -290,6 +290,7 @@ private struct SocialNewChallengeContent: View {
                     .accessibilityAddTraits(template.metric == metric && template.period == period && template.target == target ? .isSelected : [])
                 }
             }
+            .listRowBackground(Color.fadioSurface)
             Section("social.challenge.custom") {
                 Picker("social.challenge.metric", selection: $metric) {
                     ForEach(ChallengeMetric.allCases, id: \.self) { value in
@@ -308,6 +309,7 @@ private struct SocialNewChallengeContent: View {
                         .monospacedDigit()
                 }
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 if friends.friendList.isEmpty {
                     Text("you.friends.none")
@@ -334,7 +336,9 @@ private struct SocialNewChallengeContent: View {
             } footer: {
                 Text("social.challenge.localNote")
             }
+            .listRowBackground(Color.fadioSurface)
         }
+        .fadioGroupedBackground()
         .navigationTitle("social.challenge.new")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: metric) { clampTarget() }

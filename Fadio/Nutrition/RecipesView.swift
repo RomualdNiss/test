@@ -115,6 +115,7 @@ private struct RecipesContent: View {
                         Label("nutrition.edit.stale", systemImage: "wifi.slash")
                             .font(.footnote)
                             .foregroundStyle(.fadioInk2)
+                            .listRowBackground(Color.fadioSurface)
                     }
                     ForEach(recipes, id: \.id) { recipe in
                         Button {
@@ -159,10 +160,10 @@ private struct RecipesContent: View {
                             }
                         }
                         .accessibilityAction(named: Text("nutrition.action.delete")) { pendingDelete = recipe }
+                        .listRowBackground(Color.fadioSurface)
                     }
                 }
-                .scrollContentBackground(.hidden)
-                .background(Color.fadioBackground.ignoresSafeArea())
+                .fadioGroupedBackground()
             }
         }
     }
@@ -218,6 +219,7 @@ private struct RecipeEditorContent: View {
                     .frame(minHeight: 44)
                 NumberField(titleKey: "nutrition.recipe.servings", value: $model.servings)
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 ForEach($model.ingredients) { $row in
                     HStack {
@@ -256,9 +258,9 @@ private struct RecipeEditorContent: View {
                         .monospacedDigit()
                 }
             }
+            .listRowBackground(Color.fadioSurface)
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.fadioBackground.ignoresSafeArea())
+        .fadioGroupedBackground()
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(model.isNew ? LocalizedStringKey("nutrition.recipe.new") : LocalizedStringKey("nutrition.recipe.edit"))
         .navigationBarTitleDisplayMode(.inline)
@@ -353,6 +355,7 @@ private struct FoodPickerList: View {
                             .buttonStyle(.plain)
                     }
                 }
+                .listRowBackground(Color.fadioSurface)
             } else {
                 Section("nutrition.log.results") {
                     if model.results.isLoading {
@@ -376,10 +379,10 @@ private struct FoodPickerList: View {
                         }
                     }
                 }
+                .listRowBackground(Color.fadioSurface)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.fadioBackground.ignoresSafeArea())
+        .fadioGroupedBackground()
         .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text("nutrition.log.search.prompt"))
         .task(id: model.query) {

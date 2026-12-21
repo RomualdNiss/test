@@ -36,7 +36,8 @@ jobs:
     needs: [core, strings]
     # iOS 26 minimum : il faut le SDK d'Xcode 26 (l'image macOS 15 compile par défaut avec Xcode 16).
     runs-on: macos-26
-    timeout-minutes: 45
+    # 45 min pour la suite, plus le passage petit écran (borné à 20 min).
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - name: Choisir Xcode 26
@@ -55,10 +56,12 @@ jobs:
           mkdir -p build
           DESTINATION="$(scripts/ci-simulator.sh)"
           set +e
+          # DerivedData dans build/ : l'étape « petit écran » relance les captures sans recompiler.
           xcodebuild test \
             -project Fadio.xcodeproj \
             -scheme Fadio \
             -destination "$DESTINATION" \
+            -derivedDataPath build/DerivedData \
             -resultBundlePath build/Tests.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             > build/xcodebuild.log 2>&1
@@ -85,6 +88,134 @@ jobs:
         with:
           name: screenshots
           path: build/screenshots
+          retention-days: 14
+          if-no-files-found: ignore
+      # Petit écran : seulement quelques captures clés, sur le build déjà fait (pas de recompilation).
+      # Facultatif : un appareil absent ou un écran raté ici ne fait pas échouer la CI.
+      - name: Choisir un petit iPhone
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: python3 {0}
+        run: |
+          # Le plus petit iPhone du runtime iOS le plus récent (iOS 26 minimum) : liste de préférence,
+          # puis repli sur le plus petit écran accepté par ce runtime. Créé s'il n'existe pas encore.
+          import glob, json, os, plistlib, subprocess
+
+          if not glob.glob("build/DerivedData/Build/Products/*-iphonesimulator/*.app"):
+              print("::warning title=Petit écran::pas de build de test à réutiliser (compilation en échec ?), passage ignoré")
+              raise SystemExit(0)
+
+          PREFERENCE = [
+              "iPhone SE (3rd generation)",  # 4,7 pouces, sans encoche : le cas le plus serré
+              "iPhone SE (2nd generation)",
+              "iPhone 13 mini",
+              "iPhone 12 mini",
+              "iPhone 16e",
+          ]
+
+          def listing(*args):
+              out = subprocess.run(["xcrun", "simctl", "list", *args, "--json"],
+                                   check=True, capture_output=True, text=True).stdout
+              return json.loads(out)
+
+          def version(runtime):
+              return tuple(int(x) for x in runtime["version"].split("."))
+
+          runtimes = [r for r in listing("runtimes")["runtimes"]
+                      if ".iOS-" in r["identifier"] and r.get("isAvailable", True) and version(r) >= (26,)]
+          if not runtimes:
+              print("::error title=Petit écran::aucun runtime iOS 26 disponible sur l'image")
+              raise SystemExit(1)
+          runtime = max(runtimes, key=version)
+          types = {t["identifier"]: t for t in listing("devicetypes")["devicetypes"]}
+          supported = [types.get(t["identifier"], t) for t in runtime.get("supportedDeviceTypes", [])]
+          iphones = {t["name"]: t for t in supported if t["name"].startswith("iPhone")}
+          existing = {d["name"]: d["udid"]
+                      for d in listing("devices", "available")["devices"].get(runtime["identifier"], [])}
+
+          def points(devicetype):
+              # Surface d'écran en points, lue dans le profil du modèle ; None si illisible.
+              try:
+                  path = os.path.join(devicetype["bundlePath"], "Contents", "Resources", "profile.plist")
+                  with open(path, "rb") as f:
+                      p = plistlib.load(f)
+                  scale = p["mainScreenScale"]
+                  return (p["mainScreenWidth"] / scale) * (p["mainScreenHeight"] / scale)
+              except Exception:
+                  return None
+
+          fallback = sorted((t for n, t in iphones.items() if n not in PREFERENCE and points(t)), key=points)
+          candidates = [iphones[n] for n in PREFERENCE if n in iphones] + fallback
+          print("Runtime :", runtime["name"])
+          print("Candidats :", ", ".join(t["name"] for t in candidates) or "aucun")
+
+          chosen = None
+          for t in candidates:
+              udid = existing.get(t["name"])
+              if not udid:
+                  made = subprocess.run(["xcrun", "simctl", "create", t["name"], t["identifier"], runtime["identifier"]],
+                                        capture_output=True, text=True)
+                  if made.returncode != 0:
+                      print(f"{t['name']} : création impossible ({made.stderr.strip()})")
+                      continue
+                  udid = made.stdout.strip()
+              chosen = (t["name"], udid)
+              break
+          if chosen is None:
+              print(f"::error title=Petit écran::aucun petit iPhone utilisable avec {runtime['name']}")
+              raise SystemExit(1)
+
+          name, udid = chosen
+          print(f"Petit écran : {name}, {runtime['name']} ({udid})")
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"SMALL_DESTINATION=platform=iOS Simulator,id={udid}\n")
+              f.write(f"SMALL_DEVICE={name}, {runtime['name']}\n")
+      - name: Captures petit écran
+        if: ${{ !cancelled() && env.SMALL_DESTINATION != '' }}
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          # Onglets (Aujourd'hui, Entraînement, Nutrition, Social), texte très grand, Réglages › Apparence,
+          # panneau d'actions et Connexions : les écrans les plus chargés.
+          set +e
+          xcodebuild test-without-building \
+            -project Fadio.xcodeproj \
+            -scheme Fadio \
+            -destination "$SMALL_DESTINATION" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/TestsSmall.xcresult \
+            -enableCodeCoverage NO \
+            -only-testing:FadioUITests/FadioScreenshotTests/testTabsFrenchLight \
+            -only-testing:FadioUITests/FadioScreenshotTests/testTodayLargeText \
+            -only-testing:FadioUITests/FadioScreenshotTests/testSettingsAppearance \
+            -only-testing:FadioUITests/FadioScreenshotTests/testActionsPanel \
+            -only-testing:FadioUITests/FadioScreenshotTests/testProfileOpensConnections \
+            > build/xcodebuild-small.log 2>&1
+          STATUS=$?
+          grep -E "error:|Test Case .*(passed|failed)|\*\* .* (SUCCEEDED|FAILED) \*\*" build/xcodebuild-small.log
+          if [ $STATUS -ne 0 ]; then
+            tail -30 build/xcodebuild-small.log
+            echo "::warning title=Petit écran ($SMALL_DEVICE)::captures en échec, voir le journal de l'étape"
+          fi
+          exit $STATUS
+      - name: Exporter les captures petit écran
+        if: ${{ !cancelled() && env.SMALL_DESTINATION != '' }}
+        continue-on-error: true
+        run: |
+          mkdir -p build/screenshots-small
+          # Les noms de capture ne disent pas l'appareil : il est noté à côté.
+          echo "$SMALL_DEVICE" > build/screenshots-small/appareil.txt
+          if [ -d build/TestsSmall.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/TestsSmall.xcresult --output-path build/screenshots-small || true
+          fi
+          ls build/screenshots-small | head -40
+      - name: Garder les captures petit écran
+        if: ${{ !cancelled() && env.SMALL_DESTINATION != '' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-small
+          path: build/screenshots-small
           retention-days: 14
           if-no-files-found: ignore
       - name: Remonter les erreurs en annotation

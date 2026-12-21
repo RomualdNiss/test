@@ -143,7 +143,8 @@ private struct ObjectivesContent: View {
             }
         } content: { _, stale in
             List {
-                if stale { YouStaleNote() }
+                // La note hors ligne reste posée sur le fond, comme dans les listes du domaine Séances.
+                if stale { YouStaleNote().listRowBackground(Color.clear) }
                 if !model.active.isEmpty || !model.pending.isEmpty {
                     Section("you.objectives.active") {
                         ForEach(model.pending) { pending in
@@ -155,6 +156,7 @@ private struct ObjectivesContent: View {
                             line(objective)
                         }
                     }
+                    .listRowBackground(Color.fadioSurface)
                 }
                 if !model.completed.isEmpty {
                     Section("you.objectives.completed") {
@@ -162,11 +164,11 @@ private struct ObjectivesContent: View {
                             line(objective)
                         }
                     }
+                    .listRowBackground(Color.fadioSurface)
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.fadioBackground)
+        .fadioGroupedBackground()
         .navigationTitle("you.objectives.title")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -305,6 +307,7 @@ private struct ObjectiveForm: View {
             Section {
                 TextField("you.objectives.form.title", text: $title)
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 Picker("you.objectives.form.metric", selection: $metric) {
                     ForEach(ObjectiveMetric.allCases, id: \.self) { metric in
@@ -340,7 +343,9 @@ private struct ObjectiveForm: View {
                     Text("you.objectives.form.e1rmFooter")
                 }
             }
+            .listRowBackground(Color.fadioSurface)
         }
+        .fadioGroupedBackground()
         .navigationTitle("you.objectives.new")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -401,8 +406,10 @@ private struct ExercisePicker: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(exercise.id == selection?.id ? .isSelected : [])
+                .listRowBackground(Color.fadioSurface)
             }
         }
+        .fadioGroupedBackground()
         .searchable(text: $query)
         .navigationTitle("you.objectives.form.exercise")
         .navigationBarTitleDisplayMode(.inline)
@@ -460,7 +467,7 @@ private struct LeaderboardContent: View {
                 YouEmptyView(title: "you.leaderboard.empty.title", message: "you.leaderboard.empty.message", symbol: "trophy")
             } content: { entries, stale in
                 List {
-                    if stale { YouStaleNote() }
+                    if stale { YouStaleNote().listRowBackground(Color.clear) }
                     ForEach(entries) { ranked in
                         HStack(spacing: 12) {
                             Text("you.leaderboard.rank \(ranked.rank)")
@@ -481,8 +488,7 @@ private struct LeaderboardContent: View {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.fadioBackground)
+        .fadioGroupedBackground()
         .navigationTitle("you.leaderboard.title")
         .task(id: "\(model.days)-\(app.syncGeneration)") { await model.load() }
     }

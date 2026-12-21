@@ -23,6 +23,7 @@ struct RemindersView: View {
             } footer: {
                 YouOnDeviceNote()
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 Toggle("settings.reminders.quietHours", isOn: Binding(
                     get: { model.reminders.quietHours },
@@ -36,6 +37,7 @@ struct RemindersView: View {
             } footer: {
                 Text("settings.reminders.quietHours.footer")
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 HStack(alignment: .top, spacing: FadioSpacing.s) {
                     FadioIconBadge(systemName: "bell.slash", color: .fadioAmber)
@@ -48,6 +50,7 @@ struct RemindersView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
+            .listRowBackground(Color.fadioSurface)
         }
         .settingsFormStyle()
         .navigationTitle(Text("settings.reminders.title"))
@@ -91,6 +94,7 @@ struct CycleView: View {
                     YouOnDeviceNote()
                 }
             }
+            .listRowBackground(Color.fadioSurface)
             if model.cycle.enabled {
                 Section("settings.cycle.section") {
                     DatePicker("settings.cycle.lastStart", selection: lastStartBinding,
@@ -107,16 +111,19 @@ struct CycleView: View {
                         }
                     }
                 }
+                .listRowBackground(Color.fadioSurface)
                 if let status = model.cycleStatus(today: context.today) {
                     Section("settings.cycle.today") {
                         statusRows(status)
                         phaseStrip(current: status.phase)
                     }
+                    .listRowBackground(Color.fadioSurface)
                 } else {
                     Section {
                         Text("settings.cycle.needsDate")
                             .foregroundStyle(Color.fadioInk2)
                     }
+                    .listRowBackground(Color.fadioSurface)
                 }
             }
             if model.cycle.enabled || model.cycle.lastPeriodStart != nil {
@@ -124,6 +131,7 @@ struct CycleView: View {
                     Button("settings.cycle.clear", role: .destructive) { confirmingClear = true }
                         .frame(minHeight: 44)
                 }
+                .listRowBackground(Color.fadioSurface)
             }
         }
         .settingsFormStyle()
@@ -233,12 +241,14 @@ struct VacationView: View {
             } footer: {
                 YouOnDeviceNote()
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 LabeledContent("settings.vacation.status") {
                     stateText
                         .foregroundStyle(model.vacationState(today: context.today) == .active ? Color.fadioSkyText : Color.fadioInk2)
                 }
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 DatePicker("settings.vacation.start", selection: $start, displayedComponents: .date)
                     .frame(minHeight: 44)
@@ -257,6 +267,7 @@ struct VacationView: View {
                     Text("settings.vacation.invalid")
                 }
             }
+            .listRowBackground(Color.fadioSurface)
             if model.vacationState(today: context.today) != .off {
                 Section {
                     Button("settings.vacation.stop", role: .destructive) {
@@ -264,6 +275,7 @@ struct VacationView: View {
                     }
                     .frame(minHeight: 44)
                 }
+                .listRowBackground(Color.fadioSurface)
             }
         }
         .settingsFormStyle()

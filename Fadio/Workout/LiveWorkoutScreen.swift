@@ -518,7 +518,10 @@ struct ValueEditor: View {
                     .keyboardType(kind == .weight ? .decimalPad : .numberPad)
                     .font(.title.monospacedDigit())
                     .focused($focused)
+                    .listRowBackground(Color.fadioSurface)
             }
+            .fadioGroupedBackground()
+            .tint(Color.fadioViolet)
             .navigationTitle(kind == .weight ? LocalizedStringKey("workout.weight") : LocalizedStringKey("workout.reps"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

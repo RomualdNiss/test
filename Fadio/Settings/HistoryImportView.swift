@@ -25,21 +25,25 @@ struct HistoryImportView: View {
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
+                // Section mixte : le fond se pose ligne par ligne pour garder le sélecteur transparent.
                 Text(source == .myFitnessPal ? LocalizedStringKey("settings.imports.myFitnessPal.help") : "settings.imports.hevy.help")
                     .font(.subheadline)
                     .foregroundStyle(Color.fadioInk2)
+                    .listRowBackground(Color.fadioSurface)
                 Button {
                     showsImporter = true
                 } label: {
                     SettingsRowLabel("settings.imports.choose", symbol: "doc.badge.plus", color: .fadioViolet)
                 }
                 .disabled(isSending)
+                .listRowBackground(Color.fadioSurface)
             } footer: {
                 Text("settings.imports.footer")
             }
             statusSection
             if !app.isOnline {
                 Section { SettingsOnlineOnlyNote() }
+                .listRowBackground(Color.fadioSurface)
             }
         }
         .settingsFormStyle()
@@ -73,6 +77,7 @@ struct HistoryImportView: View {
                 } icon: {
                     FadioIconBadge(systemName: "checkmark", color: .fadioSuccess)
                 }
+                .listRowBackground(Color.fadioSurface)
                 Button("settings.imports.send") {
                     Task { await model.send(using: context.reader) }
                 }
@@ -90,6 +95,7 @@ struct HistoryImportView: View {
                 }
                 .frame(minHeight: 44)
             }
+            .listRowBackground(Color.fadioSurface)
         case .done(let kind, let count):
             Section {
                 Label {
@@ -103,11 +109,13 @@ struct HistoryImportView: View {
                 }
                 .foregroundStyle(Color.fadioSuccessText)
             }
+            .listRowBackground(Color.fadioSurface)
         case .failed(let issue):
             Section {
                 Text(issueText(issue))
                     .foregroundStyle(Color.fadioCoralText)
             }
+            .listRowBackground(Color.fadioSurface)
         case .serverFailed(let error):
             Section {
                 Text(verbatim: error.userMessage)
@@ -115,6 +123,7 @@ struct HistoryImportView: View {
                 Button("settings.imports.choose") { showsImporter = true }
                     .frame(minHeight: 44)
             }
+            .listRowBackground(Color.fadioSurface)
         }
     }
 

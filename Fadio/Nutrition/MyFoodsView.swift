@@ -119,9 +119,9 @@ private struct MyFoodsContent: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .listRowBackground(Color.fadioSurface)
                 }
-                .scrollContentBackground(.hidden)
-                .background(Color.fadioBackground.ignoresSafeArea())
+                .fadioGroupedBackground()
             }
         }
     }
@@ -170,6 +170,7 @@ private struct FoodEditorContent: View {
                     .keyboardType(.numberPad)
                     .frame(minHeight: 44)
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 NumberField(titleKey: "nutrition.freeform.kcal", value: $model.kcalPer100g, unit: String(localized: "nutrition.unit.kcal"))
                 NumberField(titleKey: "nutrition.freeform.protein", value: $model.proteinPer100g, unit: String(localized: "nutrition.unit.g"))
@@ -180,6 +181,7 @@ private struct FoodEditorContent: View {
             } header: {
                 Text("nutrition.food.per100g")
             }
+            .listRowBackground(Color.fadioSurface)
             Section {
                 NumberField(titleKey: "nutrition.food.serving", value: $model.servingSizeG, unit: String(localized: "nutrition.unit.g"))
                 ForEach(model.portions.indices, id: \.self) { index in
@@ -202,6 +204,7 @@ private struct FoodEditorContent: View {
             } header: {
                 Text("nutrition.food.portions")
             }
+            .listRowBackground(Color.fadioSurface)
             if !model.problems.isEmpty {
                 Section {
                     ForEach(model.problems, id: \.self) { problem in
@@ -214,10 +217,10 @@ private struct FoodEditorContent: View {
                         .font(.footnote.weight(.semibold))
                     }
                 }
+                .listRowBackground(Color.fadioSurface)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.fadioBackground.ignoresSafeArea())
+        .fadioGroupedBackground()
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(model.isNew ? LocalizedStringKey("nutrition.food.new") : LocalizedStringKey("nutrition.food.edit"))
         .navigationBarTitleDisplayMode(.inline)

@@ -117,6 +117,7 @@ private struct MealEditContent: View {
                         .font(.footnote)
                         .foregroundStyle(.fadioInk2)
                 }
+                .listRowBackground(Color.fadioSurface)
             }
             Section {
                 totalsSummary
@@ -155,9 +156,9 @@ private struct MealEditContent: View {
                         .frame(minHeight: 44)
                 }
             }
+            .listRowBackground(Color.fadioSurface)
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.fadioBackground.ignoresSafeArea())
+        .fadioGroupedBackground()
     }
 
     /// Le total du repas en carte : kcal en grand, barre des macros, grammes P/G/L.
@@ -297,9 +298,9 @@ private struct ItemQuantityView: View {
                 } footer: {
                     Text("nutrition.edit.quantity.footer")
                 }
+                .listRowBackground(Color.fadioSurface)
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.fadioBackground.ignoresSafeArea())
+            .fadioGroupedBackground()
             .navigationTitle(Text(verbatim: item.name ?? String(localized: "nutrition.edit.unnamed")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

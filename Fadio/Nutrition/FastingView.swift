@@ -160,7 +160,9 @@ struct FastingView: View {
                 DatePicker("nutrition.fasting.startTime", selection: $newStart,
                            in: context.now().addingTimeInterval(-48 * 3_600)...context.now(),
                            displayedComponents: [.date, .hourAndMinute])
+                .listRowBackground(Color.fadioSurface)
             }
+            .fadioGroupedBackground()
             .navigationTitle(Text("nutrition.fasting.changeStart"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -30,6 +30,7 @@ struct AppearanceSection: View {
         } footer: {
             Text("settings.appearance.footer")
         }
+        .listRowBackground(Color.fadioSurface)
     }
 }
 

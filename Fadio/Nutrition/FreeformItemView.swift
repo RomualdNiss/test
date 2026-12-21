@@ -34,6 +34,7 @@ struct FreeformItemView: View {
                         .frame(minHeight: 44)
                     NumberField(titleKey: "nutrition.freeform.grams", value: $grams, unit: String(localized: "nutrition.unit.g"))
                 }
+                .listRowBackground(Color.fadioSurface)
                 Section {
                     NumberField(titleKey: "nutrition.freeform.kcal", value: $kcal, unit: String(localized: "nutrition.unit.kcal"))
                     NumberField(titleKey: "nutrition.freeform.protein", value: $protein, unit: String(localized: "nutrition.unit.g"))
@@ -44,6 +45,7 @@ struct FreeformItemView: View {
                 } footer: {
                     Text("nutrition.freeform.values.footer")
                 }
+                .listRowBackground(Color.fadioSurface)
                 if hasMacros {
                     Section {
                         VStack(alignment: .leading, spacing: FadioSpacing.xs) {
@@ -52,10 +54,10 @@ struct FreeformItemView: View {
                         }
                         .padding(.vertical, FadioSpacing.xxs)
                     }
+                    .listRowBackground(Color.fadioSurface)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.fadioBackground.ignoresSafeArea())
+            .fadioGroupedBackground()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("nutrition.freeform.title")
             .navigationBarTitleDisplayMode(.inline)

@@ -20,12 +20,14 @@ struct OpenAIKeyView: View {
             } header: {
                 Text("settings.openai.why")
             }
+            .listRowBackground(Color.fadioSurface)
 
             Section {
                 statusRow
             } header: {
                 Text("settings.openai.status")
             }
+            .listRowBackground(Color.fadioSurface)
 
             Section {
                 SecureField("settings.openai.placeholder", text: $model.input)
@@ -65,6 +67,7 @@ struct OpenAIKeyView: View {
             } footer: {
                 Text("settings.openai.footer")
             }
+            .listRowBackground(Color.fadioSurface)
 
             if model.status == .saved {
                 Section {
@@ -72,9 +75,11 @@ struct OpenAIKeyView: View {
                         .frame(minHeight: 44)
                         .disabled(model.isWorking || !app.isOnline)
                 }
+                .listRowBackground(Color.fadioSurface)
             }
             if !app.isOnline {
                 Section { SettingsOnlineOnlyNote() }
+                .listRowBackground(Color.fadioSurface)
             }
         }
         .settingsFormStyle()
