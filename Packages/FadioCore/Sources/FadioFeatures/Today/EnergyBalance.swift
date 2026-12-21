@@ -137,8 +137,10 @@ public enum DailyGoals {
         let energy = EnergyBalance(summary: summary)
         let status = summary.status
         let goals = summary.goals
-        let water = (summary.entry?.water ?? 0) + extraWater
-        let steps = summary.entry?.steps
+        // Eau : rien de noté et rien en attente = absente (« — »), pas « 0 l ».
+        let water: Double? = (summary.entry?.water == nil && extraWater <= 0) ? nil : (summary.entry?.water ?? 0) + extraWater
+        // Pas : la base garde 0 par défaut, un 0 veut dire « pas de données ».
+        let steps = TodayReadings.counted(summary.entry?.steps).value
         let easy = summary.planLevel == "easy"
 
         func progress(_ value: Double?, _ goal: Double?) -> Double {
@@ -155,14 +157,14 @@ public enum DailyGoals {
                                     isMet: (energy.active ?? 0) > 0 && progress(energy.active, energy.activeGoal) >= 1))
         }
         let waterGoal = goals?.hydration
-        let waterDone = (status?.hydration?.isOnTarget ?? false) || (waterGoal.map { $0 > 0 && water >= $0 } ?? false)
+        let waterDone = (status?.hydration?.isOnTarget ?? false) || progress(water, waterGoal) >= 1
         result.append(DailyGoal(kind: .water, value: water, goal: waterGoal, progress: progress(water, waterGoal), isMet: waterDone))
         if !easy {
             let stepsDone = (status?.steps?.isOnTarget ?? false) || progress(steps, goals?.steps) >= 1
             result.append(DailyGoal(kind: .steps, value: steps, goal: goals?.steps, progress: progress(steps, goals?.steps), isMet: stepsDone))
         }
         result.append(DailyGoal(kind: .balance, value: energy.balance, goal: energy.balanceGoal,
-                                progress: energy.balanceOnTarget ? 1 : progress(abs(energy.balance ?? 0), abs(energy.balanceGoal ?? 0)),
+                                progress: energy.balanceOnTarget ? 1 : progress(energy.balance.map(abs), energy.balanceGoal.map(abs)),
                                 isMet: energy.balanceOnTarget))
         return result
     }

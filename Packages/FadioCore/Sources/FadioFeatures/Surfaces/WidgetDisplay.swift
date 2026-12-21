@@ -16,7 +16,12 @@ public enum WidgetMascot: String, Sendable {
 public extension WidgetSnapshot {
     var kcalFraction: Double? { Self.fraction(kcalIn, of: kcalGoal) }
     var waterFraction: Double? { Self.fraction(waterLiters, of: waterGoalLiters) }
-    var stepsFraction: Double? { Self.fraction(steps, of: stepsGoal) }
+    var stepsFraction: Double? { Self.fraction(measuredSteps, of: stepsGoal) }
+
+    /// Le poids du jour s'il a été pesé. Un instantané écrit par une version précédente peut encore porter 0.
+    var measuredWeightKg: Double? { MeasuredValues.present(weightKg) }
+    /// Les pas du jour s'il y en a (même raison) ; sans pas, le widget montre « — », jamais « 0 ».
+    var measuredSteps: Double? { MeasuredValues.present(steps) }
     var proteinFraction: Double? { Self.fraction(proteinGrams, of: proteinGoalGrams) }
 
     /// Vrai si l'API dit que l'apport dépasse l'objectif.

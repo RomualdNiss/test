@@ -20,7 +20,10 @@ struct RootView: View {
             }
         }
         .environment(model)
-        .fontDesign(.rounded)
+        // Police arrondie partout, sauf sur la coquille : `MainShell` la pose sur le contenu des onglets
+        // et ses présentations, pour que la barre d'onglets garde la police système (libellés moins larges,
+        // la pastille de l'onglet choisi ne déborde plus).
+        .fontDesign(model.phase == .ready ? nil : Font.Design.rounded)
         .tint(Color("AccentColor"))
         .task { await model.start() }
         .animation(.default, value: model.phase)

@@ -326,9 +326,14 @@ struct DemoData {
 
     static let userID = "demo-camille"
 
+    /// Léa et Hugo ont une photo, intégrée comme le fait l'app web (`data:image/png;base64`, 8×8 px : rien à
+    /// télécharger, les captures restent hors ligne) ; Inès n'en a pas, pour montrer les initiales.
+    static let leaAvatar = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAATklEQVR42mP4n5/4LS/nTU754+ymW1m9FzJmHE9fvC9tHQNW0S0puxiwiq5OPsqAVXRh4gUGrKIzEm4zYBXtj3/GgFW0NfYjA1bRmpg/AHB7dGWTIythAAAAAElFTkSuQmCC"
+    static let hugoAvatar = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAATklEQVR42mPQXvLdcP5381k/bKb+cOr/4dH106/1Z0jDLwasopHVvxiwisaX/WLAKppa+JsBq2h29m8GrKIFab8ZsIqWJf5hwCpaE/MHAL08c0mqRKQfAAAAAElFTkSuQmCC"
+
     static let friends: [[String: Any]] = [
-        ["id": "u-lea", "username": "lea", "displayName": "Léa"],
-        ["id": "u-hugo", "username": "hugo", "displayName": "Hugo"],
+        ["id": "u-lea", "username": "lea", "displayName": "Léa", "avatarUrl": leaAvatar],
+        ["id": "u-hugo", "username": "hugo", "displayName": "Hugo", "avatarUrl": hugoAvatar],
         ["id": "u-ines", "username": "ines", "displayName": "Inès"],
     ]
 
@@ -359,6 +364,10 @@ struct DemoData {
              "readAt": NSNull(), "createdAt": stamp(today, "08:15")],
             ["id": "n3", "type": "comment", "actor": Self.friends[1], "postId": "p0", "readAt": stamp(today.adding(days: -1), "21:00"),
              "createdAt": stamp(today.adding(days: -1), "20:40"), "message": "Hugo a commenté : « Bien joué ! »"],
+            // Sans auteur : la ligne montre la pastille du badge, pas un avatar vide.
+            ["id": "n4", "type": "badge_unlocked", "readAt": stamp(today.adding(days: -2), "19:00"),
+             "createdAt": stamp(today.adding(days: -2), "18:50"),
+             "payload": ["badgeKey": "workouts_25", "badgeName": "25 séances", "tier": "silver"]],
         ]])
     }
 

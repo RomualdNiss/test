@@ -85,11 +85,12 @@ final class OnboardingModel {
             birthDate = date
         }
         if let height = profile.heightCm { heightCm = height }
-        if let weight = profile.currentWeightKg { weightKg = weight }
+        // Un poids à 0 en base n'est pas un poids : on garde la valeur par défaut du formulaire.
+        if let weight = profile.currentWeightKg, weight > 0 { weightKg = weight }
         if let level = profile.activityLevelValue { activity = level }
         if let days = profile.trainingDaysPerWeek { trainingDaysPerWeek = days }
         if let goal = profile.goalTypeValue { goalType = goal }
-        targetWeightKg = profile.targetWeightKg ?? weightKg
+        targetWeightKg = profile.targetWeightKg.flatMap { $0 > 0 ? $0 : nil } ?? weightKg
         if let weekly = profile.weeklyTargetKg, weekly != 0 { weeklyKg = abs(weekly) }
     }
 

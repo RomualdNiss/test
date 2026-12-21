@@ -138,33 +138,3 @@ public enum RPEScale {
         max(0, 10 - min(10, max(6, rpe)))
     }
 }
-
-/// Une activité à estimer (dépense = MET × poids × heures), comme l'app web FitTrack.
-public struct ActivityPreset: Equatable, Identifiable, Sendable {
-    public var key: String
-    public var met: Double
-    public var id: String { key }
-
-    public init(key: String, met: Double) {
-        self.key = key
-        self.met = met
-    }
-
-    /// Les activités courantes (clés traduites par la vue).
-    public static let common: [ActivityPreset] = [
-        ActivityPreset(key: "climbing", met: 7.5),
-        ActivityPreset(key: "padel", met: 6),
-        ActivityPreset(key: "cycling", met: 7),
-        ActivityPreset(key: "running", met: 9.8),
-        ActivityPreset(key: "yoga", met: 3),
-        ActivityPreset(key: "swimming", met: 8),
-        ActivityPreset(key: "walking", met: 3.8),
-        ActivityPreset(key: "hiit", met: 8),
-    ]
-
-    /// kcal estimées, arrondies à l'unité.
-    public func kcal(minutes: Double, weightKg: Double) -> Int {
-        guard minutes > 0, weightKg > 0 else { return 0 }
-        return Int((met * weightKg * minutes / 60).rounded())
-    }
-}

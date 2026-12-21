@@ -42,8 +42,6 @@ public enum WorkoutSheet: Hashable, Sendable {
     case plates(weightKg: Double?)
     /// L'échauffement d'une charge de travail.
     case warmup(weightKg: Double?)
-    /// Une activité (escalade, padel…) estimée et ajoutée à la journée.
-    case activities
     /// La séance express (15, 25 ou 35 min).
     case express
     /// La séance à deux, sur cet iPhone.

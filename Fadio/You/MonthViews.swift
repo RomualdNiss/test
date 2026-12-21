@@ -801,9 +801,10 @@ struct YouConnectionsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FadioSpacing.l) {
+                // Chaque ligne ouvre sa propre partie (Santé, service tiers, ChatGPT), pas un écran commun.
                 YouRowGroup {
                     Button {
-                        router.present(.settings(.integrations))
+                        router.present(.settings(.integrationsSection(.appleHealth)))
                     } label: {
                         YouRow(title: "settings.integrations.appleHealth", subtitle: Text("you.connections.health.subtitle"),
                                symbol: "heart.fill", color: .fadioCoral) {
@@ -812,20 +813,32 @@ struct YouConnectionsView: View {
                     }
                     ForEach(integrations.thirdPartyProviders, id: \.self) { provider in
                         Button {
-                            router.present(.settings(.integrations))
+                            router.present(.settings(.integrationsSection(.services)))
                         } label: {
                             YouRow(title: provider.settingsTitleKey, symbol: "link", color: .fadioSky) {
-                                status(integrations.state(for: provider)?.connected == true)
+                                // Même règle que l'écran des intégrations : pas d'accès serveur, « Bientôt ».
+                                if integrations.canConnect(provider) {
+                                    status(integrations.state(for: provider)?.connected == true)
+                                } else {
+                                    YouTag(text: "you.tag.soon", color: .fadioSky, textColor: .fadioSkyText)
+                                }
                             }
                         }
                     }
                     Button {
-                        router.present(.settings(.integrations))
+                        router.present(.settings(.integrationsSection(.chatGPT)))
                     } label: {
                         YouRow(title: "settings.chatgpt.title", subtitle: Text("you.connections.chatgpt.subtitle"),
                                symbol: "sparkles", color: .fadioViolet) {
                             status(!(integrations.connections.value ?? []).isEmpty)
                         }
+                    }
+                    // La clé OpenAI (photos de repas, bilans rédigés) est autre chose que le connecteur ChatGPT.
+                    Button {
+                        router.present(.settings(.openAIKey))
+                    } label: {
+                        YouRow(title: "settings.openai.title", subtitle: Text("you.connections.openai.subtitle"),
+                               symbol: "key.fill", color: .fadioViolet)
                     }
                 }
                 .buttonStyle(.plain)
@@ -862,13 +875,13 @@ struct YouConnectionsView: View {
                 FadioSectionHeader("you.connections.import")
                 YouRowGroup {
                     Button {
-                        router.present(.settings(.imports))
+                        router.present(.settings(.importsFrom(.myFitnessPal)))
                     } label: {
                         YouRow(title: "settings.imports.myFitnessPal", subtitle: Text("settings.imports.myFitnessPal.subtitle"),
                                symbol: "fork.knife", color: .fadioCoral)
                     }
                     Button {
-                        router.present(.settings(.imports))
+                        router.present(.settings(.importsFrom(.hevy)))
                     } label: {
                         YouRow(title: "settings.imports.hevy", subtitle: Text("settings.imports.hevy.subtitle"),
                                symbol: "dumbbell", color: .fadioCoral)
@@ -904,6 +917,8 @@ struct YouConnectionsView: View {
             }
             .padding(FadioSpacing.m)
         }
+        // Test UI : prouve que l'écran Connexions est bien affiché.
+        .accessibilityIdentifier("you.connections.screen")
         .background(Color.fadioBackground.ignoresSafeArea())
         .navigationTitle("you.connections.title")
         .navigationBarTitleDisplayMode(.inline)

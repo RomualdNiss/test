@@ -55,7 +55,8 @@ public enum DayFeedBuilder {
         if water > 0 || goals?.hydration != nil {
             items.append(.water(liters: water, goalLiters: goals?.hydration))
         }
-        if let kg = weightOverride ?? entry?.weight {
+        // Une pesée à 0 n'est pas une pesée : pas de ligne « 0 kg » dans le fil.
+        if let kg = MeasuredValues.present(weightOverride ?? entry?.weight) {
             items.append(.weight(kg: kg))
         }
         if let steps = entry?.steps, steps > 0 {

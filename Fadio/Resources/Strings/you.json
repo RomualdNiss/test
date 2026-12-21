@@ -473,6 +473,46 @@
     "fr": "Nouvelle activité",
     "en": "New activity"
   },
+  "you.notifications.post %@": {
+    "fr": "%@ a partagé une nouvelle séance",
+    "en": "%@ shared a new workout"
+  },
+  "you.notifications.challenge %@": {
+    "fr": "%@ te lance un défi",
+    "en": "%@ challenged you"
+  },
+  "you.notifications.badge.named %@": {
+    "fr": "Badge débloqué : %@",
+    "en": "Badge unlocked: %@"
+  },
+  "you.notifications.level %lld": {
+    "fr": "Tu passes au niveau %lld",
+    "en": "You reached level %lld"
+  },
+  "you.notifications.level.generic": {
+    "fr": "Tu passes au niveau supérieur",
+    "en": "You levelled up"
+  },
+  "you.notifications.objective %@": {
+    "fr": "Objectif atteint : %@",
+    "en": "Goal reached: %@"
+  },
+  "you.notifications.objective.generic": {
+    "fr": "Objectif atteint",
+    "en": "Goal reached"
+  },
+  "you.notifications.streak": {
+    "fr": "Ta série continue, bravo",
+    "en": "Your streak keeps going, well done"
+  },
+  "you.notifications.encouragement": {
+    "fr": "Fadio t'encourage : continue comme ça",
+    "en": "Fadio is cheering you on: keep it up"
+  },
+  "you.notifications.system": {
+    "fr": "Un message de Fadio",
+    "en": "A message from Fadio"
+  },
   "you.badges.title": {
     "fr": "Badges",
     "en": "Badges"
@@ -1251,6 +1291,10 @@
     "fr": "Pas, sommeil, pesées et séances",
     "en": "Steps, sleep, weigh-ins and workouts"
   },
+  "you.connections.openai.subtitle": {
+    "fr": "Analyse IA des repas et bilans rédigés",
+    "en": "AI meal analysis and written recaps"
+  },
   "you.connections.chatgpt.subtitle": {
     "fr": "Brouillons de repas et de séances via MCP",
     "en": "Meal and workout drafts via MCP"
@@ -1314,6 +1358,10 @@
   "you.weight.change30 %@": {
     "fr": "%@ sur 30 jours",
     "en": "%@ over 30 days"
+  },
+  "you.weight.latest.age %@": {
+    "fr": "Dernière pesée %@",
+    "en": "Last weigh-in %@"
   },
   "you.weight.average7 %@": {
     "fr": "Moyenne 7 jours : %@",

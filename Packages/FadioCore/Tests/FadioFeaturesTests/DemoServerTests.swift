@@ -125,6 +125,13 @@ final class DemoServerTests: XCTestCase {
         XCTAssertEqual(WeekBuilder.workoutCounts(days).done, 3)
         XCTAssertEqual(days.first { $0.isToday }?.planned.map(\.name), ["Push"])
         XCTAssertTrue(days.filter { !$0.isFuture }.allSatisfy { $0.kcalIn != nil })
+        // Les jours absents de la démo (0 en base, comme le vrai serveur) : ni « 0 kg » ni « 0 pas ».
+        let missedWeighIn = try XCTUnwrap(days.first { $0.day.rawValue == "2026-12-15" })
+        XCTAssertNil(missedWeighIn.weight, "pesée à 0 en base : pas de pesée")
+        XCTAssertNotNil(missedWeighIn.steps)
+        let noSteps = try XCTUnwrap(days.first { $0.day.rawValue == "2026-12-16" })
+        XCTAssertNil(noSteps.steps, "0 pas en base : rien de synchronisé")
+        XCTAssertTrue(noSteps.hasData, "le jour reste noté (repas)")
         if case .available(let insight) = week.insight {
             XCTAssertEqual(insight.periodStart, "2026-12-07")
         } else {
@@ -150,7 +157,11 @@ final class DemoServerTests: XCTestCase {
         let feed = try XCTUnwrap(models["feed"] as? FeedModel)
         XCTAssertEqual(feed.state.value?.count, 3)
         let notifications = try XCTUnwrap(models["notifications"] as? NotificationsModel)
-        XCTAssertEqual(notifications.state.value?.count, 3)
+        XCTAssertEqual(notifications.state.value?.count, 4)
+        // Le badge débloqué n'a pas d'auteur : pastille de badge, pas d'avatar vide.
+        let badgeGroup = notifications.sections.flatMap(\.groups).first { $0.kind == .badge }
+        XCTAssertEqual(badgeGroup?.visual, .badge)
+        XCTAssertEqual(badgeGroup?.details.badgeName, "25 séances")
         let badges = try XCTUnwrap(models["badges"] as? BadgesModel)
         XCTAssertGreaterThanOrEqual(badges.state.value?.count ?? 0, 6)
         let leaderboard = try XCTUnwrap(models["leaderboard"] as? LeaderboardModel)
@@ -159,6 +170,10 @@ final class DemoServerTests: XCTestCase {
         XCTAssertEqual(objectives.state.value?.count, 2)
         let friends = try XCTUnwrap(models["friends"] as? FriendsModel)
         XCTAssertEqual(friends.state.value?.friends.count, 3)
+        // Deux amis avec photo (image intégrée), une sans : les initiales.
+        let withPhoto = friends.state.value?.friends.filter { $0.avatarURL != nil } ?? []
+        XCTAssertEqual(withPhoto.count, 2)
+        XCTAssertTrue(withPhoto.allSatisfy { $0.avatarURL.flatMap(AvatarLink.inlineData) != nil })
         XCTAssertEqual(friends.state.value?.received.count, 1)
         let weight = try XCTUnwrap(models["weight"] as? WeightHistoryModel)
         XCTAssertGreaterThan(weight.state.value?.count ?? 0, 20)
@@ -282,6 +297,9 @@ final class DemoServerTests: XCTestCase {
         let response = try await stub.send(.get("/entries"))
         let entries = try JSONCoding.decoder.decode(LenientList<DayEntry>.self, from: response.body).items
         let weights = entries.compactMap { e in e.weight.map { (e.day!, $0) } }.sorted { $0.0 < $1.0 }
+        // La pesée à 0 d'avant-hier est lue comme absente : elle ne fausse ni la courbe ni la tendance.
+        XCTAssertFalse(weights.contains { $0.1 <= 0 })
+        XCTAssertFalse(weights.contains { $0.0.rawValue == "2026-12-15" })
         let first = try XCTUnwrap(weights.first?.1), last = try XCTUnwrap(weights.last?.1)
         XCTAssertGreaterThan(first - last, 1.0)
         XCTAssertLessThan(first - last, 3.0)

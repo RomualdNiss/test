@@ -137,15 +137,24 @@ struct WaterRow: View {
 }
 
 /// Une ligne « métrique » : icône, libellé, valeur, barre (pas, protéines, eau).
+/// `value` nil : rien de mesuré, la ligne montre « — » (jamais un zéro) et VoiceOver dit « pas encore noté ».
 struct MetricLine: View {
     let titleKey: LocalizedStringKey
     let systemImage: String
-    let value: String
+    let value: String?
     let fraction: Double?
     let fill: Color
     let tint: Color
 
     var body: some View {
+        if value == nil {
+            line.accessibilityValue(Text("surfaces.widget.value.missing"))
+        } else {
+            line
+        }
+    }
+
+    private var line: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
                 Image(systemName: systemImage)
@@ -155,9 +164,10 @@ struct MetricLine: View {
                 Text(titleKey)
                     .foregroundStyle(WidgetPalette.ink2)
                 Spacer(minLength: 4)
-                Text(verbatim: value)
+                Text(verbatim: value ?? "—")
                     .monospacedDigit()
-                    .foregroundStyle(WidgetPalette.ink)
+                    .foregroundStyle(value == nil ? WidgetPalette.ink2 : WidgetPalette.ink)
+                    .accessibilityHidden(value == nil)
             }
             .font(.caption.weight(.bold))
             .lineLimit(1)
@@ -166,6 +176,41 @@ struct MetricLine: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Les pas du jour : « — » tant qu'aucun pas n'est arrivé (la base garde 0), seulement s'il y a un objectif à suivre.
+struct StepsLine: View {
+    let snapshot: WidgetSnapshot
+
+    var body: some View {
+        if let steps = snapshot.measuredSteps {
+            MetricLine(titleKey: "surfaces.widget.steps.title", systemImage: "figure.walk",
+                       value: WidgetFormat.whole(steps).formatted(), fraction: snapshot.stepsFraction,
+                       fill: WidgetPalette.skyFill, tint: WidgetPalette.sky)
+        } else if snapshot.stepsGoal != nil {
+            MetricLine(titleKey: "surfaces.widget.steps.title", systemImage: "figure.walk",
+                       value: nil, fraction: 0, fill: WidgetPalette.skyFill, tint: WidgetPalette.sky)
+        }
+    }
+}
+
+/// Le poids du jour ; sans pesée, « — » et un lien vers la pesée (jamais « 0 kg »).
+struct WeightLine: View {
+    let snapshot: WidgetSnapshot
+
+    var body: some View {
+        if let weight = snapshot.measuredWeightKg {
+            MetricLine(titleKey: "surfaces.widget.weight.title", systemImage: "scalemass.fill",
+                       value: WidgetFormat.kilograms(weight), fraction: nil,
+                       fill: WidgetPalette.violet, tint: WidgetPalette.violetText)
+        } else {
+            Link(destination: DeepLink.weight.url) {
+                MetricLine(titleKey: "surfaces.widget.weight.title", systemImage: "scalemass.fill",
+                           value: nil, fraction: nil, fill: WidgetPalette.violet, tint: WidgetPalette.violetText)
+            }
+            .accessibilityHint(Text("surfaces.widget.weight.add.hint"))
+        }
     }
 }
 
@@ -228,11 +273,7 @@ struct MediumToday: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .leading, spacing: 8) {
-                if let steps = snapshot.steps {
-                    MetricLine(titleKey: "surfaces.widget.steps.title", systemImage: "figure.walk",
-                               value: WidgetFormat.whole(steps).formatted(), fraction: snapshot.stepsFraction,
-                               fill: WidgetPalette.skyFill, tint: WidgetPalette.sky)
-                }
+                StepsLine(snapshot: snapshot)
                 if let protein = snapshot.proteinGrams {
                     MetricLine(titleKey: "surfaces.widget.protein.title", systemImage: "bolt.fill",
                                value: WidgetFormat.grams(protein), fraction: snapshot.proteinFraction,
@@ -274,11 +315,7 @@ struct LargeToday: View {
                                    value: WidgetFormat.whole(goal).formatted(), fraction: nil,
                                    fill: WidgetPalette.violet, tint: WidgetPalette.violetText)
                     }
-                    if let weight = snapshot.weightKg {
-                        MetricLine(titleKey: "surfaces.widget.weight.title", systemImage: "scalemass.fill",
-                                   value: WidgetFormat.kilograms(weight), fraction: nil,
-                                   fill: WidgetPalette.violet, tint: WidgetPalette.violetText)
-                    }
+                    WeightLine(snapshot: snapshot)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -286,11 +323,7 @@ struct LargeToday: View {
                 MetricLine(titleKey: "surfaces.widget.water.title", systemImage: "drop.fill",
                            value: WidgetFormat.liters(snapshot.waterLiters ?? 0), fraction: snapshot.waterFraction ?? 0,
                            fill: WidgetPalette.skyFill, tint: WidgetPalette.sky)
-                if let steps = snapshot.steps {
-                    MetricLine(titleKey: "surfaces.widget.steps.title", systemImage: "figure.walk",
-                               value: WidgetFormat.whole(steps).formatted(), fraction: snapshot.stepsFraction,
-                               fill: WidgetPalette.skyFill, tint: WidgetPalette.sky)
-                }
+                StepsLine(snapshot: snapshot)
                 if let protein = snapshot.proteinGrams {
                     MetricLine(titleKey: "surfaces.widget.protein.title", systemImage: "bolt.fill",
                                value: WidgetFormat.grams(protein), fraction: snapshot.proteinFraction,

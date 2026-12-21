@@ -69,6 +69,8 @@ final class SurfacesDeepLinkTests: XCTestCase {
         XCTAssertEqual(link("fadiotest://screen/energy")?.command(today: today), .present(.today(.energy(day: today)), on: .today))
         XCTAssertEqual(link("fadiotest://screen/leaderboard")?.command(today: today), .present(.social(.leaderboard), on: .social))
         XCTAssertEqual(link("fadiotest://screen/shopping-list")?.command(today: today), .present(.nutrition(.shoppingList), on: .nutrition))
+        XCTAssertEqual(link("fadiotest://screen/connections")?.command(today: today), .present(.you(.connections), on: .today))
+        XCTAssertEqual(link("fadiotest://screen/integrations")?.command(today: today), .present(.settings(.integrations), on: .today))
         XCTAssertNil(link("fadiotest://screen/unknown"))
         XCTAssertNil(link("fadiotest://screen"))
     }

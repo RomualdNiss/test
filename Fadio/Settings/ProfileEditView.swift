@@ -145,7 +145,8 @@ private struct ProfileForm: View {
             numberField("onboarding.body.height", value: $model.form.heightCm, unit: "settings.unit.cm", field: .heightCm)
             if model.weightFollowsJournal {
                 LabeledContent("onboarding.body.weight") {
-                    if let weight = model.form.currentWeightKg { Text(verbatim: Format.kg(weight)) }
+                    // Pas encore de pesée dans le journal : « — », jamais « 0 kg ».
+                    Text(verbatim: MeasuredValues.present(model.form.currentWeightKg).map(Format.kg) ?? "—")
                 }
                 Text("settings.profile.weightFromJournal")
                     .font(.footnote)

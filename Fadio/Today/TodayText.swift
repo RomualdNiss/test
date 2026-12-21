@@ -173,8 +173,47 @@ extension TodayText {
         case .active: return "flame.fill"
         case .water: return "drop.fill"
         case .steps: return "figure.walk"
-        case .balance: return "scalemass.fill"
+        // La balance énergétique (apport − dépense), pas la balance de pesée : le poids garde `scalemass`.
+        case .balance: return "plusminus.circle.fill"
         }
+    }
+
+    /// Une ligne d'objectif, cible comprise (« 1 110 / 2 100 kcal », « 1,2 l / 2,5 l », « — / 8 000 pas »).
+    static func goalProgress(_ goal: DailyGoal) -> String {
+        let value = goalValue(goal)
+        guard let target = goal.goal else {
+            return goal.value.map { goalWithUnit(goal.kind, $0) } ?? value
+        }
+        return "\(value) / \(goalWithUnit(goal.kind, target))"
+    }
+
+    /// La même chose pour VoiceOver : « 1 110 sur 2 100 kcal », « pas de donnée sur 8 000 pas ».
+    static func goalAccessibilityValue(_ goal: DailyGoal) -> String {
+        let value = goal.value.map { goalWithUnit(goal.kind, $0) } ?? String(localized: "today.goals.a11y.none")
+        let text = goal.goal.map { String(localized: "today.goals.a11y.value \(value) \(goalWithUnit(goal.kind, $0))") } ?? value
+        return goal.isMet ? text + ", " + String(localized: "today.goals.a11y.met") : text
+    }
+
+    /// Une valeur d'objectif avec son unité.
+    static func goalWithUnit(_ kind: DailyGoalKind, _ value: Double) -> String {
+        switch kind {
+        case .water: return Format.liters(value)
+        case .steps: return steps(value)
+        case .balance: return String(localized: "today.unit.kcal \(signed(value))")
+        case .eaten, .active: return kcal(value)
+        }
+    }
+
+    /// L'âge d'une mesure ancienne (« hier », « il y a 3 j »), `nil` si elle est du jour.
+    static func age(days: Int?) -> String? {
+        guard let days, days > 0 else { return nil }
+        return days == 1 ? String(localized: "today.age.yesterday") : String(localized: "today.age.days \(days)")
+    }
+
+    /// La même chose en toutes lettres pour VoiceOver.
+    static func ageAccessibility(days: Int?) -> String? {
+        guard let days, days > 0 else { return nil }
+        return days == 1 ? String(localized: "today.age.yesterday") : String(localized: "today.age.days.a11y \(days)")
     }
 
     /// La valeur d'un objectif, courte (« 1 110 », « 1,2 L », « −410 »).

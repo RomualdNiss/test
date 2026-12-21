@@ -6,42 +6,19 @@ extension AppModel {
     /// Moi, tel que le social me montre.
     var youMe: PersonRow? {
         guard let profile else { return nil }
-        return PersonRow(id: profile.id, name: profile.displayName ?? profile.firstName, username: profile.username,
-                         avatarURL: profile.avatarUrl.flatMap(SafeURL.http))
+        return PersonRow(id: profile.id, name: [profile.displayName, profile.firstName].compactMap { $0 }.first { !$0.isEmpty },
+                         username: profile.username,
+                         avatarURL: AvatarLink.url(profile.avatarUrl))
     }
 }
 
-/// Avatar rond : la photo si elle existe, sinon les initiales. Décoratif pour VoiceOver (le nom est lu à côté).
+/// Avatar rond d'une personne (voir `UserAvatar` : photo, sinon initiales, sinon silhouette).
 struct YouAvatar: View {
     let person: PersonRow?
     var size: CGFloat = 40
-    @ScaledMetric private var scale: CGFloat = 1
 
     var body: some View {
-        let side = size * scale
-        Group {
-            if let url = person?.avatarURL {
-                AsyncImage(url: url) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    initials
-                }
-            } else {
-                initials
-            }
-        }
-        .frame(width: side, height: side)
-        .clipShape(Circle())
-        .accessibilityHidden(true)
-    }
-
-    private var initials: some View {
-        ZStack {
-            Circle().fill(Color.fadioViolet.opacity(0.16))
-            Text(verbatim: person?.initials ?? "?")
-                .font(.system(size: size * scale * 0.38, weight: .heavy, design: .rounded))
-                .foregroundStyle(Color.fadioVioletText)
-        }
+        UserAvatar(person: person, size: size)
     }
 }
 

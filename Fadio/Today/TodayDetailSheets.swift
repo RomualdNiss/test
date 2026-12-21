@@ -381,10 +381,17 @@ struct WeightProjectionSheet: View {
 
     @ViewBuilder
     private func figures(_ trend: WeightTrend) -> some View {
-        KeyFigure(value: Format.kg(trend.latest.kg), label: String(localized: "today.weight.latest"))
+        KeyFigure(value: Format.kg(trend.latest.kg), label: latestLabel(trend.latest))
         KeyFigure(value: Format.kg(trend.smoothed), label: String(localized: "today.weight.smoothed"))
         KeyFigure(value: TodayText.signedKg(trend.slopePerWeek), label: String(localized: "today.weight.perWeek"),
                   color: trend.slopePerWeek <= 0 ? .fadioSuccessText : .fadioInk)
+    }
+
+    /// « Dernière pesée », avec son âge si elle n'est pas du jour (« Dernière pesée il y a 3 j »).
+    private func latestLabel(_ latest: WeightPoint) -> String {
+        let age = MeasuredValues.ageDays(of: latest.day, today: context.today)
+        guard let ageText = TodayText.age(days: age) else { return String(localized: "today.weight.latest") }
+        return String(localized: "you.weight.latest.age \(ageText)")
     }
 
     private func projectionText(_ projection: WeightProjection, target: Double?) -> String {

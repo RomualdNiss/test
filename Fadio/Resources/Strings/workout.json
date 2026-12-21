@@ -1083,74 +1083,6 @@
     "fr": "Puis ta charge de travail",
     "en": "Then your working weight"
   },
-  "workout.activities.title": {
-    "fr": "Activités",
-    "en": "Activities"
-  },
-  "workout.activities.pick": {
-    "fr": "Activité",
-    "en": "Activity"
-  },
-  "workout.activities.duration": {
-    "fr": "Durée",
-    "en": "Duration"
-  },
-  "workout.activities.minutes %lld": {
-    "fr": "%lld min",
-    "en": "%lld min"
-  },
-  "workout.activities.estimate": {
-    "fr": "Dépense estimée",
-    "en": "Estimated burn"
-  },
-  "workout.activities.kcal %lld": {
-    "fr": "%lld kcal",
-    "en": "%lld kcal"
-  },
-  "workout.activities.method %@": {
-    "fr": "Estimation : intensité de l'activité × %@ × durée.",
-    "en": "Estimate: activity intensity × %@ × duration."
-  },
-  "workout.activities.add": {
-    "fr": "Ajouter à aujourd'hui",
-    "en": "Add to today"
-  },
-  "workout.activities.added": {
-    "fr": "Ajouté à aujourd'hui",
-    "en": "Added to today"
-  },
-  "workout.activities.climbing": {
-    "fr": "Escalade",
-    "en": "Climbing"
-  },
-  "workout.activities.padel": {
-    "fr": "Padel",
-    "en": "Padel"
-  },
-  "workout.activities.cycling": {
-    "fr": "Vélo",
-    "en": "Cycling"
-  },
-  "workout.activities.running": {
-    "fr": "Course",
-    "en": "Running"
-  },
-  "workout.activities.yoga": {
-    "fr": "Yoga",
-    "en": "Yoga"
-  },
-  "workout.activities.swimming": {
-    "fr": "Natation",
-    "en": "Swimming"
-  },
-  "workout.activities.walking": {
-    "fr": "Marche",
-    "en": "Walking"
-  },
-  "workout.activities.hiit": {
-    "fr": "HIIT",
-    "en": "HIIT"
-  },
   "workout.express.title": {
     "fr": "Séance express",
     "en": "Express workout"
@@ -1416,5 +1348,33 @@
   "workout.live.exerciseProgress %lld %lld": {
     "fr": "%1$lld exercices finis sur %2$lld",
     "en": "%1$lld of %2$lld exercises done"
+  },
+  "workout.training.section": {
+    "fr": "Partie de l'entraînement",
+    "en": "Training section"
+  },
+  "workout.training.section.program": {
+    "fr": "Programme",
+    "en": "Program"
+  },
+  "workout.training.section.exercises": {
+    "fr": "Exercices",
+    "en": "Exercises"
+  },
+  "workout.training.section.progression": {
+    "fr": "Progression",
+    "en": "Progress"
+  },
+  "workout.programs.subtitle": {
+    "fr": "Créer, modifier, planifier sur plusieurs semaines",
+    "en": "Create, edit, plan over several weeks"
+  },
+  "workout.progression.empty.title": {
+    "fr": "Pas encore de progression",
+    "en": "No progress yet"
+  },
+  "workout.progression.empty.message": {
+    "fr": "Termine une séance avec des charges : tes courbes et tes records apparaîtront ici.",
+    "en": "Finish a session with weights: your curves and records will show up here."
   }
 }

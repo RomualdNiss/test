@@ -51,7 +51,7 @@ public struct SocialUser: Decodable, Equatable, Hashable, Sendable {
         self.id = id.rawValue
         username = c.loose(String.self, "username")
         displayName = c.loose(String.self, "displayName", "name")
-        avatarUrl = c.loose(String.self, "avatarUrl", "avatar")
+        avatarUrl = c.loose(String.self, "avatarUrl", "avatar_url", "avatar")
         bio = c.loose(String.self, "bio")
         socialVisibility = c.loose(String.self, "socialVisibility", "visibility")
     }

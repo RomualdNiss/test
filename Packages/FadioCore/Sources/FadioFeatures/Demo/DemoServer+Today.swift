@@ -45,7 +45,10 @@ extension DemoData {
         for back in 0..<(9 * 7) {
             let day = today.adding(days: -back)
             let isToday = back == 0
-            let weight: Double? = isToday ? 66.8
+            // Deux jours « absents » tels que la base les renvoie (0, pas null), pour que les captures montrent
+            // « — » et jamais « 0 kg » ni « 0 pas » : avant-hier sans pesée, hier sans pas synchronisés.
+            let missedWeighIn = back == 2, noSteps = back == 1
+            let weight: Double? = isToday ? 66.8 : missedWeighIn ? 0
                 : (back % 2 == 0) ? round1(66.8 + Double(back) * 0.028 + (back % 4 == 0 ? 0.1 : -0.05)) : nil
             let kcalIn: Double = isToday ? 1_110 : 1_950 + Double((back * 37) % 260)
             let kcalOut: Double = isToday ? 1_520 : 2_250 + Double((back * 53) % 300)
@@ -54,7 +57,7 @@ extension DemoData {
                 "id": 9_001 - back, "date": day.rawValue,
                 "kcalIn": kcalIn, "kcalOut": kcalOut,
                 "balance": isToday ? -410 : kcalIn - kcalOut,
-                "steps": isToday ? 5_400 : 6_500 + Double((back * 911) % 5_000),
+                "steps": isToday ? 5_400 : noSteps ? 0 : 6_500 + Double((back * 911) % 5_000),
                 "water": isToday ? 1.2 : 2.0 + Double(back % 4) * 0.2,
                 "sleepHours": sleep,
                 "sleepQuality": sleep >= 7 ? 4 : 3,

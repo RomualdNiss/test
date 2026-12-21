@@ -23,4 +23,18 @@ public enum SettingsSheet: Hashable, Sendable {
     case vacation
     /// Imports d'historique : MyFitnessPal, Hevy (refonte).
     case imports
+    /// Imports d'historique, la source déjà choisie (ligne Hevy ou MyFitnessPal du profil).
+    case importsFrom(HistoryImportModel.Source)
+    /// Une seule partie des intégrations (ligne Apple Santé, service tiers ou ChatGPT du profil).
+    case integrationsSection(IntegrationsSection)
+}
+
+/// La partie des intégrations ouverte seule depuis une ligne des connexions du profil.
+public enum IntegrationsSection: String, Hashable, Sendable {
+    /// Apple Santé et le pont pour raccourcis.
+    case appleHealth
+    /// Garmin, MyFitnessPal… (« Bientôt disponible » tant que le serveur n'a pas leurs accès).
+    case services
+    /// Les connexions ChatGPT (connecteur MCP).
+    case chatGPT
 }

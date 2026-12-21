@@ -22,6 +22,9 @@ struct AppearanceSection: View {
                 }
             }
             .padding(.vertical, FadioSpacing.xs)
+            // Repère des tests UI (capture Réglages › Apparence) ; les vignettes restent des boutons distincts.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("settings.appearance")
         } header: {
             Text("settings.section.appearance")
         } footer: {

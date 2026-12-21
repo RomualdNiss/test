@@ -92,10 +92,7 @@ struct SettingsView: View {
         Section("settings.account") {
             NavigationLink { ProfileEditView() } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: "person.crop.circle.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(Color.fadioViolet)
-                        .accessibilityHidden(true)
+                    UserAvatar(person: app.youMe, size: 44)
                     VStack(alignment: .leading, spacing: 2) {
                         if let name = app.profile?.displayName ?? app.profile?.username, !name.isEmpty {
                             Text(verbatim: name).font(.headline)

@@ -85,6 +85,7 @@ public struct UserProfile: Decodable, Equatable, Sendable {
         case heightCm, currentWeightKg, currentWeightSource, referenceWeightKg, bodyFatPercent, goalType
         case targetWeightKg, targetDate, weeklyTargetKg, activityLevel, trainingDaysPerWeek, experienceLevel
         case equipment, secondaryGoal, timezone, units, language, dateFormat, onboardingCompleted
+        case avatarUrlSnake = "avatar_url"
     }
 
     public init(from decoder: Decoder) throws {
@@ -97,7 +98,7 @@ public struct UserProfile: Decodable, Equatable, Sendable {
         displayName = c.lenientString(.displayName)
         firstName = c.lenientString(.firstName)
         lastName = c.lenientString(.lastName)
-        avatarUrl = c.lenientString(.avatarUrl)
+        avatarUrl = c.lenientString(.avatarUrl) ?? c.lenientString(.avatarUrlSnake)
         bio = c.lenientString(.bio)
         socialVisibility = c.lenientString(.socialVisibility)
         sex = c.lenientString(.sex)
@@ -238,6 +239,7 @@ public struct PublicProfile: Decodable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case id, userId, username, displayName, firstName, lastName, avatarUrl, bio, socialVisibility
         case friendshipStatus, relationship, isFriend
+        case avatarUrlSnake = "avatar_url"
     }
 
     public init(from decoder: Decoder) throws {
@@ -249,7 +251,7 @@ public struct PublicProfile: Decodable, Equatable, Sendable {
         displayName = c.lenientString(.displayName)
         firstName = c.lenientString(.firstName)
         lastName = c.lenientString(.lastName)
-        avatarUrl = c.lenientString(.avatarUrl)
+        avatarUrl = c.lenientString(.avatarUrl) ?? c.lenientString(.avatarUrlSnake)
         bio = c.lenientString(.bio)
         socialVisibility = c.lenientString(.socialVisibility)
         friendshipStatus = c.lenientString(.friendshipStatus) ?? c.lenientString(.relationship)

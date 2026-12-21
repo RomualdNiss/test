@@ -50,7 +50,7 @@ private struct SocialHomeContent: View {
                 case .feed:
                     SocialFeedSection(feed: feed, home: home)
                 case .challenges:
-                    SocialChallengesSection(model: challenges)
+                    SocialChallengesSection(model: challenges, friends: home.friendList)
                 case .leaderboard:
                     SocialLeaderboardSection(model: leaderboard)
                 }
@@ -180,7 +180,8 @@ private struct SocialFeedSection: View {
                 if feed.items.isEmpty {
                     SocialEmptyFeed()
                 } else {
-                    LazyVStack(spacing: FadioSpacing.s) {
+                    // De l'air entre les publications : chaque carte se lit comme un bloc à part.
+                    LazyVStack(spacing: FadioSpacing.l) {
                         ForEach(feed.items) { item in
                             SocialPostCard(item: item, model: feed)
                         }

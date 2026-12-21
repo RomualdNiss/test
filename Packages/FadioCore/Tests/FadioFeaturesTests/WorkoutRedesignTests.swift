@@ -78,15 +78,11 @@ final class WorkoutRedesignTests: XCTestCase {
         XCTAssertNil(LoadSuggestion.next(lastWeightKg: nil, lastReps: 9, target: range))
     }
 
-    func testRPEScaleAndActivityEstimate() {
+    func testRPEScale() {
         XCTAssertEqual(RPEScale.values, [6, 7, 8, 9, 10])
         XCTAssertEqual(RPEScale.repsInReserve(10), 0)
         XCTAssertEqual(RPEScale.repsInReserve(8), 2)
         XCTAssertEqual(RPEScale.repsInReserve(3), 4)
-
-        let climbing = ActivityPreset.common.first { $0.key == "climbing" }
-        XCTAssertEqual(climbing?.kcal(minutes: 60, weightKg: 70), 525)
-        XCTAssertEqual(climbing?.kcal(minutes: 0, weightKg: 70), 0)
     }
 
     // MARK: Charge et semaine

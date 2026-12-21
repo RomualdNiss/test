@@ -161,6 +161,14 @@ struct YouWeightCard: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            // Une pesée ancienne dit son âge : « 72 kg » seul laisserait croire qu'elle est d'aujourd'hui.
+            let age = MeasuredValues.ageDays(of: trend.latest.day, today: context.today)
+            if let ageText = TodayText.age(days: age) {
+                Text("you.weight.latest.age \(ageText)")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.fadioInk2)
+                    .accessibilityLabel(Text("you.weight.latest.age \(TodayText.ageAccessibility(days: age) ?? ageText)"))
+            }
             if let average = trend.average7 {
                 Text("you.weight.average7 \(Format.kg(average))")
                     .font(.footnote.weight(.semibold))

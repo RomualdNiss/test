@@ -72,9 +72,11 @@ public final class GoalPlanEditorModel {
     public init(profile: UserProfile?, today: DayKey) {
         self.today = today
         var form = Form()
-        currentWeightKg = profile?.currentWeightKg
+        // Un poids à 0 en base n'est pas un poids (il fausserait « cible du mauvais côté »).
+        let current = MeasuredValues.present(profile?.currentWeightKg)
+        currentWeightKg = current
         if let goal = profile?.goalTypeValue { form.goalType = goal }
-        form.targetWeightKg = profile?.targetWeightKg ?? profile?.currentWeightKg ?? 70
+        form.targetWeightKg = MeasuredValues.present(profile?.targetWeightKg) ?? current ?? 70
         if let weekly = profile?.weeklyTargetKg, weekly != 0 { form.weeklyKg = abs(weekly) }
         if let day = profile?.targetDay, day > today {
             form.targetDate = day

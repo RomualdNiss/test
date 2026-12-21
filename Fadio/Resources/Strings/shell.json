@@ -1,6 +1,5 @@
 {
   "tab.today": { "fr": "Aujourd'hui", "en": "Today" },
-  "shell.placeholder": { "fr": "Bientôt ici", "en": "Coming soon" },
   "sync.banner.hint": { "fr": "Affiche le détail de la synchronisation", "en": "Shows sync details" },
   "sync.failed %lld": {
     "fr": { "one": "%lld envoi refusé · à vérifier", "other": "%lld envois refusés · à vérifier" },

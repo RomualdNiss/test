@@ -165,8 +165,8 @@ private struct WeekDayRow: View {
                     Text(verbatim: TodayText.kcal(kcal))
                         .font(.subheadline.monospacedDigit())
                 }
-                if let weight = day.weight {
-                    Text(verbatim: Format.kg(weight))
+                if let measures = measuresText {
+                    Text(verbatim: measures)
                         .font(.footnote)
                         .foregroundStyle(.fadioInk2)
                 }
@@ -192,6 +192,12 @@ private struct WeekDayRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityValue(Text(verbatim: workoutsSummary))
+    }
+
+    /// Poids et pas du jour, seulement s'ils ont été mesurés (le modèle a déjà écarté les 0 de la base).
+    private var measuresText: String? {
+        let parts = [day.weight.map(Format.kg), day.steps.map(TodayText.steps)].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var workoutsSummary: String {

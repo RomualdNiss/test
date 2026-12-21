@@ -29,7 +29,9 @@ public enum WeekBuilder {
             func refs(_ status: WorkoutStatus) -> [SessionRef] {
                 daySessions.filter { $0.statusValue == status }.map { SessionRef(id: $0.id, name: $0.name) }
             }
-            return WeekDay(day: day, kcalIn: entry?.kcalIn, balance: entry?.balance, weight: entry?.weight, steps: entry?.steps,
+            // Un 0 en base veut dire « rien de noté » : la ligne du jour ne montre ni « 0 kcal », ni « 0 kg », ni « 0 pas ».
+            return WeekDay(day: day, kcalIn: MeasuredValues.present(entry?.kcalIn), balance: entry?.balance,
+                           weight: MeasuredValues.present(entry?.weight), steps: MeasuredValues.present(entry?.steps),
                            planned: refs(.planned), completed: refs(.completed), inProgress: refs(.inProgress),
                            isToday: day == today, isFuture: day > today)
         }

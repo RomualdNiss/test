@@ -28,6 +28,10 @@ struct SettingsSheetView: View {
             SettingsStack { DeviceSettingsRoot { VacationView(model: $0) } }
         case .imports:
             SettingsStack { HistoryImportView() }
+        case .importsFrom(let source):
+            SettingsStack { HistoryImportView(initialSource: source) }
+        case .integrationsSection(let section):
+            SettingsStack { IntegrationsView(focus: section) }
         }
     }
 }

@@ -155,8 +155,9 @@ private struct YouHome: View {
 
     private var me: PersonRow? {
         if let profile = model.profile.value {
-            return PersonRow(id: profile.id, name: profile.displayName ?? profile.firstName, username: profile.username,
-                             avatarURL: profile.avatarUrl.flatMap(SafeURL.http))
+            return PersonRow(id: profile.id, name: [profile.displayName, profile.firstName].compactMap { $0 }.first { !$0.isEmpty },
+                             username: profile.username,
+                             avatarURL: AvatarLink.url(profile.avatarUrl))
         }
         return app.youMe
     }
@@ -303,6 +304,8 @@ private struct YouHome: View {
                 NavigationLink(value: YouSheet.connections) {
                     YouRow(title: "you.connections.title", subtitle: Text("you.connections.subtitle"), symbol: "link", color: .fadioViolet)
                 }
+                // Test UI : l'appui doit pousser l'écran Connexions (il ne le faisait pas).
+                .accessibilityIdentifier("you.profile.connections")
                 Button {
                     router.present(.today(.dataQuality))
                 } label: {

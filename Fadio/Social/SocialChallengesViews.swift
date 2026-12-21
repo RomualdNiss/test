@@ -6,6 +6,8 @@ import FadioFeatures
 /// La partie « Défis » de l'onglet Social.
 struct SocialChallengesSection: View {
     let model: SocialChallengesModel
+    /// Mes amis, pour montrer la photo des participants.
+    var friends: [PersonRow] = []
     @Environment(AppRouter.self) private var router
 
     var body: some View {
@@ -24,7 +26,7 @@ struct SocialChallengesSection: View {
                 SocialChallengesEmpty()
             } else {
                 ForEach(summaries) { summary in
-                    SocialChallengeCard(summary: summary) {
+                    SocialChallengeCard(summary: summary, friends: friends) {
                         model.delete(id: summary.id)
                     }
                 }
@@ -46,8 +48,10 @@ struct SocialChallengesSection: View {
 /// Un défi : période, objectif, progression (valeur écrite à côté de la jauge), classement des participants.
 struct SocialChallengeCard: View {
     let summary: ChallengeSummary
+    var friends: [PersonRow] = []
     let delete: () -> Void
     @State private var confirmDelete = false
+    @Environment(AppModel.self) private var app
 
     private var challenge: SocialChallenge { summary.challenge }
 
@@ -123,6 +127,12 @@ struct SocialChallengeCard: View {
         }
     }
 
+    /// Moi (ma photo de profil), un ami connu (sa photo), sinon le nom seul (initiales).
+    private func person(for standing: ChallengeSummary.Standing) -> PersonRow {
+        if standing.isMe { return app.youMe ?? PersonRow(id: standing.id) }
+        return friends.first { $0.id == standing.id } ?? PersonRow(id: standing.id, name: standing.name)
+    }
+
     private func standingRow(_ standing: ChallengeSummary.Standing) -> some View {
         let fraction = challenge.target > 0 ? min(max(standing.value / challenge.target, 0), 1) : 0
         return VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
@@ -131,6 +141,7 @@ struct SocialChallengeCard: View {
                     .font(.subheadline.weight(.heavy).monospacedDigit())
                     .foregroundStyle(.fadioInk2)
                     .frame(minWidth: 20, alignment: .leading)
+                UserAvatar(person: person(for: standing), size: 28)
                 if standing.isMe {
                     Text("social.you")
                         .font(.subheadline.weight(.bold))

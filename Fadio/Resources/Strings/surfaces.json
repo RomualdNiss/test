@@ -148,6 +148,8 @@
   "surfaces.widget.eaten.title": { "fr": "Mangé", "en": "Eaten" },
   "surfaces.widget.goal.title": { "fr": "Objectif", "en": "Goal" },
   "surfaces.widget.weight.title": { "fr": "Poids", "en": "Weight" },
+  "surfaces.widget.weight.add.hint": { "fr": "Ouvre la pesée dans Fadio", "en": "Opens the weigh-in in Fadio" },
+  "surfaces.widget.value.missing": { "fr": "pas encore noté", "en": "not logged yet" },
   "surfaces.widget.day.title": { "fr": "Ma journée", "en": "My day" },
   "surfaces.widget.water.name": { "fr": "Eau", "en": "Water" },
   "surfaces.widget.water.description": { "fr": "Ton eau du jour, et +250 ml d'un tap sans ouvrir l'app.", "en": "Today's water, and +250 ml in one tap without opening the app." }

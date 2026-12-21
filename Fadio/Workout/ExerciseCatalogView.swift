@@ -10,12 +10,24 @@ struct ExerciseCatalogView: View {
     }
 
     let mode: Mode
+    /// Dans l'onglet Entraînement (section Exercices) : le titre reste celui de l'onglet.
+    var embedded = false
 
     @State private var center = WorkoutCenter.shared
     @State private var showsCreate = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        if embedded {
+            catalogBody
+        } else {
+            catalogBody
+                .navigationTitle(isPicking ? LocalizedStringKey("workout.catalog.pickTitle") : LocalizedStringKey("workout.catalog.title"))
+                .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private var catalogBody: some View {
         Group {
             if let catalog = center.catalog {
                 content(catalog)
@@ -23,8 +35,6 @@ struct ExerciseCatalogView: View {
                 LoadingStateView()
             }
         }
-        .navigationTitle(isPicking ? LocalizedStringKey("workout.catalog.pickTitle") : LocalizedStringKey("workout.catalog.title"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var isPicking: Bool {

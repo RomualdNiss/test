@@ -51,8 +51,6 @@ struct WorkoutRouteView: View {
             PlateCalculatorView(initialWeightKg: weightKg)
         case .warmup(let weightKg):
             WarmupView(initialWeightKg: weightKg)
-        case .activities:
-            ActivitiesView()
         case .express:
             ExpressWorkoutView()
         case .duo:

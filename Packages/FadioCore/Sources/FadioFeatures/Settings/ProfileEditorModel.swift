@@ -74,7 +74,8 @@ public final class ProfileEditorModel {
         form.sex = profile.sexValue == .unknown ? nil : profile.sexValue
         form.birthDate = profile.birthDay
         form.heightCm = profile.heightCm
-        form.currentWeightKg = profile.currentWeightKg
+        // Pas de « 0 kg » dans le champ : vide tant qu'aucun poids n'est connu.
+        form.currentWeightKg = MeasuredValues.present(profile.currentWeightKg)
         form.bodyFatPercent = profile.bodyFatPercent
         form.activityLevel = profile.activityLevelValue
         form.trainingDaysPerWeek = profile.trainingDaysPerWeek

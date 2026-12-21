@@ -92,12 +92,12 @@ extension DemoData {
     /// Quatre lignes (les tests de démo comptent quatre personnes), avec les deux formes : `value` et XP / niveau / série.
     private var socialLeaderboardJSON: String {
         let entries: [[String: Any]] = [
-            ["rank": 1, "userId": "u-lea", "username": "lea", "displayName": "Léa", "xp": 1_840, "level": 8, "streak": 5,
-             "value": 5, "isSelf": false, "isMe": false],
+            ["rank": 1, "userId": "u-lea", "username": "lea", "displayName": "Léa", "avatarUrl": Self.leaAvatar,
+             "xp": 1_840, "level": 8, "streak": 5, "value": 5, "isSelf": false, "isMe": false],
             ["rank": 2, "userId": Self.userID, "username": "camille", "displayName": "Camille", "xp": 1_450, "level": 7, "streak": 12,
              "value": 4, "isSelf": true, "isMe": true],
-            ["rank": 3, "userId": "u-hugo", "username": "hugo", "displayName": "Hugo", "xp": 1_410, "level": 7, "streak": 0,
-             "value": 3, "isSelf": false],
+            ["rank": 3, "userId": "u-hugo", "username": "hugo", "displayName": "Hugo", "avatarUrl": Self.hugoAvatar,
+             "xp": 1_410, "level": 7, "streak": 0, "value": 3, "isSelf": false],
             ["rank": 4, "userId": "u-ines", "username": "ines", "displayName": "Inès", "xp": 980, "level": 5, "streak": 3,
              "value": 2, "isSelf": false],
         ]

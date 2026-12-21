@@ -254,126 +254,6 @@ struct WarmupView: View {
     }
 }
 
-// MARK: Activités
-
-/// Une activité hors salle (escalade, padel…) : dépense estimée (MET × poids × durée), ajoutée à la journée.
-struct ActivitiesView: View {
-    @Environment(\.fadioContext) private var context
-    @Environment(AppModel.self) private var app
-    @State private var selected: ActivityPreset = ActivityPreset.common[0]
-    @State private var minutes: Double = 60
-    @State private var added = false
-    @State private var isSaving = false
-
-    var body: some View {
-        let weight = app.profile?.currentWeightKg ?? 70
-        let kcal = selected.kcal(minutes: minutes, weightKg: weight)
-        ScrollView {
-            VStack(alignment: .leading, spacing: FadioSpacing.m) {
-                FadioCard {
-                    FadioSectionHeader("workout.activities.pick")
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: FadioSpacing.xs)], spacing: FadioSpacing.xs) {
-                        ForEach(ActivityPreset.common) { preset in
-                            Button {
-                                selected = preset
-                                added = false
-                                Haptics.selection()
-                            } label: {
-                                Label {
-                                    Text(verbatim: Self.name(preset.key))
-                                } icon: {
-                                    Image(systemName: Self.symbol(preset.key))
-                                }
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                            }
-                            .buttonStyle(.fadioSecondary)
-                            .overlay {
-                                if preset == selected {
-                                    RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous)
-                                        .stroke(Color.fadioViolet, lineWidth: 2)
-                                }
-                            }
-                            .accessibilityAddTraits(preset == selected ? .isSelected : [])
-                        }
-                    }
-                }
-                FadioCard {
-                    FadioSectionHeader("workout.activities.duration")
-                    Stepper(value: $minutes, in: 5...300, step: 5) {
-                        Text("workout.activities.minutes \(Int(minutes))")
-                            .font(.title3.weight(.semibold).monospacedDigit())
-                    }
-                    .frame(minHeight: 44)
-                }
-                FadioCard(style: .tinted(.fadioCoral)) {
-                    Text("workout.activities.estimate")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.fadioInk2)
-                    Text("workout.activities.kcal \(kcal)")
-                        .font(.system(.largeTitle, design: .rounded).weight(.bold).monospacedDigit())
-                        .foregroundStyle(Color.fadioCoralText)
-                    Text("workout.activities.method \(Format.kg(weight))")
-                        .font(.caption)
-                        .foregroundStyle(Color.fadioInk2)
-                }
-                Button {
-                    Task { await add(kcal: kcal) }
-                } label: {
-                    Label(added ? LocalizedStringKey("workout.activities.added") : LocalizedStringKey("workout.activities.add"),
-                          systemImage: Self.addSymbol(added: added))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.fadioPrimary)
-                .disabled(added || isSaving)
-            }
-            .padding()
-        }
-        .background(Color.fadioBackground)
-        .navigationTitle("workout.activities.title")
-    }
-
-    private func add(kcal: Int) async {
-        isSaving = true
-        defer { isSaving = false }
-        let log = QuickLog.session(durationMin: minutes, kcal: Double(kcal), label: Self.name(selected.key), on: context.today)
-        guard let request = try? Endpoints.quickLog(log) else { return }
-        _ = try? await context.writer.enqueue(request, label: Self.name(selected.key))
-        added = true
-        Haptics.success()
-    }
-
-    static func addSymbol(added: Bool) -> String {
-        added ? "checkmark.circle.fill" : "plus.circle.fill"
-    }
-
-    static func name(_ key: String) -> String {
-        switch key {
-        case "climbing": return String(localized: "workout.activities.climbing")
-        case "padel": return String(localized: "workout.activities.padel")
-        case "cycling": return String(localized: "workout.activities.cycling")
-        case "running": return String(localized: "workout.activities.running")
-        case "yoga": return String(localized: "workout.activities.yoga")
-        case "swimming": return String(localized: "workout.activities.swimming")
-        case "walking": return String(localized: "workout.activities.walking")
-        case "hiit": return String(localized: "workout.activities.hiit")
-        default: return key
-        }
-    }
-
-    static func symbol(_ key: String) -> String {
-        switch key {
-        case "climbing": return "figure.climbing"
-        case "padel": return "figure.racquetball"
-        case "cycling": return "figure.outdoor.cycle"
-        case "running": return "figure.run"
-        case "yoga": return "figure.yoga"
-        case "swimming": return "figure.pool.swim"
-        case "walking": return "figure.walk"
-        default: return "figure.highintensity.intervaltraining"
-        }
-    }
-}
-
 // MARK: Séance express
 
 /// La séance express : l'essentiel d'un jour de programme en 15, 25 ou 35 minutes.
@@ -845,6 +725,9 @@ struct MuscleLoadCard: View {
 
 /// La progression : frise des records et 1RM estimé des exercices travaillés.
 struct ProgressionOverviewView: View {
+    /// Dans l'onglet Entraînement (section Progression) : charge et volume en tête, titre de l'onglet.
+    var embedded = false
+
     @Environment(\.fadioContext) private var context
     @Environment(AppModel.self) private var app
     @State private var model: TrainingHomeModel?
@@ -859,7 +742,7 @@ struct ProgressionOverviewView: View {
             }
         }
         .background(Color.fadioBackground)
-        .navigationTitle("workout.progression.title")
+        .modifier(OwnTitle(title: "workout.progression.title", enabled: !embedded))
         .task(id: app.syncGeneration) {
             if model == nil { model = TrainingHomeModel(context: context) }
             await model?.load()
@@ -887,6 +770,23 @@ struct ProgressionOverviewView: View {
                     Label("workout.offlineData", systemImage: "wifi.slash")
                         .font(.footnote)
                         .foregroundStyle(Color.fadioInk2)
+                }
+                if embedded {
+                    LoadSummaryCard(model: model)
+                    let series = model.weeklyVolume()
+                    if series.contains(where: { $0.value > 0 }) {
+                        NavigationLink(value: WorkoutSheet.trainingLoad) {
+                            WeeklyVolumeCard(series: series, metric: .volume)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if tracked.isEmpty && model.latestRecords.isEmpty {
+                        ContentUnavailableView {
+                            Label("workout.progression.empty.title", systemImage: "chart.line.uptrend.xyaxis")
+                        } description: {
+                            Text("workout.progression.empty.message")
+                        }
+                    }
                 }
                 ForEach(tracked) { record in
                     if let id = record.exerciseId {
@@ -926,13 +826,16 @@ struct ProgressionOverviewView: View {
                         WorkoutRecordRow(record: record)
                     }
                 }
-                NavigationLink(value: WorkoutSheet.exerciseCatalog) {
-                    Label("workout.catalog.title", systemImage: "books.vertical")
-                        .frame(maxWidth: .infinity)
+                if !embedded {
+                    NavigationLink(value: WorkoutSheet.exerciseCatalog) {
+                        Label("workout.catalog.title", systemImage: "books.vertical")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.fadioSecondaryWide)
                 }
-                .buttonStyle(.fadioSecondaryWide)
             }
             .padding()
+            .padding(.bottom, embedded ? FadioSpacing.xxl : 0)
         }
         .refreshable {
             await model.load()
@@ -1000,5 +903,19 @@ struct ExerciseSwapView: View {
         let all = center.catalog?.all ?? []
         guard let source = center.catalog?.exercise(id: exercise.exerciseId) else { return [] }
         return ExerciseAlternatives.list(for: source, in: all)
+    }
+}
+
+/// Le titre d'un écran poussé, sauf quand il est intégré à un onglet qui garde le sien.
+struct OwnTitle: ViewModifier {
+    let title: LocalizedStringKey
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.navigationTitle(title)
+        } else {
+            content
+        }
     }
 }

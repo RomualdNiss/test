@@ -8,8 +8,13 @@ struct HistoryImportView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.fadioContext) private var context
     @State private var model = HistoryImportModel()
-    @State private var source: HistoryImportModel.Source = .myFitnessPal
+    @State private var source: HistoryImportModel.Source
     @State private var showsImporter = false
+
+    /// `initialSource` : la source présélectionnée (la ligne Hevy du profil ouvre l'import Hevy).
+    init(initialSource: HistoryImportModel.Source = .myFitnessPal) {
+        _source = State(initialValue: initialSource)
+    }
 
     var body: some View {
         Form {

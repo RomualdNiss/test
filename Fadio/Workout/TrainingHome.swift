@@ -1,25 +1,46 @@
 import SwiftUI
 import FadioFeatures
 
+/// Les trois parties de l'onglet Entraînement.
+enum TrainingSection: String, CaseIterable {
+    case program
+    case exercises
+    case progression
+}
+
 /// Onglet Entraînement. Point d'entrée de la coquille : ne pas renommer (lot 3 de la refonte).
 ///
-/// Séance du jour (Démarrer, Express), programme de la semaine, raccourcis, charge et muscles, records,
-/// volume sur 8 semaines, dernières séances. Les écrans du domaine s'ouvrent dans la pile de l'onglet.
+/// Un sélecteur en tête : Programme (séance du jour, semaine, programmes, dernières séances, outils),
+/// Exercices (le catalogue), Progression (charge, volume, courbes et records). Les écrans du domaine
+/// s'ouvrent dans la pile de l'onglet.
 struct TrainingScreen: View {
     @Environment(\.fadioContext) private var context
     @Environment(AppModel.self) private var app
     @State private var model: TrainingHomeModel?
+    @SceneStorage("trainingSection") private var section: TrainingSection = .program
 
     var body: some View {
         Group {
-            if let model {
-                TrainingContent(model: model)
-            } else {
-                LoadingStateView()
+            switch section {
+            case .program:
+                if let model {
+                    TrainingContent(model: model)
+                } else {
+                    LoadingStateView()
+                }
+            case .exercises:
+                ExerciseCatalogView(mode: .browse, embedded: true)
+            case .progression:
+                ProgressionOverviewView(embedded: true)
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            TrainingSectionPicker(section: $section)
         }
         .background(Color.fadioBackground)
         .navigationTitle(Text("workout.training.title"))
+        .navigationBarTitleDisplayMode(.large)
         .navigationDestination(for: WorkoutSheet.self) { WorkoutRouteView(route: $0) }
         .task(id: app.syncGeneration) {
             if model == nil { model = TrainingHomeModel(context: context) }
@@ -48,16 +69,7 @@ private struct TrainingContent: View {
                     }
                     TodayTrainingCard(model: model)
                     WeekProgramCard(model: model)
-                    TrainingShortcuts()
-                    LoadSummaryCard(model: model)
-                    RecordsCard(model: model)
-                    let series = model.weeklyVolume()
-                    if series.contains(where: { $0.value > 0 }) {
-                        NavigationLink(value: WorkoutSheet.trainingLoad) {
-                            WeeklyVolumeCard(series: series, metric: .volume)
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    ProgramsLink()
                     RecentSessionsCard(model: model)
                     MoreTrainingCard()
                 }
@@ -260,35 +272,48 @@ private struct WeekDayDot: View {
     }
 }
 
-// MARK: Raccourcis
+// MARK: Sélecteur
 
-private struct TrainingShortcuts: View {
+private struct TrainingSectionPicker: View {
+    @Binding var section: TrainingSection
+
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: FadioSpacing.s)], spacing: FadioSpacing.s) {
-            ShortcutTile(title: "workout.programs.title", symbol: "list.bullet.rectangle", color: .fadioViolet, route: .programs)
-            ShortcutTile(title: "workout.catalog.title", symbol: "dumbbell.fill", color: .fadioCoral, route: .exerciseCatalog)
-            ShortcutTile(title: "workout.activities.title", symbol: "figure.climbing", color: .fadioSky, route: .activities)
-            ShortcutTile(title: "workout.progression.title", symbol: "chart.line.uptrend.xyaxis", color: .fadioSuccess, route: .progression)
+        Picker("workout.training.section", selection: $section) {
+            Text("workout.training.section.program").tag(TrainingSection.program)
+            Text("workout.training.section.exercises").tag(TrainingSection.exercises)
+            Text("workout.training.section.progression").tag(TrainingSection.progression)
         }
+        .pickerStyle(.segmented)
+        .padding(.horizontal)
+        .padding(.vertical, FadioSpacing.xs)
+        .background(Color.fadioBackground)
+        .sensoryFeedback(.selection, trigger: section)
     }
 }
 
-private struct ShortcutTile: View {
-    let title: LocalizedStringKey
-    let symbol: String
-    let color: Color
-    let route: WorkoutSheet
+// MARK: Programmes
 
+/// Mes programmes : créer, modifier, planifier.
+private struct ProgramsLink: View {
     var body: some View {
-        NavigationLink(value: route) {
+        NavigationLink(value: WorkoutSheet.programs) {
             HStack(spacing: FadioSpacing.s) {
-                FadioIconBadge(systemName: symbol, color: color, size: 36)
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.fadioInk)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                FadioIconBadge(systemName: "list.bullet.rectangle", color: .fadioViolet, size: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("workout.programs.title")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.fadioInk)
+                    Text("workout.programs.subtitle")
+                        .font(.caption)
+                        .foregroundStyle(Color.fadioInk2)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.fadioInk3)
+                    .accessibilityHidden(true)
             }
             .padding(FadioSpacing.s)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
@@ -301,7 +326,8 @@ private struct ShortcutTile: View {
 
 // MARK: Charge et muscles
 
-private struct LoadSummaryCard: View {
+/// La charge des 7 derniers jours et les muscles les plus travaillés (section Progression).
+struct LoadSummaryCard: View {
     let model: TrainingHomeModel
 
     var body: some View {
@@ -344,30 +370,6 @@ private struct LoadSummaryCard: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityHint(Text("workout.load.hint"))
-        }
-    }
-}
-
-// MARK: Records
-
-private struct RecordsCard: View {
-    let model: TrainingHomeModel
-
-    var body: some View {
-        let records = Array(model.latestRecords.prefix(3))
-        if !records.isEmpty {
-            FadioCard {
-                FadioSectionHeader("workout.progress.records") {
-                    NavigationLink(value: WorkoutSheet.progression) {
-                        Text("workout.training.seeAll")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(minHeight: 44)
-                    }
-                }
-                ForEach(records) { record in
-                    WorkoutRecordRow(record: record)
-                }
-            }
         }
     }
 }

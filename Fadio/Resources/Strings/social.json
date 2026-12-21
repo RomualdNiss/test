@@ -516,5 +516,17 @@
   "social.challenge.empty.message": {
     "fr": "Séances, jours actifs, minutes ou calories, sur une semaine ou un mois.",
     "en": "Workouts, active days, minutes or calories, over a week or a month."
+  },
+  "social.activity.strength": {
+    "fr": "Musculation",
+    "en": "Strength"
+  },
+  "social.activity.run": {
+    "fr": "Course",
+    "en": "Run"
+  },
+  "social.activity.cardio": {
+    "fr": "Cardio",
+    "en": "Cardio"
   }
 }

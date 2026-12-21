@@ -18,11 +18,7 @@ struct TodayDashboard: View {
                 EmptyDayCard()
             }
             ForEach(rows) { row in
-                HStack(alignment: .top, spacing: FadioSpacing.s) {
-                    ForEach(row.widgets) { widget in
-                        cell(widget)
-                    }
-                }
+                rowView(row)
             }
             if dashboard.isEditing {
                 AddWidgetTray()
@@ -49,16 +45,34 @@ struct TodayDashboard: View {
         return dashboard.layout.rows(singleColumn: typeSize.isAccessibilitySize, excluding: excluded)
     }
 
+    /// Une ligne de la grille. Deux cartes côte à côte prennent la même hauteur : la ligne se cale sur la
+    /// plus haute (`fixedSize` vertical), chaque carte s'étire (`maxHeight`) et pousse sa dernière ligne en bas.
     @ViewBuilder
-    private func cell(_ widget: DashboardWidget) -> some View {
+    private func rowView(_ row: DashboardRow) -> some View {
+        let stretch = row.widgets.count > 1
+        let line = HStack(alignment: .top, spacing: FadioSpacing.s) {
+            ForEach(row.widgets) { widget in
+                cell(widget, stretch: stretch)
+            }
+        }
+        if stretch {
+            line.fixedSize(horizontal: false, vertical: true)
+        } else {
+            line
+        }
+    }
+
+    @ViewBuilder
+    private func cell(_ widget: DashboardWidget, stretch: Bool) -> some View {
         if dashboard.isEditing {
             EditableWidget(widget: widget) {
                 DashboardWidgetView(widget: widget)
+                    .frame(maxHeight: stretch ? CGFloat.infinity : nil, alignment: .top)
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: stretch ? CGFloat.infinity : nil, alignment: .top)
         } else {
             DashboardWidgetView(widget: widget)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: stretch ? CGFloat.infinity : nil, alignment: .top)
                 .contextMenu {
                     Button {
                         dashboard.isEditing = true
@@ -448,9 +462,14 @@ struct EnergyHeroCard: View {
 
     @ViewBuilder
     private var legendItems: some View {
-        legendItem(Color.white.opacity(0.55), String(localized: "today.energy.base \(Format.whole(balance.base ?? 0))"))
-        legendItem(Color.white, String(localized: "today.energy.active \(Format.whole(balance.active ?? 0))"))
-        legendItem(Color.fadioAmber, String(localized: "today.energy.tef \(Format.whole(balance.tef ?? 0))"))
+        // Une part inconnue reste « — » : l'activité non reçue n'est pas une activité nulle.
+        legendItem(Color.white.opacity(0.55), String(localized: "today.energy.base \(Self.amount(balance.base))"))
+        legendItem(Color.white, String(localized: "today.energy.active \(Self.amount(balance.active))"))
+        legendItem(Color.fadioAmber, String(localized: "today.energy.tef \(Self.amount(balance.tef))"))
+    }
+
+    private static func amount(_ value: Double?) -> String {
+        value.map(Format.whole) ?? "—"
     }
 
     private func legendItem(_ color: Color, _ text: String) -> some View {
@@ -471,33 +490,24 @@ struct EnergyHeroCard: View {
 
 // MARK: - Objectifs du jour
 
+/// Variante B : un anneau de score « n sur 5 » en tête, puis une ligne compacte par objectif (icône, libellé,
+/// barre fine, « 1 110 / 2 100 kcal »). Un objectif atteint passe au vert avec une coche.
 private struct DailyGoalsWidget: View {
     let summary: DaySummary
     @Environment(TodayModel.self) private var today
     @Environment(FadioBarModel.self) private var bar
     @Environment(AppRouter.self) private var router
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let goals = DailyGoals.build(summary: summary, extraWater: today.pendingWater[today.day] ?? 0)
-        let met = goals.filter(\.isMet).count
+        let score = DailyGoalScore(goals: goals)
         FadioCard {
-            HStack {
-                WidgetCaption(title: String(localized: "today.widget.goals"), symbol: "target", color: .fadioSuccess)
-                Text(verbatim: String(localized: "today.goals.met \(met) \(goals.count)"))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.fadioInk2)
-                    .fixedSize()
-            }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: FadioSpacing.xs)], spacing: FadioSpacing.s) {
+            header(score)
+            VStack(spacing: FadioSpacing.xxs) {
                 ForEach(goals) { goal in
-                    GoalTile(goal: goal) { open(goal.kind) }
+                    GoalRow(goal: goal) { open(goal.kind) }
                 }
-            }
-            if let message = remainingMessage {
-                Text(verbatim: message)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.fadioInk2)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             if today.isToday && EveningRecap.isEvening(hour: today.context.hour) {
                 Button {
@@ -508,7 +518,33 @@ private struct DailyGoalsWidget: View {
                 .buttonStyle(.fadioSecondary)
             }
         }
-        .sensoryFeedback(.success, trigger: met)
+        .sensoryFeedback(.success, trigger: score.met)
+    }
+
+    /// L'anneau de score à gauche, le titre et ce qu'il reste à droite ; l'un sous l'autre en tailles d'accessibilité.
+    private func header(_ score: DailyGoalScore) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.s))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: FadioSpacing.s))
+        let message = remainingMessage
+        let scoreText = String(localized: "today.goals.met \(score.met) \(score.total)")
+        return layout {
+            GoalScoreRing(score: score)
+            VStack(alignment: .leading, spacing: 4) {
+                WidgetCaption(title: String(localized: "today.widget.goals"), symbol: "target", color: .fadioSuccess)
+                if let message {
+                    Text(verbatim: message)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.fadioInk2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("today.widget.goals"))
+        .accessibilityValue(Text(verbatim: [scoreText, message].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityAddTraits(.isHeader)
     }
 
     private var remainingMessage: String? {
@@ -543,50 +579,93 @@ private struct DailyGoalsWidget: View {
     }
 }
 
-/// Une forme qui se remplit : la valeur toujours écrite à côté (règle de contraste).
-private struct GoalTile: View {
+/// « 1 sur 5 » dans un anneau vert. Décoratif : l'en-tête porte la valeur lue par VoiceOver.
+private struct GoalScoreRing: View {
+    let score: DailyGoalScore
+    @ScaledMetric(relativeTo: .title2) private var size = 64
+
+    var body: some View {
+        ZStack {
+            FadioRing(progress: score.fraction, color: .fadioSuccess, lineWidth: 7)
+            VStack(spacing: 0) {
+                Text(verbatim: Format.whole(Double(score.met)))
+                    .font(.title2.weight(.heavy).monospacedDigit())
+                    .foregroundStyle(score.isComplete ? Color.fadioSuccessText : Color.fadioInk)
+                Text(verbatim: String(localized: "today.goals.score.of \(score.total)"))
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.fadioInk2)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(12)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Une ligne d'objectif : la valeur toujours écrite à côté de la barre (règle de contraste).
+private struct GoalRow: View {
     let goal: DailyGoal
     let action: () -> Void
-    @ScaledMetric(relativeTo: .body) private var size = 48
+    @ScaledMetric(relativeTo: .subheadline) private var iconSize = 28
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 4) {
-                ZStack {
-                    FadioRing(progress: goal.progress, color: goal.isMet ? .fadioSuccess : color, lineWidth: 6)
-                    Image(systemName: TodayText.goalSymbol(goal.kind))
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(goal.isMet ? Color.fadioSuccessText : color)
-                }
-                .frame(width: size, height: size)
-                .overlay(alignment: .topTrailing) {
-                    if goal.isMet {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.white, Color.fadioSuccess)
-                            .accessibilityHidden(true)
+            HStack(alignment: .center, spacing: FadioSpacing.s) {
+                Image(systemName: iconSymbol)
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(goal.isMet ? Color.white : color)
+                    .frame(width: iconSize, height: iconSize)
+                    .background(goal.isMet ? Color.fadioSuccess : color.opacity(0.15), in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    // Libellé et valeur sur une ligne ; l'un sous l'autre quand le texte est grand.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: FadioSpacing.xs) {
+                            name
+                            Spacer(minLength: FadioSpacing.xs)
+                            value
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            name
+                            value
+                        }
                     }
+                    FadioProgressBar(progress: goal.progress, color: goal.isMet ? Color.fadioSuccess : color, height: 4)
                 }
-                Text(verbatim: TodayText.goalValue(goal))
-                    .font(.footnote.weight(.heavy).monospacedDigit())
-                    .foregroundStyle(.fadioInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(verbatim: TodayText.goalName(goal.kind))
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.fadioInk2)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: TodayText.goalName(goal.kind)))
-        .accessibilityValue(Text(verbatim: accessibilityValue))
-        .accessibilityAddTraits(goal.isMet ? [.isButton, .isSelected] : .isButton)
+        .accessibilityValue(Text(verbatim: TodayText.goalAccessibilityValue(goal)))
+        .accessibilityAddTraits(.isButton)
         .accessibilityHint(goal.kind == .water ? Text("today.goals.water.hint") : Text(verbatim: ""))
+    }
+
+    private var name: some View {
+        Text(verbatim: TodayText.goalName(goal.kind))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.fadioInk)
+    }
+
+    private var value: some View {
+        Text(verbatim: TodayText.goalProgress(goal))
+            .font(.footnote.weight(.semibold).monospacedDigit())
+            .foregroundStyle(valueColor)
+    }
+
+    /// Une coche une fois atteint, sinon le pictogramme de l'objectif.
+    private var iconSymbol: String {
+        goal.isMet ? "checkmark" : TodayText.goalSymbol(goal.kind)
+    }
+
+    private var valueColor: Color {
+        if goal.isMet { return .fadioSuccessText }
+        return goal.value == nil ? .fadioInk3 : .fadioInk2
     }
 
     private var color: Color {
@@ -595,18 +674,6 @@ private struct GoalTile: View {
         case .active: return .fadioCoral
         case .water, .steps: return .fadioSky
         }
-    }
-
-    private var accessibilityValue: String {
-        let value = TodayText.goalValue(goal)
-        let target: String
-        if let g = goal.goal {
-            target = goal.kind == .water ? Format.liters(g) : (goal.kind == .balance ? TodayText.signed(g) : Format.whole(g))
-        } else {
-            target = "—"
-        }
-        let state = goal.isMet ? String(localized: "today.goals.a11y.met") : ""
-        return [String(localized: "today.goals.a11y.value \(value) \(target)"), state].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
@@ -642,14 +709,15 @@ private struct MacrosWidget: View {
     }
 
     private func item(_ kind: MacroKind, _ name: LocalizedStringKey, _ value: Double?, _ goal: Double?) -> some View {
-        let progress: Double = {
-            guard let value, let goal, goal > 0 else { return 0 }
+        // Sans valeur ou sans objectif, pas de pourcentage : « — » plutôt qu'un faux « 0 % ».
+        let progress: Double? = {
+            guard let value, let goal, goal > 0 else { return nil }
             return value / goal
         }()
         return VStack(spacing: 4) {
             ZStack {
-                FadioRing(progress: min(progress, 1), color: kind.fill, lineWidth: 8)
-                Text(verbatim: "\(Int((progress * 100).rounded())) %")
+                FadioRing(progress: min(progress ?? 0, 1), color: kind.fill, lineWidth: 8)
+                Text(verbatim: progress.map { "\(Int(($0 * 100).rounded())) %" } ?? "—")
                     .font(.caption.weight(.heavy).monospacedDigit())
                     .foregroundStyle(.fadioInk)
                     .minimumScaleFactor(0.6)
@@ -675,38 +743,69 @@ private struct MacrosWidget: View {
     }
 }
 
+// MARK: - Demi-cartes (eau, pas, poids, sommeil)
+
+// Même structure pour les cartes posées côte à côte : titre (icône + libellé), visuel de hauteur commune,
+// valeur principale, puis la ligne d'action ou de détail calée en bas (le `Spacer` laisse la carte s'étirer
+// à la hauteur de sa voisine, voir `TodayDashboard.rowView`).
+
+/// Hauteur commune des visuels de demi-carte (verre d'eau, jauge des pas), qui suit la taille du texte.
+private enum HalfCardMetrics {
+    static let visualHeight: CGFloat = 64
+}
+
+/// La valeur principale d'une demi-carte et sa ligne de détail : même typographie partout pour que les rangées
+/// s'alignent. Une valeur absente s'écrit « — » (masqué pour VoiceOver : le détail dit ce qui manque).
+private struct HalfCardValue: View {
+    let value: String
+    var detail: String?
+    var detailColor: Color = .fadioInk2
+    var detailAccessibility: String?
+    var isMissing = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: value)
+                .font(.title3.weight(.heavy).monospacedDigit())
+                .foregroundStyle(isMissing ? Color.fadioInk3 : Color.fadioInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityHidden(isMissing)
+            if let detail {
+                Text(verbatim: detail)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(detailColor)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(Text(verbatim: detailAccessibility ?? detail))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 // MARK: - Eau
 
 private struct WaterWidget: View {
     @Environment(TodayModel.self) private var today
     @Environment(FadioBarModel.self) private var bar
     @Environment(AppRouter.self) private var router
-    @ScaledMetric(relativeTo: .body) private var glassHeight = 64
+    @ScaledMetric(relativeTo: .body) private var visualHeight = HalfCardMetrics.visualHeight
 
     var body: some View {
         let goal = today.hydrationGoal
+        // L'eau est notée à la main : rien de noté, c'est un vrai « 0 l » (le verre vide), avec le bouton pour boire.
         let liters = today.waterLiters
         FadioCard(style: .tinted(.fadioSky)) {
             Button {
                 router.present(.today(.water(day: today.day)))
             } label: {
-                VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+                VStack(alignment: .leading, spacing: FadioSpacing.s) {
                     WidgetCaption(title: String(localized: "home.water.title"), symbol: "drop.fill", color: .fadioSky)
-                    HStack(alignment: .bottom, spacing: FadioSpacing.s) {
-                        TodayWaterGlass(progress: goal.map { $0 > 0 ? liters / $0 : 0 } ?? 0)
-                            .frame(height: glassHeight)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: Format.liters(liters))
-                                .font(.title3.weight(.heavy).monospacedDigit())
-                                .foregroundStyle(.fadioInk)
-                                .minimumScaleFactor(0.7)
-                            if let goal {
-                                Text(verbatim: String(localized: "today.water.of \(Format.liters(goal))"))
-                                    .font(.caption)
-                                    .foregroundStyle(.fadioInk2)
-                            }
-                        }
-                    }
+                    TodayWaterGlass(progress: goal.map { $0 > 0 ? liters / $0 : 0 } ?? 0)
+                        .frame(height: visualHeight)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HalfCardValue(value: Format.liters(liters),
+                                  detail: goal.map { String(localized: "today.water.of \(Format.liters($0))") })
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -714,6 +813,8 @@ private struct WaterWidget: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityHint(Text("today.water.hint"))
+
+            Spacer(minLength: 0)
 
             Button {
                 Haptics.tap()
@@ -737,34 +838,47 @@ private struct WaterWidget: View {
 private struct StepsWidget: View {
     @Environment(TodayModel.self) private var today
     @Environment(AppRouter.self) private var router
+    @ScaledMetric(relativeTo: .body) private var visualHeight = HalfCardMetrics.visualHeight
 
     var body: some View {
-        let steps = today.entry?.steps ?? 0
+        // La base garde 0 pas par défaut : 0 ou rien veut dire « pas de données », pas « 0 pas ».
+        let steps = TodayReadings.counted(today.entry?.steps).value
         let goal = today.summary.value?.goals?.steps ?? today.settings?.stepGoal
-        let progress = goal.map { $0 > 0 ? steps / $0 : 0 } ?? 0
+        let progress: Double? = {
+            guard let steps, let goal, goal > 0 else { return nil }
+            return steps / goal
+        }()
+        let canAdd = steps == nil && today.isToday
         Button {
-            router.present(.today(.energy(day: today.day)))
+            if canAdd {
+                router.present(.today(.actions))
+            } else {
+                router.present(.today(.energy(day: today.day)))
+            }
         } label: {
             FadioCard {
                 WidgetCaption(title: String(localized: "today.feed.steps"), symbol: "figure.walk", color: .fadioSky)
-                ZStack(alignment: .bottom) {
-                    FadioSemiGauge(progress: progress, color: .fadioSky, lineWidth: 10)
-                    Text(verbatim: Format.whole(steps))
-                        .font(.title3.weight(.heavy).monospacedDigit())
-                        .foregroundStyle(.fadioInk)
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                }
-                if let goal {
-                    Text(verbatim: String(localized: "today.steps.of \(Int((progress * 100).rounded())) \(Format.whole(goal))"))
-                        .font(.caption)
-                        .foregroundStyle(.fadioInk2)
-                        .frame(maxWidth: .infinity)
+                FadioSemiGauge(progress: progress ?? 0, color: .fadioSky, lineWidth: 10)
+                    .frame(height: visualHeight)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HalfCardValue(value: steps.map(Format.whole) ?? "—", detail: detail(steps: steps, progress: progress, goal: goal),
+                              isMissing: steps == nil)
+                Spacer(minLength: 0)
+                if canAdd {
+                    Label("today.steps.add", systemImage: "plus")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.fadioSkyText)
                 }
             }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+    }
+
+    private func detail(steps: Double?, progress: Double?, goal: Double?) -> String? {
+        guard steps != nil else { return String(localized: "today.steps.none") }
+        guard let progress, let goal else { return nil }
+        return String(localized: "today.steps.of \(Int((progress * 100).rounded())) \(Format.whole(goal))")
     }
 }
 
@@ -779,7 +893,12 @@ private struct WeightWidget: View {
         let todayWeight = today.isToday ? today.weightKg : nil
         let points = history.lastWeekWeights(todayWeight: todayWeight)
         let trend = history.weightTrend(todayWeight: todayWeight)
-        let latest = today.weightKg ?? points.last?.kg
+        let entries = history.entries
+        // La pesée du jour, sinon la plus récente (« il y a 3 j ») ; jamais « 0 kg ».
+        let reading = TodayReadings.weight(dayWeight: today.weightKg, history: history.weights, on: today.day,
+                                           historyLoading: entries.value == nil && entries.error == nil,
+                                           historyFailed: entries.value == nil && entries.error != nil)
+        let latest = reading.value
         Button {
             if latest == nil {
                 router.present(.today(.weight(day: today.day)))
@@ -801,26 +920,35 @@ private struct WeightWidget: View {
                     .buttonStyle(.plain)
                     .frame(minHeight: 28)
                 }
-                if let latest {
-                    Text(verbatim: Format.kg(latest))
-                        .font(.title3.weight(.heavy).monospacedDigit())
-                        .foregroundStyle(.fadioInk)
-                    if let trend {
-                        Text(verbatim: String(localized: "today.weight.week \(TodayText.signedKg(trend.slopePerWeek))"))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(trend.slopePerWeek <= 0 ? Color.fadioSuccessText : Color.fadioInk2)
+                switch reading {
+                case .loading:
+                    // Squelette : la forme de la valeur, le temps que l'historique arrive.
+                    HalfCardValue(value: Format.kg(70), detail: String(localized: "today.weight.none"))
+                        .fadioSkeleton(true)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text("state.loading"))
+                case .value(let kg, let age):
+                    if let ageText = TodayText.age(days: age) {
+                        HalfCardValue(value: Format.kg(kg), detail: ageText,
+                                      detailAccessibility: TodayText.ageAccessibility(days: age))
+                    } else {
+                        HalfCardValue(value: Format.kg(kg),
+                                      detail: trend.map { String(localized: "today.weight.week \(TodayText.signedKg($0.slopePerWeek))") },
+                                      detailColor: (trend?.slopePerWeek ?? 0) <= 0 ? Color.fadioSuccessText : Color.fadioInk2)
                     }
-                    if points.count > 1 {
-                        TodaySparkline(values: points.map(\.kg), color: .fadioViolet)
-                            .frame(height: 32)
-                    }
-                } else {
-                    Text("today.weight.none")
-                        .font(.subheadline)
-                        .foregroundStyle(.fadioInk2)
-                    Label("today.now.action.weigh", systemImage: "plus")
+                case .missing, .failed:
+                    HalfCardValue(value: "—",
+                                  detail: reading == .failed ? String(localized: "today.weight.failed") : String(localized: "today.weight.none"),
+                                  isMissing: true)
+                }
+                Spacer(minLength: 0)
+                if latest == nil && reading != .loading {
+                    Label("today.weight.add", systemImage: "plus")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(.fadioVioletText)
+                } else if points.count > 1 {
+                    TodaySparkline(values: points.map(\.kg), color: .fadioViolet)
+                        .frame(height: 32)
                 }
             }
         }
@@ -920,22 +1048,17 @@ private struct SleepWidget: View {
                 WidgetCaption(title: String(localized: "today.widget.sleep"), symbol: "bed.double.fill", color: .fadioViolet,
                               chevron: entry?.sleepHours != nil)
                 if let hours = entry?.sleepHours {
-                    Text(verbatim: TodayText.sleepDuration(hours))
-                        .font(.title3.weight(.heavy).monospacedDigit())
-                        .foregroundStyle(.fadioInk)
-                        .minimumScaleFactor(0.7)
-                    Text("today.sleep.ofSleep")
-                        .font(.caption)
-                        .foregroundStyle(.fadioInk2)
+                    HalfCardValue(value: TodayText.sleepDuration(hours), detail: String(localized: "today.sleep.ofSleep"))
+                    Spacer(minLength: 0)
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 4) { chips(entry) }
                         VStack(alignment: .leading, spacing: 4) { chips(entry) }
                     }
                 } else {
-                    Text("today.sleep.none")
-                        .font(.subheadline)
-                        .foregroundStyle(.fadioInk2)
-                    Label("today.recovery.add", systemImage: "plus")
+                    // Pas de nuit notée : « — » et l'action, comme le poids (jamais « 0 h »).
+                    HalfCardValue(value: "—", detail: String(localized: "today.sleep.none"), isMissing: true)
+                    Spacer(minLength: 0)
+                    Label("today.sleep.add", systemImage: "plus")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(.fadioVioletText)
                 }

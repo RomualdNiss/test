@@ -79,15 +79,7 @@ private struct NotificationRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            ZStack(alignment: .bottomTrailing) {
-                YouAvatar(person: group.actors.first, size: 40)
-                Image(systemName: symbol)
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.white)
-                    .padding(4)
-                    .background(badgeColor, in: Circle())
-                    .accessibilityHidden(true)
-            }
+            NotificationVisualView(group: group)
             VStack(alignment: .leading, spacing: 4) {
                 sentence
                     .font(.subheadline)
@@ -111,27 +103,6 @@ private struct NotificationRow: View {
         .accessibilityValue(group.isRead ? Text(verbatim: "") : Text("you.notifications.unread"))
     }
 
-    private var symbol: String {
-        switch group.kind {
-        case .reaction: return "heart.fill"
-        case .comment, .reply, .mention: return "bubble.left.fill"
-        case .friendRequest, .friendAccepted: return "person.fill.badge.plus"
-        case .badge: return "rosette"
-        case .other: return "bell.fill"
-        }
-    }
-
-    /// Une couleur par sorte : réactions en corail (effort), commentaires en violet, amis en bleu, badges en ambre.
-    private var badgeColor: Color {
-        switch group.kind {
-        case .reaction: return .fadioCoral
-        case .comment, .reply, .mention: return .fadioViolet
-        case .friendRequest, .friendAccepted: return .fadioSky
-        case .badge: return .fadioAmber
-        case .other: return .fadioInk3
-        }
-    }
-
     private var name: String {
         group.actors.first?.title ?? String(localized: "you.person.unknown")
     }
@@ -144,6 +115,7 @@ private struct NotificationRow: View {
     @ViewBuilder
     private var sentence: some View {
         let others = group.otherActorCount
+        let details = group.details
         switch group.kind {
         case .reaction:
             others > 0 ? Text("you.notifications.reaction.many \(name) \(othersText(others))") : Text("you.notifications.reaction \(name)")
@@ -157,10 +129,117 @@ private struct NotificationRow: View {
             Text("you.notifications.friendRequest \(name)")
         case .friendAccepted:
             Text("you.notifications.friendAccepted \(name)")
+        case .post:
+            Text("you.notifications.post \(name)")
+        case .challenge:
+            if let message = group.message { Text(verbatim: message) } else { Text("you.notifications.challenge \(name)") }
         case .badge:
-            if let message = group.message { Text(verbatim: message) } else { Text("you.notifications.badge") }
+            if let badge = details.badgeName {
+                Text("you.notifications.badge.named \(badge)")
+            } else if let message = group.message {
+                Text(verbatim: message)
+            } else {
+                Text("you.notifications.badge")
+            }
+        case .levelUp:
+            if let level = details.level { Text("you.notifications.level \(level)") } else { Text("you.notifications.level.generic") }
+        case .objective:
+            if let title = details.objectiveTitle {
+                Text("you.notifications.objective \(title)")
+            } else {
+                Text("you.notifications.objective.generic")
+            }
+        case .streak:
+            if let message = group.message { Text(verbatim: message) } else { Text("you.notifications.streak") }
+        case .encouragement:
+            if let message = group.message { Text(verbatim: message) } else { Text("you.notifications.encouragement") }
+        case .system:
+            if let message = group.message { Text(verbatim: message) } else { Text("you.notifications.system") }
         case .other:
             if let message = group.message { Text(verbatim: message) } else { Text("you.notifications.other") }
+        }
+    }
+}
+
+/// Le visuel à gauche d'une notification : la photo de l'auteur (avec une pastille de la sorte) pour le social,
+/// une pastille colorée pour mes badges, niveaux, objectifs et séries, la mascotte ou l'identité Fadio sinon.
+/// Décoratif : la phrase à côté porte le sens.
+private struct NotificationVisualView: View {
+    let group: NotificationGroup
+    @ScaledMetric private var side: CGFloat = 40
+
+    var body: some View {
+        Group {
+            switch group.visual {
+            case .person:
+                ZStack(alignment: .bottomTrailing) {
+                    YouAvatar(person: group.actors.first, size: 40)
+                    Image(systemName: kindSymbol)
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.white)
+                        .padding(4)
+                        .background(kindColor, in: Circle())
+                }
+            case .mascot:
+                MascotView(pose: .thumbs, size: side * 0.86)
+                    .frame(width: side, height: side)
+                    .background(Color.fadioViolet.opacity(0.12), in: Circle())
+            case .fadio:
+                MascotView(pose: .icon, size: side * 0.7)
+                    .frame(width: side, height: side)
+                    .background(Color.fadioSurface2, in: Circle())
+                    .overlay(Circle().strokeBorder(LinearGradient.fadio, lineWidth: 2))
+            case .badge, .level, .objective, .streak, .bell:
+                Image(systemName: visualSymbol)
+                    .font(.system(size: side * 0.46, weight: .bold))
+                    .foregroundStyle(visualColor)
+                    .frame(width: side, height: side)
+                    .background(visualColor.opacity(0.16), in: Circle())
+                    .overlay(Circle().strokeBorder(visualColor.opacity(0.35), lineWidth: 1.5))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// La petite pastille posée sur la photo : ce qu'a fait la personne.
+    private var kindSymbol: String {
+        switch group.kind {
+        case .reaction: return "heart.fill"
+        case .comment, .reply, .mention: return "bubble.left.fill"
+        case .friendRequest, .friendAccepted: return "person.fill.badge.plus"
+        case .post: return "dumbbell.fill"
+        case .challenge: return "flag.checkered"
+        default: return "bell.fill"
+        }
+    }
+
+    /// Une couleur par sorte : réactions en corail (effort), commentaires en violet, amis en bleu.
+    private var kindColor: Color {
+        switch group.kind {
+        case .reaction, .challenge: return .fadioCoral
+        case .comment, .reply, .mention, .post: return .fadioViolet
+        case .friendRequest, .friendAccepted: return .fadioSky
+        default: return .fadioInk3
+        }
+    }
+
+    private var visualSymbol: String {
+        switch group.visual {
+        case .badge: return "medal.fill"
+        case .level: return "star.fill"
+        case .objective: return "target"
+        case .streak: return "flame.fill"
+        default: return "bell.fill"
+        }
+    }
+
+    /// Badges et niveaux en ambre, objectifs en vert, séries en corail, la cloche en violet.
+    private var visualColor: Color {
+        switch group.visual {
+        case .badge, .level: return .fadioAmberText
+        case .objective: return .fadioSuccessText
+        case .streak: return .fadioCoralText
+        default: return .fadioVioletText
         }
     }
 }

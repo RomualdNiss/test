@@ -23,6 +23,7 @@ struct SurfacesDomain: ViewModifier {
                 // Visite guidée courte, une seule fois après l'onboarding (jamais en mode démo).
                 if let step = tour.step {
                     GuidedTourOverlay(tour: tour, step: step)
+                        .fontDesign(.rounded)
                 }
             }
             .task {

@@ -116,10 +116,11 @@ private struct TodayHeader: View {
                 Button {
                     router.showProfile()
                 } label: {
-                    ProfileAvatar(profile: app.profile)
+                    ProfileAvatar(person: app.youMe)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("today.profile"))
+                .accessibilityIdentifier("today.profile")
             }
 
             if today.isToday {
@@ -163,40 +164,13 @@ private struct TodayHeader: View {
 
 /// L'avatar en haut d'Aujourd'hui : la photo de profil, sinon les initiales sur le dégradé Fadio.
 private struct ProfileAvatar: View {
-    let profile: UserProfile?
-    @ScaledMetric(relativeTo: .body) private var size = 40
+    let person: PersonRow?
 
     var body: some View {
-        Group {
-            if let string = profile?.avatarUrl, let url = URL(string: string) {
-                AsyncImage(url: url) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    initials
-                }
-            } else {
-                initials
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-        .overlay(Circle().strokeBorder(Color.fadioViolet.opacity(0.35), lineWidth: 2))
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Circle())
-    }
-
-    private var initials: some View {
-        ZStack {
-            Circle().fill(LinearGradient.fadio)
-            Text(verbatim: Self.initials(of: profile))
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(.white)
-        }
-    }
-
-    static func initials(of profile: UserProfile?) -> String {
-        let name = profile?.firstName ?? profile?.displayName ?? profile?.username ?? ""
-        return name.first.map { String($0).uppercased() } ?? "·"
+        UserAvatar(person: person, size: 40, style: .brand)
+            .overlay(Circle().strokeBorder(Color.fadioViolet.opacity(0.35), lineWidth: 2))
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Circle())
     }
 }
 

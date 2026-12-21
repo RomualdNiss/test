@@ -22,6 +22,7 @@ struct MainShell: View {
         TabView(selection: $router.tab) {
             Tab("tab.today", systemImage: "sun.max.fill", value: AppTab.today) {
                 TodayStack()
+                    .fontDesign(.rounded)
             }
             Tab("tab.training", systemImage: "dumbbell.fill", value: AppTab.training) {
                 stack { TrainingScreen() }
@@ -37,28 +38,32 @@ struct MainShell: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .tabViewBottomAccessory { BottomAccessory() }
+        .tabViewBottomAccessory { BottomAccessory().fontDesign(.rounded) }
         .overlay {
             if let step = GuidedTourCenter.tour.step {
                 GuidedTourOverlay(tour: GuidedTourCenter.tour, step: step)
+                    .fontDesign(.rounded)
                     .transition(.opacity)
             }
         }
         .task { GuidedTourCenter.tour.startIfPending() }
         .sheet(item: sheetBinding, onDismiss: presentationDidDismiss) { route in
             SheetHost(route: route)
+                .fontDesign(.rounded)
                 .environment(router)
                 .environment(model)
                 .environment(\.fadioContext, context)
         }
         .fullScreenCover(item: fullScreenBinding, onDismiss: presentationDidDismiss) { route in
             FullScreenHost(route: route)
+                .fontDesign(.rounded)
                 .environment(router)
                 .environment(model)
                 .environment(\.fadioContext, context)
         }
         .fullScreenCover(item: workoutBinding, onDismiss: presentationDidDismiss) { start in
             LiveWorkoutScreen(start: start)
+                .fontDesign(.rounded)
                 .environment(router)
                 .environment(model)
                 .environment(\.fadioContext, context)
@@ -78,9 +83,12 @@ struct MainShell: View {
     private var context: FadioContext { model.context ?? FadioContext.stub() }
 
     /// Un onglet : sa pile de navigation, avec l'état de synchronisation en haut quand il y a quelque chose à dire.
+    /// La police arrondie est posée ici (contenu de l'onglet) et non sur le `TabView` : la barre d'onglets
+    /// en hériterait, ses libellés s'élargiraient et la pastille de l'onglet choisi déborderait.
     private func stack<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         NavigationStack { content() }
             .safeAreaInset(edge: .top, spacing: 0) { SyncInset() }
+            .fontDesign(.rounded)
     }
 
     // MARK: Présentations, une à la fois

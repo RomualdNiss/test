@@ -1704,5 +1704,45 @@
   "today.recovery.scale.a11y %lld": {
     "fr": "%lld sur 5",
     "en": "%lld out of 5"
+  },
+  "today.goals.score.of %lld": {
+    "fr": "sur %lld",
+    "en": "of %lld"
+  },
+  "today.goals.a11y.none": {
+    "fr": "pas de donnée",
+    "en": "no data"
+  },
+  "today.age.yesterday": {
+    "fr": "hier",
+    "en": "yesterday"
+  },
+  "today.age.days %lld": {
+    "fr": "il y a %lld j",
+    "en": "%lld d ago"
+  },
+  "today.age.days.a11y %lld": {
+    "fr": "il y a %lld jours",
+    "en": "%lld days ago"
+  },
+  "today.weight.add": {
+    "fr": "Ajouter une pesée",
+    "en": "Add a weigh-in"
+  },
+  "today.weight.failed": {
+    "fr": "Pesées indisponibles",
+    "en": "Weigh-ins unavailable"
+  },
+  "today.steps.none": {
+    "fr": "Aucun pas reçu",
+    "en": "No steps yet"
+  },
+  "today.steps.add": {
+    "fr": "Ajouter des pas",
+    "en": "Add steps"
+  },
+  "today.sleep.add": {
+    "fr": "Ajouter ma nuit",
+    "en": "Log my night"
   }
 }

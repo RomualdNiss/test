@@ -3,6 +3,10 @@ import XCTest
 /// Captures de l'app en mode démo (faux serveur local) : chaque onglet et les écrans clés,
 /// en français et en anglais, clair et sombre, et en très grande taille de texte.
 /// La CI exporte les captures (artefact « screenshots ») pour les relire sans Mac.
+///
+/// Petit écran : un test UI ne choisit pas son appareil, c'est la destination de `xcodebuild` qui le fait
+/// (un seul simulateur en CI, voir `scripts/ci-simulator.sh`). Pour un passage iPhone SE / mini, il faudra
+/// relancer `xcodebuild test` avec une seconde destination (par ex. une matrice dans `.github/workflows/ci.yml`).
 final class FadioScreenshotTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
@@ -18,6 +22,7 @@ final class FadioScreenshotTests: XCTestCase {
 
     private let frLight = Look(name: "fr-clair", language: "fr", locale: "fr_FR", dark: false)
     private let enDark = Look(name: "en-dark", language: "en", locale: "en_US", dark: true)
+    private let frDark = Look(name: "fr-sombre", language: "fr", locale: "fr_FR", dark: true)
     private let frLargeText = Look(name: "fr-texte-XL", language: "fr", locale: "fr_FR", dark: false,
                                    textSize: "UICTContentSizeCategoryAccessibilityL")
 
@@ -42,6 +47,23 @@ final class FadioScreenshotTests: XCTestCase {
         add(attachment)
     }
 
+    /// Un élément par son identifiant d'accessibilité, quel que soit son type (bouton, liste, défilement…).
+    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    /// Fait défiler vers le haut jusqu'à ce que l'élément soit à l'écran (les listes chargent leurs lignes au fil
+    /// du défilement : on ne teste pas seulement l'existence). Rend vrai s'il est atteignable.
+    @discardableResult
+    private func scrollTo(_ target: XCUIElement, in app: XCUIApplication, maxSwipes: Int = 8) -> Bool {
+        var swipes = 0
+        while !(target.exists && target.isHittable) && swipes < maxSwipes {
+            app.swipeUp()
+            swipes += 1
+        }
+        return target.exists && target.isHittable
+    }
+
     /// Chaque onglet est ouvert par son lien : la barre se réduit au défilement, ses boutons changent alors de place.
     private func captureTabs(_ look: Look, prefix: String) {
         let tabs: [(String, String)] = [
@@ -63,6 +85,48 @@ final class FadioScreenshotTests: XCTestCase {
     func testTabsFrenchLight() { captureTabs(frLight, prefix: "a") }
 
     func testTabsEnglishDark() { captureTabs(enDark, prefix: "b") }
+
+    /// L'onglet Entraînement en sombre, en français (la série « b » le montre en anglais).
+    func testTrainingFrenchDark() {
+        let app = launch(frDark, link: "fadiotest://training")
+        capture("b2-\(frDark.name)-2-entrainement")
+        app.swipeUp()
+        capture("b2-\(frDark.name)-2-entrainement-suite")
+        app.terminate()
+    }
+
+    /// Profil → Connexions : l'appui sur la ligne doit ouvrir l'écran Connexions.
+    /// Régression : la navigation ne se faisait pas (le profil restait affiché).
+    func testProfileOpensConnections() {
+        let app = launch(frLight)
+        let avatar = element(app, "today.profile")
+        XCTAssertTrue(avatar.waitForExistence(timeout: 10), "l'avatar du profil n'apparaît pas sur Aujourd'hui")
+        avatar.tap()
+
+        let row = element(app, "you.profile.connections")
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "la ligne Connexions n'apparaît pas dans le profil")
+        XCTAssertTrue(scrollTo(row, in: app), "la ligne Connexions n'est pas atteignable dans le profil")
+        // Loin de la barre d'onglets et de son accessoire, qui recouvrent le bas de l'écran.
+        if row.frame.maxY > app.frame.height * 0.7 { app.swipeUp() }
+        row.tap()
+
+        let screen = element(app, "you.connections.screen")
+        XCTAssertTrue(screen.waitForExistence(timeout: 10), "l'écran Connexions ne s'ouvre pas depuis le profil")
+        XCTAssertFalse(row.exists && row.isHittable, "le profil est resté affiché")
+        capture("zi-profil-connexions-\(frLight.name)")
+        app.terminate()
+    }
+
+    /// Réglages › Apparence (les trois vignettes), en clair et en sombre.
+    func testSettingsAppearance() {
+        for look in [frLight, frDark] {
+            let app = launch(look, link: "fadiotest://settings")
+            let section = element(app, "settings.appearance")
+            XCTAssertTrue(scrollTo(section, in: app, maxSwipes: 4), "la section Apparence n'apparaît pas dans les réglages")
+            capture("zj-reglages-apparence-\(look.name)")
+            app.terminate()
+        }
+    }
 
     func testTodayLargeText() {
         let app = launch(frLargeText)
@@ -99,10 +163,11 @@ final class FadioScreenshotTests: XCTestCase {
             ("z-classement", "fadiotest://screen/leaderboard"),
             ("za-confidentialite", "fadiotest://screen/privacy"),
             ("zb-actions", "fadiotest://screen/actions"),
-            ("zc-activites", "fadiotest://screen/activities"),
             ("zd-poids", "fadiotest://log/weight"),
             ("ze-recuperation", "fadiotest://log/recovery"),
             ("zf-camera", "fadiotest://camera"),
+            ("zg-connexions", "fadiotest://screen/connections"),
+            ("zh-integrations", "fadiotest://screen/integrations"),
         ]
         for (name, link) in screens {
             let app = launch(frLight, link: link)

@@ -18,6 +18,9 @@ struct SocialPostCard: View {
             if item.isAchievement {
                 achievement
             } else {
+                if let workout = item.workout {
+                    workoutTitle(workout)
+                }
                 if let content = item.content ?? item.post?.content, !content.isEmpty {
                     Text(verbatim: content)
                         .font(.body)
@@ -25,7 +28,8 @@ struct SocialPostCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let workout = item.workout {
-                    SocialWorkoutCard(workout: workout, postID: item.postId)
+                    // Le titre est déjà au-dessus : la carte de séance ne le répète pas.
+                    SocialWorkoutCard(workout: workout, postID: item.postId, showsTitle: false)
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: FadioSpacing.xs) {
@@ -51,6 +55,7 @@ struct SocialPostCard: View {
         }
     }
 
+    /// En-tête : qui et quand. Le titre de la séance a sa propre ligne, plus bas.
     private var header: some View {
         HStack(spacing: FadioSpacing.s) {
             Button {
@@ -59,15 +64,10 @@ struct SocialPostCard: View {
                 HStack(spacing: FadioSpacing.s) {
                     YouAvatar(person: author, size: 40)
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: FadioSpacing.xxs) {
-                            YouPersonName(person: author)
-                            if let name = item.workout?.name, !name.isEmpty {
-                                Text(verbatim: "· \(name)")
-                                    .lineLimit(1)
-                            }
-                        }
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(.fadioInk)
+                        YouPersonName(person: author)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.fadioInk)
+                            .lineLimit(1)
                         HStack(spacing: FadioSpacing.xxs) {
                             YouRelativeTime(date: SocialTime.date(item.createdAt))
                             if let visibility = item.post?.visibilityValue {
@@ -104,6 +104,27 @@ struct SocialPostCard: View {
                 .accessibilityLabel(Text("you.post.more"))
             }
         }
+    }
+
+    /// Le type d'activité en pastille, puis le titre de la séance : ce qu'on lit en premier dans la carte.
+    private func workoutTitle(_ workout: SharedWorkoutSummary) -> some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+            if let kind = SocialActivityKind.of(workout) {
+                SocialActivityPill(kind: kind)
+            }
+            Group {
+                if let name = workout.name, !name.isEmpty {
+                    Text(verbatim: name)
+                } else {
+                    Text("you.workout.untitled")
+                }
+            }
+            .font(.title3.bold())
+            .foregroundStyle(.fadioInk)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var achievement: some View {
@@ -156,6 +177,8 @@ struct SocialPostCard: View {
 struct SocialWorkoutCard: View {
     let workout: SharedWorkoutSummary
     var postID: String?
+    /// Faux dans le fil : la publication montre déjà le titre de la séance au-dessus.
+    var showsTitle = true
     @Environment(AppRouter.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -164,7 +187,7 @@ struct SocialWorkoutCard: View {
     var body: some View {
         let card = self.card
         VStack(alignment: .leading, spacing: FadioSpacing.s) {
-            if card.isEmpty {
+            if card.isEmpty && showsTitle {
                 Label {
                     if let name = workout.name, !name.isEmpty { Text(verbatim: name) } else { Text("you.workout.untitled") }
                 } icon: {
@@ -229,7 +252,8 @@ struct SocialWorkoutCard: View {
                 }
             }
         } else {
-            HStack(spacing: FadioSpacing.xs) {
+            // Colonnes de même largeur, une ligne chacune (chiffre, libellé) : les chiffres tombent sur la même ligne.
+            HStack(alignment: .top, spacing: FadioSpacing.xs) {
                 ForEach(stats.indices, id: \.self) { index in
                     statCell(stats[index])
                 }
@@ -247,6 +271,8 @@ struct SocialWorkoutCard: View {
             Text(SocialText.statLabel(stat))
                 .font(.caption)
                 .foregroundStyle(.fadioInk2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, FadioSpacing.s)
         .padding(.vertical, FadioSpacing.xs)
@@ -370,8 +396,59 @@ struct SocialWorkoutCard: View {
     }
 }
 
+/// Le type d'activité d'une séance en pastille : icône et libellé dans la teinte du type
+/// (muscu en violet, course et cardio en bleu), sur un fond léger de la même teinte.
+struct SocialActivityPill: View {
+    let kind: SocialActivityKind
+
+    var body: some View {
+        HStack(spacing: FadioSpacing.xxs) {
+            Image(systemName: SocialText.activitySymbol(kind))
+                .accessibilityHidden(true)
+            Text(SocialText.activity(kind))
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(SocialText.activityTextColor(kind))
+        .padding(.horizontal, FadioSpacing.xs)
+        .padding(.vertical, FadioSpacing.xxs)
+        .background(SocialText.activityColor(kind).opacity(0.14), in: Capsule())
+    }
+}
+
 /// Les textes du social (clés), choisis à partir des valeurs typées de FadioFeatures.
 enum SocialText {
+    static func activity(_ kind: SocialActivityKind) -> LocalizedStringKey {
+        switch kind {
+        case .strength: return "social.activity.strength"
+        case .run: return "social.activity.run"
+        case .cardio: return "social.activity.cardio"
+        }
+    }
+
+    static func activitySymbol(_ kind: SocialActivityKind) -> String {
+        switch kind {
+        case .strength: return "dumbbell.fill"
+        case .run: return "figure.run"
+        case .cardio: return "heart.fill"
+        }
+    }
+
+    /// Teinte de fond (« Fill ») du type.
+    static func activityColor(_ kind: SocialActivityKind) -> Color {
+        switch kind {
+        case .strength: return .fadioViolet
+        case .run, .cardio: return .fadioSky
+        }
+    }
+
+    /// Teinte lisible en texte (contraste suffisant en clair et en sombre).
+    static func activityTextColor(_ kind: SocialActivityKind) -> Color {
+        switch kind {
+        case .strength: return .fadioVioletText
+        case .run, .cardio: return .fadioSkyText
+        }
+    }
+
     static func visibility(_ visibility: SocialVisibility) -> LocalizedStringKey {
         switch visibility {
         case .friends: return "you.visibility.friends"

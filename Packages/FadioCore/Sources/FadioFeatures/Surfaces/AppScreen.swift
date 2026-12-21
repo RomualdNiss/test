@@ -15,7 +15,6 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
     case trainingLoad = "training-load"
     case plates
     case warmup
-    case activities
     case express
     case duo
     // Nutrition
@@ -29,6 +28,11 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
     case leaderboard
     case privacy
     case invite
+    // Profil et réglages
+    /// Profil › Connexions et données (feuille, par-dessus Aujourd'hui).
+    case connections
+    /// Réglages › Connexions : Apple Santé et autres intégrations.
+    case integrations
 
     /// La feuille ouverte, et l'onglet derrière elle.
     public func command(today: DayKey) -> SurfaceCommand {
@@ -43,7 +47,6 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
         case .trainingLoad: return .present(.workout(.trainingLoad), on: .training)
         case .plates: return .present(.workout(.plates(weightKg: nil)), on: .training)
         case .warmup: return .present(.workout(.warmup(weightKg: nil)), on: .training)
-        case .activities: return .present(.workout(.activities), on: .training)
         case .express: return .present(.workout(.express), on: .training)
         case .duo: return .present(.workout(.duo), on: .training)
         case .recipes: return .present(.nutrition(.recipes), on: .nutrition)
@@ -55,6 +58,8 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
         case .leaderboard: return .present(.social(.leaderboard), on: .social)
         case .privacy: return .present(.social(.privacy), on: .social)
         case .invite: return .present(.social(.invite), on: .social)
+        case .connections: return .present(.you(.connections), on: .today)
+        case .integrations: return .present(.settings(.integrations), on: .today)
         }
     }
 }

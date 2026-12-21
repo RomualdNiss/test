@@ -35,25 +35,32 @@ public struct PersonRow: Equatable, Hashable, Identifiable, Sendable {
 
     public init(id: String, name: String? = nil, username: String? = nil, avatarURL: URL? = nil) {
         self.id = id
-        self.name = name
-        self.username = username
+        // Le serveur rend volontiers `""` pour un nom absent : traité comme absent.
+        self.name = Self.nonBlank(name)
+        self.username = Self.nonBlank(username)
         self.avatarURL = avatarURL
     }
 
     public init(_ user: SocialUser) {
-        self.init(id: user.id, name: user.shownName, username: user.username,
-                  avatarURL: user.avatarUrl.flatMap(SafeURL.http))
+        self.init(id: user.id, name: Self.nonBlank(user.displayName) ?? Self.nonBlank(user.username), username: user.username,
+                  avatarURL: AvatarLink.url(user.avatarUrl))
+    }
+
+    private static func nonBlank(_ text: String?) -> String? {
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return text
     }
 
     /// Le texte affiché : le nom, sinon le pseudo, sinon rien (l'écran met « Quelqu'un »).
     public var title: String? { name ?? username.map { "@\($0)" } }
 
-    /// Initiales pour l'avatar par défaut (deux lettres au plus).
+    /// Initiales pour l'avatar par défaut (deux lettres au plus) ; vide si aucun nom : la vue montre
+    /// alors une silhouette, jamais « ? ».
     public var initials: String {
-        let source = (name ?? username ?? "").trimmingCharacters(in: .whitespaces)
-        let parts = source.split(separator: " ").prefix(2)
-        let letters = parts.compactMap { $0.first.map(String.init) }.joined()
-        return letters.isEmpty ? "?" : letters.uppercased()
+        let source = (name ?? username ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let parts = source.split(whereSeparator: { $0.isWhitespace }).prefix(2)
+        let letters = parts.compactMap { part in part.first(where: { $0.isLetter || $0.isNumber }).map(String.init) }.joined()
+        return letters.uppercased()
     }
 }
 
@@ -63,6 +70,11 @@ public enum SafeURL {
         guard let url = URL(string: text), let scheme = url.scheme?.lowercased(),
               scheme == "https" || scheme == "http" else { return nil }
         return url
+    }
+
+    /// Une photo de profil : http(s), ou image intégrée `data:image/…;base64` (voir `AvatarLink`).
+    public static func avatar(_ text: String) -> URL? {
+        AvatarLink.url(text)
     }
 }
 

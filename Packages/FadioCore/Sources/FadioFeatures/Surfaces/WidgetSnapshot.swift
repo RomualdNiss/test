@@ -69,11 +69,12 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         waterLiters = summary.entry?.water
         waterGoalLiters = summary.goals?.hydration
         waterRemainingLiters = summary.status?.hydration?.remaining
-        steps = summary.entry?.steps
+        // La base garde 0 pour « rien de mesuré » : ni « 0 pas » ni « 0 kg » sur l'écran d'accueil.
+        steps = MeasuredValues.present(summary.entry?.steps)
         stepsGoal = summary.goals?.steps
         proteinGrams = summary.entry?.p
         proteinGoalGrams = summary.goals?.macros?.proteinGoal
-        weightKg = summary.entry?.weight
+        weightKg = MeasuredValues.present(summary.entry?.weight)
         self.liveWorkoutName = liveWorkoutName
         nextAction = Self.nextAction(liveWorkout: liveWorkoutName != nil, weighedIn: weightKg != nil,
                                      waterRemaining: waterRemainingLiters, hydrationStatus: summary.status?.hydration?.status,

@@ -378,7 +378,8 @@ struct WeightSheet: View {
     }
 
     private var lastWeight: Double? {
-        app.profile?.currentWeightKg
+        // Un poids de profil à 0 n'est pas un poids : pas de « Dernier poids connu : 0 kg ».
+        MeasuredValues.present(app.profile?.currentWeightKg)
     }
 }
 

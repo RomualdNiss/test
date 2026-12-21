@@ -4,6 +4,8 @@ import FadioFeatures
 
 /// Intégrations : Apple Santé (depuis cet iPhone), pont pour raccourcis, services tiers annoncés par le serveur, ChatGPT.
 struct IntegrationsView: View {
+    /// La seule partie à montrer quand on vient d'une ligne des connexions du profil ; nil : tout l'écran.
+    private let focus: IntegrationsSection?
     @Environment(AppModel.self) private var app
     @Environment(\.fadioContext) private var context
     @Environment(\.openURL) private var openURL
@@ -14,14 +16,26 @@ struct IntegrationsView: View {
 
     private var health: HealthSyncController { HealthSyncHub.controller }
 
+    init(focus: IntegrationsSection? = nil) {
+        self.focus = focus
+    }
+
     var body: some View {
         Form {
-            appleHealthSection
-            bridgeSection
-            if !model.thirdPartyProviders.isEmpty {
-                thirdPartySection
+            if shows(.appleHealth) {
+                appleHealthSection
+                bridgeSection
             }
-            chatGPTSection
+            if shows(.services) {
+                if !model.thirdPartyProviders.isEmpty {
+                    thirdPartySection
+                } else if focus == .services {
+                    servicesPendingSection
+                }
+            }
+            if shows(.chatGPT) {
+                chatGPTSection
+            }
             if let error = model.lastError {
                 Section {
                     Text(verbatim: error.userMessage).foregroundStyle(Color.fadioCoralText)
@@ -32,7 +46,7 @@ struct IntegrationsView: View {
             }
         }
         .settingsFormStyle()
-        .navigationTitle(Text("settings.integrations.title"))
+        .navigationTitle(Text(titleKey))
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load(using: context.reader) }
         .refreshable { await model.load(using: context.reader) }
@@ -56,6 +70,35 @@ struct IntegrationsView: View {
                 Task { await model.revokeBridgeToken(using: context.reader) }
             }
             Button("action.cancel", role: .cancel) {}
+        }
+    }
+
+    private func shows(_ section: IntegrationsSection) -> Bool {
+        focus == nil || focus == section
+    }
+
+    private var titleKey: LocalizedStringKey {
+        switch focus {
+        case .none: return "settings.integrations.title"
+        case .appleHealth: return "settings.integrations.appleHealth"
+        case .services: return "settings.integrations.others"
+        case .chatGPT: return "settings.chatgpt.title"
+        }
+    }
+
+    /// Ouvert sur les services tiers avant que l'état du serveur soit lu (ou s'il n'en annonce plus) : jamais un écran vide.
+    @ViewBuilder
+    private var servicesPendingSection: some View {
+        Section {
+            if let error = model.status.error, model.status.value == nil {
+                Text(verbatim: error.userMessage).foregroundStyle(Color.fadioCoralText)
+                Button("action.retry") { Task { await model.loadStatus(using: context.reader) } }
+                    .frame(minHeight: 44)
+            } else if model.status.value == nil {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 44)
+            } else {
+                Text("settings.integrations.soon.detail").foregroundStyle(.secondary)
+            }
         }
     }
 
