@@ -1,7 +1,7 @@
 import SwiftUI
 import FadioFeatures
 
-/// L'anneau d'énergie et les macros du jour, tels que l'API les calcule.
+/// L'anneau d'énergie et les macros du jour, tels que l'API les calcule (repris par l'onglet Nutrition).
 struct EnergyRingCard: View {
     let ring: DayEnergy
     @ScaledMetric(relativeTo: .largeTitle) private var ringSize = 132
@@ -13,12 +13,7 @@ struct EnergyRingCard: View {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(spacing: 20))
             layout {
                 ZStack {
-                    Circle()
-                        .stroke(Color.accentColor.opacity(0.15), lineWidth: lineWidth)
-                    Circle()
-                        .trim(from: 0, to: ring.fraction)
-                        .stroke(Color.accentColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
+                    FadioRing(progress: ring.fraction, color: .fadioViolet, lineWidth: lineWidth)
                     VStack(spacing: 2) {
                         if let remaining = ring.remaining {
                             Text(verbatim: Format.whole(abs(remaining)))
@@ -26,18 +21,18 @@ struct EnergyRingCard: View {
                                 .minimumScaleFactor(0.6)
                             Text(remaining >= 0 ? LocalizedStringKey("today.ring.remaining") : LocalizedStringKey("today.ring.over"))
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.fadioInk2)
                         } else if let eaten = ring.eaten {
                             Text(verbatim: Format.whole(eaten))
                                 .font(.title.weight(.bold).monospacedDigit())
                                 .minimumScaleFactor(0.6)
                             Text("today.ring.eaten")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.fadioInk2)
                         } else {
                             Text("today.ring.empty")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.fadioInk2)
                                 .multilineTextAlignment(.center)
                         }
                     }
@@ -60,11 +55,11 @@ struct EnergyRingCard: View {
                             Image(systemName: "bolt.fill")
                         }
                         .font(.footnote)
-                        .foregroundStyle(Color("Success"))
+                        .foregroundStyle(.fadioSuccessText)
                     }
-                    MacroBar(name: "macro.protein", value: ring.proteinValue, goal: ring.proteinGoal, color: Color("Coral"))
-                    MacroBar(name: "macro.carbs", value: ring.carbsValue, goal: ring.carbsGoal, color: Color("Sky"))
-                    MacroBar(name: "macro.fat", value: ring.fatValue, goal: ring.fatGoal, color: Color.accentColor)
+                    MacroBar(name: "macro.protein", value: ring.proteinValue, goal: ring.proteinGoal, color: MacroKind.protein.fill)
+                    MacroBar(name: "macro.carbs", value: ring.carbsValue, goal: ring.carbsGoal, color: MacroKind.carbs.fill)
+                    MacroBar(name: "macro.fat", value: ring.fatValue, goal: ring.fatGoal, color: MacroKind.fat.fill)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -97,12 +92,10 @@ private struct MacroBar: View {
                 Spacer()
                 Text(verbatim: amount)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk2)
             }
             .font(.footnote)
-            ProgressView(value: fraction)
-                .tint(color)
-                .accessibilityHidden(true)
+            FadioProgressBar(progress: fraction, color: color)
         }
         .accessibilityElement(children: .combine)
     }

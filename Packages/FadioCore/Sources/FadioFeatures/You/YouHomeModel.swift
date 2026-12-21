@@ -10,9 +10,15 @@ public final class YouHomeModel {
     public private(set) var unlocks: Loadable<[BadgeUnlock]> = .idle
     public private(set) var objectives: Loadable<[PerformanceObjective]> = .idle
     public private(set) var friends: Loadable<[PersonRow]> = .idle
-    public private(set) var weight: Loadable<[WeightPoint]> = .idle
+    public private(set) var weight: Loadable<[ProfileWeightPoint]> = .idle
     public private(set) var weeklyWorkouts: Loadable<[WeekCount]> = .idle
     public private(set) var unreadNotifications = 0
+    /// Nombre de records personnels (`/workouts/prs`), pour l'identité sportive.
+    public private(set) var records: Loadable<Int> = .idle
+    /// Les journées lues pour le poids (90 jours) : série, mensurations.
+    public private(set) var entries: [DayEntry] = []
+    /// Les jours où une séance a été terminée (12 dernières semaines).
+    public private(set) var workoutDays: Set<DayKey> = []
 
     public static let weightDays = 90
     public static let workoutWeeks = 12
@@ -48,30 +54,68 @@ public final class YouHomeModel {
         friends.startLoading()
         weight.startLoading()
         weeklyWorkouts.startLoading()
+        records.startLoading()
 
         let previousProfile = profile
         let previousGamification = gamification
-        async let p = reader.load(Endpoints.me(), previous: previousProfile)
-        async let g = reader.load(Endpoints.gamificationSummary(), previous: previousGamification)
-        async let u: Loadable<LooseList<BadgeUnlock>> = reader.load(Endpoints.recentUnlocks(days: 30, limit: 6), previous: .idle)
-        async let o: Loadable<LooseList<PerformanceObjective>> = reader.load(Endpoints.objectives(), previous: .idle)
-        async let f: Loadable<LooseList<Friend>> = reader.load(Endpoints.friends(), previous: .idle)
-        async let w: Loadable<LenientList<DayEntry>> = reader.load(Endpoints.entries(from: today.adding(days: -(Self.weightDays - 1)), to: today), previous: .idle)
-        async let s: Loadable<WorkoutSessionPage> = reader.load(
-            Endpoints.workoutSessions(WorkoutSessionQuery(view: .summary, status: .completed, from: weekStart, to: today, limit: WorkoutSessionQuery.maximumLimit)),
-            previous: .idle)
-        async let n: Loadable<LooseList<SocialNotification>> = reader.load(Endpoints.socialNotifications(unreadOnly: true, limit: Self.unreadCap), previous: .idle)
+        // Lectures l'une après l'autre : en `async let`, le runtime de concurrence de Swift 6.0 sous Linux plante
+        // sur ce chargement (« freed pointer was not the last allocation »). Le cache hors ligne répond vite.
+        let entriesRequest = Endpoints.entries(from: today.adding(days: -(Self.weightDays - 1)), to: today)
+        let sessionsRequest = Endpoints.workoutSessions(WorkoutSessionQuery(view: .summary, status: .completed, from: weekStart, to: today,
+                                                                            limit: WorkoutSessionQuery.maximumLimit))
+        let loadedProfile: Loadable<UserProfile> = await reader.load(Endpoints.me(), previous: previousProfile)
+        let loadedGamification: Loadable<GamificationSummary> = await reader.load(Endpoints.gamificationSummary(), previous: previousGamification)
+        let loadedUnlocks: Loadable<LooseList<BadgeUnlock>> = await reader.load(Endpoints.recentUnlocks(days: 30, limit: 6), previous: .idle)
+        let loadedObjectives: Loadable<LooseList<PerformanceObjective>> = await reader.load(Endpoints.objectives(), previous: .idle)
+        let loadedFriends: Loadable<LooseList<Friend>> = await reader.load(Endpoints.friends(), previous: .idle)
+        let loadedEntries: Loadable<LenientList<DayEntry>> = await reader.load(entriesRequest, previous: .idle)
+        let loadedSessions: Loadable<WorkoutSessionPage> = await reader.load(sessionsRequest, previous: .idle)
+        let loadedNotifications: Loadable<LooseList<SocialNotification>> =
+            await reader.load(Endpoints.socialNotifications(unreadOnly: true, limit: Self.unreadCap), previous: .idle)
+        let loadedRecords: Loadable<PersonalRecordList> = await reader.load(Endpoints.personalRecords(limit: Self.recordLimit), previous: .idle)
 
-        profile = await p
-        gamification = await g
-        unlocks = keep(await u, as: \.items, previous: unlocks)
-        objectives = keep(await o, as: \.items, previous: objectives)
-        friends = keep(await f, as: { $0.items.map { PersonRow($0.user) } }, previous: friends)
-        weight = keep(await w, as: { WeightSeries.points(from: $0.items) }, previous: weight)
-        weeklyWorkouts = keep(await s, as: { WeeklyWorkouts.counts($0.sessions, weeks: Self.workoutWeeks, context: ctx) }, previous: weeklyWorkouts)
-        if let unread = await n.value {
+        profile = loadedProfile
+        gamification = loadedGamification
+        unlocks = keep(loadedUnlocks, as: \.items, previous: unlocks)
+        objectives = keep(loadedObjectives, as: \.items, previous: objectives)
+        friends = keep(loadedFriends, as: { $0.items.map { PersonRow($0.user) } }, previous: friends)
+        if let list = loadedEntries.value { entries = list.items }
+        weight = keep(loadedEntries, as: { WeightSeries.points(from: $0.items) }, previous: weight)
+        if let page = loadedSessions.value { workoutDays = Set(WorkoutDays.byDay(page.sessions, context: ctx).keys) }
+        weeklyWorkouts = keep(loadedSessions, as: { WeeklyWorkouts.counts($0.sessions, weeks: Self.workoutWeeks, context: ctx) }, previous: weeklyWorkouts)
+        if let unread = loadedNotifications.value {
             unreadNotifications = unread.items.filter { !$0.isRead }.count
         }
+        records = keep(loadedRecords, as: { $0.records.count }, previous: records)
+    }
+
+    /// Au-delà, l'écran affiche « 200+ ».
+    public static let recordLimit = 200
+
+    /// Le calendrier de série (semaine passée et semaine en cours).
+    public var streakDays: [StreakDay] {
+        let today = context.today
+        return StreakCalendar.days(entries: entries, workoutDays: workoutDays, today: today,
+                                   weekStart: context.weekStart(containing: today))
+    }
+
+    /// La tendance du poids (moyenne sur 7 jours, écart sur 30 jours).
+    public var weightTrend: WeightTrendSummary? {
+        weight.value.flatMap { ProfileWeightTrend.summary($0, today: context.today) }
+    }
+
+    /// Les 30 derniers jours de pesées, pour la courbe du profil.
+    public var recentWeight: [ProfileWeightPoint] {
+        let start = context.today.adding(days: -29)
+        return (weight.value ?? []).filter { $0.day >= start }
+    }
+
+    /// Les mensurations de la période (dernière valeur, écart).
+    public var measurements: [MeasurementChange] { Measurements.changes(entries) }
+
+    /// Les séances terminées des 12 dernières semaines.
+    public var recentWorkoutCount: Int? {
+        weeklyWorkouts.value.map { $0.reduce(0) { $0 + $1.count } }
     }
 
     /// Les objectifs en cours (non atteints), pour l'aperçu.

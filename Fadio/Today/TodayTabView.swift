@@ -1,143 +1,348 @@
 import SwiftUI
 import FadioFeatures
 
-/// L'onglet Aujourd'hui : la carte Maintenant, l'anneau, le fil de la journée, les amis.
+/// La vue affichée par Aujourd'hui : la journée (tableau de bord) ou la semaine.
+enum TodayRange: String, CaseIterable, Hashable {
+    case day, week
+}
+
+/// L'onglet Aujourd'hui : en-tête (date, salutation, mascotte, profil), bascule Jour / Semaine,
+/// bande des jours, puis le tableau de bord personnalisable.
 struct TodayTabView: View {
     @Environment(TodayModel.self) private var today
+    @Environment(TodayHistoryModel.self) private var history
+    @Environment(FadioBarModel.self) private var bar
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
+    @State private var range: TodayRange = .day
+    @State private var weekHolder = WeekModelHolder()
 
     var body: some View {
-        content
-            .navigationTitle(Text(verbatim: TodayText.dayTitle(today.day, context: today.context)))
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar { toolbar }
-            .task(id: app.syncGeneration) { await today.load() }
-            .refreshable { await today.load() }
+        @Bindable var navigation = router
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: FadioSpacing.s) {
+                TodayHeader()
+                Picker(selection: $range) {
+                    Text("today.range.day").tag(TodayRange.day)
+                    Text("today.range.week").tag(TodayRange.week)
+                } label: {
+                    Text("today.range.label")
+                }
+                .pickerStyle(.segmented)
+                .frame(minHeight: 44)
+                .onChange(of: range) { Haptics.selection() }
+
+                switch range {
+                case .day:
+                    DayStrip()
+                    dayContent
+                case .week:
+                    WeekSections(model: weekModel)
+                }
+            }
+            .padding(.horizontal, FadioSpacing.m)
+            .padding(.bottom, FadioSpacing.xxl)
+            .animation(FadioMotion.snappy, value: range)
+        }
+        .background(.fadioBackground)
+        .navigationTitle(Text(verbatim: TodayText.dayTitle(today.day, context: today.context)))
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(isPresented: $navigation.isProfileShown) { YouScreen() }
+        .safeAreaInset(edge: .bottom, spacing: 0) { TodayUndoToast() }
+        .task(id: app.syncGeneration) {
+            await today.load()
+            await history.load()
+        }
+        .task(id: range) {
+            if range == .week { await weekModel.load() }
+        }
+        .refreshable {
+            await today.load()
+            await history.load()
+            if range == .week { await weekModel.load() }
+        }
+    }
+
+    private var weekModel: WeekModel {
+        weekHolder.model(context: app.context ?? FadioContext.stub())
     }
 
     /// Le navigateur de jours reste visible pendant le chargement et en cas d'erreur :
     /// un jour passé sans cache hors ligne ne doit pas bloquer le retour à aujourd'hui.
-    private var content: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                DayNavigator()
-                if today.summary.value == nil, let error = today.summary.error {
-                    ErrorStateView(message: error.userMessage) { await today.load() }
-                        .frame(minHeight: 320)
-                } else if today.summary.value == nil {
-                    LoadingStateView()
-                        .frame(minHeight: 320)
-                } else {
-                    if today.summary.isStale {
-                        StaleNotice()
-                    }
-                    if let now = today.now {
-                        NowCard(item: now)
-                    }
-                    if let ring = today.ring {
-                        EnergyRingCard(ring: ring)
-                    }
-                    DayFeedSection()
-                    if today.isToday {
-                        FriendsFeedSection(limit: 3)
-                    }
-                }
+    @ViewBuilder
+    private var dayContent: some View {
+        if today.summary.value == nil, let error = today.summary.error {
+            ErrorStateView(message: error.userMessage) { await today.load() }
+                .frame(minHeight: 320)
+        } else if today.summary.value == nil {
+            TodaySkeleton()
+        } else {
+            if today.summary.isStale {
+                StaleNotice()
             }
-            .padding(.horizontal)
-            .padding(.bottom, 24)
-        }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
-            Menu {
-                Button {
-                    router.present(.nutrition(.logMeal(day: today.day, slotKey: nil, query: nil)))
-                } label: { Label("today.add.meal", systemImage: "fork.knife") }
-                Button {
-                    router.present(.today(.water(day: today.day)))
-                } label: { Label("today.add.water", systemImage: "drop.fill") }
-                Button {
-                    router.present(.today(.weight(day: today.day)))
-                } label: { Label("today.add.weight", systemImage: "scalemass") }
-                Button {
-                    router.present(.today(.recovery(day: today.day)))
-                } label: { Label("today.add.recovery", systemImage: "bed.double") }
-                Divider()
-                Button {
-                    router.present(.today(.dataQuality))
-                } label: { Label("today.menu.dataQuality", systemImage: "checkmark.shield") }
-                Button {
-                    router.present(.today(.insight(periodStart: nil)))
-                } label: { Label("today.menu.insights", systemImage: "text.bubble") }
-            } label: {
-                Image(systemName: "plus.circle.fill")
-                    .font(.title3)
-                    .frame(minWidth: 44, minHeight: 44)
-            }
-            .accessibilityLabel(Text("today.add"))
+            TodayDashboard()
         }
     }
 }
 
-/// Jour précédent / suivant, retour à aujourd'hui.
-private struct DayNavigator: View {
+// MARK: - En-tête
+
+/// Date, titre, recherche et avatar ; puis la salutation avec la mascotte du moment (la seule de l'écran).
+private struct TodayHeader: View {
     @Environment(TodayModel.self) private var today
+    @Environment(AppModel.self) private var app
+    @Environment(AppRouter.self) private var router
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .title) private var mascotSize = 64
 
     var body: some View {
-        HStack {
-            Button {
-                Task { await today.previousDay() }
-            } label: {
-                Image(systemName: "chevron.left")
-                    .frame(minWidth: 44, minHeight: 44)
+        VStack(alignment: .leading, spacing: FadioSpacing.s) {
+            HStack(alignment: .center, spacing: FadioSpacing.xs) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: TodayText.format(today.day, context: today.context, .dateTime.weekday(.wide).day().month(.wide)))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.fadioInk2)
+                    Text(verbatim: TodayText.dayTitle(today.day, context: today.context))
+                        .font(.largeTitle.weight(.heavy))
+                        .foregroundStyle(.fadioInk)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                Spacer(minLength: FadioSpacing.xs)
+                Button {
+                    router.show(.search)
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                }
+                .buttonStyle(.fadioIcon)
+                .accessibilityLabel(Text("search.title"))
+                Button {
+                    router.showProfile()
+                } label: {
+                    ProfileAvatar(profile: app.profile)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("today.profile"))
             }
-            .accessibilityLabel(Text("today.nav.previous"))
 
-            Spacer()
-
-            VStack(spacing: 2) {
-                // La date du jour affiché, dans le fuseau du profil.
-                Text(verbatim: TodayText.format(today.day, context: today.context,
-                                                .dateTime.weekday(.wide).day().month(.wide)))
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                if !today.isToday {
-                    Button("today.nav.backToToday") {
-                        Task { await today.goToToday() }
+            if today.isToday {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.xs))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: FadioSpacing.s))
+                layout {
+                    MascotView(pose: pose.mascot, size: min(mascotSize, 96))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: TodayText.greeting(TodayGreeting.at(hour: today.context.hour), name: firstName))
+                            .font(.title3.weight(.bold))
+                            .foregroundStyle(.fadioInk)
+                        Text(verbatim: TodayText.mood(pose))
+                            .font(.subheadline)
+                            .foregroundStyle(.fadioInk2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .frame(minHeight: 44)
+                    .accessibilityElement(children: .combine)
                 }
             }
-
-            Spacer()
-
-            Button {
-                Task { await today.nextDay() }
-            } label: {
-                Image(systemName: "chevron.right")
-                    .frame(minWidth: 44, minHeight: 44)
-            }
-            .disabled(!today.canGoForward)
-            .accessibilityLabel(Text("today.nav.next"))
         }
-        .font(.body.weight(.semibold))
+        .padding(.top, FadioSpacing.xs)
+    }
+
+    private var firstName: String? {
+        app.profile?.firstName ?? app.profile?.displayName
+    }
+
+    private var pose: TodayMascotPose {
+        let summary = today.summary.value
+        return TodayMascot.pose(TodayMascotInput(
+            hour: today.context.hour,
+            isOffline: today.summary.isStale,
+            isRestDay: today.entry?.restDay == true,
+            isEmptyDay: summary != nil && summary?.hasEntry == false,
+            now: today.now,
+            eatenProgress: today.ring?.fraction ?? 0
+        ))
+    }
+}
+
+/// L'avatar en haut d'Aujourd'hui : la photo de profil, sinon les initiales sur le dégradé Fadio.
+private struct ProfileAvatar: View {
+    let profile: UserProfile?
+    @ScaledMetric(relativeTo: .body) private var size = 40
+
+    var body: some View {
+        Group {
+            if let string = profile?.avatarUrl, let url = URL(string: string) {
+                AsyncImage(url: url) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    initials
+                }
+            } else {
+                initials
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .overlay(Circle().strokeBorder(Color.fadioViolet.opacity(0.35), lineWidth: 2))
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(Circle())
+    }
+
+    private var initials: some View {
+        ZStack {
+            Circle().fill(LinearGradient.fadio)
+            Text(verbatim: Self.initials(of: profile))
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+        }
+    }
+
+    static func initials(of profile: UserProfile?) -> String {
+        let name = profile?.firstName ?? profile?.displayName ?? profile?.username ?? ""
+        return name.first.map { String($0).uppercased() } ?? "·"
+    }
+}
+
+// MARK: - Bande des jours
+
+/// La semaine du jour affiché : un tap change de jour, les chevrons changent de semaine.
+private struct DayStrip: View {
+    @Environment(TodayModel.self) private var today
+    @Environment(TodayHistoryModel.self) private var history
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let start = today.context.weekStart(containing: today.day)
+        VStack(spacing: FadioSpacing.xs) {
+            HStack(spacing: 2) {
+                Button {
+                    Haptics.selection()
+                    // En très grand texte, la bande n'affiche qu'un jour : les chevrons avancent d'un jour.
+                    if typeSize.isAccessibilitySize {
+                        Task { await today.previousDay() }
+                    } else {
+                        Task { await today.show(today.day.adding(days: -7)) }
+                    }
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 32, minHeight: 44)
+                }
+                .accessibilityLabel(Text(typeSize.isAccessibilitySize ? LocalizedStringKey("today.nav.previous") : "today.week.nav.previous"))
+
+                if typeSize.isAccessibilitySize {
+                    Text(verbatim: TodayText.format(today.day, context: today.context, .dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                } else {
+                    ForEach(0..<7, id: \.self) { offset in
+                        dayButton(start.adding(days: offset))
+                    }
+                }
+
+                Button {
+                    Haptics.selection()
+                    if typeSize.isAccessibilitySize {
+                        Task { await today.nextDay() }
+                    } else {
+                        Task { await today.show(min(today.day.adding(days: 7), today.context.today)) }
+                    }
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.body.weight(.semibold))
+                        .frame(minWidth: 32, minHeight: 44)
+                }
+                .disabled(!today.canGoForward)
+                .accessibilityLabel(Text(typeSize.isAccessibilitySize ? LocalizedStringKey("today.nav.next") : "today.week.nav.next"))
+            }
+            .foregroundStyle(.fadioInk)
+
+            if !today.isToday {
+                Button("today.nav.backToToday") {
+                    Task { await today.goToToday() }
+                }
+                .buttonStyle(.fadioSecondary)
+            }
+        }
+    }
+
+    private func dayButton(_ day: DayKey) -> some View {
+        let isSelected = day == today.day
+        let isFuture = day > today.context.today
+        let progress = kcalProgress(day)
+        return Button {
+            Haptics.selection()
+            Task { await today.show(day) }
+        } label: {
+            VStack(spacing: 4) {
+                Text(verbatim: TodayText.format(day, context: today.context, .dateTime.weekday(.narrow)))
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(isSelected ? Color.white.opacity(0.85) : Color.fadioInk3)
+                Text(verbatim: "\(day.day)")
+                    .font(.subheadline.weight(.heavy).monospacedDigit())
+                    .foregroundStyle(isSelected ? Color.white : Color.fadioInk)
+                FadioRing(progress: progress, color: isSelected ? Color.white : (progress >= 1 ? Color.fadioSuccess : Color.fadioViolet), lineWidth: 3)
+                    .frame(width: 16, height: 16)
+                    .opacity(isFuture ? 0.3 : 1)
+            }
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(isSelected ? Color.fadioViolet : Color.clear,
+                        in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isFuture)
+        .accessibilityLabel(Text(verbatim: TodayText.format(day, context: today.context, .dateTime.weekday(.wide).day().month(.wide))))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// Part de l'apport visé mangée ce jour (entrées des 4 semaines ; le jour affiché vient de /days).
+    private func kcalProgress(_ day: DayKey) -> Double {
+        if day == today.day { return today.ring?.fraction ?? 0 }
+        let goal = today.settings?.kcalInGoal ?? today.ring?.goal
+        guard let goal, goal > 0 else { return 0 }
+        let entry = (history.entries.value ?? []).first { $0.day == day }
+        guard let kcal = entry?.kcalIn else { return 0 }
+        return min(max(kcal / goal, 0), 1)
+    }
+}
+
+// MARK: - États
+
+/// La forme du tableau de bord pendant le premier chargement.
+private struct TodaySkeleton: View {
+    var body: some View {
+        VStack(spacing: FadioSpacing.s) {
+            FadioCard(style: .plain, padding: FadioSpacing.l) {
+                Text(verbatim: "0000 kcal").font(.largeTitle.weight(.heavy))
+                Text(verbatim: "000000000000000000000000").font(.subheadline)
+                Text(verbatim: "000000000000").font(.subheadline)
+            }
+            HStack(spacing: FadioSpacing.s) {
+                FadioCard { Text(verbatim: "000000").font(.title3); Text(verbatim: "0000000000") }
+                FadioCard { Text(verbatim: "000000").font(.title3); Text(verbatim: "0000000000") }
+            }
+            FadioCard { Text(verbatim: "000000000000000000"); Text(verbatim: "00000000000000000000000000") }
+        }
+        .fadioSkeleton(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("state.loading"))
     }
 }
 
 /// Valeurs du cache : le réseau manque, ce qu'on note partira tout seul.
 struct StaleNotice: View {
     var body: some View {
-        Label("today.stale", systemImage: "icloud.slash")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
-            .background(Color("Surface"), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .accessibilityElement(children: .combine)
+        HStack(spacing: FadioSpacing.s) {
+            FadioIconBadge(systemName: "icloud.slash", color: .fadioSky, size: 32)
+            Text("today.stale")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.fadioInk2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(FadioSpacing.s)
+        .background(Color.fadioSky.opacity(0.10), in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -146,9 +351,43 @@ struct TodayCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) { content }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(Color("Surface"), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        FadioCard { content }
+    }
+}
+
+/// « 250 ml d'eau · Annuler » au-dessus de la barre, après un ajout rapide depuis un widget.
+private struct TodayUndoToast: View {
+    @Environment(FadioBarModel.self) private var bar
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Group {
+            if let pending = bar.pending {
+                HStack(spacing: FadioSpacing.s) {
+                    Image(systemName: TodayText.intentSymbol(pending.intent))
+                        .foregroundStyle(.fadioSkyText)
+                        .accessibilityHidden(true)
+                    Text(verbatim: TodayText.sent(pending.intent))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.fadioInk)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button("bar.undo") {
+                        Haptics.warning()
+                        bar.undo()
+                    }
+                    .font(.subheadline.weight(.heavy))
+                    .foregroundStyle(.fadioVioletText)
+                    .frame(minWidth: 44, minHeight: 44)
+                }
+                .padding(.horizontal, FadioSpacing.m)
+                .background(.fadioSurface, in: Capsule())
+                .fadioShadow(1.6)
+                .padding(.horizontal, FadioSpacing.m)
+                .padding(.bottom, FadioSpacing.xs)
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                .accessibilityElement(children: .contain)
+            }
+        }
+        .animation(reduceMotion ? nil : FadioMotion.snappy, value: bar.pending)
     }
 }

@@ -112,11 +112,18 @@ public final class DraftModel {
 
     public func decide(approve: Bool) async {
         guard canDecide, let value = draft.value, let decision = ChatGPTDraftDecision(draft: value, approved: approve) else { return }
+        // Seule la confirmation existe sur le serveur. Ignorer reste local.
+        guard approve else {
+            memory.removePendingDraft(id)
+            outcome = .declined
+            error = nil
+            return
+        }
         isSending = true
         defer { isSending = false }
         do {
             _ = try await context.reader.sendLive(Endpoints.decideChatGPTDraft(decision))
-            outcome = approve ? .approved : .declined
+            outcome = .approved
             error = nil
             memory.removePendingDraft(id)
         } catch let apiError as APIError {

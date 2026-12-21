@@ -14,13 +14,19 @@ struct CelebrationView: View {
         let unlock = center?.unlock(id: id)
         VStack(spacing: 24) {
             Spacer()
-            ZStack {
-                Circle()
-                    .fill(LinearGradient(colors: [Color.accentColor, Color("Sky")], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(width: medalSize, height: medalSize)
-                Image(systemName: "rosette")
-                    .font(.system(size: medalSize * 0.5, weight: .bold))
-                    .foregroundStyle(.white)
+            ZStack(alignment: .bottomTrailing) {
+                MascotView(pose: .celebrate, size: medalSize * 1.4)
+                // Les badges sont ambrés (direction artistique) : le dégradé reste réservé aux héros.
+                ZStack {
+                    Circle()
+                        .fill(Color.fadioAmber)
+                        .frame(width: medalSize * 0.45, height: medalSize * 0.45)
+                        .overlay(Circle().strokeBorder(Color.fadioSurface, lineWidth: 3))
+                        .fadioShadow(1.6)
+                    Image(systemName: "rosette")
+                        .font(.system(size: medalSize * 0.22, weight: .bold))
+                        .foregroundStyle(Color.black.opacity(0.78))
+                }
             }
             .scaleEffect(appeared || reduceMotion ? 1 : 0.6)
             .opacity(appeared || reduceMotion ? 1 : 0)
@@ -29,20 +35,25 @@ struct CelebrationView: View {
             VStack(spacing: 8) {
                 Text("today.celebration.eyebrow")
                     .font(.headline)
-                    .foregroundStyle(Color("Coral"))
+                    .textCase(.uppercase)
+                    .foregroundStyle(.fadioAmberText)
                 Text(verbatim: unlock?.badge?.name ?? String(localized: "today.celebration.fallback"))
-                    .font(.largeTitle.weight(.bold))
+                    .font(.largeTitle.weight(.heavy))
+                    .foregroundStyle(.fadioInk)
                     .multilineTextAlignment(.center)
                 if let description = unlock?.badge?.description {
                     Text(verbatim: description)
                         .font(.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                         .multilineTextAlignment(.center)
                 }
                 if let xp = unlock?.xp, xp > 0 {
                     Text(verbatim: String(localized: "today.celebration.xp \(Format.whole(xp))"))
-                        .font(.headline)
-                        .foregroundStyle(Color("Success"))
+                        .font(.headline.monospacedDigit())
+                        .foregroundStyle(.fadioAmberText)
+                        .padding(.horizontal, FadioSpacing.s)
+                        .padding(.vertical, FadioSpacing.xxs)
+                        .background(Color.fadioAmber.opacity(0.16), in: Capsule())
                 }
             }
             .padding(.horizontal)
@@ -56,21 +67,21 @@ struct CelebrationView: View {
                     router.dismissFullScreen()
                     router.present(.you(.badges))
                 } label: {
-                    Text("today.celebration.seeBadges").frame(maxWidth: .infinity, minHeight: 44)
+                    Text("today.celebration.seeBadges")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.fadioSecondaryWide)
                 Button {
                     router.dismissFullScreen()
                 } label: {
-                    Text("today.celebration.continue").frame(maxWidth: .infinity, minHeight: 44)
+                    Text("today.celebration.continue")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.fadioPrimary)
             }
             .padding(.horizontal)
             .padding(.bottom)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color("Background").ignoresSafeArea())
+        .background(Color.fadioBackground.ignoresSafeArea())
         .sensoryFeedback(.success, trigger: appeared)
         .onAppear {
             if reduceMotion {

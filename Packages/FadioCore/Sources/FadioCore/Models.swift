@@ -18,6 +18,31 @@ public struct OnboardingStatus: Decodable, Equatable, Sendable {
     public var tutorialCompletedAt: String?
 
     public var missing: [String] { missingRequiredFields ?? [] }
+
+    private struct Field: Decodable {
+        let key: String
+        init(from decoder: Decoder) throws {
+            if let text = try? decoder.singleValueContainer().decode(String.self) {
+                key = text
+            } else {
+                let object = try decoder.container(keyedBy: LenientKey.self)
+                key = try object.decode(String.self, forKey: LenientKey("key"))
+            }
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: LenientKey.self)
+        completed = try c.decode(Bool.self, forKey: LenientKey("completed"))
+        canComplete = c.lenientBool(LenientKey("canComplete"))
+        func fields(_ key: String) -> [String]? {
+            c.lenient(LenientList<Field>.self, LenientKey(key))?.items.map(\.key)
+        }
+        missingRequiredFields = fields("missingRequiredFields")
+        requiredFields = fields("requiredFields")
+        profileCompletionScore = c.lenientDouble(LenientKey("profileCompletionScore"))
+        tutorialCompletedAt = c.lenientString(LenientKey("tutorialCompletedAt"))
+    }
 }
 
 // MARK: - Décodage tolérant (partagé par les modèles Profile, Settings, Day, Nutrition)

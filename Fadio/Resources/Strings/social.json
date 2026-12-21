@@ -1,0 +1,520 @@
+{
+  "social.section": {
+    "fr": "Section",
+    "en": "Section"
+  },
+  "social.section.feed": {
+    "fr": "Fil",
+    "en": "Feed"
+  },
+  "social.section.challenges": {
+    "fr": "Défis",
+    "en": "Challenges"
+  },
+  "social.section.leaderboard": {
+    "fr": "Classement",
+    "en": "Leaderboard"
+  },
+  "social.header.friends %lld": {
+    "fr": {
+      "one": "%lld ami",
+      "other": "%lld amis"
+    },
+    "en": {
+      "one": "%lld friend",
+      "other": "%lld friends"
+    }
+  },
+  "social.header.active %lld": {
+    "fr": {
+      "one": "%lld actif aujourd'hui",
+      "other": "%lld actifs aujourd'hui"
+    },
+    "en": {
+      "one": "%lld active today",
+      "other": "%lld active today"
+    }
+  },
+  "social.friend.activeToday": {
+    "fr": "A publié aujourd'hui",
+    "en": "Posted today"
+  },
+  "social.feed.seeAll": {
+    "fr": "Tout voir",
+    "en": "See all"
+  },
+  "social.feed.empty.title": {
+    "fr": "Ton fil t'attend",
+    "en": "Your feed is waiting"
+  },
+  "social.you": {
+    "fr": "Toi",
+    "en": "You"
+  },
+  "social.invite.title": {
+    "fr": "Inviter des amis",
+    "en": "Invite friends"
+  },
+  "social.invite.short": {
+    "fr": "Inviter",
+    "en": "Invite"
+  },
+  "social.invite.headline": {
+    "fr": "On s'entraîne mieux à plusieurs",
+    "en": "Training is better together"
+  },
+  "social.invite.message": {
+    "fr": "Envoie ton lien : ton ami tombe directement sur ton profil pour t'ajouter.",
+    "en": "Send your link: your friend lands right on your profile to add you."
+  },
+  "social.invite.copy": {
+    "fr": "Copier",
+    "en": "Copy"
+  },
+  "social.invite.copied": {
+    "fr": "Copié",
+    "en": "Copied"
+  },
+  "social.invite.share": {
+    "fr": "Partager",
+    "en": "Share"
+  },
+  "social.invite.shareMessage": {
+    "fr": "Rejoins-moi sur FADIO pour qu'on s'entraîne ensemble !",
+    "en": "Join me on FADIO so we can train together!"
+  },
+  "social.invite.qr": {
+    "fr": "QR code de ton lien d'invitation",
+    "en": "QR code of your invite link"
+  },
+  "social.invite.qr.title": {
+    "fr": "À la salle ?",
+    "en": "At the gym?"
+  },
+  "social.invite.qr.message": {
+    "fr": "Ton ami scanne ce code avec l'appareil photo de son iPhone.",
+    "en": "Your friend scans this code with their iPhone camera."
+  },
+  "social.invite.noUsername": {
+    "fr": "Choisis un pseudo dans ton profil pour avoir ton lien d'invitation.",
+    "en": "Pick a username in your profile to get your invite link."
+  },
+  "social.invite.setUsername": {
+    "fr": "Choisir mon pseudo",
+    "en": "Choose my username"
+  },
+  "social.invite.byUsername": {
+    "fr": "Ajouter par pseudo",
+    "en": "Add by username"
+  },
+  "social.invite.username.placeholder": {
+    "fr": "Pseudo",
+    "en": "Username"
+  },
+  "social.invite.send": {
+    "fr": "Envoyer",
+    "en": "Send"
+  },
+  "social.privacy.title": {
+    "fr": "Ce que voient tes amis",
+    "en": "What your friends see"
+  },
+  "social.privacy.intro": {
+    "fr": "Rien de ton corps ni de ce que tu manges ne sort de ton compte. Tes séances ne sont visibles que si tu les partages.",
+    "en": "Nothing about your body or what you eat leaves your account. Your workouts are only visible when you share them."
+  },
+  "social.privacy.footer": {
+    "fr": "Un réglage par type de donnée arrivera avec une évolution du serveur. Pour l'instant, seule la visibilité du profil se règle.",
+    "en": "Per-data settings will come with a server update. For now, only your profile visibility can be changed."
+  },
+  "social.privacy.change": {
+    "fr": "Changer la visibilité de mon profil",
+    "en": "Change my profile visibility"
+  },
+  "social.privacy.kind.profile": {
+    "fr": "Profil",
+    "en": "Profile"
+  },
+  "social.privacy.kind.workouts": {
+    "fr": "Séances de musculation",
+    "en": "Strength workouts"
+  },
+  "social.privacy.kind.records": {
+    "fr": "Records personnels",
+    "en": "Personal records"
+  },
+  "social.privacy.kind.leaderboard": {
+    "fr": "Classement (XP, niveau, série)",
+    "en": "Leaderboard (XP, level, streak)"
+  },
+  "social.privacy.kind.runs": {
+    "fr": "Courses",
+    "en": "Runs"
+  },
+  "social.privacy.kind.weight": {
+    "fr": "Poids et mensurations",
+    "en": "Weight and measurements"
+  },
+  "social.privacy.kind.nutrition": {
+    "fr": "Nutrition",
+    "en": "Nutrition"
+  },
+  "social.privacy.audience.everyone": {
+    "fr": "Tout le monde",
+    "en": "Everyone"
+  },
+  "social.privacy.audience.friends": {
+    "fr": "Tes amis",
+    "en": "Your friends"
+  },
+  "social.privacy.audience.onlyMe": {
+    "fr": "Toi seul",
+    "en": "Only you"
+  },
+  "social.privacy.audience.whenShared": {
+    "fr": "Seulement ce que tu partages, avec la visibilité choisie",
+    "en": "Only what you share, with the visibility you pick"
+  },
+  "social.privacy.audience.never": {
+    "fr": "Jamais partagé",
+    "en": "Never shared"
+  },
+  "social.privacy.audience.notAvailable": {
+    "fr": "Pas encore disponible",
+    "en": "Not available yet"
+  },
+  "social.record.title %@": {
+    "fr": "Record · %@",
+    "en": "Record · %@"
+  },
+  "social.record.more %lld": {
+    "fr": {
+      "one": "+%lld autre record",
+      "other": "+%lld autres records"
+    },
+    "en": {
+      "one": "+%lld more record",
+      "other": "+%lld more records"
+    }
+  },
+  "social.record.reps %lld": {
+    "fr": {
+      "one": "%lld rép.",
+      "other": "%lld rép."
+    },
+    "en": {
+      "one": "%lld rep",
+      "other": "%lld reps"
+    }
+  },
+  "social.record.maxWeight": {
+    "fr": "Charge max",
+    "en": "Max weight"
+  },
+  "social.record.bestE1RM": {
+    "fr": "1RM estimé",
+    "en": "Estimated 1RM"
+  },
+  "social.record.maxReps": {
+    "fr": "Reps max",
+    "en": "Max reps"
+  },
+  "social.record.maxVolume": {
+    "fr": "Volume max",
+    "en": "Max volume"
+  },
+  "social.stat.duration": {
+    "fr": "Durée",
+    "en": "Duration"
+  },
+  "social.stat.volume": {
+    "fr": "Volume",
+    "en": "Volume"
+  },
+  "social.stat.sets": {
+    "fr": "Séries",
+    "en": "Sets"
+  },
+  "social.stat.calories": {
+    "fr": "Dépense",
+    "en": "Burned"
+  },
+  "social.stat.distance": {
+    "fr": "Distance",
+    "en": "Distance"
+  },
+  "social.stat.pace": {
+    "fr": "Allure",
+    "en": "Pace"
+  },
+  "social.stat.pace.value %@": {
+    "fr": "%@ /km",
+    "en": "%@ /km"
+  },
+  "social.exercise.sets %lld": {
+    "fr": {
+      "one": "%lld série",
+      "other": "%lld séries"
+    },
+    "en": {
+      "one": "%lld set",
+      "other": "%lld sets"
+    }
+  },
+  "social.exercise.more %lld": {
+    "fr": {
+      "one": "+%lld autre exercice",
+      "other": "+%lld autres exercices"
+    },
+    "en": {
+      "one": "+%lld more exercise",
+      "other": "+%lld more exercises"
+    }
+  },
+  "social.workout.number %lld": {
+    "fr": "%lldᵉ séance",
+    "en": "Workout #%lld"
+  },
+  "social.workout.milestone %lld": {
+    "fr": "Cap des %lld séances",
+    "en": "%lld workouts milestone"
+  },
+  "social.workout.open": {
+    "fr": "Voir la séance",
+    "en": "See workout"
+  },
+  "social.workout.warmup": {
+    "fr": "Échauffement",
+    "en": "Warm-up"
+  },
+  "social.workout.empty.title": {
+    "fr": "Séance introuvable",
+    "en": "Workout not found"
+  },
+  "social.workout.empty.message": {
+    "fr": "Cette séance n'a plus d'exercices à montrer.",
+    "en": "This workout has no exercises to show anymore."
+  },
+  "social.run.route": {
+    "fr": "Tracé de la course",
+    "en": "Run route"
+  },
+  "social.event.badge": {
+    "fr": "Badge débloqué",
+    "en": "Badge unlocked"
+  },
+  "social.event.level": {
+    "fr": "Niveau supérieur",
+    "en": "Level up"
+  },
+  "social.event.record": {
+    "fr": "Nouveau record",
+    "en": "New record"
+  },
+  "social.event.streak": {
+    "fr": "Série",
+    "en": "Streak"
+  },
+  "social.event.objective": {
+    "fr": "Objectif atteint",
+    "en": "Goal reached"
+  },
+  "social.event.other": {
+    "fr": "Événement",
+    "en": "Milestone"
+  },
+  "social.share.prompt.title %@": {
+    "fr": "Ta séance %@",
+    "en": "Your %@ workout"
+  },
+  "social.share.prompt.untitled": {
+    "fr": "Ta dernière séance",
+    "en": "Your last workout"
+  },
+  "social.share.prompt.message": {
+    "fr": "Partage-la avec tes amis.",
+    "en": "Share it with your friends."
+  },
+  "social.share.prompt.action": {
+    "fr": "Partager",
+    "en": "Share"
+  },
+  "social.leaderboard.metric": {
+    "fr": "Mesure",
+    "en": "Measure"
+  },
+  "social.leaderboard.metric.xp": {
+    "fr": "XP",
+    "en": "XP"
+  },
+  "social.leaderboard.metric.streak": {
+    "fr": "Série",
+    "en": "Streak"
+  },
+  "social.leaderboard.metric.level": {
+    "fr": "Niveau",
+    "en": "Level"
+  },
+  "social.leaderboard.badges": {
+    "fr": "Badges et succès",
+    "en": "Badges and achievements"
+  },
+  "social.leaderboard.gap %@ %@": {
+    "fr": "Encore %1$@ pour passer %2$@",
+    "en": "%1$@ more to pass %2$@"
+  },
+  "social.leaderboard.a11y %lld %@ %@": {
+    "fr": "%1$lldᵉ, %2$@, %3$@",
+    "en": "Rank %1$lld, %2$@, %3$@"
+  },
+  "social.challenge.create": {
+    "fr": "Créer un défi",
+    "en": "Create a challenge"
+  },
+  "social.challenge.createShort": {
+    "fr": "Créer",
+    "en": "Create"
+  },
+  "social.challenge.new": {
+    "fr": "Nouveau défi",
+    "en": "New challenge"
+  },
+  "social.challenge.templates": {
+    "fr": "Idées de défis",
+    "en": "Challenge ideas"
+  },
+  "social.challenge.custom": {
+    "fr": "Sur mesure",
+    "en": "Custom"
+  },
+  "social.challenge.metric": {
+    "fr": "Ce qui compte",
+    "en": "What counts"
+  },
+  "social.challenge.period": {
+    "fr": "Durée",
+    "en": "Duration"
+  },
+  "social.challenge.friends": {
+    "fr": "Amis à inviter",
+    "en": "Friends to invite"
+  },
+  "social.challenge.localNote": {
+    "fr": "Les défis sont gardés sur cet iPhone : ta progression vient de tes séances. Tes amis les verront quand les défis existeront sur le serveur.",
+    "en": "Challenges are kept on this iPhone: your progress comes from your workouts. Your friends will see them once challenges exist on the server."
+  },
+  "social.challenge.local": {
+    "fr": "Sur cet iPhone",
+    "en": "On this iPhone"
+  },
+  "social.challenge.demo": {
+    "fr": "Exemple de démo",
+    "en": "Demo example"
+  },
+  "social.challenge.period.week": {
+    "fr": "Cette semaine",
+    "en": "This week"
+  },
+  "social.challenge.period.month": {
+    "fr": "Ce mois-ci",
+    "en": "This month"
+  },
+  "social.challenge.metric.workouts": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "social.challenge.metric.activeDays": {
+    "fr": "Jours actifs",
+    "en": "Active days"
+  },
+  "social.challenge.metric.minutes": {
+    "fr": "Minutes",
+    "en": "Minutes"
+  },
+  "social.challenge.metric.calories": {
+    "fr": "Calories actives",
+    "en": "Active calories"
+  },
+  "social.challenge.goal.workouts %lld": {
+    "fr": {
+      "one": "%lld séance",
+      "other": "%lld séances"
+    },
+    "en": {
+      "one": "%lld workout",
+      "other": "%lld workouts"
+    }
+  },
+  "social.challenge.goal.activeDays %lld": {
+    "fr": {
+      "one": "%lld jour actif",
+      "other": "%lld jours actifs"
+    },
+    "en": {
+      "one": "%lld active day",
+      "other": "%lld active days"
+    }
+  },
+  "social.challenge.goal.minutes %lld": {
+    "fr": {
+      "one": "%lld minute",
+      "other": "%lld minutes"
+    },
+    "en": {
+      "one": "%lld minute",
+      "other": "%lld minutes"
+    }
+  },
+  "social.challenge.goal.calories %lld": {
+    "fr": "%lld kcal",
+    "en": "%lld kcal"
+  },
+  "social.challenge.daysLeft %lld": {
+    "fr": {
+      "one": "%lld jour restant",
+      "other": "%lld jours restants"
+    },
+    "en": {
+      "one": "%lld day left",
+      "other": "%lld days left"
+    }
+  },
+  "social.challenge.completed": {
+    "fr": "Défi réussi",
+    "en": "Challenge done"
+  },
+  "social.challenge.upcoming": {
+    "fr": "Commence bientôt",
+    "en": "Starts soon"
+  },
+  "social.challenge.ended": {
+    "fr": "Terminé",
+    "en": "Ended"
+  },
+  "social.challenge.invited %lld": {
+    "fr": {
+      "one": "%lld ami invité · il le verra quand les défis arriveront sur le serveur",
+      "other": "%lld amis invités · ils le verront quand les défis arriveront sur le serveur"
+    },
+    "en": {
+      "one": "%lld friend invited · they'll see it once challenges reach the server",
+      "other": "%lld friends invited · they'll see it once challenges reach the server"
+    }
+  },
+  "social.challenge.delete": {
+    "fr": "Supprimer le défi",
+    "en": "Delete challenge"
+  },
+  "social.challenge.delete.confirm": {
+    "fr": "Supprimer ce défi de cet iPhone ?",
+    "en": "Delete this challenge from this iPhone?"
+  },
+  "social.challenge.empty.title": {
+    "fr": "Lance ton propre défi",
+    "en": "Start your own challenge"
+  },
+  "social.challenge.empty.message": {
+    "fr": "Séances, jours actifs, minutes ou calories, sur une semaine ou un mois.",
+    "en": "Workouts, active days, minutes or calories, over a week or a month."
+  }
+}

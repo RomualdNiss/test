@@ -8,7 +8,7 @@ public extension Endpoints {
         .get("/mcp/drafts", query: ["id": draftId])
     }
 
-    /// Valide (ou refuse) un brouillon : il est alors enregistré.
+    /// Valide un brouillon : il est alors enregistré.
     static func decideChatGPTDraft(_ decision: ChatGPTDraftDecision) throws -> APIRequest {
         try .write(.post, "/mcp/drafts", json: decision)
     }

@@ -838,5 +838,579 @@
   "you.sync.share": {
     "fr": "Partage de séance",
     "en": "Workout share"
+  },
+  "social.notifications": {
+    "fr": "Notifications",
+    "en": "Notifications"
+  },
+  "social.friends": {
+    "fr": "Amis",
+    "en": "Friends"
+  },
+  "you.screen.title": {
+    "fr": "Profil",
+    "en": "Profile"
+  },
+  "you.home.seeAll": {
+    "fr": "Tout voir",
+    "en": "See all"
+  },
+  "you.home.xpOf %@ %@": {
+    "fr": "%1$@ / %2$@ XP",
+    "en": "%1$@ / %2$@ XP"
+  },
+  "you.home.stat.workouts": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "you.home.stat.streak": {
+    "fr": "Série",
+    "en": "Streak"
+  },
+  "you.home.stat.records": {
+    "fr": "Records",
+    "en": "Records"
+  },
+  "you.home.records.many %lld": {
+    "fr": "%lld+",
+    "en": "%lld+"
+  },
+  "you.section.month": {
+    "fr": "Mon mois",
+    "en": "My month"
+  },
+  "you.section.plan": {
+    "fr": "Mon plan",
+    "en": "My plan"
+  },
+  "you.section.data": {
+    "fr": "Connexions et données",
+    "en": "Connections and data"
+  },
+  "you.month.goals": {
+    "fr": "Objectifs du mois",
+    "en": "Goals of the month"
+  },
+  "you.month.goals.none": {
+    "fr": "Aucun objectif ce mois-ci",
+    "en": "No goals this month"
+  },
+  "you.month.goals.onTrack %lld %lld": {
+    "fr": "%1$lld sur %2$lld en bonne voie",
+    "en": "%1$lld of %2$lld on track"
+  },
+  "you.month.objectives": {
+    "fr": "Défis",
+    "en": "Challenges"
+  },
+  "you.month.objectives.active %lld": {
+    "fr": {
+      "one": "%lld défi en cours",
+      "other": "%lld défis en cours"
+    },
+    "en": {
+      "one": "%lld active challenge",
+      "other": "%lld active challenges"
+    }
+  },
+  "you.month.reports": {
+    "fr": "Bilans",
+    "en": "Reports"
+  },
+  "you.month.reports.subtitle": {
+    "fr": "Semaine, mois : tes chiffres et le mot du coach",
+    "en": "Week, month: your numbers and the coach's take"
+  },
+  "you.month.add": {
+    "fr": "Ajouter un objectif",
+    "en": "Add a goal"
+  },
+  "you.month.carryOver %lld": {
+    "fr": {
+      "one": "Reprendre %lld objectif du mois dernier",
+      "other": "Reprendre %lld objectifs du mois dernier"
+    },
+    "en": {
+      "one": "Carry over %lld goal from last month",
+      "other": "Carry over %lld goals from last month"
+    }
+  },
+  "you.month.delete.confirm": {
+    "fr": "Supprimer cet objectif ?",
+    "en": "Delete this goal?"
+  },
+  "you.month.empty": {
+    "fr": "Choisis 2 ou 3 objectifs pour ce mois : FADIO suit ceux qu'il peut mesurer.",
+    "en": "Pick 2 or 3 goals for this month: FADIO tracks the ones it can measure."
+  },
+  "you.month.recap": {
+    "fr": "Le mois en chiffres",
+    "en": "The month in numbers"
+  },
+  "you.month.recap.footer": {
+    "fr": "Calculé à partir de ton journal et de tes séances.",
+    "en": "Calculated from your log and your workouts."
+  },
+  "you.month.kpi.sessions": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "you.month.kpi.activeDays": {
+    "fr": "Jours actifs",
+    "en": "Active days"
+  },
+  "you.month.kpi.days.value %lld %lld": {
+    "fr": "%1$lld / %2$lld",
+    "en": "%1$lld / %2$lld"
+  },
+  "you.month.kpi.steps": {
+    "fr": "Pas par jour",
+    "en": "Steps per day"
+  },
+  "you.month.kpi.kcal": {
+    "fr": "kcal par jour",
+    "en": "kcal per day"
+  },
+  "you.month.kpi.weight": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "you.month.kpi.streak": {
+    "fr": "Plus longue série",
+    "en": "Longest streak"
+  },
+  "you.month.onTrack": {
+    "fr": "En bonne voie",
+    "en": "On track"
+  },
+  "you.month.priority.primary": {
+    "fr": "Prioritaire",
+    "en": "Main"
+  },
+  "you.month.priority.secondary": {
+    "fr": "Secondaire",
+    "en": "Secondary"
+  },
+  "you.month.priority.bonus": {
+    "fr": "Bonus",
+    "en": "Bonus"
+  },
+  "you.month.kind.check": {
+    "fr": "À cocher",
+    "en": "Check-off"
+  },
+  "you.month.kind.number": {
+    "fr": "Chiffré",
+    "en": "Numeric"
+  },
+  "you.month.kind.auto": {
+    "fr": "Mesuré par FADIO",
+    "en": "Measured by FADIO"
+  },
+  "you.month.metric.sessions": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "you.month.metric.activeDays": {
+    "fr": "Jours actifs",
+    "en": "Active days"
+  },
+  "you.month.metric.durationHours": {
+    "fr": "Heures d'entraînement",
+    "en": "Training hours"
+  },
+  "you.month.metric.streak": {
+    "fr": "Plus longue série",
+    "en": "Longest streak"
+  },
+  "you.month.metric.stepsAvg": {
+    "fr": "Pas par jour (moyenne)",
+    "en": "Steps per day (average)"
+  },
+  "you.month.metric.kcalInAvg": {
+    "fr": "kcal par jour (moyenne)",
+    "en": "kcal per day (average)"
+  },
+  "you.month.metric.weightEnd": {
+    "fr": "Poids en fin de mois",
+    "en": "End-of-month weight"
+  },
+  "you.month.outcome.achieved": {
+    "fr": "Atteint",
+    "en": "Achieved"
+  },
+  "you.month.outcome.partial": {
+    "fr": "En partie",
+    "en": "Partly"
+  },
+  "you.month.outcome.missed": {
+    "fr": "Pas atteint",
+    "en": "Missed"
+  },
+  "you.month.outcome.none": {
+    "fr": "Dire où j'en suis",
+    "en": "Mark progress"
+  },
+  "you.month.outcome.clear": {
+    "fr": "Effacer",
+    "en": "Clear"
+  },
+  "you.month.outcome.hint": {
+    "fr": "Choisis si l'objectif est atteint",
+    "en": "Choose whether the goal is achieved"
+  },
+  "you.month.form.title": {
+    "fr": "Mon objectif",
+    "en": "My goal"
+  },
+  "you.month.form.priority": {
+    "fr": "Priorité",
+    "en": "Priority"
+  },
+  "you.month.form.measured": {
+    "fr": "Mesuré par FADIO",
+    "en": "Measured by FADIO"
+  },
+  "you.month.form.metric": {
+    "fr": "Mesure",
+    "en": "Measure"
+  },
+  "you.month.form.measured.footer": {
+    "fr": "FADIO calcule ta progression à partir de ton journal et de tes séances.",
+    "en": "FADIO works out your progress from your log and your workouts."
+  },
+  "you.month.form.check.footer": {
+    "fr": "Tu diras toi-même à la fin du mois s'il est atteint.",
+    "en": "You'll say yourself at the end of the month whether it's achieved."
+  },
+  "you.coach.title": {
+    "fr": "Coach de la semaine",
+    "en": "Weekly coach"
+  },
+  "you.coach.subtitle": {
+    "fr": "Le bilan de ta semaine et ses conseils",
+    "en": "Your week's review and tips"
+  },
+  "you.coach.empty.title": {
+    "fr": "Pas encore de bilan",
+    "en": "No review yet"
+  },
+  "you.coach.empty.message": {
+    "fr": "Le premier bilan arrive après ta première semaine complète.",
+    "en": "Your first review arrives after your first full week."
+  },
+  "you.coach.older": {
+    "fr": "Semaines précédentes",
+    "en": "Previous weeks"
+  },
+  "you.coach.week": {
+    "fr": "Bilan de la semaine",
+    "en": "Weekly review"
+  },
+  "you.coach.weekOf %@": {
+    "fr": "Semaine du %@",
+    "en": "Week of %@"
+  },
+  "you.coach.numbersOnly": {
+    "fr": "Ce bilan n'a que des chiffres : ajoute une clé OpenAI dans les réglages pour le mot du coach.",
+    "en": "This review only has numbers: add an OpenAI key in settings to get the coach's comments."
+  },
+  "you.coach.full": {
+    "fr": "Voir le bilan complet",
+    "en": "See the full review"
+  },
+  "you.coach.ask.title": {
+    "fr": "Poser une question au coach",
+    "en": "Ask the coach"
+  },
+  "you.coach.ask.message": {
+    "fr": "Bientôt, tu pourras discuter de ton bilan avec le coach.",
+    "en": "Soon you'll be able to talk your review through with the coach."
+  },
+  "you.tag.soon": {
+    "fr": "Bientôt",
+    "en": "Soon"
+  },
+  "you.journal.title": {
+    "fr": "Journal",
+    "en": "Log"
+  },
+  "you.journal.subtitle": {
+    "fr": "Tes jours en tableau ou en calendrier",
+    "en": "Your days as a table or a calendar"
+  },
+  "you.journal.mode": {
+    "fr": "Affichage",
+    "en": "View"
+  },
+  "you.journal.mode.table": {
+    "fr": "Tableau",
+    "en": "Table"
+  },
+  "you.journal.mode.calendar": {
+    "fr": "Calendrier",
+    "en": "Calendar"
+  },
+  "you.journal.share": {
+    "fr": "Partager le CSV",
+    "en": "Share CSV"
+  },
+  "you.journal.export": {
+    "fr": "Exporter en CSV",
+    "en": "Export as CSV"
+  },
+  "you.journal.empty.title": {
+    "fr": "Journal vide",
+    "en": "Empty log"
+  },
+  "you.journal.empty.message": {
+    "fr": "Tes repas, pas, pesées et séances apparaîtront ici.",
+    "en": "Your meals, steps, weigh-ins and workouts will appear here."
+  },
+  "you.journal.date": {
+    "fr": "Jour",
+    "en": "Day"
+  },
+  "you.journal.more": {
+    "fr": "Afficher 30 jours de plus",
+    "en": "Show 30 more days"
+  },
+  "you.journal.rest": {
+    "fr": "Repos",
+    "en": "Rest"
+  },
+  "you.journal.previousMonth": {
+    "fr": "Mois précédent",
+    "en": "Previous month"
+  },
+  "you.journal.nextMonth": {
+    "fr": "Mois suivant",
+    "en": "Next month"
+  },
+  "you.journal.legend.workout": {
+    "fr": "Séance",
+    "en": "Workout"
+  },
+  "you.journal.legend.logged": {
+    "fr": "Journal rempli",
+    "en": "Logged"
+  },
+  "you.journal.column.kcal": {
+    "fr": "kcal",
+    "en": "kcal"
+  },
+  "you.journal.column.steps": {
+    "fr": "Pas",
+    "en": "Steps"
+  },
+  "you.journal.column.weight": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "you.journal.column.workout": {
+    "fr": "Séance",
+    "en": "Workout"
+  },
+  "you.journal.column.sleep": {
+    "fr": "Sommeil",
+    "en": "Sleep"
+  },
+  "you.journal.column.water": {
+    "fr": "Eau",
+    "en": "Water"
+  },
+  "you.journal.column.notes": {
+    "fr": "Notes",
+    "en": "Notes"
+  },
+  "you.plan.goal.subtitle": {
+    "fr": "Objectif, rythme, kcal adaptatives et protéines",
+    "en": "Goal, pace, adaptive kcal and protein"
+  },
+  "you.plan.coach": {
+    "fr": "Conseils du coach",
+    "en": "Coach's tips"
+  },
+  "you.plan.coach.subtitle": {
+    "fr": "Ce que le coach te propose cette semaine",
+    "en": "What the coach suggests this week"
+  },
+  "you.plan.profile.subtitle": {
+    "fr": "Taille, âge, activité, fuseau",
+    "en": "Height, age, activity, time zone"
+  },
+  "you.connections.title": {
+    "fr": "Connexions",
+    "en": "Connections"
+  },
+  "you.connections.subtitle": {
+    "fr": "Apple Santé, intégrations, ChatGPT, imports",
+    "en": "Apple Health, integrations, ChatGPT, imports"
+  },
+  "you.connections.health.subtitle": {
+    "fr": "Pas, sommeil, pesées et séances",
+    "en": "Steps, sleep, weigh-ins and workouts"
+  },
+  "you.connections.chatgpt.subtitle": {
+    "fr": "Brouillons de repas et de séances via MCP",
+    "en": "Meal and workout drafts via MCP"
+  },
+  "you.connections.drafts": {
+    "fr": "Brouillons ChatGPT",
+    "en": "ChatGPT drafts"
+  },
+  "you.connections.drafts.message": {
+    "fr": "Les brouillons envoyés par ChatGPT apparaissent dans Aujourd'hui : relis-les avant de les ajouter.",
+    "en": "Drafts sent by ChatGPT appear in Today: review them before adding them."
+  },
+  "you.connections.coachLink": {
+    "fr": "Lien coach",
+    "en": "Coach link"
+  },
+  "you.connections.coachLink.message": {
+    "fr": "Partager ton suivi en lecture seule avec ton coach ou ta diététicienne.",
+    "en": "Share a read-only view of your progress with your coach or dietitian."
+  },
+  "you.connections.import": {
+    "fr": "Importer",
+    "en": "Import"
+  },
+  "you.connections.data": {
+    "fr": "Mes données",
+    "en": "My data"
+  },
+  "you.connections.export": {
+    "fr": "Exporter",
+    "en": "Export"
+  },
+  "you.connections.export.subtitle": {
+    "fr": "Journal ou sauvegarde complète",
+    "en": "Log or full backup"
+  },
+  "you.data.quality": {
+    "fr": "Qualité des données",
+    "en": "Data quality"
+  },
+  "you.data.quality.subtitle": {
+    "fr": "Jours incomplets, valeurs à vérifier",
+    "en": "Incomplete days, values to check"
+  },
+  "you.data.mine.subtitle": {
+    "fr": "Export, import, sauvegarde",
+    "en": "Export, import, backup"
+  },
+  "you.data.settings.subtitle": {
+    "fr": "Unités, synchronisation, compte",
+    "en": "Units, sync, account"
+  },
+  "you.onDevice": {
+    "fr": "Gardé sur cet iPhone",
+    "en": "Kept on this iPhone"
+  },
+  "you.weight.card": {
+    "fr": "Poids",
+    "en": "Weight"
+  },
+  "you.weight.change30 %@": {
+    "fr": "%@ sur 30 jours",
+    "en": "%@ over 30 days"
+  },
+  "you.weight.average7 %@": {
+    "fr": "Moyenne 7 jours : %@",
+    "en": "7-day average: %@"
+  },
+  "you.weight.trend.footer": {
+    "fr": "La tendance lisse les variations d'un jour à l'autre.",
+    "en": "The trend smooths out day-to-day swings."
+  },
+  "you.chart.trend": {
+    "fr": "Tendance",
+    "en": "Trend"
+  },
+  "you.streak.title": {
+    "fr": "Série",
+    "en": "Streak"
+  },
+  "you.streak.current %lld": {
+    "fr": {
+      "one": "🔥 %lld jour",
+      "other": "🔥 %lld jours"
+    },
+    "en": {
+      "one": "🔥 %lld day",
+      "other": "🔥 %lld days"
+    }
+  },
+  "you.streak.footer": {
+    "fr": "Une séance ou un journal rempli garde la série en vie.",
+    "en": "A workout or a filled-in log keeps the streak alive."
+  },
+  "you.streak.state.workout": {
+    "fr": "Séance",
+    "en": "Workout"
+  },
+  "you.streak.state.logged": {
+    "fr": "Journal rempli",
+    "en": "Logged"
+  },
+  "you.streak.state.rest": {
+    "fr": "Repos",
+    "en": "Rest"
+  },
+  "you.streak.state.empty": {
+    "fr": "Rien de noté",
+    "en": "Nothing logged"
+  },
+  "you.streak.state.future": {
+    "fr": "À venir",
+    "en": "Upcoming"
+  },
+  "you.body.title": {
+    "fr": "Mensurations",
+    "en": "Measurements"
+  },
+  "you.body.measure": {
+    "fr": "Mesurer",
+    "en": "Measure"
+  },
+  "you.body.empty": {
+    "fr": "Note ton tour de taille et tes autres mesures pour suivre ta silhouette.",
+    "en": "Log your waist and other measurements to track your shape."
+  },
+  "you.body.footer": {
+    "fr": "Écart depuis la première mesure.",
+    "en": "Change since the first measurement."
+  },
+  "you.body.waist": {
+    "fr": "Taille",
+    "en": "Waist"
+  },
+  "you.body.hips": {
+    "fr": "Hanches",
+    "en": "Hips"
+  },
+  "you.body.chest": {
+    "fr": "Poitrine",
+    "en": "Chest"
+  },
+  "you.body.arm": {
+    "fr": "Bras",
+    "en": "Arm"
+  },
+  "you.body.thigh": {
+    "fr": "Cuisse",
+    "en": "Thigh"
+  },
+  "you.body.neck": {
+    "fr": "Cou",
+    "en": "Neck"
+  },
+  "you.body.bodyFat": {
+    "fr": "Masse grasse",
+    "en": "Body fat"
+  },
+  "you.sync.monthGoals": {
+    "fr": "Objectifs du mois",
+    "en": "Monthly goals"
   }
 }

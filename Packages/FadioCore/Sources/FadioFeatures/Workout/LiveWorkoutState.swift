@@ -12,9 +12,12 @@ public struct LiveSet: Codable, Equatable, Identifiable, Sendable {
     public var completedAt: Date?
     /// Vrai si la série existe côté serveur (ou est en route dans la file).
     public var isPersisted: Bool
+    /// Effort ressenti (RPE 6 à 10), envoyé avec la série (facultatif pour relire les séances gardées avant ce champ).
+    public var rpe: Double?
 
     public init(id: String = LiveSet.plannedID(), weightKg: Double? = nil, reps: Int? = nil, setType: WorkoutSetType = .normal,
-                completed: Bool = false, completedAt: Date? = nil, isPersisted: Bool = false) {
+                completed: Bool = false, completedAt: Date? = nil, isPersisted: Bool = false, rpe: Double? = nil) {
+        self.rpe = rpe
         self.id = id
         self.weightKg = weightKg
         self.reps = reps
@@ -216,10 +219,6 @@ public struct LiveWorkoutState: Codable, Equatable, Sendable {
 
 /// Hypothèses sur le comportement du serveur, regroupées ici.
 public enum LiveWorkoutAssumptions {
-    /// HYPOTHÈSE : créer une séance avec `sourceRoutineDayId` ne recopie pas forcément les exercices du jour.
-    /// En ligne, si la réponse en contient, on les reprend ; sinon l'iPhone les ajoute. Hors ligne, l'iPhone
-    /// les ajoute, puis vérifie une fois en ligne et retire les copies en trop faites par le serveur.
-    public static let reconcileRoutineCopies = true
     /// Repos par défaut entre deux séries (secondes).
     public static let defaultRestSec: Double = 90
     /// Séries prévues pour un exercice ajouté sans cible.

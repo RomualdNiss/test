@@ -9,5 +9,7 @@
   "Reprends ma séance dans ${applicationName}": { "fr": "Reprends ma séance dans ${applicationName}", "en": "Resume my workout in ${applicationName}" },
   "Scanne un repas avec ${applicationName}": { "fr": "Scanne un repas avec ${applicationName}", "en": "Scan a meal with ${applicationName}" },
   "Photographie mon assiette avec ${applicationName}": { "fr": "Photographie mon assiette avec ${applicationName}", "en": "Take a photo of my plate with ${applicationName}" },
-  "Ouvre ma journée dans ${applicationName}": { "fr": "Ouvre ma journée dans ${applicationName}", "en": "Open my day in ${applicationName}" }
+  "Ouvre ma journée dans ${applicationName}": { "fr": "Ouvre ma journée dans ${applicationName}", "en": "Open my day in ${applicationName}" },
+  "Ouvre ${section} dans ${applicationName}": { "fr": "Ouvre ${section} dans ${applicationName}", "en": "Open ${section} in ${applicationName}" },
+  "Montre-moi ${section} dans ${applicationName}": { "fr": "Montre-moi ${section} dans ${applicationName}", "en": "Show me ${section} in ${applicationName}" }
 }

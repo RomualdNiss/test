@@ -42,21 +42,22 @@ final class FadioScreenshotTests: XCTestCase {
         add(attachment)
     }
 
+    /// Chaque onglet est ouvert par son lien : la barre se réduit au défilement, ses boutons changent alors de place.
     private func captureTabs(_ look: Look, prefix: String) {
-        let app = launch(look)
-        let tabs = app.tabBars.firstMatch.buttons
-        XCTAssertEqual(tabs.count, 3, "trois onglets attendus")
-        let names = ["1-aujourdhui", "2-semaine", "3-toi"]
-        for (index, name) in names.enumerated() where index < tabs.count {
-            tabs.element(boundBy: index).tap()
+        let tabs: [(String, String)] = [
+            ("1-aujourdhui", "fadiotest://today"),
+            ("2-entrainement", "fadiotest://training"),
+            ("3-nutrition", "fadiotest://nutrition"),
+            ("4-social", "fadiotest://social"),
+        ]
+        for (name, link) in tabs {
+            let app = launch(look, link: link)
+            XCTAssertGreaterThanOrEqual(app.tabBars.firstMatch.buttons.count, 4, "quatre onglets attendus")
             capture("\(prefix)-\(look.name)-\(name)")
-            if index == 0 {
-                // Le bas de la journée (fil, amis).
-                app.swipeUp()
-                capture("\(prefix)-\(look.name)-\(name)-suite")
-            }
+            app.swipeUp()
+            capture("\(prefix)-\(look.name)-\(name)-suite")
+            app.terminate()
         }
-        app.terminate()
     }
 
     func testTabsFrenchLight() { captureTabs(frLight, prefix: "a") }
@@ -73,15 +74,35 @@ final class FadioScreenshotTests: XCTestCase {
 
     func testKeyScreens() {
         let screens: [(String, String)] = [
-            ("d-repas", "fadio://log/meal?slot=lunch"),
-            ("e-eau", "fadio://log/water"),
-            ("f-programmes", "fadio://workout/programs"),
-            ("g-historique", "fadio://workout/history"),
-            ("h-amis", "fadio://friends"),
-            ("i-notifications", "fadio://notifications"),
-            ("j-bilan", "fadio://insight"),
-            ("k-reglages", "fadio://settings"),
-            ("l-qualite", "fadio://data-quality"),
+            ("d-repas", "fadiotest://log/meal?slot=lunch"),
+            ("e-eau", "fadiotest://log/water"),
+            ("f-programmes", "fadiotest://workout/programs"),
+            ("g-historique", "fadiotest://workout/history"),
+            ("h-amis", "fadiotest://friends"),
+            ("i-notifications", "fadiotest://notifications"),
+            ("j-bilan", "fadiotest://insight"),
+            ("k-reglages", "fadiotest://settings"),
+            ("l-qualite", "fadiotest://data-quality"),
+            ("m-profil", "fadiotest://profile"),
+            ("n-energie", "fadiotest://screen/energy"),
+            ("o-projection-poids", "fadiotest://screen/weight-projection"),
+            ("p-soiree", "fadiotest://screen/evening"),
+            ("q-exercices", "fadiotest://screen/exercises"),
+            ("r-progression", "fadiotest://screen/progression"),
+            ("s-charge", "fadiotest://screen/training-load"),
+            ("t-express", "fadiotest://screen/express"),
+            ("u-recettes", "fadiotest://screen/recipes"),
+            ("v-mes-aliments", "fadiotest://screen/my-foods"),
+            ("w-jeune", "fadiotest://screen/fasting"),
+            ("x-courses", "fadiotest://screen/shopping-list"),
+            ("y-defis", "fadiotest://screen/challenges"),
+            ("z-classement", "fadiotest://screen/leaderboard"),
+            ("za-confidentialite", "fadiotest://screen/privacy"),
+            ("zb-actions", "fadiotest://screen/actions"),
+            ("zc-activites", "fadiotest://screen/activities"),
+            ("zd-poids", "fadiotest://log/weight"),
+            ("ze-recuperation", "fadiotest://log/recovery"),
+            ("zf-camera", "fadiotest://camera"),
         ]
         for (name, link) in screens {
             let app = launch(frLight, link: link)

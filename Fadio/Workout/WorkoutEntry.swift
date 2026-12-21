@@ -41,6 +41,22 @@ struct WorkoutRouteView: View {
             WorkoutSessionDetailView(sessionId: id)
         case .schedule(let routineId):
             ScheduleView(routineId: routineId)
+        case .exercise(let exerciseId, let name):
+            ExerciseDetailView(exerciseId: exerciseId, name: name)
+        case .progression:
+            ProgressionOverviewView()
+        case .trainingLoad:
+            TrainingLoadView()
+        case .plates(let weightKg):
+            PlateCalculatorView(initialWeightKg: weightKg)
+        case .warmup(let weightKg):
+            WarmupView(initialWeightKg: weightKg)
+        case .activities:
+            ActivitiesView()
+        case .express:
+            ExpressWorkoutView()
+        case .duo:
+            DuoWorkoutView()
         }
     }
 }
@@ -56,7 +72,8 @@ struct WorkoutFullScreenView: View {
     }
 }
 
-/// La séance réduite, au-dessus de la barre Fadio : nom, chrono, repos restant. Un appui la rouvre.
+/// La séance réduite, dans l'accessoire de la barre d'onglets (`tabViewBottomAccessory`) : nom, chrono,
+/// repos restant. Le fond est celui de l'accessoire (Liquid Glass) : pas de capsule à nous. Un appui la rouvre.
 struct LiveWorkoutCapsule: View {
     @Environment(AppRouter.self) private var router
     @State private var center = WorkoutCenter.shared
@@ -73,7 +90,7 @@ struct LiveWorkoutCapsule: View {
                 HStack(spacing: 10) {
                     Image(systemName: Self.statusSymbol(paused: state.isPaused))
                         .font(.title3)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.fadioViolet)
                         .accessibilityHidden(true)
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         HStack(spacing: 10) {
@@ -104,8 +121,8 @@ struct LiveWorkoutCapsule: View {
                         .accessibilityHidden(true)
                 }
                 .padding(.horizontal, 14)
-                .frame(minHeight: 52)
-                .background(.thinMaterial, in: Capsule())
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
@@ -122,8 +139,8 @@ struct LiveWorkoutCapsule: View {
                 router.expandWorkout()
             } label: {
                 ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(.thinMaterial, in: Capsule())
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("workout.capsule.hint"))

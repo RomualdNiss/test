@@ -288,5 +288,77 @@
   "onboarding.goal.pace.perWeek %@": {
     "fr": "%@ par semaine",
     "en": "%@ per week"
+  },
+  "onboarding.intro.welcome.title": {
+    "fr": "Bienvenue sur FADIO",
+    "en": "Welcome to FADIO"
+  },
+  "onboarding.intro.welcome.body": {
+    "fr": "Tes séances, tes repas et ta forme au même endroit, avec un coach qui connaît tes données.",
+    "en": "Your workouts, meals and fitness in one place, with a coach who knows your data."
+  },
+  "onboarding.intro.log.title": {
+    "fr": "Note en un geste",
+    "en": "Log in one gesture"
+  },
+  "onboarding.intro.log.body": {
+    "fr": "Une phrase, une photo ou un code-barres : FADIO s'occupe du reste.",
+    "en": "A sentence, a photo or a barcode: FADIO does the rest."
+  },
+  "onboarding.intro.friends.title": {
+    "fr": "Progresse avec tes amis",
+    "en": "Progress with your friends"
+  },
+  "onboarding.intro.friends.body": {
+    "fr": "Partage tes séances, réagis aux leurs, compare-toi au classement.",
+    "en": "Share your workouts, react to theirs, compare yourself on the leaderboard."
+  },
+  "onboarding.skipIntro": {
+    "fr": "Passer",
+    "en": "Skip"
+  },
+  "onboarding.progress %lld %lld": {
+    "fr": "Étape %1$lld sur %2$lld",
+    "en": "Step %1$lld of %2$lld"
+  },
+  "onboarding.changeLater": {
+    "fr": "Tu pourras le changer quand tu veux.",
+    "en": "You can change it whenever you like."
+  },
+  "onboarding.goal.lose.detail": {
+    "fr": "À ton rythme, sans perdre de muscle",
+    "en": "At your pace, without losing muscle"
+  },
+  "onboarding.goal.maintain.detail": {
+    "fr": "Et gagner en forme",
+    "en": "And get fitter"
+  },
+  "onboarding.goal.gain.detail": {
+    "fr": "Avec un léger surplus",
+    "en": "With a slight surplus"
+  },
+  "onboarding.end.title": {
+    "fr": "Ton plan est prêt",
+    "en": "Your plan is ready"
+  },
+  "onboarding.end.kcal": {
+    "fr": "Ton apport du jour",
+    "en": "Your daily intake"
+  },
+  "onboarding.end.kcalValue %@": {
+    "fr": "%@ kcal",
+    "en": "%@ kcal"
+  },
+  "onboarding.end.protein %@": {
+    "fr": "%@ de protéines",
+    "en": "%@ of protein"
+  },
+  "onboarding.end.firstSteps": {
+    "fr": "Premiers pas : note un repas, une pesée et ta première séance.",
+    "en": "First steps: log a meal, a weigh-in and your first workout."
+  },
+  "onboarding.letsGo": {
+    "fr": "C'est parti",
+    "en": "Let's go"
   }
 }

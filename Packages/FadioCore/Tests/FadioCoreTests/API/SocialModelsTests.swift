@@ -150,6 +150,17 @@ final class SocialModelsTests: XCTestCase {
         XCTAssertEqual(comment.replies.first?.parentCommentId, "c1")
     }
 
+    func testServerEnvelopes() throws {
+        let notification = try decode(SocialNotification.self, #"{"id":"n","relatedUser":{"id":"u"},"payload":{"postId":"p","commentId":"c"}}"#)
+        XCTAssertEqual(notification.actor?.id, "u")
+        XCTAssertEqual(notification.postId, "p")
+        XCTAssertEqual(notification.commentId, "c")
+        let feed = try decode(FeedItem.self, #"{"id":"event:1","type":"achievement","title":"Record"}"#)
+        XCTAssertEqual(feed.content, "Record")
+        let summary = try decode(ReactionSummary.self, #"{"total":2,"byType":{"fire":2},"mine":["fire"]}"#)
+        XCTAssertEqual(summary.count(for: .fire), 2)
+    }
+
     func testNotificationReadState() throws {
         let unread = try decode(SocialNotification.self, #"{"id":"n1","type":"friend_request","actor":{"id":"u1"},"readAt":null}"#)
         XCTAssertFalse(unread.isRead)

@@ -230,6 +230,13 @@ final class TodayModelTests: XCTestCase {
         XCTAssertFalse(model.canDecide)
         XCTAssertTrue(memory.pendingDraftIDs.isEmpty)
 
+        let ignored = DraftModel(id: "d1", context: FadioContext.stub(sender), memory: memory, userId: "me")
+        await ignored.load()
+        sender.respond("POST /mcp/drafts", status: 400, json: "{}")
+        await ignored.decide(approve: false)
+        XCTAssertEqual(ignored.outcome, .declined)
+        XCTAssertTrue(memory.pendingDraftIDs.isEmpty)
+
         let other = DraftModel(id: "d1", context: FadioContext.stub(sender), memory: memory, userId: "someone-else")
         await other.load()
         XCTAssertFalse(other.canDecide)

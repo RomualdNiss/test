@@ -79,6 +79,8 @@ private struct WeightHistoryContent: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.fadioBackground)
         .navigationTitle("you.weight.title")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -108,21 +110,27 @@ private struct WeightHistoryContent: View {
     }
 }
 
-/// Courbe des pesées (points reliés), axe des poids sans zéro.
+/// Les pesées (points) et la tendance lissée sur 7 jours (ligne violette), axe des poids sans zéro.
 struct YouWeightChart: View {
-    let points: [WeightPoint]
+    let points: [ProfileWeightPoint]
     let context: FadioContext
 
     var body: some View {
-        Chart(points) { point in
-            LineMark(x: .value(LocalizedStringKey("you.chart.date"), context.startOfDay(point.day), unit: .day, calendar: context.calendar),
-                     y: .value(LocalizedStringKey("you.chart.weight"), point.kg))
-                .foregroundStyle(Color.accentColor)
-                .interpolationMethod(.monotone)
-            PointMark(x: .value(LocalizedStringKey("you.chart.date"), context.startOfDay(point.day), unit: .day, calendar: context.calendar),
-                      y: .value(LocalizedStringKey("you.chart.weight"), point.kg))
-                .foregroundStyle(Color.accentColor)
-                .symbolSize(points.count > 60 ? 10 : 30)
+        let trend = ProfileWeightTrend.smoothed(points)
+        Chart {
+            ForEach(points) { point in
+                PointMark(x: .value(LocalizedStringKey("you.chart.date"), context.startOfDay(point.day), unit: .day, calendar: context.calendar),
+                          y: .value(LocalizedStringKey("you.chart.weight"), point.kg))
+                    .foregroundStyle(Color.fadioInk3)
+                    .symbolSize(points.count > 60 ? 10 : 24)
+            }
+            ForEach(trend) { point in
+                LineMark(x: .value(LocalizedStringKey("you.chart.date"), context.startOfDay(point.day), unit: .day, calendar: context.calendar),
+                         y: .value(LocalizedStringKey("you.chart.trend"), point.kg))
+                    .foregroundStyle(Color.fadioViolet)
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .interpolationMethod(.monotone)
+            }
         }
         .chartYScale(domain: .automatic(includesZero: false))
         .accessibilityLabel(Text("you.weight.chart"))
@@ -138,7 +146,7 @@ struct YouWeeklyWorkoutsChart: View {
         Chart(weeks) { week in
             BarMark(x: .value(LocalizedStringKey("you.chart.week"), context.startOfDay(week.weekStart), unit: .weekOfYear, calendar: context.calendar),
                     y: .value(LocalizedStringKey("you.chart.workouts"), week.count))
-                .foregroundStyle(Color("Sky").gradient)
+                .foregroundStyle(Color.fadioCoral.gradient)
                 .cornerRadius(4)
         }
         .chartYAxis {

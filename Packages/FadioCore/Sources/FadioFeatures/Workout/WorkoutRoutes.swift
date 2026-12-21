@@ -30,6 +30,24 @@ public enum WorkoutSheet: Hashable, Sendable {
     case session(id: String)
     /// CONTRAT : planifier un programme sur des semaines.
     case schedule(routineId: String?)
+
+    // Refonte, lot 3 (cas libres, pas encore utilisés hors du domaine).
+    /// La fiche d'un exercice à onglets (technique, progression, historique, réglages).
+    case exercise(exerciseId: String, name: String?)
+    /// La progression de tous les exercices (1RM estimés, frise des records).
+    case progression
+    /// La charge d'entraînement (7 j / 28 j, volume par semaine, muscles, cardio).
+    case trainingLoad
+    /// Le calculateur de disques (charge de départ facultative).
+    case plates(weightKg: Double?)
+    /// L'échauffement d'une charge de travail.
+    case warmup(weightKg: Double?)
+    /// Une activité (escalade, padel…) estimée et ajoutée à la journée.
+    case activities
+    /// La séance express (15, 25 ou 35 min).
+    case express
+    /// La séance à deux, sur cet iPhone.
+    case duo
 }
 
 public enum WorkoutFullScreen: Hashable, Sendable {

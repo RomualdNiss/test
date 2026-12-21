@@ -27,6 +27,10 @@ final class ModelsTests: XCTestCase {
     func testOnboardingStatus() throws {
         let status = try decode(OnboardingStatus.self, #"{"completed":false,"canComplete":false,"missingRequiredFields":["birthDate"],"requiredFields":["sex","birthDate","heightCm","currentWeightKg"],"profileCompletionScore":70,"tutorialCompletedAt":null}"#)
         XCTAssertFalse(status.completed)
+        XCTAssertEqual(status.requiredFields?.first, "sex")
+        let live = try decode(OnboardingStatus.self, #"{"completed":true,"requiredFields":[{"key":"heightCm","label":"Taille"},"sex",null]}"#)
+        XCTAssertEqual(live.requiredFields, ["heightCm", "sex"])
+        XCTAssertTrue(live.completed)
         XCTAssertEqual(status.missing, ["birthDate"])
         XCTAssertEqual(try decode(OnboardingStatus.self, #"{"completed":true}"#).missing, [])
     }

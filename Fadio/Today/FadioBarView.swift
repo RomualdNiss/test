@@ -27,7 +27,7 @@ struct FadioBarView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                 }
                 .font(.footnote)
-                .foregroundStyle(Color("Coral"))
+                .foregroundStyle(.fadioCoralText)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -46,8 +46,9 @@ struct FadioBarView: View {
 
             HStack(spacing: 8) {
                 HStack(spacing: 6) {
-                    Image(systemName: "sparkle")
-                        .foregroundStyle(Color.accentColor)
+                    Image(systemName: "sparkles")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.fadioViolet)
                         .accessibilityHidden(true)
                     TextField("bar.placeholder", text: $bar.text)
                         .focused($focused)
@@ -65,16 +66,16 @@ struct FadioBarView: View {
                             bar.text = ""
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.fadioInk2)
                                 .frame(minWidth: 32, minHeight: 44)
                         }
                         .accessibilityLabel(Text("bar.clear"))
                     }
                 }
-                .padding(.horizontal, 12)
-                .frame(minHeight: 44)
-                .background(Color("Surface"), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08)))
+                .padding(.horizontal, 14)
+                .frame(minHeight: 48)
+                .background(.fadioSurface, in: Capsule())
+                .overlay(Capsule().strokeBorder(focused ? Color.fadioViolet : Color.fadioLine, lineWidth: focused ? 2 : 1))
 
                 Button {
                     focused = false
@@ -83,9 +84,9 @@ struct FadioBarView: View {
                     Image(systemName: "camera.fill")
                         .font(.body.weight(.semibold))
                         .frame(width: buttonSize, height: buttonSize)
-                        .background(Color.accentColor, in: Circle())
-                        // Le fond de l'app sur l'accent : contraste ≥ 3:1 en clair et en sombre (le blanc ne l'atteint pas en sombre).
-                        .foregroundStyle(Color("Background"))
+                        .background(LinearGradient.fadio, in: Circle())
+                        // Blanc sur le dégradé violet → corail : contraste ≥ 3:1 pour une icône (le dégradé est le même en sombre).
+                        .foregroundStyle(Color.white)
                 }
                 .accessibilityLabel(Text("bar.camera"))
                 .accessibilityHint(Text("bar.camera.hint"))
@@ -98,7 +99,7 @@ struct FadioBarView: View {
                     Image(systemName: TodayText.intentSymbol(bar.preview))
                 }
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.fadioInk2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityLabel(Text("bar.preview \(TodayText.intent(bar.preview))"))
             }
@@ -124,17 +125,23 @@ private struct PendingBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
-                .foregroundStyle(Color("Sky"))
+                .foregroundStyle(.fadioSkyText)
                 .accessibilityHidden(true)
             Text(verbatim: text)
                 .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.fadioInk)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button("bar.undo", action: undo)
-                .font(.subheadline.weight(.bold))
-                .frame(minHeight: 44)
+            Button("bar.undo") {
+                Haptics.warning()
+                undo()
+            }
+            .font(.subheadline.weight(.heavy))
+            .foregroundStyle(.fadioVioletText)
+            .frame(minWidth: 44, minHeight: 44)
         }
         .padding(.horizontal, 14)
-        .background(.thinMaterial, in: Capsule())
+        .background(.fadioSurface, in: Capsule())
+        .fadioShadow(0.8)
         .accessibilityElement(children: .contain)
     }
 }
@@ -159,7 +166,8 @@ private struct SuggestionChips: View {
                         .font(.footnote.weight(.semibold))
                         .padding(.horizontal, 12)
                         .frame(minHeight: 36)
-                        .background(Color("Surface"), in: Capsule())
+                        .background(.fadioSurface2, in: Capsule())
+                        .foregroundStyle(.fadioInk)
                     }
                     .buttonStyle(.plain)
                     .contentShape(Capsule())
@@ -179,7 +187,7 @@ private struct ChoiceChips: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("bar.choose")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.fadioInk2)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(options, id: \.self) { option in
@@ -194,13 +202,15 @@ private struct ChoiceChips: View {
                             .font(.footnote.weight(.semibold))
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)
-                            .background(Color.accentColor.opacity(0.15), in: Capsule())
+                            .background(Color.fadioViolet.opacity(0.15), in: Capsule())
+                            .foregroundStyle(.fadioVioletText)
                         }
                         .buttonStyle(.plain)
                     }
                     Button("action.cancel", action: dismiss)
-                        .font(.footnote)
-                        .frame(minHeight: 44)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.fadioInk2)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
             }
         }

@@ -2,29 +2,31 @@ import SwiftUI
 import FadioFeatures
 
 /// Le fil de la journée : repas, séances, eau, poids, pas, sommeil.
+/// `collapsedCount` : le widget d'Aujourd'hui n'en montre que quelques-uns, puis « Tout voir ».
 struct DayFeedSection: View {
+    var collapsedCount: Int? = nil
     @Environment(TodayModel.self) private var today
     @Environment(AppRouter.self) private var router
+    @State private var expanded = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("today.feed.title")
-                .font(.title3.weight(.bold))
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            WidgetCaption(title: String(localized: "today.feed.title"), symbol: "book.fill", color: .fadioInk2)
             if today.meals.value == nil, let error = today.meals.error, !error.isTemporary {
                 Text(verbatim: error.userMessage)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk2)
             }
             let items = today.feed
             if items.isEmpty {
                 Text("today.feed.empty")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .padding(.vertical, 8)
+                    .foregroundStyle(.fadioInk2)
+                    .padding(.vertical, FadioSpacing.xs)
             } else {
+                let shown = visible(items)
                 VStack(spacing: 0) {
-                    ForEach(items) { item in
+                    ForEach(shown) { item in
                         if isActionable(item) {
                             Button {
                                 open(item)
@@ -36,14 +38,29 @@ struct DayFeedSection: View {
                             // Une simple valeur (les pas) : pas un bouton grisé.
                             FeedRow(item: item)
                         }
-                        if item.id != items.last?.id {
+                        if item.id != shown.last?.id {
                             Divider().padding(.leading, 56)
                         }
                     }
                 }
-                .background(Color("Surface"), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                if let limit = collapsedCount, items.count > limit {
+                    Button(expanded ? LocalizedStringKey("today.feed.less") : LocalizedStringKey("today.feed.all")) {
+                        withAnimation(FadioMotion.snappy) { expanded.toggle() }
+                    }
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.fadioVioletText)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                }
             }
         }
+        .padding(FadioSpacing.m)
+        .background(.fadioSurface, in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
+        .fadioShadow()
+    }
+
+    private func visible(_ items: [DayFeedItem]) -> [DayFeedItem] {
+        guard let limit = collapsedCount, !expanded else { return items }
+        return Array(items.prefix(limit))
     }
 
     private func isActionable(_ item: DayFeedItem) -> Bool {
@@ -91,26 +108,27 @@ private struct FeedRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(isPlaceholder ? Color.secondary : Color.primary)
+                    .foregroundStyle(isPlaceholder ? Color.fadioInk2 : Color.fadioInk)
                 if let subtitle {
                     Text(verbatim: subtitle)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 8)
             if let trailing {
                 Text(verbatim: trailing)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(.fadioInk)
             }
             if isPlaceholder {
                 Image(systemName: "plus.circle")
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(.fadioVioletText)
                     .accessibilityHidden(true)
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, FadioSpacing.xxs)
         .frame(minHeight: 56)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -135,10 +153,9 @@ private struct FeedRow: View {
 
     private var tint: Color {
         switch item {
-        case .water: return Color("Sky")
-        case .workout: return Color("Coral")
-        case .steps, .sleep: return Color("Success")
-        default: return Color.accentColor
+        case .water, .steps: return .fadioSky
+        case .workout, .meal, .emptySlot: return .fadioCoral
+        case .sleep, .weight: return .fadioViolet
         }
     }
 

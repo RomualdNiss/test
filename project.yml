@@ -4,10 +4,11 @@ options:
   bundleIdPrefix: fr.pixelprestige
   developmentLanguage: fr
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "26.0"
   createIntermediateGroups: true
 settings:
   base:
+    FADIO_TEAM_ID: F562DX573V
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
@@ -43,11 +44,14 @@ targets:
         com.apple.developer.applesignin: [Default]
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
-        com.apple.security.application-groups: [group.fr.pixelprestige.fadio]
+        com.apple.security.application-groups: [group.fr.pixelprestige.fadio.test]
     info:
       path: Fadio/Info.plist
       properties:
-        CFBundleDisplayName: Fadio
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleDisplayName: Fadio App
         CFBundleDevelopmentRegion: fr
         CFBundleLocalizations: [fr, en]
         UILaunchScreen: {}
@@ -57,14 +61,17 @@ targets:
         FadioSupabaseAnonKey: $(SUPABASE_ANON_KEY)
         # Valeurs par défaut ; les traductions viennent de InfoPlist.xcstrings (fragment Strings/InfoPlist.json).
         NSCameraUsageDescription: "Fadio utilise l'appareil photo pour lire les codes-barres et photographier ton assiette."
+        NSHealthUpdateUsageDescription: "Fadio App lit tes pas et ton poids pour ton suivi personnel. Cette version ne demande pas à écrire de données dans Santé."
         NSHealthShareUsageDescription: "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie."
         NSSupportsLiveActivities: true
         CFBundleURLTypes:
-          - CFBundleURLName: fr.pixelprestige.fadio
-            CFBundleURLSchemes: [fadio]
+          - CFBundleURLName: fr.pixelprestige.fadio.test
+            CFBundleURLSchemes: [fadiotest]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio
+        DEVELOPMENT_TEAM: "$(FADIO_TEAM_ID)"
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio.test
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
@@ -80,21 +87,29 @@ targets:
     dependencies:
       - package: FadioCore
         product: FadioFeatures
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
     entitlements:
       path: FadioWidgets/FadioWidgets.entitlements
       properties:
-        com.apple.security.application-groups: [group.fr.pixelprestige.fadio]
+        com.apple.security.application-groups: [group.fr.pixelprestige.fadio.test]
     info:
       path: FadioWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Fadio
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleDisplayName: Fadio App
         CFBundleDevelopmentRegion: fr
         CFBundleLocalizations: [fr, en]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio.widgets
+        DEVELOPMENT_TEAM: "$(FADIO_TEAM_ID)"
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: fr.pixelprestige.fadio.test.widgets
         TARGETED_DEVICE_FAMILY: "1"
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: YES

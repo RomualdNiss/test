@@ -20,6 +20,14 @@ struct SettingsSheetView: View {
             SettingsStack { IntegrationsView() }
         case .data:
             SettingsStack { DataView() }
+        case .reminders:
+            SettingsStack { DeviceSettingsRoot { RemindersView(model: $0) } }
+        case .cycle:
+            SettingsStack { DeviceSettingsRoot { CycleView(model: $0) } }
+        case .vacation:
+            SettingsStack { DeviceSettingsRoot { VacationView(model: $0) } }
+        case .imports:
+            SettingsStack { HistoryImportView() }
         }
     }
 }
@@ -37,6 +45,26 @@ struct SettingsStack<Content: View>: View {
                         Button("action.done") { dismiss() }
                     }
                 }
+        }
+    }
+}
+
+/// Ouvre un réglage de cet iPhone seul (depuis le profil) : le modèle est lu pour le compte connecté.
+struct DeviceSettingsRoot<Content: View>: View {
+    @Environment(AppModel.self) private var app
+    @State private var model: DeviceProfileModel?
+    @ViewBuilder let content: (DeviceProfileModel) -> Content
+
+    var body: some View {
+        Group {
+            if let model {
+                content(model)
+            } else {
+                LoadingStateView()
+            }
+        }
+        .onAppear {
+            if model == nil { model = DeviceProfileModel(store: UserDefaultsDeviceProfileStore(userID: app.userID)) }
         }
     }
 }

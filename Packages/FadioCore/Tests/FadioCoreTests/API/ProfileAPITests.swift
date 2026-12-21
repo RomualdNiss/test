@@ -76,6 +76,7 @@ final class ProfileAPITests: XCTestCase {
         let data = try decode(PrivateData.self, #"{"medicalNotes":"","openaiApiKey":"sk-…"}"#)
         XCTAssertEqual(data.medicalNotes, "")
         XCTAssertTrue(data.hasOpenAIKey)
+        XCTAssertTrue(try decode(PrivateData.self, #"{"openaiApiKeyConfigured":true}"#).hasOpenAIKey)
         XCTAssertFalse(try decode(PrivateData.self, #"{"openaiApiKey":"  "}"#).hasOpenAIKey)
         XCTAssertFalse(try decode(PrivateData.self, "{}").hasOpenAIKey)
 

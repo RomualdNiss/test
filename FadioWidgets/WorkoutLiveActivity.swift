@@ -11,8 +11,8 @@ struct WorkoutLiveActivity: Widget {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
             WorkoutLockScreenView(attributes: context.attributes, state: context.shownState)
                 .padding()
-                .activityBackgroundTint(WidgetPalette.surface)
-                .activitySystemActionForegroundColor(WidgetPalette.accent)
+                .activityBackgroundTint(LivePalette.background)
+                .activitySystemActionForegroundColor(Color.white)
                 .widgetURL(DeepLink.resumeWorkout.url)
         } dynamicIsland: { context in
             DynamicIsland {
@@ -22,9 +22,9 @@ struct WorkoutLiveActivity: Widget {
                             .lineLimit(1)
                     } icon: {
                         Image(systemName: "dumbbell.fill")
-                            .foregroundStyle(WidgetPalette.accent)
+                            .foregroundStyle(LivePalette.violet)
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.heavy))
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     WorkoutClock(attributes: context.attributes, state: context.shownState)
@@ -46,7 +46,7 @@ struct WorkoutLiveActivity: Widget {
                 }
             } compactLeading: {
                 Image(systemName: "dumbbell.fill")
-                    .foregroundStyle(WidgetPalette.accent)
+                    .foregroundStyle(LivePalette.violet)
                     .accessibilityLabel(Text(verbatim: context.attributes.sessionName))
             } compactTrailing: {
                 RestOrClock(attributes: context.attributes, state: context.shownState)
@@ -54,10 +54,10 @@ struct WorkoutLiveActivity: Widget {
                     .frame(maxWidth: 52)
             } minimal: {
                 Image(systemName: Self.minimalSymbolName(context.shownState))
-                    .foregroundStyle(WidgetPalette.accent)
+                    .foregroundStyle(LivePalette.violet)
             }
             .widgetURL(DeepLink.resumeWorkout.url)
-            .keylineTint(WidgetPalette.accent)
+            .keylineTint(LivePalette.violet)
         }
     }
 }
@@ -88,7 +88,7 @@ struct RestOrClock: View {
     var body: some View {
         if let end = state.restEndsAt, end > Date(), !state.isPaused {
             Text(timerInterval: Date()...end, countsDown: true)
-                .foregroundStyle(WidgetPalette.sky)
+                .foregroundStyle(LivePalette.coral)
                 .multilineTextAlignment(.trailing)
         } else {
             WorkoutClock(attributes: attributes, state: state)
@@ -114,58 +114,115 @@ struct WorkoutClock: View {
 struct WorkoutLockScreenView: View {
     let attributes: WorkoutActivityAttributes
     let state: WorkoutActivityAttributes.ContentState
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    private var restEnd: Date? {
+        guard let end = state.restEndsAt, end > Date(), !state.isPaused else { return nil }
+        return end
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
                 Label {
                     Text(verbatim: attributes.sessionName)
                         .lineLimit(1)
                 } icon: {
                     Image(systemName: "dumbbell.fill")
-                        .foregroundStyle(WidgetPalette.accent)
+                        .foregroundStyle(LivePalette.violet)
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(Color.white)
                 Spacer()
                 WorkoutClock(attributes: attributes, state: state)
-                    .font(.subheadline.monospacedDigit())
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(LivePalette.secondary)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 90, alignment: .trailing)
             }
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center, spacing: 10) {
+                if renderingMode == .fullColor {
+                    Image("widget-mascot-lift")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 44, height: 44)
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: state.title)
-                        .font(.headline)
+                        .font(.headline.weight(.heavy))
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                     Text(verbatim: state.detail)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(LivePalette.secondary)
                         .lineLimit(1)
                 }
                 Spacer()
-                if let end = state.restEndsAt, end > Date(), !state.isPaused {
+                if let end = restEnd {
                     VStack(alignment: .trailing, spacing: 0) {
                         Text("surfaces.activity.rest")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .font(.caption2.weight(.heavy))
+                            .textCase(.uppercase)
+                            .foregroundStyle(LivePalette.secondary)
                         Text(timerInterval: Date()...end, countsDown: true)
-                            .font(.title3.monospacedDigit().weight(.semibold))
-                            .foregroundStyle(WidgetPalette.sky)
+                            .font(.title2.monospacedDigit().weight(.black))
+                            .foregroundStyle(LivePalette.coral)
                             .multilineTextAlignment(.trailing)
-                            .frame(maxWidth: 80, alignment: .trailing)
+                            .frame(maxWidth: 90, alignment: .trailing)
                     }
                     .accessibilityElement(children: .combine)
                 }
             }
             if state.totalSets > 0 {
-                ProgressView(value: Double(min(state.completedSets, state.totalSets)), total: Double(state.totalSets)) {
+                VStack(alignment: .leading, spacing: 4) {
+                    WorkoutSetsBar(completed: state.completedSets, total: state.totalSets)
                     Text("surfaces.activity.sets \(state.completedSets) \(state.totalSets)")
-                        .font(.caption2)
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(LivePalette.secondary)
                 }
-                .tint(WidgetPalette.accent)
+                .accessibilityElement(children: .combine)
             }
             WorkoutActivityButtons(state: state)
         }
+    }
+}
+
+/// La progression des séries, au dégradé de la marque (le mode séance est l'un de ses trois usages).
+struct WorkoutSetsBar: View {
+    let completed: Int
+    let total: Int
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.16))
+                Capsule()
+                    .fill(LivePalette.gradient)
+                    .frame(width: max(6, geometry.size.width * fraction))
+                    .widgetAccentable()
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
+    }
+
+    private var fraction: Double {
+        guard total > 0 else { return 0 }
+        return min(max(Double(completed) / Double(total), 0), 1)
+    }
+}
+
+/// Teintes fixes de la Live Activity : fond sombre lavande (jamais noir pur), texte blanc.
+enum LivePalette {
+    static let background = Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x2B / 255)
+    static let violet = Color(red: 0x9A / 255, green: 0x80 / 255, blue: 0xFF / 255)
+    static let coral = Color(red: 0xFF / 255, green: 0x8A / 255, blue: 0x7E / 255)
+    static let success = Color(red: 0x3F / 255, green: 0xD1 / 255, blue: 0x9E / 255)
+    static let secondary = Color(red: 0xAD / 255, green: 0xAB / 255, blue: 0xC3 / 255)
+    static var gradient: LinearGradient {
+        LinearGradient(colors: [Color(red: 0x7C / 255, green: 0x5C / 255, blue: 0xFC / 255), coral],
+                       startPoint: .leading, endPoint: .trailing)
     }
 }
 
@@ -191,7 +248,7 @@ struct WorkoutActivityButtons: View {
                 Button(intent: SurfaceCompleteSetIntent()) {
                     Label("surfaces.activity.completeSet", systemImage: "checkmark")
                 }
-                .tint(WidgetPalette.success)
+                .tint(LivePalette.success)
             }
             Button(intent: SurfaceTogglePauseIntent()) {
                 if state.isPaused {
@@ -201,8 +258,8 @@ struct WorkoutActivityButtons: View {
                 }
             }
         }
-        .font(.caption.weight(.semibold))
+        .font(.caption.weight(.heavy))
         .buttonStyle(.bordered)
-        .tint(WidgetPalette.accent)
+        .tint(LivePalette.violet)
     }
 }

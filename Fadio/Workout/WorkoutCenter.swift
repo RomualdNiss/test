@@ -36,8 +36,14 @@ final class WorkoutCenter {
             if model.phase == .signedOut { teardown() }
             return
         }
-        guard let session = try? await model.supabase.auth.session else { return }
-        let id = session.user.id.uuidString
+        // Mode démo : aucun compte Supabase, l'identifiant de démo suffit (catalogue, séance locale).
+        let id: String
+        if model.isDemo {
+            id = "demo"
+        } else {
+            guard let session = try? await model.supabase.auth.session else { return }
+            id = session.user.id.uuidString
+        }
         if id == userID, engine != nil { return }
         teardown()
         userID = id

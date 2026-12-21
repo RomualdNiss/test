@@ -17,7 +17,7 @@
 
 ## API (FadioCore)
 
-- Base : `https://fittrack.pixelprestige.fr/api/v2`. Les chemins de `APIRequest` sont relatifs à `/api/v2` et commencent par `/`.
+- Base : `https://fit-track-eight-iota.vercel.app/api/v2`. Les chemins de `APIRequest` sont relatifs à `/api/v2` et commencent par `/`.
 - **Routes** : une fonction statique dans une `extension Endpoints` du domaine (`Sources/FadioCore/API/<Domaine>Endpoints.swift`). Lecture : `APIRequest.get(path, query:)`. Écriture : `try APIRequest.write(.post, path, json: body)` (clé d'idempotence ajoutée ; la file la remplace par la sienne).
 - **Modèles** : `Sources/FadioCore/API/<Domaine>Models.swift`. Tolérants : tout champ facultatif est `Optional`, les nombres en `Double` (sauf compteurs/index sûrs en `Int`), les identifiants en `String` sauf quand la doc montre un entier (alors un type qui accepte les deux : `FlexibleID`). Les enums d'API ont un cas inconnu toléré (décoder la chaîne brute, exposer une propriété typée facultative) : un ajout côté serveur ne doit jamais casser l'app.
 - Corps d'écriture : `struct …: Encodable` avec propriétés facultatives (les `nil` ne partent pas). Dates jour : `DayKey`. Horodatages : `String` ISO 8601.
@@ -42,16 +42,18 @@ La coquille (`Fadio/Shell`, `Fadio/App`) est commune ; ne la modifier qu'en acco
 `@Environment(AppRouter.self)` (onglet, feuilles, plein écran, séance en direct),
 `@Environment(\.fadioContext)` (lecture, écriture, jour).
 
+Navigation (iOS 26) : `TabView` à quatre onglets — Aujourd'hui (`TodayScreen`), Entraînement (`TrainingScreen`), Nutrition (`NutritionScreen`), Social (`SocialScreen`) — plus la recherche (`SearchScreen`, rôle `.search`). La barre se réduit au défilement ; l'accessoire du bas montre la séance réduite (`LiveWorkoutCapsule`) ou ouvre le panneau d'actions (`TodaySheet.actions` : gestes rapides et barre Fadio). Le profil (`YouScreen`) n'est plus un onglet : l'avatar d'Aujourd'hui le pousse (`router.showProfile()`, lien `fadiotest://profile` ; les anciens liens `week` et `you` restent acceptés). Les écrans sans paramètre ajoutés par la refonte (énergie, projection du poids, exercices, recettes, défis, classement…) s'ouvrent par `fadiotest://screen/<nom>` (`AppScreen`) ; le CI en fait une capture chacun. La visite guidée (`GuidedTourCenter`) se pose par-dessus l'app après l'onboarding et se relance depuis les réglages.
+
 Chaque domaine remplace ses vues d'entrée (fichier `<Domaine>Entry.swift`), **sans changer leurs noms ni leurs signatures** :
 
 | Domaine | Vues d'entrée | Dossiers |
 |---|---|---|
-| Today (Aujourd'hui, Semaine, barre Fadio, carte Maintenant, bilans, qualité des données, brouillons ChatGPT) | `TodayScreen`, `WeekScreen`, `FadioBar`, `TodaySheetView(route:)`, `TodayFullScreenView(route:)`, `TodayDomain` | `Fadio/Today`, `FadioFeatures/Today` |
-| Nutrition (journal, recherche, code-barres, photo IA, recettes, aliments perso) | `NutritionSheetView(route:)`, `NutritionFullScreenView(route:)`, `NutritionDomain` | `Fadio/Nutrition`, `FadioFeatures/Nutrition` |
+| Today (Aujourd'hui, Semaine, barre Fadio, carte Maintenant, bilans, qualité des données, brouillons ChatGPT) | `TodayScreen`, `WeekScreen`, `FadioBar`, `ActionPanelSheet`, `TodaySheetView(route:)`, `TodayFullScreenView(route:)`, `TodayDomain` | `Fadio/Today`, `FadioFeatures/Today` |
+| Nutrition (journal, recherche, code-barres, photo IA, recettes, aliments perso) | `NutritionScreen`, `NutritionSheetView(route:)`, `NutritionFullScreenView(route:)`, `NutritionDomain` | `Fadio/Nutrition`, `FadioFeatures/Nutrition` |
 | Workout (séance en direct, repos, programmes, catalogue, progression) | `WorkoutSheetView`, `WorkoutFullScreenView`, `LiveWorkoutScreen(start:)`, `LiveWorkoutCapsule`, `WorkoutDomain` | `Fadio/Workout`, `FadioFeatures/Workout` |
-| You (long terme, amis, badges, classement, notifications) | `YouScreen`, `YouSheetView(route:)`, `YouDomain` | `Fadio/You`, `FadioFeatures/You` |
+| You (long terme, amis, badges, classement, notifications) | `YouScreen`, `SocialScreen`, `YouSheetView(route:)`, `YouDomain` | `Fadio/You`, `FadioFeatures/You` |
 | Settings (réglages, plan, profil, clé OpenAI, intégrations, Apple Santé, données) | `SettingsSheetView(route:)`, `SettingsDomain` | `Fadio/Settings`, `FadioFeatures/Settings` |
-| Surfaces (liens `fadio://`, actions rapides, Live Activity, widgets, App Intents, Centre de contrôle) | `SurfacesDomain`, extension `FadioWidgets` | `Fadio/Surfaces`, `FadioWidgets`, `FadioShared`, `FadioFeatures/Surfaces` |
+| Surfaces (liens `fadiotest://`, actions rapides, Live Activity, widgets, App Intents, Centre de contrôle) | `SurfacesDomain`, extension `FadioWidgets` | `Fadio/Surfaces`, `FadioWidgets`, `FadioShared`, `FadioFeatures/Surfaces` |
 
 Le routeur vit dans `AppModel.router` ; `AppModel.current` (fil principal) sert aux App Intents et aux liens profonds, qui s'exécutent dans le processus de l'app.
 Live Activity de séance : `FadioShared/WorkoutActivity.swift` est le contrat (attributs, état, actions). L'agent Workout démarre, met à jour et termine l'activité et branche `WorkoutActivityBridge.handler` ; l'agent Surfaces dessine l'activité (îlot dynamique, écran verrouillé) et écrit les `LiveActivityIntent` qui appellent `WorkoutActivityBridge.perform`.
@@ -83,7 +85,7 @@ Un domaine n'écrit que dans ses dossiers et son fragment de textes `Fadio/Resou
 - VoiceOver : chaque contrôle a un libellé ; les cartes regroupent leurs éléments (`.accessibilityElement(children: .combine)`) ; les graphiques ont un résumé.
 - Dynamic Type : styles de texte système ; tailles fixes seulement via `@ScaledMetric`.
 - Cibles ≥ 44 pt. « Réduire les animations » respecté (`@Environment(\.accessibilityReduceMotion)`).
-- Couleurs : `AccentColor` (violet) = tout ce qui se touche ; `Success` (vert) = un ÉTAT seulement ; `Sky`, `Coral` = données (glucides, lipides) ; `Background`, `Surface`, `Ink`. Police : SF Pro Rounded (`.fontDesign(.rounded)` posé à la racine), chiffres `.monospacedDigit()`.
+- Design system : `Fadio/DesignSystem/` (direction artistique : `docs/redesign/03-direction-artistique.md`). Couleurs par rôle via `.fadioViolet`, `.fadioCoral`… : violet = action, énergie, lipides ; corail = effort, protéines ; bleu = eau, glucides ; ambre = séries et badges ; vert = un ÉTAT atteint. Les noms « …Fill » des assets remplissent, les autres (`Coral`, `Sky`, `Success`, `Amber`, `VioletText`) se lisent en texte. Composants : `FadioCard` (plain, tinted, hero), `.fadioPrimary` / `.fadioSecondary` / `.fadioIcon`, `FadioRing`, `FadioSemiGauge`, `FadioProgressBar`, `FadioMacroStack`, `MascotView(pose:)`, `Haptics`, `.fadioSkeleton(_:)`. Police : SF Pro Rounded (`.fontDesign(.rounded)` posé à la racine), chiffres `.monospacedDigit()`.
 - Formats : `Format.kg/cm/grams/liters/whole` (`Fadio/Shared/Formatters.swift`).
 
 ## Tests

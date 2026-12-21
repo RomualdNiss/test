@@ -86,6 +86,23 @@
         }
       }
     },
+    "Montre-moi ${section} dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show me ${section} in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montre-moi ${section} dans ${applicationName}"
+          }
+        }
+      }
+    },
     "Note mon poids dans ${applicationName}": {
       "extractionState": "manual",
       "localizations": {
@@ -99,6 +116,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Note mon poids dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Ouvre ${section} dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open ${section} in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre ${section} dans ${applicationName}"
           }
         }
       }

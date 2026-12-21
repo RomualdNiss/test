@@ -385,6 +385,8 @@ final class YouTrendTests: XCTestCase {
         XCTAssertEqual(model.mainStreak?.key, "logging")
         XCTAssertEqual(model.unreadNotifications, 1)
         XCTAssertNotNil(model.weight.error)
+        XCTAssertNotNil(model.records.error, "les records échouent seuls aussi")
+        XCTAssertTrue(model.entries.isEmpty)
         XCTAssertNil(model.firstError, "un bloc chargé suffit pour afficher l'écran")
     }
 }

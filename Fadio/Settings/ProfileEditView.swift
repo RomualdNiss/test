@@ -16,6 +16,7 @@ struct ProfileEditView: View {
                 LoadingStateView()
             }
         }
+        .settingsFormStyle()
         .navigationTitle(Text("settings.profile.title"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -65,14 +66,14 @@ private struct ProfileForm: View {
             }
             if let error = model.serverErrors.error, model.serverErrors.byField.isEmpty {
                 Section {
-                    Text(verbatim: error.userMessage).foregroundStyle(Color("Coral"))
+                    Text(verbatim: error.userMessage).foregroundStyle(Color.fadioCoralText)
                 }
             }
             if saved && !model.hasChanges {
                 Section {
                     Label(model.planRefreshed ? LocalizedStringKey("settings.profile.saved.plan") : "settings.profile.saved",
                           systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(Color("Success"))
+                        .foregroundStyle(Color.fadioSuccessText)
                 }
             }
         }
@@ -253,7 +254,7 @@ struct TimeZonePicker: View {
                             Text(verbatim: Self.name(for: identifier)).foregroundStyle(.primary)
                             Spacer()
                             if identifier == selection {
-                                Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                                Image(systemName: "checkmark").foregroundStyle(Color.fadioVioletText)
                                     .accessibilityHidden(true)
                             }
                         }
@@ -264,6 +265,7 @@ struct TimeZonePicker: View {
             }
         }
         .searchable(text: $query)
+        .settingsFormStyle()
         .navigationTitle(Text("settings.profile.timeZone"))
     }
 }

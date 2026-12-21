@@ -105,7 +105,8 @@ public final class RoutineEditorModel {
     public func addDay(name: String) async throws -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let local = LocalID()
-        let index = days.count
+        let occupied = Set(days.compactMap(\.dayIndex))
+        guard let index = (0...30).first(where: { !occupied.contains($0) }) else { throw APIError(kind: .validation) }
         try await context.writer.enqueue(try Endpoints.addRoutineDay(routineId: routineId, RoutineDayInput(name: trimmed.isEmpty ? nil : trimmed, dayIndex: index)),
                                          label: trimmed, produces: .init(localID: local, jsonPointer: WorkoutResponsePointers.routineDay))
         mutate { $0.days = ($0.days ?? []) + [RoutineDay(id: local.rawValue, routineId: routineId, name: trimmed, dayIndex: index, exercises: [])] }
@@ -174,7 +175,7 @@ public final class RoutineEditorModel {
 public final class ScheduleModel {
     public var routineId: String?
     public var startDate: DayKey
-    /// Jours choisis, au format de l'API : 1 = lundi … 7 = dimanche (HYPOTHÈSE : la doc montre `[1, 3, 5]`).
+    /// Jours choisis, 1 = lundi … 7 = dimanche. Le serveur attend 0 pour dimanche.
     public var weekdays: Set<Int> = [1, 3, 5]
     public var weeks: Int = 4
     public private(set) var isSaved = false
@@ -187,7 +188,7 @@ public final class ScheduleModel {
         startDate = context.today
     }
 
-    public var canSave: Bool { routineId != nil && !weekdays.isEmpty && (1...52).contains(weeks) }
+    public var canSave: Bool { routineId != nil && !weekdays.isEmpty && (1...26).contains(weeks) }
 
     /// Nombre de séances que la planification va créer.
     public var sessionCount: Int { weekdays.count * weeks }
@@ -198,7 +199,7 @@ public final class ScheduleModel {
 
     public func save(label: String?) async throws {
         guard let routineId, canSave else { throw APIError(kind: .validation, status: 400) }
-        let input = RoutineScheduleInput(routineId: routineId, startDate: startDate, weekdays: weekdays.sorted(), weeks: weeks)
+        let input = RoutineScheduleInput(routineId: routineId, startDate: startDate, weekdays: weekdays.map { $0 == 7 ? 0 : $0 }.sorted(), weeks: weeks)
         try await context.writer.enqueue(try Endpoints.scheduleRoutine(input), label: label)
         isSaved = true
     }

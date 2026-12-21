@@ -53,8 +53,9 @@ private struct LiveWorkoutContent: View {
                     }
                 }
             }
-            .background(benchMode ? Color.black : Color("Background"))
-            .environment(\.colorScheme, benchMode ? .dark : colorScheme)
+            .background { LiveWorkoutBackground(bench: benchMode) }
+            // Mode séance (refonte) : toujours sombre, lisible de loin, dégradé autorisé.
+            .environment(\.colorScheme, .dark)
             .toolbar { toolbar }
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showsList) {
@@ -86,8 +87,6 @@ private struct LiveWorkoutContent: View {
         .sensoryFeedback(.warning, trigger: engine.state?.rest != nil) { wasResting, isResting in wasResting && !isResting }
     }
 
-    @Environment(\.colorScheme) private var colorScheme
-
     @ViewBuilder
     private func active(_ state: LiveWorkoutState) -> some View {
         VStack(spacing: 0) {
@@ -96,46 +95,74 @@ private struct LiveWorkoutContent: View {
                     .font(.headline)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity)
-                    .background(Color("Coral").opacity(0.15))
+                    .background(Color.fadioCoral.opacity(0.25))
             }
             if let rest = state.rest, !state.isPaused {
                 RestView(engine: engine, rest: rest, bench: benchMode)
             } else if state.exercises.isEmpty {
                 ContentUnavailableView {
-                    Label("workout.empty.title", systemImage: "dumbbell")
+                    VStack(spacing: FadioSpacing.s) {
+                        MascotView(pose: .letsgo, size: 96)
+                        Text("workout.empty.title")
+                    }
                 } description: {
                     Text("workout.empty.message")
                 } actions: {
-                    Button("workout.addExercise") { showsPicker = true }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                    Button {
+                        showsPicker = true
+                    } label: {
+                        Label("workout.addExercise", systemImage: "plus")
+                    }
+                    .buttonStyle(.fadioPrimary)
+                    .frame(maxWidth: 320)
                 }
             } else if let current = engine.current {
                 CurrentSetView(engine: engine, exercise: current.exercise, set: current.set, setNumber: current.setNumber, bench: benchMode)
             } else {
                 ContentUnavailableView {
-                    Label("workout.allDone.title", systemImage: "checkmark.seal.fill")
+                    Label {
+                        Text("workout.allDone.title")
+                    } icon: {
+                        Image(systemName: "checkmark.seal.fill")
+                            .foregroundStyle(Color.fadioSuccess)
+                    }
                 } description: {
                     Text("workout.allDone.message")
                 } actions: {
-                    Button("workout.end.finish") { Task { await finish() } }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                    VStack(spacing: FadioSpacing.s) {
+                        Button {
+                            Task { await finish() }
+                        } label: {
+                            Label("workout.end.finish", systemImage: "flag.checkered")
+                        }
+                        .buttonStyle(.fadioPrimary)
                         .disabled(isFinishing)
-                    Button("workout.addExercise") { showsPicker = true }
-                        .buttonStyle(.bordered)
-                        .controlSize(.large)
+                        Button {
+                            showsPicker = true
+                        } label: {
+                            Label("workout.addExercise", systemImage: "plus")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(LiveGlassButtonStyle())
+                    }
+                    .frame(maxWidth: 320)
                 }
             }
             if !benchMode {
                 Button {
                     showsList = true
                 } label: {
-                    Label("workout.showSession \(state.completedSets) \(state.totalSets)", systemImage: "list.bullet")
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                    Label {
+                        Text("workout.showSession \(state.completedSets) \(state.totalSets)")
+                            .monospacedDigit()
+                    } icon: {
+                        Image(systemName: "list.bullet")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .padding()
+                .buttonStyle(LiveGlassButtonStyle())
+                .padding(.horizontal)
+                .padding(.bottom, FadioSpacing.s)
             }
         }
     }
@@ -214,8 +241,8 @@ private struct SessionClock: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                 Text(verbatim: WorkoutText.clock(elapsed))
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(Color.fadioCoralText)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: state.name ?? String(localized: "workout.defaultName")))
@@ -233,7 +260,10 @@ private struct CurrentSetView: View {
     let bench: Bool
 
     @ScaledMetric(relativeTo: .largeTitle) private var bigSize: CGFloat = 64
+    @ScaledMetric(relativeTo: .body) private var thumbSize: CGFloat = 64
     @State private var editing: EditedValue?
+    @State private var tool: LiveTool?
+    @State private var center = WorkoutCenter.shared
 
     private enum EditedValue: String, Identifiable {
         case weight, reps
@@ -241,23 +271,37 @@ private struct CurrentSetView: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: FadioSpacing.m) {
+            if !bench, let state = engine.state, state.exercises.count > 1 {
+                ExerciseProgressDots(state: state)
+                    .padding(.horizontal)
+            }
             if !bench {
-                VStack(spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(verbatim: exercise.name)
-                            .font(.title2.weight(.bold))
-                            .multilineTextAlignment(.leading)
-                        Spacer()
-                        Text("workout.setOf \(setNumber) \(exercise.sets.count)")
-                            .font(.headline.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                VStack(spacing: FadioSpacing.xxs) {
+                    HStack(alignment: .center, spacing: 12) {
+                        Button {
+                            tool = .exercise
+                        } label: {
+                            ExerciseGIFView(exercise: catalogExercise, cornerRadius: FadioRadius.control)
+                                .frame(width: thumbSize, height: thumbSize)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("workout.live.technique"))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: exercise.name)
+                                .font(.title2.weight(.bold))
+                                .multilineTextAlignment(.leading)
+                            Text("workout.setOf \(setNumber) \(exercise.sets.count)")
+                                .font(.headline.monospacedDigit())
+                                .foregroundStyle(Color.fadioCoralText)
+                        }
+                        Spacer(minLength: 0)
                     }
                     HStack {
                         if exercise.supersetGroup != nil {
                             Label("workout.superset", systemImage: "link")
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(Color("Sky"))
+                                .foregroundStyle(Color.fadioSkyText)
                         }
                         if let target = exercise.target.flatMap({ WorkoutText.target($0.setTarget) }) {
                             Text("workout.goal \(target)")
@@ -273,15 +317,24 @@ private struct CurrentSetView: View {
             Spacer(minLength: 0)
 
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 24) { weightControl; repsControl }
-                VStack(spacing: 16) { weightControl; repsControl }
+                HStack(alignment: .top, spacing: FadioSpacing.s) { weightControl; repsControl }
+                VStack(spacing: FadioSpacing.s) { weightControl; repsControl }
             }
             .padding(.horizontal)
 
             if !bench, let previous = exercise.previous, previous.weightKg != nil || previous.reps != nil {
-                Text("workout.lastTime \(WorkoutText.setLine(weightKg: previous.weightKg, reps: previous.reps))")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { previousLine(previous); helpers }
+                    VStack(spacing: 8) { previousLine(previous); helpers }
+                }
+                .padding(.horizontal)
+            }
+
+            if !bench {
+                RPEPicker(value: set.rpe) { engine.setCurrentRPE($0) }
+                    .padding(.horizontal)
+                LiveToolsRow(exercise: exercise, engine: engine, tool: $tool)
+                    .padding(.horizontal)
             }
 
             Spacer(minLength: 0)
@@ -289,12 +342,12 @@ private struct CurrentSetView: View {
             Button {
                 Task { await engine.completeCurrentSet() }
             } label: {
-                Text("workout.done")
+                Label("workout.done", systemImage: "checkmark")
                     .font(.title.weight(.heavy))
-                    .frame(maxWidth: .infinity, minHeight: bench ? 160 : 110)
+                    .frame(maxWidth: .infinity, minHeight: bench ? 160 : 84)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color("Success"))
+            .buttonStyle(.fadioPrimary)
+            .shadow(color: Color.fadioCoral.opacity(0.35), radius: 16, y: 10)
             .padding(.horizontal)
             .accessibilityHint(Text("workout.done.hint"))
         }
@@ -311,6 +364,54 @@ private struct CurrentSetView: View {
                 }
             }
             .presentationDetents([.height(260)])
+        }
+        .sheet(item: $tool) { value in
+            LiveToolSheet(tool: value, engine: engine, exercise: exercise, weightKg: set.weightKg, catalogExercise: catalogExercise)
+        }
+    }
+
+    /// L'exercice du catalogue (muscles, GIF), s'il est connu.
+    private var catalogExercise: Exercise? {
+        center.catalog?.exercise(id: exercise.exerciseId) ?? Exercise(id: exercise.exerciseId, name: exercise.name)
+    }
+
+    private func previousLine(_ previous: LivePrevious) -> some View {
+        Text("workout.lastTime \(WorkoutText.setLine(weightKg: previous.weightKg, reps: previous.reps))")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+    }
+
+    /// « Appliquer la perf précédente » et la charge suggérée.
+    @ViewBuilder
+    private var helpers: some View {
+        Button {
+            engine.applyPreviousToRemaining(exerciseID: exercise.id)
+            Haptics.tap()
+        } label: {
+            Label("workout.live.applyPrevious", systemImage: "arrow.uturn.backward")
+        }
+        .buttonStyle(LiveGlassButtonStyle())
+        if let suggestion = engine.suggestion(for: exercise) {
+            Button {
+                engine.applyLoad(weightKg: suggestion.weightKg, reps: suggestion.reps, to: exercise.id)
+                Haptics.tap()
+            } label: {
+                Label {
+                    Text("workout.live.suggestion \(WorkoutText.setLine(weightKg: suggestion.weightKg, reps: suggestion.reps))")
+                } icon: {
+                    Image(systemName: "sparkles")
+                }
+            }
+            .buttonStyle(LiveGlassButtonStyle(tint: .fadioViolet))
+            .accessibilityHint(Text(Self.suggestionHint(suggestion.reason)))
+        }
+    }
+
+    private static func suggestionHint(_ reason: LoadSuggestion.Reason) -> LocalizedStringKey {
+        switch reason {
+        case .topOfRange: return "workout.live.suggestion.heavier"
+        case .addRep: return "workout.live.suggestion.addRep"
+        case .repeatLast: return "workout.live.suggestion.repeat"
         }
     }
 
@@ -347,22 +448,30 @@ private struct ValueControl: View {
     let edit: () -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: FadioSpacing.xs) {
+            Text(title)
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
             Button(action: edit) {
                 Text(verbatim: value)
-                    .font(.system(size: size, weight: .bold, design: .rounded))
+                    .font(.system(size: size, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity)
             }
             .buttonStyle(.plain)
-            HStack(spacing: 12) {
+            HStack(spacing: FadioSpacing.s) {
                 stepButton("minus", action: decrement)
+                Spacer(minLength: 0)
                 stepButton("plus", action: increment)
             }
         }
+        .padding(FadioSpacing.s)
         .frame(maxWidth: .infinity)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
         .accessibilityValue(Text(verbatim: value))
@@ -380,9 +489,12 @@ private struct ValueControl: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.title2.weight(.bold))
-                .frame(width: 64, height: 52)
+                .foregroundStyle(Color.white)
+                .frame(width: 56, height: 52)
+                .background(Color.white.opacity(0.14), in: Capsule())
+                .contentShape(Capsule())
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.plain)
         .buttonRepeatBehavior(.enabled)
     }
 }
@@ -441,40 +553,47 @@ private struct RestView: View {
     let rest: RestTimer
     let bench: Bool
 
-    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 88
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 72
+    @ScaledMetric(relativeTo: .largeTitle) private var ringSize: CGFloat = 240
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: FadioSpacing.xl) {
             Spacer(minLength: 0)
             Text("workout.rest")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text(timerInterval: Date.now...max(Date.now, rest.endsAt), countsDown: true)
-                .font(.system(size: bench ? clockSize * 1.4 : clockSize, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-                .accessibilityLabel(Text("workout.rest.remaining"))
-            ProgressView(timerInterval: rest.startedAt...max(rest.startedAt, rest.endsAt), countsDown: true) {
-                EmptyView()
-            } currentValueLabel: {
-                EmptyView()
+            // Le grand anneau du repos (se vide jusqu'à la fin), le compte à rebours au centre.
+            ZStack {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    RestRing(rest: rest, now: context.date)
+                }
+                .accessibilityHidden(true)
+                Text(timerInterval: Date.now...max(Date.now, rest.endsAt), countsDown: true)
+                    .font(.system(size: bench ? clockSize * 1.4 : clockSize, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .padding(.horizontal, FadioSpacing.xl)
+                    .accessibilityLabel(Text("workout.rest.remaining"))
             }
-            .tint(Color("Sky"))
-            .padding(.horizontal, 40)
-            .accessibilityHidden(true)
+            .frame(width: min(ringSize * (bench ? 1.2 : 1), 340), height: min(ringSize * (bench ? 1.2 : 1), 340))
 
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { buttons }
-                VStack(spacing: 12) { buttons }
+                HStack(spacing: FadioSpacing.xs) { buttons }
+                VStack(spacing: FadioSpacing.xs) { buttons }
             }
             .padding(.horizontal)
 
             if !bench, let next = engine.current {
-                Text("workout.next \(next.exercise.name) \(WorkoutText.setLine(next.set))")
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
+                VStack(spacing: FadioSpacing.xxs) {
+                    Text("workout.next \(next.exercise.name) \(WorkoutText.setLine(next.set))")
+                        .font(.headline.monospacedDigit())
+                        .multilineTextAlignment(.center)
+                }
+                .padding(FadioSpacing.m)
+                .frame(maxWidth: .infinity)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
+                .padding(.horizontal)
             }
             Spacer(minLength: 0)
         }
@@ -490,16 +609,221 @@ private struct RestView: View {
     @ViewBuilder
     private var buttons: some View {
         Button { engine.addRest(-15) } label: {
-            Text("workout.rest.minus15").frame(maxWidth: .infinity, minHeight: 52)
+            Text("workout.rest.minus15").frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(LiveGlassButtonStyle(height: 52))
         Button { engine.addRest(30) } label: {
-            Text("workout.rest.plus30").frame(maxWidth: .infinity, minHeight: 52)
+            Text("workout.rest.plus30").frame(maxWidth: .infinity)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(LiveGlassButtonStyle(height: 52))
         Button { engine.skipRest() } label: {
-            Text("workout.rest.skip").frame(maxWidth: .infinity, minHeight: 52)
+            Text("workout.rest.skip").frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(LiveGlassButtonStyle(height: 52, filled: true))
+    }
+}
+
+// MARK: Mode séance (refonte, lot 3)
+
+/// Le fond du mode séance : sombre (#15131F) avec deux halos violet et corail. Noir pur au banc.
+private struct LiveWorkoutBackground: View {
+    let bench: Bool
+
+    var body: some View {
+        if bench {
+            Color.black.ignoresSafeArea()
+        } else {
+            ZStack {
+                Color(red: 0x15 / 255, green: 0x13 / 255, blue: 0x1F / 255)
+                RadialGradient(colors: [Color.fadioViolet.opacity(0.45), .clear], center: .topLeading, startRadius: 0, endRadius: 420)
+                RadialGradient(colors: [Color.fadioCoral.opacity(0.28), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 380)
+            }
+            .ignoresSafeArea()
+        }
+    }
+}
+
+/// L'effort ressenti de la série (RPE 6 à 10) ; un second appui l'efface.
+private struct RPEPicker: View {
+    let value: Double?
+    let select: (Double?) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("workout.live.rpe")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                ForEach(RPEScale.values, id: \.self) { rpe in
+                    let selected = value.map { Int($0.rounded()) } == rpe
+                    Button {
+                        select(selected ? nil : Double(rpe))
+                        Haptics.selection()
+                    } label: {
+                        Text(verbatim: String(rpe))
+                            .font(.headline.monospacedDigit())
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .foregroundStyle(selected ? Color.white : Color.primary)
+                            .background(selected ? Color.fadioViolet : Color.white.opacity(0.08),
+                                        in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("workout.live.rpe.a11y \(rpe) \(RPEScale.repsInReserve(rpe))"))
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+        }
+    }
+}
+
+/// Les outils de la série : disques, échauffement, remplacer, superset avec l'exercice suivant.
+private enum LiveTool: String, Identifiable {
+    case plates, warmup, swap, exercise
+    var id: String { rawValue }
+}
+
+private struct LiveToolsRow: View {
+    let exercise: LiveExercise
+    let engine: LiveWorkoutModel
+    @Binding var tool: LiveTool?
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { buttons }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) { buttons }
+        }
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        toolButton("workout.plates.title", symbol: "circle.grid.2x1") { tool = .plates }
+        toolButton("workout.warmup.title", symbol: "flame") { tool = .warmup }
+        toolButton("workout.live.swap", symbol: "arrow.left.arrow.right") { tool = .swap }
+        toolButton(exercise.supersetGroup == nil ? LocalizedStringKey("workout.live.superset.add") : LocalizedStringKey("workout.live.superset.remove"),
+                   symbol: "link") {
+            Task { await engine.toggleSupersetWithNext(exercise.id) }
+        }
+    }
+
+    private func toolButton(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .labelStyle(.titleAndIcon)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(LiveGlassButtonStyle(font: .caption.weight(.bold)))
+    }
+}
+
+/// La feuille d'un outil, ouverte au-dessus de la séance.
+private struct LiveToolSheet: View {
+    let tool: LiveTool
+    let engine: LiveWorkoutModel
+    let exercise: LiveExercise
+    let weightKg: Double?
+    let catalogExercise: Exercise?
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        switch tool {
+        case .swap:
+            ExerciseSwapView(engine: engine, exercise: exercise)
+        case .plates, .warmup, .exercise:
+            NavigationStack {
+                content
+                    .navigationDestination(for: WorkoutSheet.self) { WorkoutRouteView(route: $0) }
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("action.done") { dismiss() }
+                        }
+                    }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch tool {
+        case .plates:
+            PlateCalculatorView(initialWeightKg: weightKg)
+        case .warmup:
+            WarmupView(initialWeightKg: weightKg)
+        case .exercise, .swap:
+            ExerciseDetailView(exerciseId: exercise.exerciseId, name: exercise.name)
+        }
+    }
+}
+
+/// L'anneau du repos : la part qui reste, calculée à chaque seconde.
+private struct RestRing: View {
+    let rest: RestTimer
+    let now: Date
+
+    var body: some View {
+        let total = max(1, rest.endsAt.timeIntervalSince(rest.startedAt))
+        let left = max(0, rest.endsAt.timeIntervalSince(now))
+        let progress = min(max(left / total, 0), 1)
+        ZStack {
+            Circle()
+                .stroke(Color.white.opacity(0.1), lineWidth: 12)
+            Circle()
+                .trim(from: 0, to: progress)
+                .stroke(LinearGradient.fadio, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .padding(6)
+    }
+}
+
+/// Bouton du mode séance : capsule translucide sur le fond sombre (ou blanche, pour « Passer »).
+private struct LiveGlassButtonStyle: ButtonStyle {
+    var tint: Color = .white
+    var height: CGFloat = 44
+    var filled = false
+    var font: Font = .subheadline.weight(.bold)
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(font)
+            .foregroundStyle(filled ? Color(red: 0x15 / 255, green: 0x13 / 255, blue: 0x1F / 255) : Color.white)
+            .padding(.horizontal, FadioSpacing.m)
+            .frame(minHeight: height)
+            .background(background(pressed: configuration.isPressed), in: Capsule())
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(Capsule())
+    }
+
+    private func background(pressed: Bool) -> Color {
+        if filled { return Color.white.opacity(pressed ? 0.8 : 1) }
+        return tint.opacity(pressed ? 0.28 : (tint == .white ? 0.12 : 0.3))
+    }
+}
+
+/// L'avancement de la séance : un trait par exercice, corail quand il est fini.
+private struct ExerciseProgressDots: View {
+    let state: LiveWorkoutState
+
+    var body: some View {
+        let current = state.position?.exerciseIndex
+        let doneCount = state.exercises.filter { exercise in !exercise.sets.isEmpty && exercise.sets.allSatisfy { $0.completed } }.count
+        HStack(spacing: 6) {
+            ForEach(Array(state.exercises.enumerated()), id: \.element.id) { item in
+                Capsule()
+                    .fill(Self.fill(done: !item.element.sets.isEmpty && item.element.sets.allSatisfy { $0.completed },
+                                    isCurrent: item.offset == current))
+                    .frame(height: 5)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("workout.live.exerciseProgress \(doneCount) \(state.exercises.count)"))
+    }
+
+    private static func fill(done: Bool, isCurrent: Bool) -> Color {
+        if done { return .fadioCoral }
+        if isCurrent { return Color.fadioCoral.opacity(0.55) }
+        return Color.white.opacity(0.16)
     }
 }

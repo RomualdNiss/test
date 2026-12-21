@@ -37,10 +37,10 @@ struct YouAvatar: View {
 
     private var initials: some View {
         ZStack {
-            Circle().fill(Color.accentColor.opacity(0.18))
+            Circle().fill(Color.fadioViolet.opacity(0.16))
             Text(verbatim: person?.initials ?? "?")
-                .font(.system(size: size * scale * 0.38, weight: .semibold, design: .rounded))
-                .foregroundStyle(Color.accentColor)
+                .font(.system(size: size * scale * 0.38, weight: .heavy, design: .rounded))
+                .foregroundStyle(Color.fadioVioletText)
         }
     }
 }
@@ -82,7 +82,7 @@ struct YouReactionBar: View {
                     .font(.subheadline.weight(mine ? .bold : .regular))
                     .padding(.horizontal, 10)
                     .frame(minWidth: 44, minHeight: 44)
-                    .background(mine ? Color.accentColor.opacity(0.18) : Color.secondary.opacity(0.08), in: Capsule())
+                    .background(mine ? Color.fadioViolet.opacity(0.18) : Color.fadioSurface2, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .disabled(!isEnabled)
@@ -160,8 +160,8 @@ extension View {
 struct YouStaleNote: View {
     var body: some View {
         Label("you.stale", systemImage: "wifi.slash")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Color.fadioInk2)
             .accessibilityElement(children: .combine)
     }
 }
@@ -225,4 +225,97 @@ enum YouSyncLabel {
     static var notification: String { String(localized: "you.sync.notification") }
     static var objective: String { String(localized: "you.sync.objective") }
     static var share: String { String(localized: "you.sync.share") }
+    static var monthGoals: String { String(localized: "you.sync.monthGoals") }
+}
+
+// MARK: Refonte (lot Profil) : lignes de liste, groupes, mentions
+
+/// Une ligne de liste du profil : pastille d'icône, titre, sous-titre, valeur et chevron. 44 pt au moins.
+struct YouRow<Detail: View>: View {
+    let title: LocalizedStringKey
+    var subtitle: Text?
+    let symbol: String
+    var color: Color = .fadioViolet
+    var showsChevron = true
+    @ViewBuilder var detail: () -> Detail
+
+    var body: some View {
+        HStack(spacing: FadioSpacing.s) {
+            FadioIconBadge(systemName: symbol, color: color, size: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.fadioInk)
+                if let subtitle {
+                    subtitle
+                        .font(.footnote)
+                        .foregroundStyle(Color.fadioInk2)
+                }
+            }
+            Spacer(minLength: FadioSpacing.xs)
+            detail()
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Color.fadioInk3)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(.vertical, FadioSpacing.xxs)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension YouRow where Detail == EmptyView {
+    init(title: LocalizedStringKey, subtitle: Text? = nil, symbol: String, color: Color = .fadioViolet, showsChevron: Bool = true) {
+        self.init(title: title, subtitle: subtitle, symbol: symbol, color: color, showsChevron: showsChevron) { EmptyView() }
+    }
+}
+
+/// Un groupe de lignes dans une carte, séparées par un filet.
+struct YouRowGroup<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        FadioCard(padding: FadioSpacing.m, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                Group(subviews: content()) { subviews in
+                    ForEach(subviews) { subview in
+                        if subview.id != subviews.first?.id {
+                            Divider().overlay(Color.fadioLine).padding(.leading, 44)
+                        }
+                        subview
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Petite mention en capsule (« sur cet iPhone », « bientôt », « démo »).
+struct YouTag: View {
+    let text: LocalizedStringKey
+    var color: Color = .fadioViolet
+    var textColor: Color = .fadioVioletText
+
+    var body: some View {
+        Text(text)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(textColor)
+            .padding(.horizontal, FadioSpacing.xs)
+            .padding(.vertical, FadioSpacing.xxs)
+            .background(color.opacity(0.14), in: Capsule())
+    }
+}
+
+/// Le texte « sur cet iPhone » avec son icône, pour les réglages gardés sur l'appareil.
+struct YouOnDeviceNote: View {
+    var body: some View {
+        Label("you.onDevice", systemImage: "iphone")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Color.fadioInk2)
+            .accessibilityElement(children: .combine)
+    }
 }

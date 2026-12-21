@@ -4,12 +4,13 @@ import FadioFeatures
 
 // Points d'entrée du domaine Toi (agent « You »). Contrat avec la coquille : ne pas renommer.
 
-/// Onglet Toi : qui je suis, mes tendances, mes badges et objectifs, mes amis.
+/// Le profil (refonte iOS 26) : poussé dans la pile d'Aujourd'hui depuis l'avatar, donc sans pile propre.
+/// Identité sportive, tendances, badges, puis « Mon mois », « Mon plan » et « Connexions et données ».
 struct YouScreen: View {
     @Environment(\.fadioContext) private var context
 
     var body: some View {
-        YouHome(model: YouHomeModel(context: context), context: context)
+        YouHome(model: YouHomeModel(context: context), month: MonthGoalsModel(context: context), context: context)
     }
 }
 
@@ -33,7 +34,7 @@ struct YouSheetView: View {
     }
 }
 
-/// Le contenu d'une route, poussable dans n'importe quelle pile (onglet Toi, feuille, notifications).
+/// Le contenu d'une route, poussable dans n'importe quelle pile (profil, feuille, notifications).
 struct YouRouteContent: View {
     let route: YouSheet
 
@@ -48,6 +49,10 @@ struct YouRouteContent: View {
         case .objectives: YouObjectivesView()
         case .leaderboard: YouLeaderboardView()
         case .weightHistory: YouWeightHistoryView()
+        case .monthGoals: YouMonthGoalsView()
+        case .weeklyCoach: YouWeeklyCoachView()
+        case .journal: YouJournalView()
+        case .connections: YouConnectionsView()
         }
     }
 }
@@ -58,42 +63,48 @@ struct YouDomain: ViewModifier {
 
 private struct YouHome: View {
     @State private var model: YouHomeModel
+    @State private var month: MonthGoalsModel
+    @State private var device: DeviceProfileModel?
     let context: FadioContext
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
 
-    init(model: YouHomeModel, context: FadioContext) {
+    init(model: YouHomeModel, month: MonthGoalsModel, context: FadioContext) {
         _model = State(wrappedValue: model)
+        _month = State(wrappedValue: month)
         self.context = context
     }
 
     var body: some View {
         Group {
             if let error = model.firstError {
-                ErrorStateView(message: error.userMessage) { await model.load() }
-            } else if model.profile.value == nil && model.gamification.value == nil && model.weight.value == nil {
-                LoadingStateView()
+                ErrorStateView(message: error.userMessage) { await load() }
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: FadioSpacing.l) {
                         if model.isStale { YouStaleNote() }
-                        header
-                        streaks
-                        weightCard
-                        workoutsCard
-                        badgesCard
-                        objectivesCard
-                        friendsCard
+                        YouIdentityHeader(person: me, model: model)
+                            .fadioSkeleton(isFirstLoad)
+                        YouWeightCard(model: model, context: context)
+                        YouStreakCard(model: model, context: context)
+                        YouBodyCard(model: model, context: context)
+                        YouWorkoutsCard(model: model, context: context)
+                        badgesSection
+                        monthSection
+                        planSection
+                        connectionsSection
                     }
-                    .padding()
+                    .padding(.horizontal, FadioSpacing.m)
+                    .padding(.bottom, FadioSpacing.xxl)
                 }
-                .refreshable { await model.load() }
+                .refreshable { await load() }
             }
         }
-        .background(Color("Background"))
-        .navigationTitle("you.title")
+        .background(Color.fadioBackground.ignoresSafeArea())
+        .navigationTitle("you.screen.title")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: YouSheet.notifications) {
                     Image(systemName: bellSymbol)
                         .frame(width: 44, height: 44)
@@ -114,7 +125,25 @@ private struct YouHome: View {
         .navigationDestination(for: YouSheet.self) { route in
             YouRouteContent(route: route)
         }
-        .task(id: app.syncGeneration) { await model.load() }
+        .task(id: app.syncGeneration) { await load() }
+        .onAppear {
+            // Réglages gardés sur cet iPhone (mode vacances) : relus à chaque retour sur le profil.
+            device = DeviceProfileModel(store: UserDefaultsDeviceProfileStore(userID: app.userID))
+        }
+        .onChange(of: router.sheet == nil) { _, closed in
+            // Une feuille Réglages (cycle, vacances…) se ferme : on relit ce qui est gardé sur l'iPhone.
+            if closed { device = DeviceProfileModel(store: UserDefaultsDeviceProfileStore(userID: app.userID)) }
+        }
+    }
+
+    private func load() async {
+        async let home: Void = model.load()
+        async let goals: Void = month.load()
+        _ = await (home, goals)
+    }
+
+    private var isFirstLoad: Bool {
+        model.profile.value == nil && model.gamification.value == nil && model.profile.isLoading
     }
 
     private var bellSymbol: String {
@@ -127,8 +156,6 @@ private struct YouHome: View {
         return Text("you.notifications.unread.count \(count)")
     }
 
-    // MARK: En-tête
-
     private var me: PersonRow? {
         if let profile = model.profile.value {
             return PersonRow(id: profile.id, name: profile.displayName ?? profile.firstName, username: profile.username,
@@ -137,248 +164,201 @@ private struct YouHome: View {
         return app.youMe
     }
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: 14) {
-            YouAvatar(person: me, size: 64)
-            VStack(alignment: .leading, spacing: 6) {
-                YouPersonName(person: me)
-                    .font(.title2.weight(.bold))
-                if let username = me?.username, me?.name != nil {
-                    Text(verbatim: "@\(username)")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                if let summary = model.gamification.value {
-                    levelView(summary)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
+    // MARK: Badges
 
-    @ViewBuilder
-    private func levelView(_ summary: GamificationSummary) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                if let level = summary.level {
-                    Text("you.level \(level)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.accentColor)
-                }
-                if let xp = summary.xp {
-                    Text("you.xp \(Format.whole(xp))")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            if let progress = summary.levelProgress {
-                ProgressView(value: progress)
-                    .tint(Color.accentColor)
-                    .accessibilityLabel(Text("you.level.progress"))
-                    .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var streaks: some View {
-        let active = (model.gamification.value?.streaks ?? []).filter { ($0.current ?? 0) > 0 }
-        if !active.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(active, id: \.key) { streak in
-                        HStack(spacing: 6) {
-                            Image(systemName: "flame.fill")
-                                .foregroundStyle(Color("Coral"))
-                                .accessibilityHidden(true)
-                            Text(YouStreakText.name(streak.key))
-                            Text("you.days \(streak.current ?? 0)")
-                                .fontWeight(.semibold)
-                                .monospacedDigit()
-                        }
-                        .font(.footnote)
-                        .padding(.horizontal, 12)
+    private var badgesSection: some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.s) {
+            FadioSectionHeader("you.badges.title") {
+                NavigationLink(value: YouSheet.badges) {
+                    Text("you.home.seeAll")
+                        .foregroundStyle(Color.fadioVioletText)
                         .frame(minHeight: 44)
-                        .background(Color("Surface"), in: Capsule())
-                        .accessibilityElement(children: .combine)
-                    }
                 }
             }
-        }
-    }
-
-    // MARK: Tendances
-
-    private var weightCard: some View {
-        NavigationLink(value: YouSheet.weightHistory) {
-            YouCard(title: "you.weight.title", symbol: "scalemass") {
-                if let points = model.weight.value {
-                    if let last = points.last {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(verbatim: Format.kg(last.kg))
-                                .font(.title.weight(.bold).monospacedDigit())
-                            Text(context.startOfDay(last.day), format: dayStyle)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
-                        if points.count > 1 {
-                            YouWeightChart(points: points, context: context)
-                                .frame(height: 120)
-                                .chartXAxis(.hidden)
-                        }
-                    } else {
-                        Text("you.weight.empty.message")
-                            .foregroundStyle(.secondary)
-                    }
-                } else if let error = model.weight.error {
-                    Text(verbatim: error.userMessage).foregroundStyle(.secondary)
-                } else {
-                    ProgressView().accessibilityLabel(Text("state.loading"))
-                }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var workoutsCard: some View {
-        Button {
-            router.present(.workout(.history))
-        } label: {
-            YouCard(title: "you.workouts.title", symbol: "dumbbell") {
-                switch model.weeklyWorkouts {
-                case .failed(let error, .none):
-                    Text(verbatim: error.userMessage).foregroundStyle(.secondary)
-                default:
-                    if let weeks = model.weeklyWorkouts.value {
-                        let thisWeek = weeks.last?.count ?? 0
-                        Text("you.workouts.thisWeek \(thisWeek)")
-                            .font(.headline)
-                        YouWeeklyWorkoutsChart(weeks: weeks, context: context)
-                            .frame(height: 110)
-                            .chartXAxis(.hidden)
-                    } else {
-                        ProgressView().accessibilityLabel(Text("state.loading"))
-                    }
-                }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: Badges, objectifs, amis
-
-    private var badgesCard: some View {
-        NavigationLink(value: YouSheet.badges) {
-            YouCard(title: "you.badges.title", symbol: "rosette") {
-                let unlocks = model.unlocks.value ?? []
-                if unlocks.isEmpty {
-                    Text("you.badges.recent.none")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(unlocks) { unlock in
-                                VStack(spacing: 4) {
-                                    YouBadgeIcon(icon: unlock.badge?.icon, unlocked: true)
-                                    Text(verbatim: unlock.badge?.name ?? unlock.badgeKey ?? "")
-                                        .font(.caption)
-                                        .lineLimit(2)
-                                        .multilineTextAlignment(.center)
-                                        .frame(width: 84)
-                                }
-                                .accessibilityElement(children: .combine)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var objectivesCard: some View {
-        NavigationLink(value: YouSheet.objectives) {
-            YouCard(title: "you.objectives.title", symbol: "target") {
-                let active = model.activeObjectives
-                if active.isEmpty {
-                    Text("you.objectives.none")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(active.prefix(3)) { objective in
-                        YouObjectiveLine(title: objective.title, metric: objective.metric, period: objective.period,
-                                      target: objective.target, current: objective.current, isPending: false)
-                    }
-                }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var friendsCard: some View {
-        VStack(spacing: 12) {
-            NavigationLink(value: YouSheet.friends) {
-                YouCard(title: "you.friends.title", symbol: "person.2") {
-                    let friends = model.friends.value ?? []
-                    if friends.isEmpty {
-                        Text("you.friends.none")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        HStack(spacing: -8) {
-                            ForEach(friends.prefix(6)) { friend in
-                                YouAvatar(person: friend, size: 36)
-                                    .overlay(Circle().stroke(Color("Surface"), lineWidth: 2))
-                            }
-                        }
-                        Text("you.friends.count \(friends.count)")
+            NavigationLink(value: YouSheet.badges) {
+                FadioCard {
+                    let unlocks = model.unlocks.value ?? []
+                    if unlocks.isEmpty {
+                        Text("you.badges.recent.none")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.fadioInk2)
+                    } else {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(alignment: .top, spacing: FadioSpacing.s) {
+                                ForEach(unlocks) { unlock in
+                                    VStack(spacing: FadioSpacing.xxs) {
+                                        YouBadgeIcon(icon: unlock.badge?.icon, unlocked: true)
+                                        Text(verbatim: unlock.badge?.name ?? unlock.badgeKey ?? "")
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(Color.fadioInk)
+                                            .lineLimit(2)
+                                            .multilineTextAlignment(.center)
+                                            .frame(width: 84)
+                                    }
+                                    .accessibilityElement(children: .combine)
+                                }
+                            }
+                        }
                     }
-                }
-            }
-            .buttonStyle(.plain)
-            NavigationLink(value: YouSheet.leaderboard) {
-                YouCard(title: "you.leaderboard.title", symbol: "trophy") {
-                    Text("you.leaderboard.teaser")
-                        .foregroundStyle(.secondary)
                 }
             }
             .buttonStyle(.plain)
         }
     }
 
-    private var dayStyle: Date.FormatStyle {
-        var style = Date.FormatStyle.dateTime.day().month(.abbreviated)
-        style.timeZone = context.timeZone()
-        return style
+    // MARK: Mon mois
+
+    private var monthSection: some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.s) {
+            FadioSectionHeader("you.section.month")
+            YouRowGroup {
+                NavigationLink(value: YouSheet.monthGoals) {
+                    YouRow(title: "you.month.goals", subtitle: monthSubtitle, symbol: "target", color: .fadioViolet)
+                }
+                NavigationLink(value: YouSheet.objectives) {
+                    YouRow(title: "you.month.objectives", subtitle: objectivesSubtitle, symbol: "trophy", color: .fadioAmber)
+                }
+                NavigationLink(value: YouSheet.leaderboard) {
+                    YouRow(title: "you.leaderboard.title", subtitle: Text("you.leaderboard.teaser"), symbol: "list.number", color: .fadioSky)
+                }
+                NavigationLink(value: YouSheet.weeklyCoach) {
+                    YouRow(title: "you.coach.title", subtitle: Text("you.coach.subtitle"), symbol: "text.bubble", color: .fadioViolet)
+                }
+                Button {
+                    router.present(.today(.insight(periodStart: nil)))
+                } label: {
+                    YouRow(title: "you.month.reports", subtitle: Text("you.month.reports.subtitle"), symbol: "chart.bar", color: .fadioCoral)
+                }
+                NavigationLink(value: YouSheet.journal) {
+                    YouRow(title: "you.journal.title", subtitle: Text("you.journal.subtitle"), symbol: "calendar", color: .fadioSky)
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var monthSubtitle: Text {
+        let summary = month.summary
+        if summary.total == 0 { return Text("you.month.goals.none") }
+        return Text("you.month.goals.onTrack \(summary.onTrack) \(summary.total)")
+    }
+
+    private var objectivesSubtitle: Text {
+        let active = model.activeObjectives.count
+        if active == 0 { return Text("you.objectives.none") }
+        return Text("you.month.objectives.active \(active)")
+    }
+
+    // MARK: Mon plan
+
+    private var planSection: some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.s) {
+            FadioSectionHeader("you.section.plan")
+            YouRowGroup {
+                Button {
+                    router.present(.settings(.goalPlan))
+                } label: {
+                    YouRow(title: "settings.goalPlan.title", subtitle: Text("you.plan.goal.subtitle"), symbol: "scope", color: .fadioViolet)
+                }
+                NavigationLink(value: YouSheet.weeklyCoach) {
+                    YouRow(title: "you.plan.coach", subtitle: Text("you.plan.coach.subtitle"), symbol: "sparkles", color: .fadioViolet)
+                }
+                Button {
+                    router.present(.settings(.reminders))
+                } label: {
+                    YouRow(title: "settings.reminders.title", subtitle: Text("settings.reminders.subtitle"), symbol: "bell", color: .fadioAmber)
+                }
+                Button {
+                    router.present(.settings(.cycle))
+                } label: {
+                    YouRow(title: "settings.cycle.title", subtitle: Text("settings.cycle.subtitle"), symbol: "heart", color: .fadioCoral)
+                }
+                Button {
+                    router.present(.settings(.vacation))
+                } label: {
+                    YouRow(title: "settings.vacation.title", subtitle: vacationSubtitle, symbol: "beach.umbrella", color: .fadioSky)
+                }
+                Button {
+                    router.present(.settings(.profile))
+                } label: {
+                    YouRow(title: "settings.profile.title", subtitle: Text("you.plan.profile.subtitle"), symbol: "person", color: .fadioViolet)
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var vacationSubtitle: Text {
+        guard let device else { return Text("settings.vacation.subtitle") }
+        switch device.vacationState(today: context.today) {
+        case .active: return Text("settings.vacation.state.active")
+        case .scheduled: return Text("settings.vacation.state.scheduled")
+        case .off, .past: return Text("settings.vacation.subtitle")
+        }
+    }
+
+    // MARK: Connexions et données
+
+    private var connectionsSection: some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.s) {
+            FadioSectionHeader("you.section.data")
+            YouRowGroup {
+                NavigationLink(value: YouSheet.connections) {
+                    YouRow(title: "you.connections.title", subtitle: Text("you.connections.subtitle"), symbol: "link", color: .fadioViolet)
+                }
+                Button {
+                    router.present(.today(.dataQuality))
+                } label: {
+                    YouRow(title: "you.data.quality", subtitle: Text("you.data.quality.subtitle"), symbol: "checkmark.shield", color: .fadioSuccess)
+                }
+                Button {
+                    router.present(.settings(.data))
+                } label: {
+                    YouRow(title: "settings.data.title", subtitle: Text("you.data.mine.subtitle"), symbol: "externaldrive", color: .fadioSky)
+                }
+                NavigationLink(value: YouSheet.friends) {
+                    YouRow(title: "you.friends.title", subtitle: friendsSubtitle, symbol: "person.2", color: .fadioCoral)
+                }
+                Button {
+                    router.present(.settings(.settings))
+                } label: {
+                    YouRow(title: "settings.title", subtitle: Text("you.data.settings.subtitle"), symbol: "gearshape", color: .fadioInk2)
+                }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var friendsSubtitle: Text {
+        let count = model.friends.value?.count ?? 0
+        if count == 0 { return Text("you.friends.none") }
+        return Text("you.friends.count \(count)")
     }
 }
 
-/// Une carte de l'onglet Toi : titre, chevron, contenu.
+/// Une carte du profil : titre avec pastille, chevron, contenu. (Signature gardée depuis l'onglet Toi.)
 struct YouCard<Content: View>: View {
     let title: LocalizedStringKey
     let symbol: String
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label(title, systemImage: symbol)
+        FadioCard {
+            HStack(spacing: FadioSpacing.xs) {
+                FadioIconBadge(systemName: symbol, color: .fadioViolet)
+                Text(title)
                     .font(.headline)
+                    .foregroundStyle(Color.fadioInk)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Color.fadioInk3)
                     .accessibilityHidden(true)
             }
             content()
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color("Surface"), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
     }
 }
 

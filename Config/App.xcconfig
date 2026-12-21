@@ -3,7 +3,7 @@
 // copie Secrets.example.xcconfig et remplis-le.
 // `$()` évite que `//` soit lu comme un commentaire.
 
-API_BASE_URL = https:/$()/fittrack.pixelprestige.fr/api/v2
+API_BASE_URL = https:/$()/fit-track-eight-iota.vercel.app/api/v2
 SUPABASE_URL =
 SUPABASE_ANON_KEY =
 

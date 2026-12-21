@@ -1,8 +1,9 @@
 import Foundation
 import Observation
 
+/// Les onglets (refonte iOS 26) : le profil n'est plus un onglet, il s'ouvre depuis l'avatar d'Aujourd'hui.
 public enum AppTab: String, CaseIterable, Hashable, Sendable {
-    case today, week, you
+    case today, training, nutrition, social, search
 }
 
 /// Une feuille (sheet). Chaque domaine possède son enum ; les autres n'en utilisent que les cas d'entrée.
@@ -12,6 +13,7 @@ public enum SheetRoute: Hashable, Identifiable, Sendable {
     case workout(WorkoutSheet)
     case you(YouSheet)
     case settings(SettingsSheet)
+    case social(SocialSheet)
 
     public var id: Self { self }
 }
@@ -36,6 +38,8 @@ public final class AppRouter {
     public private(set) var liveWorkout: WorkoutStart?
     /// La séance continue, réduite en capsule au-dessus de la barre d'onglets.
     public private(set) var isLiveWorkoutMinimized = false
+    /// Le profil, poussé dans la pile d'Aujourd'hui (ouvert par l'avatar ou un lien).
+    public var isProfileShown = false
 
     public init() {}
 
@@ -54,7 +58,16 @@ public final class AppRouter {
 
     public func show(_ tab: AppTab) {
         sheet = nil
+        isProfileShown = false
         self.tab = tab
+    }
+
+    /// Ouvre le profil par-dessus Aujourd'hui.
+    public func showProfile() {
+        sheet = nil
+        fullScreen = nil
+        tab = .today
+        isProfileShown = true
     }
 
     /// Démarre (ou reprend) une séance : elle prend tout l'écran.

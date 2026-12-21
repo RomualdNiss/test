@@ -18,6 +18,7 @@ private struct FriendsContent: View {
     @State private var blocking: PersonRow?
     @State private var reporting: PersonRow?
     @Environment(AppModel.self) private var app
+    @Environment(AppRouter.self) private var router
 
     init(model: FriendsModel) {
         _model = State(wrappedValue: model)
@@ -36,7 +37,20 @@ private struct FriendsContent: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(.fadioBackground)
         .navigationTitle("you.friends.title")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    router.present(.social(.invite))
+                } label: {
+                    Image(systemName: "person.badge.plus")
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text("social.invite.title"))
+            }
+        }
         .searchable(text: $query, prompt: Text("you.friends.search.prompt"))
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
@@ -77,7 +91,7 @@ private struct FriendsContent: View {
                             YouPersonLine(person: request.person)
                             HStack {
                                 Button("you.friends.accept") { Task { await model.accept(request, label: YouSyncLabel.friend) } }
-                                    .buttonStyle(.borderedProminent)
+                                    .buttonStyle(.fadioSecondary)
                                 Button("you.friends.decline") { Task { await model.decline(request, label: YouSyncLabel.friend) } }
                                     .buttonStyle(.bordered)
                             }
@@ -261,7 +275,7 @@ private struct FriendProfileContent: View {
                                 Text(verbatim: content)
                             }
                             if let workout = post.workout {
-                                YouSharedWorkoutBadge(workout: workout)
+                                SocialWorkoutCard(workout: workout, postID: post.id)
                             }
                             NavigationLink(value: YouSheet.comments(postId: post.id)) {
                                 Text("you.post.comments \(post.commentCount ?? 0)")

@@ -202,8 +202,10 @@ public struct PrivateData: Decodable, Equatable, Sendable {
     public var medicalNotes: String?
     public var openaiApiKey: String?
 
+    public var openaiApiKeyConfigured: Bool?
+
     /// Vrai si le compte a une clé OpenAI (analyse IA des repas, coach).
-    public var hasOpenAIKey: Bool { !(openaiApiKey ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
+    public var hasOpenAIKey: Bool { openaiApiKeyConfigured ?? !(openaiApiKey ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
 }
 
 /// Corps de `PATCH /users/me/private`. La clé OpenAI est par compte.

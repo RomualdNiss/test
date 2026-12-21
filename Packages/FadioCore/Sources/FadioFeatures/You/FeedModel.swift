@@ -55,7 +55,8 @@ public final class FeedModel {
 
     /// Ajoute ou retire une réaction : l'écran change tout de suite, l'envoi passe par la file.
     public func toggleReaction(_ type: ReactionType, on item: FeedItem, label: String? = nil) async {
-        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
+        // Un événement automatique (badge, niveau) n'est pas une publication : rien à envoyer.
+        guard item.allowsInteraction, let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         let wasMine = items[index].reactions.isMine(type)
         update { $0[index].reactions = $0[index].reactions.toggling(type) }
         do {
@@ -86,6 +87,7 @@ public final class FeedModel {
 
     /// Signale une publication et la retire de l'écran.
     public func report(_ item: FeedItem, reason: ReportReason, details: String? = nil, label: String? = nil) async {
+        guard item.allowsInteraction else { return }
         do {
             let body = ReportBody(entityType: .post, entityId: item.postId, reason: reason, details: details)
             try await context.writer.enqueue(try Endpoints.report(body), label: label)

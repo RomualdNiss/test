@@ -2,12 +2,14 @@ import SwiftUI
 import FadioFeatures
 
 /// Relire ce que l'IA a reconnu : corriger les noms et poids, décocher, ajouter, puis enregistrer.
+/// Une carte par aliment (poids, énergie, macros P/G/L), le total estimé en bas avec l'action.
 struct MealReviewView: View {
     let slotName: String
     let onSave: (ParsedMealEditor) async -> Bool
     let onCancel: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var editor: ParsedMealEditor
     @State private var isSaving = false
 
@@ -21,57 +23,30 @@ struct MealReviewView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                if let summary = editor.summary, !summary.isEmpty {
-                    Section {
-                        Text(verbatim: summary)
-                            .foregroundStyle(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: FadioSpacing.s) {
+                    if let summary = editor.summary, !summary.isEmpty {
+                        summaryCard(summary)
                     }
-                }
-                ForEach($editor.items) { $item in
-                    Section {
-                        Toggle(isOn: $item.isIncluded) {
-                            TextField("nutrition.review.name", text: $item.name)
-                                .font(.body.weight(.semibold))
-                        }
-                        .frame(minHeight: 44)
-                        if item.isIncluded {
-                            NumberField(titleKey: "nutrition.review.grams", value: gramsBinding($item),
-                                        unit: String(localized: "nutrition.unit.g"))
-                            if item.foodItemId == nil {
-                                NumberField(titleKey: "nutrition.review.kcal", value: $item.kcal,
-                                            unit: String(localized: "nutrition.unit.kcal"))
-                            } else {
-                                Label("nutrition.review.catalog", systemImage: "checkmark.seal")
-                                    .font(.footnote)
-                                    .foregroundStyle(Color("Success"))
-                            }
-                            if !item.isComplete {
-                                Label("nutrition.review.missingGrams", systemImage: "exclamationmark.circle")
-                                    .font(.footnote)
-                                    .foregroundStyle(Color("Coral"))
-                            }
-                        }
+                    ForEach($editor.items) { $item in
+                        itemCard($item)
                     }
-                    .swipeActions {
-                        Button(role: .destructive) {
-                            editor.remove(id: item.id)
-                        } label: {
-                            Label("nutrition.action.delete", systemImage: "trash")
-                        }
-                    }
-                }
-                Section {
                     Button {
                         editor.addEmptyItem()
+                        Haptics.tap()
                     } label: {
                         Label("nutrition.review.addItem", systemImage: "plus")
-                            .frame(minHeight: 44)
                     }
-                } footer: {
+                    .buttonStyle(.fadioSecondaryWide)
                     Text("nutrition.review.footer")
+                        .font(.footnote)
+                        .foregroundStyle(.fadioInk2)
+                        .padding(.horizontal, FadioSpacing.xxs)
                 }
+                .padding(FadioSpacing.m)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.fadioBackground.ignoresSafeArea())
             .navigationTitle("nutrition.review.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -83,32 +58,136 @@ struct MealReviewView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 6) {
-                    if editor.estimatedKcal > 0 {
-                        Text("nutrition.review.total \(NutritionText.kcal(editor.estimatedKcal))")
-                            .font(.footnote.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                    Button {
-                        Task {
-                            isSaving = true
-                            let ok = await onSave(editor)
-                            isSaving = false
-                            if ok { dismiss() }
-                        }
-                    } label: {
-                        Text("nutrition.detail.add \(slotName)")
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(!editor.canSave || isSaving)
-                }
-                .padding()
-                .background(.bar)
+                totalPanel
             }
         }
         .interactiveDismissDisabled(isSaving)
+    }
+
+    // MARK: Parties
+
+    private func summaryCard(_ summary: String) -> some View {
+        FadioCard(style: .tinted(.fadioViolet)) {
+            HStack(alignment: .top, spacing: FadioSpacing.s) {
+                FadioIconBadge(systemName: "sparkles", color: .fadioViolet, size: 32)
+                Text(verbatim: summary)
+                    .font(.subheadline)
+                    .foregroundStyle(.fadioInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func itemCard(_ item: Binding<EditableMealItem>) -> some View {
+        let value = item.wrappedValue
+        return FadioCard(spacing: FadioSpacing.xs) {
+            HStack(alignment: .center, spacing: FadioSpacing.s) {
+                Toggle(isOn: item.isIncluded) {
+                    TextField("nutrition.review.name", text: item.name)
+                        .font(.headline)
+                        .foregroundStyle(.fadioInk)
+                }
+                .tint(Color.fadioViolet)
+                .frame(minHeight: 44)
+                Button {
+                    editor.remove(id: value.id)
+                    Haptics.warning()
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.fadioCoralText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("nutrition.review.remove \(displayName(value))"))
+            }
+            if value.isIncluded {
+                Divider().overlay(Color.fadioLine)
+                NumberField(titleKey: "nutrition.review.grams", value: gramsBinding(item),
+                            unit: String(localized: "nutrition.unit.g"))
+                if value.foodItemId == nil {
+                    NumberField(titleKey: "nutrition.review.kcal", value: item.kcal,
+                                unit: String(localized: "nutrition.unit.kcal"))
+                } else {
+                    Label {
+                        Text("nutrition.review.catalog")
+                    } icon: {
+                        Image(systemName: "checkmark.seal.fill")
+                            .foregroundStyle(.fadioSuccess)
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.fadioSuccessText)
+                }
+                if value.hasMacros {
+                    ItemMacrosLine(values: value.nutrition)
+                }
+                if !value.isComplete {
+                    Label("nutrition.review.missingGrams", systemImage: "exclamationmark.circle.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.fadioCoralText)
+                }
+            }
+        }
+        .opacity(value.isIncluded ? 1 : 0.7)
+    }
+
+    private var totalPanel: some View {
+        let totals = editor.estimatedTotals
+        return VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            if editor.estimatedKcal > 0 {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.xxs))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: FadioSpacing.s))
+                layout {
+                    Text("nutrition.review.total \(NutritionText.kcal(editor.estimatedKcal))")
+                        .font(.headline.monospacedDigit())
+                        .foregroundStyle(.fadioInk)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                    if hasMacros(totals) {
+                        ItemMacrosLine(values: totals)
+                    }
+                }
+                if hasMacros(totals) {
+                    FadioMacroStack(protein: MacroKey.protein.grams(in: totals), carbs: MacroKey.carbs.grams(in: totals),
+                                    fat: MacroKey.fat.grams(in: totals), height: 8)
+                }
+            }
+            Button {
+                Task {
+                    isSaving = true
+                    let ok = await onSave(editor)
+                    isSaving = false
+                    if ok {
+                        Haptics.success()
+                        dismiss()
+                    } else {
+                        Haptics.warning()
+                    }
+                }
+            } label: {
+                if isSaving {
+                    ProgressView().tint(Color.white)
+                } else {
+                    Text("nutrition.detail.add \(slotName)")
+                }
+            }
+            .buttonStyle(.fadioPrimary)
+            .disabled(!editor.canSave || isSaving)
+        }
+        .padding(.horizontal, FadioSpacing.m)
+        .padding(.top, FadioSpacing.s)
+        .padding(.bottom, FadioSpacing.xs)
+        .background(.bar)
+    }
+
+    private func hasMacros(_ values: NutritionValues) -> Bool {
+        values.protein != nil || values.carbs != nil || values.fat != nil
+    }
+
+    private func displayName(_ item: EditableMealItem) -> String {
+        let name = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? String(localized: "nutrition.edit.unnamed") : name
     }
 
     /// Le poids passe par `setGrams` : une estimation libre suit le poids.
@@ -130,51 +209,65 @@ struct AnalysisStatusView: View {
             EmptyView()
         // Dans une ligne de `List`, chaque bouton a un style explicite : sinon toute la ligne déclenche les boutons.
         case .analyzing:
-            HStack(spacing: 12) {
+            HStack(spacing: FadioSpacing.s) {
                 ProgressView()
                 Text("nutrition.ai.analyzing")
             }
             .frame(minHeight: 44)
             .accessibilityElement(children: .combine)
         case .nothingFound:
-            VStack(alignment: .leading, spacing: 8) {
-                Text("nutrition.ai.nothing")
+            VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+                Label("nutrition.ai.nothing", systemImage: "questionmark.circle")
                 Button("nutrition.ai.manual", action: enterManually)
-                    .buttonStyle(.borderless)
-                    .frame(minHeight: 44)
+                    .buttonStyle(.fadioSecondary)
             }
         case .notConfigured:
-            VStack(alignment: .leading, spacing: 8) {
-                Label("nutrition.ai.notConfigured.title", systemImage: "key")
+            VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+                Label("nutrition.ai.notConfigured.title", systemImage: "key.fill")
                     .font(.body.weight(.semibold))
                 Text("nutrition.ai.notConfigured.message")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Button("nutrition.ai.notConfigured.action", action: openKeySettings)
-                    .buttonStyle(.bordered)
-                    .frame(minHeight: 44)
-                Button("nutrition.ai.manual", action: enterManually)
-                    .buttonStyle(.borderless)
-                    .frame(minHeight: 44)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: FadioSpacing.xs) { notConfiguredButtons }
+                    VStack(alignment: .leading, spacing: FadioSpacing.xs) { notConfiguredButtons }
+                }
             }
         case .offline:
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: FadioSpacing.xs) {
                 Label("nutrition.ai.offline", systemImage: "wifi.slash")
                 Button("nutrition.ai.manual", action: enterManually)
-                    .buttonStyle(.bordered)
-                    .frame(minHeight: 44)
+                    .buttonStyle(.fadioSecondary)
             }
         case .failed(let error):
-            VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: error.userMessage)
-                HStack {
-                    Button("action.retry") { Task { await retry() } }
-                        .buttonStyle(.bordered)
-                    Button("nutrition.ai.manual", action: enterManually)
-                        .buttonStyle(.borderless)
+            VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+                Label {
+                    Text(verbatim: error.userMessage)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.fadioCoral)
                 }
-                .frame(minHeight: 44)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: FadioSpacing.xs) { failedButtons }
+                    VStack(alignment: .leading, spacing: FadioSpacing.xs) { failedButtons }
+                }
             }
         }
+    }
+
+    @ViewBuilder
+    private var notConfiguredButtons: some View {
+        Button("nutrition.ai.notConfigured.action", action: openKeySettings)
+            .buttonStyle(.fadioSecondary)
+        Button("nutrition.ai.manual", action: enterManually)
+            .buttonStyle(FadioSecondaryButtonStyle(color: .clear))
+    }
+
+    @ViewBuilder
+    private var failedButtons: some View {
+        Button("action.retry") { Task { await retry() } }
+            .buttonStyle(.fadioSecondary)
+        Button("nutrition.ai.manual", action: enterManually)
+            .buttonStyle(FadioSecondaryButtonStyle(color: .clear))
     }
 }

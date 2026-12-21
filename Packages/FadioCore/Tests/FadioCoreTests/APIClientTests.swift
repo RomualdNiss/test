@@ -58,6 +58,34 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(transport.sentRequests.count, 2)
     }
 
+    func testManagementOriginIsScopedToMCPWrites() throws {
+        let client = APIClient(baseURL: testBaseURL, tokens: StubTokens(current: "token"))
+        let mutation = try Endpoints.revokeChatGPTConnection(connectionId: "id")
+        let sent = try client.urlRequest(for: mutation, token: "token")
+        XCTAssertEqual(sent.value(forHTTPHeaderField: "Origin"), "https://api.example.test")
+        let read = try client.urlRequest(for: Endpoints.chatGPTConnections(), token: "token")
+        XCTAssertNil(read.value(forHTTPHeaderField: "Origin"))
+    }
+
+    func testPublicReportWithoutSessionOrReplay() async throws {
+        let transport = ScriptedTransport([.respond(json(200, "{}")), .respond(json(401, "{}"))])
+        let tokens = StubTokens(current: nil, refreshed: "new")
+        let client = APIClient(baseURL: testBaseURL, transport: transport, tokens: tokens)
+        let request = try Endpoints.reportClientError(.init(message: "test"))
+        _ = try await client.send(request)
+        await assertAPIError(.unauthorized) { _ = try await client.send(request) }
+        XCTAssertEqual(tokens.refreshes, 0)
+        XCTAssertEqual(transport.sentRequests.count, 2)
+        for sent in transport.sentRequests {
+            XCTAssertNil(sent.value(forHTTPHeaderField: "Authorization"))
+            XCTAssertNil(sent.value(forHTTPHeaderField: "Idempotency-Key"))
+        }
+        let queue = try OfflineQueue(store: MemoryQueueStore(), sender: client)
+        await assertAPIError(.validation) { _ = try await queue.enqueue(request) }
+        let pending = await queue.pending
+        XCTAssertTrue(pending.isEmpty)
+    }
+
     func testNoSessionFailsWithoutCallingTheNetwork() async {
         let transport = ScriptedTransport([])
         let client = APIClient(baseURL: testBaseURL, transport: transport, tokens: StubTokens(current: nil))

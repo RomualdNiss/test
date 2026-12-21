@@ -23,13 +23,14 @@ struct IntegrationsView: View {
             chatGPTSection
             if let error = model.lastError {
                 Section {
-                    Text(verbatim: error.userMessage).foregroundStyle(Color("Coral"))
+                    Text(verbatim: error.userMessage).foregroundStyle(Color.fadioCoralText)
                 }
             }
             if !app.isOnline {
                 Section { SettingsOnlineOnlyNote() }
             }
         }
+        .settingsFormStyle()
         .navigationTitle(Text("settings.integrations.title"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load(using: context.reader) }
@@ -114,10 +115,10 @@ struct IntegrationsView: View {
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
             }
-            .foregroundStyle(Color("Coral"))
+            .foregroundStyle(Color.fadioCoralText)
         case .done(let sentDays) where sentDays > 0:
             Label("settings.health.sent \(sentDays)", systemImage: "checkmark.circle")
-                .foregroundStyle(Color("Success"))
+                .foregroundStyle(Color.fadioSuccessText)
         default:
             EmptyView()
         }
@@ -184,7 +185,7 @@ struct IntegrationsView: View {
                         Text(provider.settingsTitleKey)
                     }
                     if let error = state?.error, !error.isEmpty {
-                        Text(verbatim: error).font(.footnote).foregroundStyle(Color("Coral"))
+                        Text(verbatim: error).font(.footnote).foregroundStyle(Color.fadioCoralText)
                     }
                     HStack {
                         if state?.connected == true {

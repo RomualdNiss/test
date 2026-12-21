@@ -6,7 +6,12 @@ import FadioCore
 @MainActor
 @Observable
 final class OnboardingModel {
-    enum Step: Int, CaseIterable { case body, goal }
+    /// Trois écrans d'accueil (mascotte), le corps, le cap, puis « Ton plan est prêt ».
+    enum Step: Int, CaseIterable {
+        case welcome, logging, friends, body, goal, done
+
+        var isIntro: Bool { self == .welcome || self == .logging || self == .friends }
+    }
 
     enum PreviewState: Equatable {
         case idle
@@ -15,7 +20,33 @@ final class OnboardingModel {
         case failed(String)
     }
 
-    var step: Step = .body
+    var step: Step = .welcome
+
+    /// Rang de l'étape (1…n) pour la barre de progression et VoiceOver.
+    var stepNumber: Int { step.rawValue + 1 }
+    static var stepCount: Int { Step.allCases.count }
+
+    /// Étape suivante (sans enregistrer : le cap s'enregistre par `save`).
+    func advance() {
+        guard step != .goal, step != .done, let next = Step(rawValue: step.rawValue + 1) else { return }
+        step = next
+    }
+
+    func back() {
+        guard step != .welcome, step != .done, let previous = Step(rawValue: step.rawValue - 1) else { return }
+        step = previous
+    }
+
+    /// « Passer » l'accueil : directement aux questions.
+    func skipIntro() {
+        if step.isIntro { step = .body }
+    }
+
+    /// Le plan calculé par le serveur, pour l'écran de fin.
+    var savedPreview: GoalPlanPreview? {
+        if case .loaded(let result) = preview { return result }
+        return nil
+    }
 
     // Le corps
     var sex: Sex?
@@ -117,6 +148,7 @@ final class OnboardingModel {
         do {
             _ = try await api.send(Endpoints.completeOnboarding(profilePatch))
             _ = try await api.send(Endpoints.saveGoalPlan(draft))
+            step = .done
             return true
         } catch {
             saveError = error.userMessage

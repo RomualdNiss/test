@@ -15,6 +15,7 @@ struct GoalPlanView: View {
                 LoadingStateView()
             }
         }
+        .settingsFormStyle()
         .navigationTitle(Text("settings.goalPlan.title"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -198,7 +199,7 @@ private struct GoalPlanForm: View {
             case .proposal(let result):
                 if result.isUpToDate {
                     Label("settings.goalPlan.refresh.upToDate", systemImage: "checkmark.circle")
-                        .foregroundStyle(Color("Success"))
+                        .foregroundStyle(Color.fadioSuccessText)
                 } else {
                     RefreshChanges(result: result)
                     Button("settings.goalPlan.refresh.apply") {
@@ -214,9 +215,9 @@ private struct GoalPlanForm: View {
                 }
             case .applied:
                 Label("settings.goalPlan.refresh.applied", systemImage: "checkmark.circle")
-                    .foregroundStyle(Color("Success"))
+                    .foregroundStyle(Color.fadioSuccessText)
             case .failed(let error):
-                Text(verbatim: error.userMessage).foregroundStyle(Color("Coral"))
+                Text(verbatim: error.userMessage).foregroundStyle(Color.fadioCoralText)
                 Button("action.retry") { Task { await model.checkRefresh(using: context.reader) } }
                     .frame(minHeight: 44)
             }
@@ -232,11 +233,11 @@ private struct GoalPlanForm: View {
             if let error = model.saveErrors.error {
                 Text(verbatim: error.userMessage)
                     .font(.footnote)
-                    .foregroundStyle(Color("Coral"))
+                    .foregroundStyle(Color.fadioCoralText)
             } else if savedMessage && !model.hasChanges {
                 Label("settings.goalPlan.saved", systemImage: "checkmark.circle.fill")
                     .font(.footnote)
-                    .foregroundStyle(Color("Success"))
+                    .foregroundStyle(Color.fadioSuccessText)
             }
             Button {
                 Task {
@@ -303,7 +304,7 @@ private struct PlanFigures: View {
             Label {
                 Text(verbatim: item.element.message)
             } icon: {
-                Image(systemName: "exclamationmark.circle").foregroundStyle(Color("Coral"))
+                Image(systemName: "exclamationmark.circle").foregroundStyle(Color.fadioCoralText)
             }
         }
         if !preview.canSave && preview.issueMessages().isEmpty {
@@ -359,6 +360,7 @@ struct GoalHistoryView: View {
                 LoadingStateView()
             }
         }
+        .settingsFormStyle()
         .navigationTitle(Text("settings.goalPlan.history"))
         .task { await load() }
         .refreshable { await load() }

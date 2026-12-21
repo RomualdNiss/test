@@ -7,13 +7,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio"
+            "value": "Fadio App"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio"
+            "value": "Fadio App"
           }
         }
       }
@@ -48,6 +48,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fadio App reads your steps and weight for your personal log. This version does not request permission to write data to Health."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fadio App lit tes pas et ton poids pour ton suivi personnel. Cette version ne demande pas à écrire de données dans Santé."
           }
         }
       }

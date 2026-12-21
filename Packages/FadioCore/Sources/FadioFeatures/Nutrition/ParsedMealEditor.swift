@@ -104,4 +104,24 @@ public struct ParsedMealEditor: Equatable, Sendable {
     public var sources: [NutritionWrites.ItemSource] {
         includedItems.compactMap { item in item.draft.map { .draft($0, name: item.name) } }
     }
+
+    /// Le total estimé des éléments cochés (kcal et macros). Une macro qu'aucun élément ne donne reste absente.
+    public var estimatedTotals: NutritionValues {
+        let included = includedItems
+        func sum(_ value: (EditableMealItem) -> Double?) -> Double? {
+            let known = included.compactMap(value)
+            return known.isEmpty ? nil : known.reduce(0, +)
+        }
+        return NutritionValues(kcal: sum { $0.kcal }, protein: sum { $0.protein }, carbs: sum { $0.carbs }, fat: sum { $0.fat })
+    }
+}
+
+extension EditableMealItem {
+    /// Les valeurs estimées de l'élément (vide pour un aliment du catalogue : le serveur les calcule).
+    public var nutrition: NutritionValues {
+        NutritionValues(kcal: kcal, protein: protein, carbs: carbs, fat: fat)
+    }
+
+    /// Au moins une macro est connue (sinon la ligne « P/G/L » n'est pas montrée).
+    public var hasMacros: Bool { protein != nil || carbs != nil || fat != nil }
 }

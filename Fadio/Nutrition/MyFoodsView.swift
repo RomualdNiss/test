@@ -79,23 +79,49 @@ private struct MyFoodsContent: View {
         default:
             let foods = model.foods.value ?? []
             if foods.isEmpty {
-                ContentUnavailableView {
-                    Label("nutrition.myFoods.empty.title", systemImage: "carrot")
-                } description: {
-                    Text("nutrition.myFoods.empty.message")
-                } actions: {
-                    Button("nutrition.myFoods.new") { editing = FoodEditing(food: nil) }
-                        .buttonStyle(.borderedProminent)
+                ScrollView {
+                    VStack(spacing: FadioSpacing.s) {
+                        MascotView(pose: .apple, size: 96)
+                        Text("nutrition.myFoods.empty.title")
+                            .font(.title3.weight(.heavy))
+                            .foregroundStyle(.fadioInk)
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("nutrition.myFoods.empty.message")
+                            .font(.subheadline)
+                            .foregroundStyle(.fadioInk2)
+                            .multilineTextAlignment(.center)
+                        Button {
+                            editing = FoodEditing(food: nil)
+                        } label: {
+                            Label("nutrition.myFoods.new", systemImage: "plus")
+                        }
+                        .buttonStyle(.fadioPrimary)
+                        .padding(.top, FadioSpacing.xs)
+                    }
+                    .padding(FadioSpacing.xl)
+                    .frame(maxWidth: 480)
+                    .frame(maxWidth: .infinity)
                 }
+                .background(Color.fadioBackground.ignoresSafeArea())
             } else {
                 List(foods, id: \.stableKey) { food in
                     Button {
                         editing = FoodEditing(food: food)
                     } label: {
-                        FoodRow(food: food)
+                        VStack(alignment: .leading, spacing: 0) {
+                            FoodRow(food: food)
+                            if food.kcalPer100g != nil {
+                                ItemMacrosLine(values: food.per100gValues)
+                                    .padding(.bottom, FadioSpacing.xxs)
+                            }
+                        }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
+                .scrollContentBackground(.hidden)
+                .background(Color.fadioBackground.ignoresSafeArea())
             }
         }
     }
@@ -184,12 +210,15 @@ private struct FoodEditorContent: View {
                         } icon: {
                             Image(systemName: "exclamationmark.circle")
                         }
-                        .foregroundStyle(Color("Coral"))
-                        .font(.footnote)
+                        .foregroundStyle(.fadioCoralText)
+                        .font(.footnote.weight(.semibold))
                     }
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.fadioBackground.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(model.isNew ? LocalizedStringKey("nutrition.food.new") : LocalizedStringKey("nutrition.food.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

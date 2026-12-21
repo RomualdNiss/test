@@ -54,6 +54,8 @@ final class ExerciseAPITests: XCTestCase {
     }
 
     func testPreferencesShapes() throws {
+        let overrides = try decode(ExercisePreferences.self, #"{"overrides":{"e1":"kg"}}"#)
+        XCTAssertEqual(overrides.units["e1"], "kg")
         let dicts = try decode(ExercisePreferences.self, #"{"units":{"e1":"lb"},"labels":{"e1":"Mon squat"}}"#)
         XCTAssertEqual(dicts.unit(for: "e1"), .lb)
         XCTAssertEqual(dicts.label(for: "e1"), "Mon squat")
@@ -116,10 +118,10 @@ final class ExerciseAPITests: XCTestCase {
         XCTAssertEqual(preview.method, .get)
         XCTAssertEqual(preview.path, "/workouts/exercises/e1/adopt")
 
-        let adopt = try Endpoints.adoptExercise("e1", catalogExerciseId: "c9")
+        let adopt = try Endpoints.adoptExercise("e1", name: "Presse")
         XCTAssertEqual(adopt.method, .post)
         XCTAssertEqual(adopt.path, "/workouts/exercises/e1/adopt")
-        XCTAssertEqual(body(adopt), #"{"\#(WorkoutAPIAssumptions.adoptTargetField)":"c9"}"#)
+        XCTAssertEqual(body(adopt), #"{"name":"Presse"}"#)
     }
 
     func testUnitLabelAndPreferenceRoutes() throws {

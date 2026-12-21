@@ -5,8 +5,8 @@ import Foundation
 /// Une journée enregistrée (`GET /entries`, `entry` de `/days/:date`, réponse de `POST /entries`).
 /// Les totaux (`kcalOut`, `balance`, `tef`) sont calculés par le serveur : l'app ne les recalcule pas.
 ///
-/// Hypothèses : les mensurations sont des champs de premier niveau (`waistCm`…) ; un objet
-/// `mensurations` imbriqué est aussi lu. `session` est lu comme texte ; `poop` comme nombre
+/// Les mensurations sont des champs de premier niveau (`waistCm`…) ; un objet
+/// `mensurations` imbriqué est aussi lu. `session` et `poop` sont des textes
 /// (un booléen devient 1 ou 0).
 public struct DayEntry: Decodable, Equatable, Sendable {
     public var id: FlexibleID?
@@ -38,7 +38,7 @@ public struct DayEntry: Decodable, Equatable, Sendable {
     public var mood: Double?
     public var restDay: Bool?
     public var notes: String?
-    public var poop: Double?
+    public var poop: String?
     public var excludeFromStats: Bool?
     public var waistCm: Double?
     public var hipsCm: Double?
@@ -91,7 +91,7 @@ public struct DayEntry: Decodable, Equatable, Sendable {
         mood = d("mood")
         restDay = c.lenientBool(LenientKey("restDay"))
         notes = c.lenientString(LenientKey("notes"))
-        poop = d("poop") ?? c.lenientBool(LenientKey("poop")).map { $0 ? 1 : 0 }
+        poop = c.lenientString(LenientKey("poop")) ?? c.lenientBool(LenientKey("poop")).map { $0 ? "1" : "0" }
         excludeFromStats = c.lenientBool(LenientKey("excludeFromStats"))
         bodyFatPercent = d("bodyFatPercent")
         updatedAt = c.lenientString(LenientKey("updatedAt"))
@@ -310,7 +310,7 @@ public struct EntryFields: Encodable, Equatable, Sendable {
     public var mood: Double?
     public var restDay: Bool?
     public var notes: String?
-    public var poop: Double?
+    public var poop: String?
     public var excludeFromStats: Bool?
     public var waistCm: Double?
     public var hipsCm: Double?
@@ -694,37 +694,49 @@ public struct MonthFocus: Decodable, Equatable, Sendable {
     }
 }
 
-/// Un objectif du mois. Hypothèse (forme non documentée) : `label` (ou `title`/`text`/`name`),
-/// `done` (ou `completed`), et un `target` chiffré facultatif.
+/// Le PATCH remplace la liste entière. Préserver aussi les objectifs numériques et automatiques.
 public struct MonthGoalItem: Codable, Equatable, Sendable {
     public var id: FlexibleID?
     public var label: String?
-    public var done: Bool?
+    public var done: Bool? {
+        didSet { outcome = done == true ? "achieved" : nil }
+    }
     public var target: Double?
+    private var outcome: String?
+    private var metadata: [String: String] = [:]
+    private var value: Double?
+    private static let fields = ["type", "metric", "priority", "direction", "unit", "note"]
 
     public init(id: FlexibleID? = nil, label: String, done: Bool? = nil, target: Double? = nil) {
         self.id = id
         self.label = label
         self.done = done
+        self.outcome = done == true ? "achieved" : nil
         self.target = target
+        metadata["type"] = target == nil ? "check" : "number"
     }
 
-    private enum CodingKeys: String, CodingKey { case id, label, done, target }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LenientKey.self)
         id = c.lenient(FlexibleID.self, LenientKey("id"))
         label = ["label", "title", "text", "name"].lazy.compactMap { c.lenientString(LenientKey($0)) }.first
-        done = ["done", "completed", "achieved"].lazy.compactMap { c.lenientBool(LenientKey($0)) }.first
+        outcome = c.lenientString(LenientKey("outcome"))
+        done = outcome.map { $0 == "achieved" } ?? ["done", "completed", "achieved"].lazy.compactMap { c.lenientBool(LenientKey($0)) }.first
+        if outcome == nil && done == true { outcome = "achieved" }
+        for field in Self.fields { metadata[field] = c.lenientString(LenientKey(field)) }
+        value = c.lenientDouble(LenientKey("value"))
         target = c.lenientDouble(LenientKey("target"))
     }
 
     public func encode(to encoder: Encoder) throws {
-        var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encodeIfPresent(id, forKey: .id)
-        try c.encodeIfPresent(label, forKey: .label)
-        try c.encodeIfPresent(done, forKey: .done)
-        try c.encodeIfPresent(target, forKey: .target)
+        var c = encoder.container(keyedBy: LenientKey.self)
+        try c.encodeIfPresent(id, forKey: LenientKey("id"))
+        try c.encodeIfPresent(label, forKey: LenientKey("title"))
+        try c.encodeIfPresent(outcome, forKey: LenientKey("outcome"))
+        try c.encodeIfPresent(target, forKey: LenientKey("target"))
+        try c.encodeIfPresent(value, forKey: LenientKey("value"))
+        for (key, text) in metadata { try c.encode(text, forKey: LenientKey(key)) }
     }
 }
 

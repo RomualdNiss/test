@@ -78,11 +78,23 @@ private struct MealEditContent: View {
     @ViewBuilder
     private var content: some View {
         if model.isPendingSync {
-            ContentUnavailableView {
-                Label("nutrition.edit.pending.title", systemImage: "arrow.triangle.2.circlepath")
-            } description: {
-                Text("nutrition.edit.pending.message")
+            ScrollView {
+                VStack(spacing: FadioSpacing.s) {
+                    MascotView(pose: .nap, size: 96)
+                    Text("nutrition.edit.pending.title")
+                        .font(.title3.weight(.heavy))
+                        .foregroundStyle(.fadioInk)
+                        .multilineTextAlignment(.center)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("nutrition.edit.pending.message")
+                        .font(.subheadline)
+                        .foregroundStyle(.fadioInk2)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(FadioSpacing.xl)
+                .frame(maxWidth: .infinity)
             }
+            .background(Color.fadioBackground.ignoresSafeArea())
         } else {
             switch model.meal {
             case .idle, .loading(nil):
@@ -103,13 +115,18 @@ private struct MealEditContent: View {
                 Section {
                     Label("nutrition.edit.stale", systemImage: "wifi.slash")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                 }
+            }
+            Section {
+                totalsSummary
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
             }
             Section {
                 if meal.items.isEmpty {
                     Text("nutrition.edit.empty")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                 }
                 ForEach(meal.items) { item in
                     Button {
@@ -133,52 +150,70 @@ private struct MealEditContent: View {
                     router.present(.nutrition(.logMeal(day: model.day, slotKey: meal.mealSlotKey, query: nil)))
                 } label: {
                     Label("nutrition.edit.addFood", systemImage: "plus")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.fadioVioletText)
                         .frame(minHeight: 44)
                 }
             }
-            Section("nutrition.edit.total") {
-                if let totals = model.displayedTotals {
-                    if let kcal = totals.kcal {
-                        LabeledContent("nutrition.detail.energy") {
-                            Text(verbatim: NutritionText.kcal(kcal)).monospacedDigit()
-                        }
-                    }
-                    if let macros = NutritionText.macros(totals) {
-                        Text(verbatim: macros)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    Label("nutrition.edit.recomputing", systemImage: "hourglass")
-                        .foregroundStyle(.secondary)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Color.fadioBackground.ignoresSafeArea())
+    }
+
+    /// Le total du repas en carte : kcal en grand, barre des macros, grammes P/G/L.
+    private var totalsSummary: some View {
+        FadioCard(spacing: FadioSpacing.xs) {
+            Text("nutrition.edit.total")
+                .font(.caption.weight(.bold))
+                .textCase(.uppercase)
+                .foregroundStyle(.fadioInk2)
+                .accessibilityAddTraits(.isHeader)
+            if let totals = model.displayedTotals {
+                if let kcal = totals.kcal {
+                    Text(verbatim: NutritionText.kcal(kcal))
+                        .font(.title.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(.fadioInk)
+                        .accessibilityLabel(Text("nutrition.detail.energy"))
+                        .accessibilityValue(Text(verbatim: NutritionText.kcal(kcal)))
                 }
+                FadioMacroStack(protein: MacroKey.protein.grams(in: totals), carbs: MacroKey.carbs.grams(in: totals),
+                                fat: MacroKey.fat.grams(in: totals), height: 8)
+                ItemMacrosLine(values: totals)
+            } else {
+                Label("nutrition.edit.recomputing", systemImage: "hourglass")
+                    .font(.subheadline)
+                    .foregroundStyle(.fadioInk2)
             }
         }
     }
 
     private func itemRow(_ item: MealItem) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .center, spacing: FadioSpacing.s) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: item.name ?? String(localized: "nutrition.edit.unnamed"))
-                    .foregroundStyle(Color("Ink"))
-                if let grams = item.grams {
-                    Text(verbatim: quantityText(item, grams: grams))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Text(verbatim: item.name ?? String(localized: "nutrition.edit.unnamed"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.fadioInk)
+                    if let grams = item.grams {
+                        Text(verbatim: "· \(quantityText(item, grams: grams))")
+                            .font(.subheadline)
+                            .foregroundStyle(.fadioInk2)
+                    }
                 }
+                ItemMacrosLine(values: item.nutrition)
             }
-            Spacer()
+            Spacer(minLength: FadioSpacing.xs)
             if model.pendingItemIDs.contains(item.id.rawValue) {
                 Image(systemName: "hourglass")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk3)
                     .accessibilityLabel(Text("nutrition.edit.recomputing"))
             } else if let kcal = item.kcal {
                 Text(verbatim: NutritionText.kcal(kcal))
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.fadioInk2)
             }
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: 52)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint(Text("nutrition.edit.item.hint"))
@@ -253,9 +288,9 @@ private struct ItemQuantityView: View {
                                 grams = max(1, (grams ?? 0) + delta)
                             } label: {
                                 Text(verbatim: delta > 0 ? "+\(Int(delta))" : "\(Int(delta))")
-                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .monospacedDigit()
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.fadioSecondaryWide)
                             .accessibilityLabel(delta > 0 ? Text("nutrition.edit.addGrams \(Int(delta))") : Text("nutrition.edit.removeGrams \(Int(-delta))"))
                         }
                     }
@@ -263,6 +298,8 @@ private struct ItemQuantityView: View {
                     Text("nutrition.edit.quantity.footer")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.fadioBackground.ignoresSafeArea())
             .navigationTitle(Text(verbatim: item.name ?? String(localized: "nutrition.edit.unnamed")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

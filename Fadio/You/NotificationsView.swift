@@ -49,6 +49,8 @@ private struct NotificationsContent: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(.fadioBackground)
         .navigationTitle("you.notifications.title")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -77,7 +79,7 @@ private struct NotificationRow: View {
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(.white)
                     .padding(4)
-                    .background(Color.accentColor, in: Circle())
+                    .background(badgeColor, in: Circle())
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -91,7 +93,7 @@ private struct NotificationRow: View {
             Spacer(minLength: 0)
             if !group.isRead {
                 Circle()
-                    .fill(Color("Coral"))
+                    .fill(Color.fadioViolet)
                     .frame(width: 10, height: 10)
                     .accessibilityHidden(true)
             }
@@ -110,6 +112,17 @@ private struct NotificationRow: View {
         case .friendRequest, .friendAccepted: return "person.fill.badge.plus"
         case .badge: return "rosette"
         case .other: return "bell.fill"
+        }
+    }
+
+    /// Une couleur par sorte : réactions en corail (effort), commentaires en violet, amis en bleu, badges en ambre.
+    private var badgeColor: Color {
+        switch group.kind {
+        case .reaction: return .fadioCoral
+        case .comment, .reply, .mention: return .fadioViolet
+        case .friendRequest, .friendAccepted: return .fadioSky
+        case .badge: return .fadioAmber
+        case .other: return .fadioInk3
         }
     }
 

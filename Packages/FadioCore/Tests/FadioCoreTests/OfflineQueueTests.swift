@@ -38,6 +38,21 @@ final class OfflineQueueTests: XCTestCase {
         try APIRequest.write(.post, "/quick-entry/log", json: ["type": "hydration", "water": "\(liters)"])
     }
 
+    func testNestedWorkoutIDsUseResolvedParentAndExplicitIndex() throws {
+        func created(_ path: String, _ input: [String: Int], _ pointer: String, _ json: String) throws -> String? {
+            let request = try APIRequest.write(.post, path, json: input)
+            return OfflineQueue.createdID(pointer, request: request, response: Data(json.utf8))?.value
+        }
+        let routine = #"{"routine":{"days":[{"id":"d2","dayIndex":2,"exercises":[{"id":"re","orderIndex":0}]},{"id":"d1","dayIndex":1}]}}"#
+        XCTAssertEqual(try created("/workouts/routines/r/days", ["dayIndex":2], "/day/id", routine), "d2")
+        XCTAssertEqual(try created("/workouts/routines/days/d2/exercises", ["orderIndex":0], "/exercise/id", routine), "re")
+        let session = #"{"session":{"exercises":[{"id":"a","orderIndex":1,"sets":[{"id":42,"setIndex":1}]},{"id":"b","orderIndex":0,"sets":[{"id":8,"setIndex":1}]}]}}"#
+        XCTAssertEqual(try created("/workouts/sessions/s/exercises", ["orderIndex":1], "/exercise/id", session), "a")
+        XCTAssertEqual(try created("/workouts/exercises/a/sets", ["setIndex":1], "/set/id", session), "42")
+        XCTAssertNil(try created("/workouts/exercises/c/sets", ["setIndex":1], "/set/id", session))
+        XCTAssertEqual(try created("/nutrition/meals/m/items", [:], Endpoints.createdMealItemIDPointer, #"{"meal":{},"itemId":12}"#), "12")
+    }
+
     func testDrainsInOrderWithStableIdempotencyKeys() async throws {
         let sender = ScriptedSender([.ok("{}"), .ok("{}")])
         let queue = try OfflineQueue(store: MemoryQueueStore(), sender: sender)

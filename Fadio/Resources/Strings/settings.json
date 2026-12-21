@@ -766,5 +766,305 @@
   "settings.data.issue.notJSON": {
     "fr": "Ce n'est pas un fichier JSON.",
     "en": "This isn't a JSON file."
+  },
+  "settings.section.device": {
+    "fr": "Sur cet iPhone",
+    "en": "On this iPhone"
+  },
+  "settings.section.device.footer": {
+    "fr": "Ces réglages restent sur cet iPhone : ils ne sont pas envoyés à FADIO.",
+    "en": "These settings stay on this iPhone: they aren't sent to FADIO."
+  },
+  "settings.reminders.title": {
+    "fr": "Rappels",
+    "en": "Reminders"
+  },
+  "settings.reminders.subtitle": {
+    "fr": "Eau, repas, séance, pesée",
+    "en": "Water, meals, workout, weigh-in"
+  },
+  "settings.reminders.section": {
+    "fr": "Me rappeler",
+    "en": "Remind me about"
+  },
+  "settings.reminders.water": {
+    "fr": "Boire de l'eau",
+    "en": "Drinking water"
+  },
+  "settings.reminders.meals": {
+    "fr": "Noter mes repas",
+    "en": "Logging meals"
+  },
+  "settings.reminders.workout": {
+    "fr": "Ma séance prévue",
+    "en": "My planned workout"
+  },
+  "settings.reminders.weighIn": {
+    "fr": "Me peser",
+    "en": "Weighing in"
+  },
+  "settings.reminders.reports": {
+    "fr": "Mes bilans",
+    "en": "My reports"
+  },
+  "settings.reminders.friends": {
+    "fr": "L'activité de mes amis",
+    "en": "My friends' activity"
+  },
+  "settings.reminders.quietHours": {
+    "fr": "Heures calmes (22 h – 8 h)",
+    "en": "Quiet hours (10 pm – 8 am)"
+  },
+  "settings.reminders.quietHours.footer": {
+    "fr": "Aucun rappel la nuit.",
+    "en": "No reminders at night."
+  },
+  "settings.reminders.soon": {
+    "fr": "Tes choix sont gardés ; les notifications arriveront dans une prochaine version.",
+    "en": "Your choices are saved; notifications will come in a future version."
+  },
+  "settings.cycle.title": {
+    "fr": "Suivi du cycle",
+    "en": "Cycle tracking"
+  },
+  "settings.cycle.subtitle": {
+    "fr": "Phases et prochaines règles",
+    "en": "Phases and next period"
+  },
+  "settings.cycle.enabled": {
+    "fr": "Suivre mon cycle",
+    "en": "Track my cycle"
+  },
+  "settings.cycle.footer": {
+    "fr": "Une estimation simple, pour mieux lire tes variations de poids et d'énergie. Ce n'est pas un outil médical.",
+    "en": "A simple estimate to help read your weight and energy changes. Not a medical tool."
+  },
+  "settings.cycle.section": {
+    "fr": "Mon cycle",
+    "en": "My cycle"
+  },
+  "settings.cycle.lastStart": {
+    "fr": "Début des dernières règles",
+    "en": "Start of last period"
+  },
+  "settings.cycle.length": {
+    "fr": "Durée du cycle",
+    "en": "Cycle length"
+  },
+  "settings.cycle.periodLength": {
+    "fr": "Durée des règles",
+    "en": "Period length"
+  },
+  "settings.cycle.today": {
+    "fr": "Aujourd'hui",
+    "en": "Today"
+  },
+  "settings.cycle.day": {
+    "fr": "Jour du cycle",
+    "en": "Cycle day"
+  },
+  "settings.cycle.phase": {
+    "fr": "Phase",
+    "en": "Phase"
+  },
+  "settings.cycle.next": {
+    "fr": "Prochaines règles (estimation)",
+    "en": "Next period (estimate)"
+  },
+  "settings.cycle.needsDate": {
+    "fr": "Indique le début de tes dernières règles.",
+    "en": "Enter the start of your last period."
+  },
+  "settings.cycle.phase.menstrual": {
+    "fr": "Règles",
+    "en": "Period"
+  },
+  "settings.cycle.phase.follicular": {
+    "fr": "Folliculaire",
+    "en": "Follicular"
+  },
+  "settings.cycle.phase.ovulation": {
+    "fr": "Ovulation",
+    "en": "Ovulation"
+  },
+  "settings.cycle.phase.luteal": {
+    "fr": "Lutéale",
+    "en": "Luteal"
+  },
+  "settings.cycle.clear": {
+    "fr": "Arrêter et effacer",
+    "en": "Stop and erase"
+  },
+  "settings.cycle.clear.confirm": {
+    "fr": "Effacer les données du cycle de cet iPhone ?",
+    "en": "Erase cycle data from this iPhone?"
+  },
+  "settings.vacation.title": {
+    "fr": "Mode vacances",
+    "en": "Vacation mode"
+  },
+  "settings.vacation.subtitle": {
+    "fr": "Mettre les séries en pause",
+    "en": "Pause your streaks"
+  },
+  "settings.vacation.intro": {
+    "fr": "Pars l'esprit léger : pendant tes vacances, FADIO ne compte pas les jours vides contre toi.",
+    "en": "Go with a clear mind: during your vacation, FADIO doesn't count empty days against you."
+  },
+  "settings.vacation.status": {
+    "fr": "État",
+    "en": "Status"
+  },
+  "settings.vacation.period": {
+    "fr": "Période",
+    "en": "Dates"
+  },
+  "settings.vacation.start": {
+    "fr": "Début",
+    "en": "Start"
+  },
+  "settings.vacation.end": {
+    "fr": "Fin",
+    "en": "End"
+  },
+  "settings.vacation.save": {
+    "fr": "Enregistrer",
+    "en": "Save"
+  },
+  "settings.vacation.invalid": {
+    "fr": "Choisis une période de 90 jours au plus, qui ne soit pas déjà passée.",
+    "en": "Pick a period of 90 days at most that hasn't already ended."
+  },
+  "settings.vacation.stop": {
+    "fr": "Arrêter le mode vacances",
+    "en": "Stop vacation mode"
+  },
+  "settings.vacation.state.off": {
+    "fr": "Désactivé",
+    "en": "Off"
+  },
+  "settings.vacation.state.active": {
+    "fr": "En vacances",
+    "en": "On vacation"
+  },
+  "settings.vacation.state.scheduled": {
+    "fr": "Vacances prévues",
+    "en": "Vacation planned"
+  },
+  "settings.vacation.state.active %@": {
+    "fr": "En vacances jusqu'au %@",
+    "en": "On vacation until %@"
+  },
+  "settings.vacation.state.scheduled %@": {
+    "fr": "Prévu à partir du %@",
+    "en": "Planned from %@"
+  },
+  "settings.imports.title": {
+    "fr": "Importer un historique",
+    "en": "Import history"
+  },
+  "settings.imports.source": {
+    "fr": "Source",
+    "en": "Source"
+  },
+  "settings.imports.myFitnessPal": {
+    "fr": "MyFitnessPal",
+    "en": "MyFitnessPal"
+  },
+  "settings.imports.myFitnessPal.subtitle": {
+    "fr": "Repas (export CSV)",
+    "en": "Meals (CSV export)"
+  },
+  "settings.imports.myFitnessPal.help": {
+    "fr": "Dans MyFitnessPal, exporte ton journal alimentaire en CSV, puis choisis le fichier.",
+    "en": "In MyFitnessPal, export your food diary as CSV, then pick the file."
+  },
+  "settings.imports.hevy": {
+    "fr": "Hevy",
+    "en": "Hevy"
+  },
+  "settings.imports.hevy.subtitle": {
+    "fr": "Séances (export CSV)",
+    "en": "Workouts (CSV export)"
+  },
+  "settings.imports.hevy.help": {
+    "fr": "Dans Hevy, exporte tes séances en CSV (Profil › Réglages › Exporter), puis choisis le fichier.",
+    "en": "In Hevy, export your workouts as CSV (Profile › Settings › Export), then pick the file."
+  },
+  "settings.imports.backup": {
+    "fr": "Sauvegarde FADIO",
+    "en": "FADIO backup"
+  },
+  "settings.imports.backup.subtitle": {
+    "fr": "Restaurer un export complet",
+    "en": "Restore a full export"
+  },
+  "settings.imports.choose": {
+    "fr": "Choisir un fichier",
+    "en": "Choose a file"
+  },
+  "settings.imports.footer": {
+    "fr": "Le fichier est lu sur cet iPhone ; rien n'est envoyé avant ta confirmation.",
+    "en": "The file is read on this iPhone; nothing is sent until you confirm."
+  },
+  "settings.imports.ready.meals %lld %lld": {
+    "fr": "%1$lld aliments sur %2$lld jours prêts à importer",
+    "en": "%1$lld food items over %2$lld days ready to import"
+  },
+  "settings.imports.ready.sessions %lld %lld": {
+    "fr": "%1$lld séances sur %2$lld jours prêtes à importer",
+    "en": "%1$lld workouts over %2$lld days ready to import"
+  },
+  "settings.imports.ready.footer": {
+    "fr": "Un même fichier n'est jamais importé deux fois.",
+    "en": "The same file is never imported twice."
+  },
+  "settings.imports.send": {
+    "fr": "Importer",
+    "en": "Import"
+  },
+  "settings.imports.sending": {
+    "fr": "Import en cours…",
+    "en": "Importing…"
+  },
+  "settings.imports.done.meals %lld": {
+    "fr": {
+      "one": "%lld aliment importé",
+      "other": "%lld aliments importés"
+    },
+    "en": {
+      "one": "%lld food item imported",
+      "other": "%lld food items imported"
+    }
+  },
+  "settings.imports.done.sessions %lld": {
+    "fr": {
+      "one": "%lld séance importée",
+      "other": "%lld séances importées"
+    },
+    "en": {
+      "one": "%lld workout imported",
+      "other": "%lld workouts imported"
+    }
+  },
+  "settings.imports.issue.empty": {
+    "fr": "Le fichier est vide.",
+    "en": "The file is empty."
+  },
+  "settings.imports.issue.unrecognized": {
+    "fr": "Ce fichier ne ressemble pas à un export de cette app.",
+    "en": "This file doesn't look like an export from this app."
+  },
+  "settings.imports.issue.noRows": {
+    "fr": "Aucune ligne utilisable dans ce fichier.",
+    "en": "No usable rows in this file."
+  },
+  "settings.imports.issue.tooLarge": {
+    "fr": "Le fichier dépasse 20 Mo.",
+    "en": "The file is larger than 20 MB."
+  },
+  "settings.tour.replay": {
+    "fr": "Revoir la visite guidée",
+    "en": "Replay the guided tour"
   }
 }

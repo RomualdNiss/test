@@ -1,0 +1,42 @@
+# Lancement manuel uniquement. La distribution interne se fait dans App Store Connect.
+workflows:
+  fadio-testflight:
+    name: Fadio App - TestFlight interne
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    integrations:
+      app_store_connect: Build codemagic
+    environment:
+      xcode: latest
+      groups:
+        - fadio_ios
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: fr.pixelprestige.fadio.test
+    scripts:
+      - name: Préparer la configuration iOS
+        script: |
+          set -eu
+          python3 scripts/prepare-release.py
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Signer l’application et le widget
+        script: |
+          set -eu
+          xcode-project use-profiles
+          xcode-project build-ipa --project Fadio.xcodeproj --scheme Fadio
+      - name: Contrôler le contenu signé avant envoi
+        script: |
+          set -eu
+          temp="$(mktemp -d)"
+          unzip -q build/ios/ipa/*.ipa -d "$temp"
+          app="$temp/Payload/Fadio.app"
+          codesign --verify --deep --strict "$app"
+          python3 scripts/check-release.py "$app" --signed
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false

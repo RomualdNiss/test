@@ -110,7 +110,7 @@ public struct ReactionSummary: Decodable, Equatable, Sendable {
         }
         let c = try decoder.container(keyedBy: LooseKey.self)
         var counts: [String: Int] = [:]
-        if let raw = c.loose([String: Double].self, "counts", "totals") {
+        if let raw = c.loose([String: Double].self, "byType", "counts", "totals") {
             counts = raw.mapValues { Int($0.rounded()) }
         }
         var mine = c.loose([String].self, "mine", "myReactions", "reactedByMe") ?? []
@@ -138,34 +138,155 @@ public struct ReactionSummary: Decodable, Equatable, Sendable {
 
 // MARK: Publications et séances partagées
 
-/// Le résumé d'une séance partagée, tel qu'une publication l'embarque.
+/// Un exercice d'une séance partagée : sa série la plus lourde (échauffements exclus par le serveur).
+public struct SharedExerciseLine: Decodable, Equatable, Sendable {
+    public var name: String
+    public var setCount: Int?
+    public var topWeightKg: Double?
+    public var topReps: Double?
+
+    public init(name: String, setCount: Int? = nil, topWeightKg: Double? = nil, topReps: Double? = nil) {
+        self.name = name
+        self.setCount = setCount
+        self.topWeightKg = topWeightKg
+        self.topReps = topReps
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: LooseKey.self)
+        let raw = c.loose(String.self, "name", "exerciseName", "label")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !raw.isEmpty else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Exercice sans nom"))
+        }
+        name = raw
+        setCount = c.looseInt("setCount", "setsCount", "sets")
+        topWeightKg = c.looseDouble("topWeightKg", "weightKg")
+        topReps = c.looseDouble("topReps", "reps")
+    }
+}
+
+/// Les types de record que le serveur publie avec une séance (texte brut gardé à côté).
+public enum SharedRecordKind: String, CaseIterable, Sendable {
+    case maxWeight = "max_weight_kg"
+    case bestE1RM = "best_e1rm_kg"
+    case maxReps = "max_reps"
+    case maxVolume = "max_volume_kg"
+}
+
+/// Un record battu pendant une séance partagée (une ligne par exercice, choisie par le serveur).
+public struct SharedPersonalRecord: Decodable, Equatable, Sendable {
+    public var exerciseName: String
+    public var prType: String?
+    public var value: Double
+    /// `kg` ou `reps` (texte brut).
+    public var unit: String?
+
+    public init(exerciseName: String, prType: String? = nil, value: Double, unit: String? = nil) {
+        self.exerciseName = exerciseName
+        self.prType = prType
+        self.value = value
+        self.unit = unit
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: LooseKey.self)
+        let name = c.loose(String.self, "exerciseName", "exercise", "name")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let value = c.looseDouble("value", "valueNumeric") ?? 0
+        guard !name.isEmpty, value > 0 else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Record illisible"))
+        }
+        exerciseName = name
+        self.value = value
+        prType = c.loose(String.self, "prType", "type")
+        unit = c.loose(String.self, "unit")
+    }
+
+    public var kind: SharedRecordKind? { prType.flatMap(SharedRecordKind.init(rawValue:)) }
+    /// Vrai si la valeur est un nombre de répétitions (sinon des kilogrammes).
+    public var isReps: Bool { unit?.lowercased() == "reps" || kind == .maxReps }
+}
+
+/// Un point du tracé d'une course (quand le serveur le donne : `{lat, lng}`, `{latitude, longitude}` ou `[lat, lng]`).
+public struct SharedRoutePoint: Decodable, Equatable, Sendable {
+    public var latitude: Double
+    public var longitude: Double
+
+    public init(latitude: Double, longitude: Double) {
+        self.latitude = latitude
+        self.longitude = longitude
+    }
+
+    public init(from decoder: Decoder) throws {
+        if let pair = try? decoder.singleValueContainer().decode([Double].self), pair.count >= 2 {
+            latitude = pair[0]
+            longitude = pair[1]
+            return
+        }
+        let c = try decoder.container(keyedBy: LooseKey.self)
+        guard let lat = c.looseDouble("lat", "latitude"), let lon = c.looseDouble("lng", "lon", "longitude") else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Point illisible"))
+        }
+        latitude = lat
+        longitude = lon
+    }
+}
+
+/// Le résumé d'une séance partagée, tel qu'une publication l'embarque (`workout`, ou `payload` d'un post
+/// de type `workout` : exercices clés, records, rang de la séance). Tout est facultatif.
 public struct SharedWorkoutSummary: Decodable, Equatable, Sendable {
     public var sessionId: String?
     public var name: String?
     public var entryDate: String?
+    public var startedAt: String?
+    public var completedAt: String?
     public var durationSec: Double?
     public var exerciseCount: Int?
     public var setCount: Int?
     public var totalVolumeKg: Double?
     public var prCount: Int?
     public var activeCalories: Double?
+    /// Les exercices listés (le serveur en garde cinq au plus).
+    public var exercises: [SharedExerciseLine]
+    public var personalRecords: [SharedPersonalRecord]
+    /// Le rang de la séance dans l'histoire de son auteur (« 347e séance »), figé au partage.
+    public var sessionNumber: Int?
+    /// Le jalon (tous les dix), quand c'en est un.
+    public var milestone: Int?
+    /// Course : pas encore servi par l'API (lu s'il arrive).
+    public var distanceKm: Double?
+    public var paceSecPerKm: Double?
+    public var route: [SharedRoutePoint]
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LooseKey.self)
         sessionId = c.looseID("sessionId", "id")?.rawValue
         name = c.loose(String.self, "name", "title")
         entryDate = c.loose(String.self, "entryDate", "date")
-        durationSec = c.looseDouble("durationSec", "duration")
-        exerciseCount = c.looseInt("exerciseCount", "exercisesCount")
-        setCount = c.looseInt("setCount", "setsCount")
+        startedAt = c.loose(String.self, "startedAt")
+        completedAt = c.loose(String.self, "completedAt", "finishedAt")
+        durationSec = c.looseDouble("durationSec", "duration") ?? c.looseDouble("durationMin").map { $0 * 60 }
+        let lines: [SharedExerciseLine] = c.loose([LossyElement<SharedExerciseLine>].self, "exercises")?.compactMap(\.value) ?? []
+        let records: [SharedPersonalRecord] = c.loose([LossyElement<SharedPersonalRecord>].self, "personalRecords", "records", "prs")?.compactMap(\.value) ?? []
+        exercises = lines
+        personalRecords = records
+        exerciseCount = c.looseInt("exerciseCount", "exercisesCount") ?? (lines.isEmpty ? nil : lines.count)
+        setCount = c.looseInt("setCount", "setsCount", "sets")
         totalVolumeKg = c.looseDouble("totalVolumeKg", "volumeKg", "volume")
-        prCount = c.looseInt("prCount", "prsCount", "recordsCount")
-        if let energy = c.loose(SharedEnergy.self, "energy") {
+        prCount = c.looseInt("prCount", "prsCount", "recordsCount") ?? (records.isEmpty ? nil : records.count)
+        if let energy = c.loose(SharedEnergy.self, "energy"), energy.activeCalories != nil {
             activeCalories = energy.activeCalories
         } else {
             activeCalories = c.looseDouble("activeCalories", "calories")
         }
+        sessionNumber = c.looseInt("sessionNumber", "rank")
+        milestone = c.looseInt("milestone")
+        distanceKm = c.looseDouble("distanceKm", "distance_km") ?? c.looseDouble("distanceM", "distanceMeters").map { $0 / 1_000 }
+        paceSecPerKm = c.looseDouble("paceSecPerKm", "avgPaceSecPerKm", "pace")
+        route = c.loose([LossyElement<SharedRoutePoint>].self, "route", "path", "track")?.compactMap(\.value) ?? []
     }
+
+    /// Les exercices que la troncature du serveur a laissés de côté (« +N autres »).
+    public var hiddenExerciseCount: Int { max(0, (exerciseCount ?? 0) - exercises.count) }
 
     private struct SharedEnergy: Decodable {
         let activeCalories: Double?
@@ -186,6 +307,8 @@ public struct SocialPost: Decodable, Equatable, Identifiable, Sendable {
     public var workout: SharedWorkoutSummary?
     /// La séance partagée, quand la publication en porte une (`GET /social/posts/:id/workout`).
     public var sessionId: String?
+    /// `text` ou `workout` (texte brut : un type inconnu se lit comme du texte).
+    public var postType: String?
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LooseKey.self)
@@ -193,15 +316,18 @@ public struct SocialPost: Decodable, Equatable, Identifiable, Sendable {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Publication sans id"))
         }
         self.id = id.rawValue
-        author = c.loose(SocialUser.self, "author", "user")
+        author = c.loose(SocialUser.self, "author", "user", "actor")
         content = c.loose(String.self, "content", "text", "body")
         visibility = c.loose(String.self, "visibility")
+        postType = c.loose(String.self, "postType", "post_type")
         mediaUrls = c.loose([String].self, "mediaUrls", "media") ?? []
         createdAt = c.loose(String.self, "createdAt")
         updatedAt = c.loose(String.self, "updatedAt")
         reactions = c.loose(ReactionSummary.self, "reactions") ?? ReactionSummary()
         commentCount = c.looseInt("commentCount", "commentsCount")
+        // Un post « workout » porte sa séance dans `payload` (forme du serveur depuis la v54).
         workout = c.loose(SharedWorkoutSummary.self, "workout", "session", "sharedWorkout")
+            ?? (postType == "workout" ? c.loose(SharedWorkoutSummary.self, "payload") : nil)
         sessionId = c.looseID("sessionId", "workoutSessionId")?.rawValue ?? workout?.sessionId
     }
 
@@ -222,6 +348,8 @@ public struct FeedItem: Decodable, Equatable, Identifiable, Sendable {
     public var workout: SharedWorkoutSummary?
     public var reactions: ReactionSummary
     public var commentCount: Int?
+    /// Pour un événement (`type` = `achievement`) : `badge_unlocked`, `level_up`, `pr`… (texte brut).
+    public var eventType: String?
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LooseKey.self)
@@ -234,16 +362,25 @@ public struct FeedItem: Decodable, Equatable, Identifiable, Sendable {
         type = c.loose(String.self, "type", "kind")
         createdAt = c.loose(String.self, "createdAt") ?? nested?.createdAt
         author = c.loose(SocialUser.self, "author", "user", "actor") ?? nested?.author
-        content = c.loose(String.self, "content", "text") ?? nested?.content
+        content = c.loose(String.self, "content", "text", "title") ?? nested?.content
         visibility = c.loose(String.self, "visibility") ?? nested?.visibility
         post = nested ?? flat
         workout = c.loose(SharedWorkoutSummary.self, "workout", "session") ?? nested?.workout
         reactions = c.loose(ReactionSummary.self, "reactions") ?? nested?.reactions ?? ReactionSummary()
         commentCount = c.looseInt("commentCount", "commentsCount") ?? nested?.commentCount
+        eventType = c.loose(String.self, "eventType", "event_type")
     }
 
     /// L'identifiant de publication à utiliser pour réagir ou commenter.
     public var postId: String { post?.id ?? id }
+
+    /// Un événement automatique (badge, niveau…) : pas une publication, on n'y réagit pas.
+    public var isAchievement: Bool {
+        type?.lowercased() == "achievement" || id.hasPrefix("event:")
+    }
+
+    /// Réactions et commentaires n'existent que sur les publications.
+    public var allowsInteraction: Bool { !isAchievement }
 }
 
 /// La séance complète d'une publication (lecture seule).
@@ -476,9 +613,10 @@ public struct SocialNotification: Decodable, Equatable, Identifiable, Sendable {
         createdAt = c.loose(String.self, "createdAt")
         readAt = c.loose(String.self, "readAt")
         readFlag = c.loose(Bool.self, "read", "isRead")
-        actor = c.loose(SocialUser.self, "actor", "fromUser", "user")
-        postId = c.looseID("postId")?.rawValue
-        commentId = c.looseID("commentId")?.rawValue
+        actor = c.loose(SocialUser.self, "actor", "relatedUser", "fromUser", "user")
+        let payload = try? c.nestedContainer(keyedBy: LooseKey.self, forKey: LooseKey("payload"))
+        postId = c.looseID("postId")?.rawValue ?? payload?.looseID("postId")?.rawValue
+        commentId = c.looseID("commentId")?.rawValue ?? payload?.looseID("commentId")?.rawValue
         message = c.loose(String.self, "message", "text", "body")
         data = c.loose(JSONValue.self, "data", "payload")
     }

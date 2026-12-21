@@ -112,11 +112,11 @@ struct SettingsFieldMessage: View {
         if let issue {
             Label { Text(issue) } icon: { Image(systemName: "exclamationmark.circle") }
                 .font(.footnote)
-                .foregroundStyle(Color("Coral"))
+                .foregroundStyle(Color.fadioCoralText)
         } else if serverRefused {
             Label { Text("settings.issue.server") } icon: { Image(systemName: "exclamationmark.circle") }
                 .font(.footnote)
-                .foregroundStyle(Color("Coral"))
+                .foregroundStyle(Color.fadioCoralText)
         }
     }
 }
@@ -136,5 +136,39 @@ extension DayKey {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         return calendar.date(from: DateComponents(year: year, month: month, day: day)) ?? .now
+    }
+}
+
+// MARK: Refonte (lot Profil) : style commun des écrans Réglages
+
+extension View {
+    /// Fond lavande de la DA sous un `Form` : les lignes restent sur des surfaces blanches.
+    func settingsFormStyle() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Color.fadioBackground)
+            .tint(Color.fadioViolet)
+    }
+}
+
+/// Le libellé d'une ligne de réglage : pastille d'icône colorée et titre.
+struct SettingsRowLabel: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    let color: Color
+
+    init(_ title: LocalizedStringKey, symbol: String, color: Color = .fadioViolet) {
+        self.title = title
+        self.symbol = symbol
+        self.color = color
+    }
+
+    var body: some View {
+        Label {
+            Text(title)
+                .foregroundStyle(Color.fadioInk)
+        } icon: {
+            FadioIconBadge(systemName: symbol, color: color)
+        }
+        .frame(minHeight: 44)
     }
 }

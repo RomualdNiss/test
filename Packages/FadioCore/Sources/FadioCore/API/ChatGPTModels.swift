@@ -31,9 +31,9 @@ public struct ChatGPTDraft: Decodable, Equatable, Identifiable, Sendable {
         kind = outer.loose(String.self, "kind", "type")
         fingerprint = outer.loose(String.self, "fingerprint")
         payload = outer.loose(JSONValue.self, "payload", "data", "content")
-        expectedUserId = outer.looseID("expectedUserId", "userId")?.rawValue
-        createdAt = outer.loose(String.self, "createdAt")
-        expiresAt = outer.loose(String.self, "expiresAt")
+        expectedUserId = outer.looseID("expectedUserId", "userId", "user_id")?.rawValue
+        createdAt = outer.loose(String.self, "createdAt", "created_at")
+        expiresAt = outer.loose(String.self, "expiresAt", "expires_at")
         status = outer.loose(String.self, "status")
     }
 
@@ -42,7 +42,7 @@ public struct ChatGPTDraft: Decodable, Equatable, Identifiable, Sendable {
     /// Le brouillon est-il pour ce compte ? Sinon, l'app refuse de le valider.
     public func belongs(to userId: String?) -> Bool {
         guard let expectedUserId else { return true }
-        return expectedUserId == userId
+        return expectedUserId.lowercased() == userId?.lowercased()
     }
 }
 

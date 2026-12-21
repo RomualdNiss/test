@@ -1,7 +1,5 @@
 {
   "tab.today": { "fr": "Aujourd'hui", "en": "Today" },
-  "tab.week": { "fr": "Semaine", "en": "Week" },
-  "tab.you": { "fr": "Toi", "en": "You" },
   "shell.placeholder": { "fr": "Bientôt ici", "en": "Coming soon" },
   "sync.banner.hint": { "fr": "Affiche le détail de la synchronisation", "en": "Shows sync details" },
   "sync.failed %lld": {
@@ -22,5 +20,27 @@
   "sync.detail.failed": { "fr": "Refusés par le serveur", "en": "Rejected by the server" },
   "sync.detail.failed.footer": { "fr": "Ces gestes n'ont pas été enregistrés. Réessaie, ou abandonne-les pour les retirer de l'écran.", "en": "These items were not saved. Try again, or discard them to remove them from the screen." },
   "sync.detail.retry": { "fr": "Réessayer", "en": "Try again" },
-  "sync.detail.discard": { "fr": "Abandonner", "en": "Discard" }
+  "sync.detail.discard": { "fr": "Abandonner", "en": "Discard" },
+  "tab.training": {"fr": "Entraînement", "en": "Training"},
+  "tab.nutrition": {"fr": "Nutrition", "en": "Nutrition"},
+  "tab.social": {"fr": "Social", "en": "Social"},
+  "shell.accessory.prompt": {"fr": "Dis ou ajoute…", "en": "Say or add…"},
+  "shell.accessory.label": {"fr": "Ajouter", "en": "Add"},
+  "shell.accessory.hint": {"fr": "Ouvre les gestes rapides et la barre Fadio", "en": "Opens quick actions and the Fadio bar"},
+  "actions.title": {"fr": "Ajouter", "en": "Add"},
+  "actions.meal": {"fr": "Repas", "en": "Meal"},
+  "actions.photo": {"fr": "Photo", "en": "Photo"},
+  "actions.water": {"fr": "Eau", "en": "Water"},
+  "actions.weight": {"fr": "Poids", "en": "Weight"},
+  "actions.recovery": {"fr": "Récup", "en": "Recovery"},
+  "actions.workout": {"fr": "Séance", "en": "Workout"},
+  "search.title": {"fr": "Recherche", "en": "Search"},
+  "search.prompt": {"fr": "Repas, exercices, réglages…", "en": "Meals, exercises, settings…"},
+  "search.programs": {"fr": "Programmes", "en": "Programs"},
+  "search.exercises": {"fr": "Exercices", "en": "Exercises"},
+  "search.history": {"fr": "Historique des séances", "en": "Workout history"},
+  "search.badges": {"fr": "Badges", "en": "Badges"},
+  "search.objectives": {"fr": "Objectifs", "en": "Goals"},
+  "search.profile": {"fr": "Mon profil", "en": "My profile"},
+  "search.settings": {"fr": "Réglages", "en": "Settings"}
 }

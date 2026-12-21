@@ -8,10 +8,10 @@ public enum QuickAction: String, CaseIterable, Sendable {
     case camera
 
     /// Le `type` d'un `UIApplicationShortcutItem`.
-    public var type: String { "fr.pixelprestige.fadio.quick." + rawValue }
+    public var type: String { "fr.pixelprestige.fadio.test.quick." + rawValue }
 
     public init?(type: String) {
-        let prefix = "fr.pixelprestige.fadio.quick."
+        let prefix = "fr.pixelprestige.fadio.test.quick."
         guard type.hasPrefix(prefix) else { return nil }
         self.init(rawValue: String(type.dropFirst(prefix.count)))
     }
@@ -33,6 +33,16 @@ public enum QuickAction: String, CaseIterable, Sendable {
         case .meal: return "surfaces.quick.meal"
         case .workout: return hasLiveWorkout ? "surfaces.quick.workout.resume" : "surfaces.quick.workout.start"
         case .camera: return "surfaces.quick.camera"
+        }
+    }
+
+    /// Clé du sous-titre : où mène l'action dans la nouvelle navigation (onglets Aujourd'hui, Entraînement, Nutrition).
+    public func subtitleKey(hasLiveWorkout: Bool) -> String {
+        switch self {
+        case .water: return "surfaces.quick.water.subtitle"
+        case .meal: return "surfaces.quick.meal.subtitle"
+        case .workout: return hasLiveWorkout ? "surfaces.quick.workout.resume.subtitle" : "surfaces.quick.workout.start.subtitle"
+        case .camera: return "surfaces.quick.camera.subtitle"
         }
     }
 

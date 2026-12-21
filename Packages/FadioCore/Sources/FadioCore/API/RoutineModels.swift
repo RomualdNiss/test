@@ -79,7 +79,7 @@ public struct RoutineExercise: Decodable, Equatable, Identifiable, Sendable {
     public var exercise: Exercise?
 
     private enum CodingKeys: String, CodingKey {
-        case id, exerciseId, name, orderIndex, targetSets, repRangeMin, repRangeMax, restSecDefault, supersetGroup, notes, exercise
+        case id, exerciseId, name, customName, orderIndex, targetSets, repRangeMin, repRangeMax, restSecDefault, supersetGroup, notes, exercise
     }
 
     public init(id: String, exerciseId: String? = nil, name: String? = nil, orderIndex: Int? = nil, targetSets: Int? = nil,
@@ -100,7 +100,7 @@ public struct RoutineExercise: Decodable, Equatable, Identifiable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(FlexibleID.self, forKey: .id).rawValue
         exerciseId = (try? c.decodeIfPresent(FlexibleID.self, forKey: .exerciseId))?.rawValue
-        name = try? c.decodeIfPresent(String.self, forKey: .name)
+        name = (try? c.decode(String.self, forKey: .customName)) ?? (try? c.decode(String.self, forKey: .name))
         orderIndex = try? c.decodeIfPresent(Int.self, forKey: .orderIndex)
         targetSets = try? c.decodeIfPresent(Int.self, forKey: .targetSets)
         repRangeMin = try? c.decodeIfPresent(Int.self, forKey: .repRangeMin)

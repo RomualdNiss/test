@@ -109,12 +109,14 @@ final class WorkoutBrowseTests: XCTestCase {
         let model = ScheduleModel(context: .stub(writer: writer), routineId: "r1")
         model.toggle(3)
         model.toggle(7)
+        model.weeks = 27
+        XCTAssertFalse(model.canSave)
         model.weeks = 6
         XCTAssertEqual(model.sessionCount, 18)
         try await model.save(label: nil)
         let body = try XCTUnwrap(writer.writes.first?.request.body)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
-        XCTAssertEqual(json["weekdays"] as? [Int], [1, 5, 7])
+        XCTAssertEqual(json["weekdays"] as? [Int], [0, 1, 5])
         XCTAssertEqual(json["weeks"] as? Int, 6)
         XCTAssertEqual(json["routineId"] as? String, "r1")
         XCTAssertTrue(model.isSaved)

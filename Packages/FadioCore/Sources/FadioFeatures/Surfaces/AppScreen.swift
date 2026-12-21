@@ -1,0 +1,60 @@
+import Foundation
+
+/// Les écrans sans paramètre qu'un lien `fadiotest://screen/<nom>` peut ouvrir
+/// (raccourcis, widgets, captures d'écran du CI). Ils ne font que naviguer.
+public enum AppScreen: String, CaseIterable, Hashable, Sendable {
+    // Aujourd'hui
+    case energy
+    case weightProjection = "weight-projection"
+    case evening
+    case sleep
+    case actions
+    // Entraînement
+    case exercises
+    case progression
+    case trainingLoad = "training-load"
+    case plates
+    case warmup
+    case activities
+    case express
+    case duo
+    // Nutrition
+    case recipes
+    case myFoods = "my-foods"
+    case fasting
+    case shoppingList = "shopping-list"
+    // Social
+    case challenges
+    case newChallenge = "new-challenge"
+    case leaderboard
+    case privacy
+    case invite
+
+    /// La feuille ouverte, et l'onglet derrière elle.
+    public func command(today: DayKey) -> SurfaceCommand {
+        switch self {
+        case .energy: return .present(.today(.energy(day: today)), on: .today)
+        case .weightProjection: return .present(.today(.weightProjection), on: .today)
+        case .evening: return .present(.today(.evening(day: today)), on: .today)
+        case .sleep: return .present(.today(.sleepPerformance), on: .today)
+        case .actions: return .present(.today(.actions), on: .today)
+        case .exercises: return .present(.workout(.exerciseCatalog), on: .training)
+        case .progression: return .present(.workout(.progression), on: .training)
+        case .trainingLoad: return .present(.workout(.trainingLoad), on: .training)
+        case .plates: return .present(.workout(.plates(weightKg: nil)), on: .training)
+        case .warmup: return .present(.workout(.warmup(weightKg: nil)), on: .training)
+        case .activities: return .present(.workout(.activities), on: .training)
+        case .express: return .present(.workout(.express), on: .training)
+        case .duo: return .present(.workout(.duo), on: .training)
+        case .recipes: return .present(.nutrition(.recipes), on: .nutrition)
+        case .myFoods: return .present(.nutrition(.myFoods), on: .nutrition)
+        case .fasting: return .present(.nutrition(.fasting), on: .nutrition)
+        case .shoppingList: return .present(.nutrition(.shoppingList), on: .nutrition)
+        case .challenges: return .present(.social(.challenges), on: .social)
+        case .newChallenge: return .present(.social(.newChallenge), on: .social)
+        case .leaderboard: return .present(.social(.leaderboard), on: .social)
+        case .privacy: return .present(.social(.privacy), on: .social)
+        case .invite: return .present(.social(.invite), on: .social)
+        }
+    }
+}

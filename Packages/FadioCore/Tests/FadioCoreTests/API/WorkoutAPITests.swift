@@ -14,6 +14,17 @@ final class WorkoutAPITests: XCTestCase {
 
     // MARK: Modèles
 
+    func testCatalogAndNestedExerciseNames() throws {
+        let catalog = try decode(Exercise.self, #"{"id":"e","primaryMuscles":["legs"],"isGlobal":false,"isArchived":true}"#)
+        XCTAssertEqual(catalog.primaryMuscle, "legs")
+        XCTAssertEqual(catalog.isCustom, true)
+        XCTAssertTrue(catalog.isArchived)
+        let session = try decode(SessionExercise.self, #"{"id":"s","exercise":{"id":"e","name":"Squat"}}"#)
+        XCTAssertEqual(session.name, "Squat")
+        let routine = try decode(RoutineExercise.self, #"{"id":"r","customName":"Presse"}"#)
+        XCTAssertEqual(routine.displayName, "Presse")
+    }
+
     func testSessionPageFromDocumentation() throws {
         let page = try decode(WorkoutSessionPage.self, #"{"sessions":[{"id":"uuid","name":"Push","entryDate":"2026-12-15","status":"completed","durationSec":3900,"exerciseCount":6,"energy":{"activeCalories":380}}],"hasMore":true,"nextCursor":"eyJ…"}"#)
         XCTAssertTrue(page.hasMore)

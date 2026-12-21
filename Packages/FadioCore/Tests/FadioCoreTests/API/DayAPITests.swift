@@ -70,7 +70,8 @@ final class DayAPITests: XCTestCase {
         XCTAssertEqual(flat.waistCm, 82)
         XCTAssertTrue(flat.hasMeasurements)
         XCTAssertEqual(flat.restDay, true)
-        XCTAssertEqual(flat.poop, 1)
+        XCTAssertEqual(flat.poop, "1")
+        XCTAssertEqual(try decode(DayEntry.self, #"{"poop":"normal"}"#).poop, "normal")
         XCTAssertEqual(flat.session, "Push")
 
         let nested = try decode(DayEntry.self, #"{"id":"e1","mensurations":{"hipsCm":"95,5","neckCm":38}}"#)
@@ -237,10 +238,13 @@ final class DayAPITests: XCTestCase {
         XCTAssertEqual(item.label, "Courir 50 km")
         XCTAssertEqual(item.done, true)
 
+        let auto = try decode(MonthGoalItem.self, #"{"type":"auto","metric":"steps","target":1000,"outcome":"partial","value":750}"#)
+        let preserved = try Endpoints.setMonthGoals([auto], for: months[1])
+        XCTAssertEqual(body(preserved), #"{"goals":[{"metric":"steps","outcome":"partial","target":1000,"type":"auto","value":750}]}"#)
         let save = try Endpoints.setMonthGoals([MonthGoalItem(label: "Courir 50 km", target: 50)], for: months[1])
         XCTAssertEqual(save.method, .patch)
         XCTAssertEqual(save.path, "/month-goals/2026-12")
-        XCTAssertEqual(body(save), #"{"goals":[{"label":"Courir 50 km","target":50}]}"#)
+        XCTAssertEqual(body(save), #"{"goals":[{"target":50,"title":"Courir 50 km","type":"number"}]}"#)
 
         let result = try decode(MonthGoalsSaveResult.self, #"{"ok":true,"month":{}}"#)
         XCTAssertEqual(result.ok, true)

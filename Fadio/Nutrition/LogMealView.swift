@@ -32,6 +32,24 @@ private enum HistoryKind: Hashable {
     case recent, frequent
 }
 
+/// Une ligne d'aliment de la recherche : nom, marque, kcal pour 100 g, puis la ligne colorée « P/G/L ».
+private struct FoodLine: View {
+    let food: Food
+    var detail: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FoodRow(food: food, detail: detail)
+            if food.kcalPer100g != nil {
+                ItemMacrosLine(values: food.per100gValues)
+                    .padding(.bottom, FadioSpacing.xxs)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
 private struct LogMealContent: View {
     @Bindable var model: MealLogModel
 
@@ -69,6 +87,8 @@ private struct LogMealContent: View {
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.fadioBackground.ignoresSafeArea())
         .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text("nutrition.log.search.prompt"))
         .autocorrectionDisabled()
@@ -120,19 +140,21 @@ private struct LogMealContent: View {
             ForEach(model.added) { item in
                 HStack {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color("Success"))
+                        .foregroundStyle(.fadioSuccess)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: item.name)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.fadioInk)
                         Text(verbatim: Format.grams(item.grams))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .font(.footnote.monospacedDigit())
+                            .foregroundStyle(.fadioInk2)
                     }
                     Spacer()
                     if let kcal = item.estimatedKcal {
                         Text(verbatim: NutritionText.kcal(kcal))
-                            .font(.footnote.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .foregroundStyle(.fadioInk2)
                     }
                 }
                 .frame(minHeight: 44)
@@ -174,18 +196,18 @@ private struct LogMealContent: View {
                     .accessibilityLabel(Text("state.loading"))
             case .failed(let error, nil):
                 Text(verbatim: error.userMessage)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.fadioInk2)
             default:
                 let items = state.value ?? []
                 if items.isEmpty {
                     Text("nutrition.log.history.empty")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                 } else {
                     ForEach(items, id: \.food.stableKey) { item in
                         Button {
                             selection = FoodSelection(food: item.food, lastGrams: item.lastGrams)
                         } label: {
-                            FoodRow(food: item.food, detail: item.lastGrams.map { Format.grams($0) })
+                            FoodLine(food: item.food, detail: item.lastGrams.map { Format.grams($0) })
                         }
                         .buttonStyle(.plain)
                     }
@@ -202,7 +224,7 @@ private struct LogMealContent: View {
                 Button {
                     selection = FoodSelection(recipe: recipe)
                 } label: {
-                    FoodRow(food: NutritionText.food(from: recipe), detail: String(localized: "nutrition.log.recipe"))
+                    FoodLine(food: NutritionText.food(from: recipe), detail: String(localized: "nutrition.log.recipe"))
                 }
                 .buttonStyle(.plain)
             }
@@ -216,14 +238,20 @@ private struct LogMealContent: View {
                 Button {
                     Task { await model.analyze(text: model.trimmedQuery) }
                 } label: {
-                    Label {
+                    HStack(spacing: FadioSpacing.s) {
+                        FadioIconBadge(systemName: "sparkles", color: .fadioViolet, size: 32)
                         Text("nutrition.ai.analyze \(model.trimmedQuery)")
-                    } icon: {
-                        Image(systemName: "sparkles")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.fadioVioletText)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
                     }
                     .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .disabled(!app.isOnline)
+                .opacity(app.isOnline ? 1 : 0.45)
             } else {
                 AnalysisStatusView(state: model.analysis) {
                     await model.analyze(text: model.trimmedQuery)
@@ -251,7 +279,7 @@ private struct LogMealContent: View {
             case .failed(let error, nil):
                 VStack(alignment: .leading, spacing: 8) {
                     Text(verbatim: error.userMessage)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                     Button("action.retry") { Task { await model.search() } }
                         .frame(minHeight: 44)
                 }
@@ -259,7 +287,7 @@ private struct LogMealContent: View {
                     Button {
                         selection = FoodSelection(food: item.food, lastGrams: item.lastGrams)
                     } label: {
-                        FoodRow(food: item.food)
+                        FoodLine(food: item.food)
                     }
                     .buttonStyle(.plain)
                 }
@@ -267,13 +295,13 @@ private struct LogMealContent: View {
                 let foods = model.results.value ?? []
                 if foods.isEmpty {
                     Text("nutrition.log.noResults \(model.trimmedQuery)")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.fadioInk2)
                 } else {
                     ForEach(foods, id: \.stableKey) { food in
                         Button {
                             selection = FoodSelection(food: food, lastGrams: model.lastGrams(for: food))
                         } label: {
-                            FoodRow(food: food, detail: food.sourceValue == .openfoodfacts ? String(localized: "nutrition.log.off") : nil)
+                            FoodLine(food: food, detail: food.sourceValue == .openfoodfacts ? String(localized: "nutrition.log.off") : nil)
                         }
                         .buttonStyle(.plain)
                     }
@@ -320,7 +348,7 @@ private struct LogMealContent: View {
                         if model.day != context.today {
                             Text(context.startOfDay(model.day), format: .dateTime.weekday(.wide).day().month())
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(.fadioInk2)
                         }
                     }
                     Image(systemName: "chevron.down")
