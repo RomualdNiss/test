@@ -127,7 +127,8 @@ final class BarParserTests: XCTestCase {
 
         let lunchDone = BarSuggestions.make(BarSuggestionInput(hour: 12, loggedSlotKeys: ["lunch"], hasWeightToday: true))
         XCTAssertFalse(lunchDone.contains(.logMeal(slotKey: "lunch")))
-        XCTAssertTrue(lunchDone.contains(.camera))
+        XCTAssertFalse(lunchDone.contains(.camera))
+        XCTAssertFalse(lunchDone.contains { if case .water = $0 { return true } else { return false } })
 
         let live = BarSuggestions.make(BarSuggestionInput(hour: 18, hasWeightToday: true,
                                                           plannedSession: SessionRef(id: "p", name: "Push"),
@@ -137,7 +138,20 @@ final class BarParserTests: XCTestCase {
         XCTAssertLessThanOrEqual(live.count, 4)
 
         let night = BarSuggestions.make(BarSuggestionInput(hour: 2, mealSlotKeys: ["breakfast"], hasWeightToday: true))
-        XCTAssertEqual(night, [.camera])
+        XCTAssertEqual(night, [])
+    }
+
+    /// Des phrases telles que la dictée les écrit : la même lecture que si on les avait tapées.
+    func testDictatedSentences() {
+        XCTAssertEqual(BarParser.parse("Je pèse 78,5 kilos"), .weight(kg: 78.5))
+        XCTAssertEqual(BarParser.parse("Ce matin je pèse 81 kg"), .weight(kg: 81))
+        XCTAssertEqual(BarParser.parse("J'ai bu 500 millilitres d'eau"), .water(liters: 0.5))
+        XCTAssertEqual(BarParser.parse("J'ai bu un litre d'eau"), .water(liters: 1))
+        XCTAssertEqual(BarParser.parse("un litre et demi d'eau"), .water(liters: 1.5))
+        XCTAssertEqual(BarParser.parse("J'ai bu deux verres d'eau"), .water(liters: 0.5))
+        XCTAssertEqual(BarParser.parse("J'ai fait 8 000 pas aujourd'hui"), .steps(8000))
+        XCTAssertEqual(BarParser.parse("J'ai marché 12000 pas"), .steps(12000))
+        XCTAssertEqual(BarParser.parse("deux œufs et une tartine ce matin"), .food(query: "deux œufs et une tartine ce matin"))
     }
 
     func testMealTiming() {

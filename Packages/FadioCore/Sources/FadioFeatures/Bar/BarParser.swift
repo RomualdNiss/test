@@ -54,7 +54,13 @@ public enum BarParser {
     private static let weightWords: Set<String> = ["poids", "pesee", "weight", "weigh", "pese", "peser", "balance"]
     private static let stepWords: Set<String> = ["pas", "steps", "step", "marche"]
     private static let workoutWords: Set<String> = ["seance", "workout", "entrainement", "training", "muscu", "sport", "go", "gym"]
-    private static let fillerWords: Set<String> = ["de", "d", "du", "des", "a", "j", "jai", "qu", "of", "i", "ai", "+", "un", "une", "la", "le", "l", "mon", "ma", "my", "start", "demarrer", "lancer", "commencer"]
+    private static let fillerWords: Set<String> = ["de", "d", "du", "des", "a", "j", "jai", "qu", "of", "i", "ai", "+", "un", "une", "la", "le", "l", "mon", "ma", "my", "start", "demarrer", "lancer", "commencer",
+                                                   // Ce qu'on dit en dictant : « je pèse… », « j'ai fait… », « ce matin », « aujourd'hui ».
+                                                   "je", "me", "suis", "est", "fais", "fait", "ce", "cet", "matin", "midi", "soir", "aujourd", "hui",
+                                                   "aujourdhui", "maintenant", "today", "this", "morning", "im", "am", "did", "walked"]
+    /// Les petits nombres dits en toutes lettres (la dictée écrit « deux verres »). « Un » reste un article.
+    private static let numberWords: [String: Double] = ["deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7,
+                                                        "huit": 8, "neuf": 9, "dix": 10, "two": 2, "three": 3, "four": 4, "five": 5]
 
     public static func parse(_ raw: String, programs: [BarProgramDay] = []) -> BarIntent {
         let text = normalize(raw)
@@ -101,10 +107,15 @@ public enum BarParser {
         let numbers = tokens.compactMap(\.number)
         let unknown = tokens.compactMap(\.word).filter {
             !waterWords.contains($0) && !glassWords.contains($0) && !bottleWords.contains($0) && !fillerWords.contains($0)
-                && volumeFactor($0) == nil
+                && volumeFactor($0) == nil && $0 != "demi" && $0 != "et" && $0 != "half"
         }
         guard unknown.isEmpty, numbers.count <= 1 else { return nil }
-        let count = numbers.first
+        // « un litre », « une bouteille » : un ; « un litre et demi » : 1,5 ; « un demi-litre » : 0,5.
+        let saysOne = words.contains("un") || words.contains("une")
+        var count = numbers.first ?? (saysOne ? 1 : nil)
+        if words.contains("demi") || words.contains("half") {
+            count = words.contains("et") ? (count ?? 1) + 0.5 : 0.5 * (numbers.first ?? 1)
+        }
 
         // Unité explicite : 250 ml, 1,5 l, 33 cl.
         if let unitWord = tokens.compactMap(\.word).first(where: { volumeFactor($0) != nil }), let factor = volumeFactor(unitWord) {
@@ -219,6 +230,8 @@ public enum BarParser {
                 } else {
                     tokens.append(.word(current))
                 }
+            } else if let value = numberWords[current] {
+                tokens.append(.number(value))
             } else {
                 tokens.append(.word(current))
             }

@@ -68,6 +68,40 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fadio uses the microphone when you tap the dictation button, to log a meal, water or a weigh-in by voice."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fadio utilise le micro quand tu touches le bouton de dictée, pour noter un repas, de l'eau ou une pesée à la voix."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fadio turns your voice into text to fill the input bar. Nothing is kept."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fadio transforme ta voix en texte pour remplir la barre de saisie. Rien n'est gardé."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -7,6 +7,14 @@
   "fr": "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie.",
   "en": "Fadio reads your steps and weight from Health to add them to your log, without typing."
  },
+ "NSMicrophoneUsageDescription": {
+  "fr": "Fadio utilise le micro quand tu touches le bouton de dictée, pour noter un repas, de l'eau ou une pesée à la voix.",
+  "en": "Fadio uses the microphone when you tap the dictation button, to log a meal, water or a weigh-in by voice."
+ },
+ "NSSpeechRecognitionUsageDescription": {
+  "fr": "Fadio transforme ta voix en texte pour remplir la barre de saisie. Rien n'est gardé.",
+  "en": "Fadio turns your voice into text to fill the input bar. Nothing is kept."
+ },
  "CFBundleDisplayName": {
   "fr": "Fadio App",
   "en": "Fadio App"

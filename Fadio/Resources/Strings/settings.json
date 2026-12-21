@@ -27,6 +27,26 @@
     "fr": "Préférences",
     "en": "Preferences"
   },
+  "settings.section.appearance": {
+    "fr": "Apparence",
+    "en": "Appearance"
+  },
+  "settings.appearance.light": {
+    "fr": "Clair",
+    "en": "Light"
+  },
+  "settings.appearance.dark": {
+    "fr": "Sombre",
+    "en": "Dark"
+  },
+  "settings.appearance.system": {
+    "fr": "Système",
+    "en": "System"
+  },
+  "settings.appearance.footer": {
+    "fr": "« Système » suit le réglage de l'iPhone et bascule tout seul le soir. Les widgets suivent toujours l'iPhone.",
+    "en": "“System” follows your iPhone setting and switches on its own in the evening. Widgets always follow the iPhone."
+  },
   "settings.section.connections": {
     "fr": "Connexions",
     "en": "Connections"

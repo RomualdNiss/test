@@ -22,6 +22,7 @@ struct SettingsView: View {
                 if let preferences {
                     PreferencesSection(model: preferences)
                 }
+                AppearanceSection()
                 Section {
                     NavigationLink { IntegrationsView() } label: {
                         SettingsRowLabel("settings.integrations.title", symbol: "heart.text.square", color: .fadioCoral)

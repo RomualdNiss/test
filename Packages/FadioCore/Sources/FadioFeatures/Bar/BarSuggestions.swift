@@ -77,10 +77,7 @@ public enum BarSuggestions {
         if input.inProgressSession == nil, let planned = input.plannedSession {
             result.append(.startPlanned(sessionId: planned.id, name: planned.name))
         }
-        if input.hour >= 7 && input.hour < 23 {
-            result.append(.water(liters: BarParser.glassLiters))
-        }
-        result.append(.camera)
+        // L'eau et la photo ont leurs gestes rapides juste en dessous : pas de puce en double.
         return Array(result.prefix(4))
     }
 }

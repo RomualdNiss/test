@@ -31,7 +31,8 @@ for bundle, suffix in [(app, ""), (widget, ".widgets")]:
 require(main["CFBundleDisplayName"] == "Fadio App", "nom de test")
 require(main["CFBundleURLTypes"][0]["CFBundleURLSchemes"] == ["fadiotest"], "liens de test")
 require(main["FadioAPIBaseURL"] == "https://fit-track-eight-iota.vercel.app/api/v2", "API")
-for permission in ("NSCameraUsageDescription", "NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription"):
+for permission in ("NSCameraUsageDescription", "NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription",
+                   "NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription"):
     require(main.get(permission, "").strip(), permission)
 if "--signed" in sys.argv:
     require(main.get("FadioSupabaseURL", "").startswith("https://") and main.get("FadioSupabaseAnonKey"), "Supabase")

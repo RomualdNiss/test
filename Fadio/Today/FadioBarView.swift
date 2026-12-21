@@ -1,12 +1,17 @@
 import SwiftUI
 import FadioFeatures
 
-/// La barre Fadio : une phrase, un chiffre ou une photo. Comprise sur l'iPhone, sans attendre le réseau.
-/// La dictée passe par le micro du clavier système.
+/// La barre Fadio : une phrase ou un chiffre, tapés ou dictés. Comprise sur l'iPhone, sans attendre le réseau.
+/// La photo a son geste rapide dans le panneau ; le bouton de la barre est le micro.
 struct FadioBarView: View {
     @Environment(FadioBarModel.self) private var bar
     @Environment(TodayModel.self) private var today
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @FocusState private var focused: Bool
+    @State private var voice = VoiceInput()
+    /// Le texte du champ avant la dictée, rendu si on l'annule.
+    @State private var textBeforeVoice = ""
     @ScaledMetric(relativeTo: .body) private var buttonSize = 44
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -20,6 +25,12 @@ struct FadioBarView: View {
                     bar.undo()
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if let failure = voice.failure {
+                VoiceFailureRow(failure: failure) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } dismiss: {
+                    voice.clearFailure()
+                }
             } else if let error = bar.error {
                 Label {
                     Text(verbatim: error.userMessage)
@@ -46,11 +57,16 @@ struct FadioBarView: View {
 
             HStack(spacing: 8) {
                 HStack(spacing: 6) {
-                    Image(systemName: "sparkles")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.fadioViolet)
-                        .accessibilityHidden(true)
-                    TextField("bar.placeholder", text: $bar.text)
+                    if voice.isActive {
+                        ListeningBars(level: voice.level, animated: !reduceMotion)
+                            .accessibilityHidden(true)
+                    } else {
+                        Image(systemName: "sparkles")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.fadioViolet)
+                            .accessibilityHidden(true)
+                    }
+                    TextField(voice.isActive ? "bar.voice.listening" : "bar.placeholder", text: $bar.text)
                         .focused($focused)
                         .submitLabel(.send)
                         .autocorrectionDisabled(false)
@@ -61,7 +77,17 @@ struct FadioBarView: View {
                             }
                         }
                         .accessibilityHint(Text("bar.hint"))
-                    if !bar.text.isEmpty {
+                    if voice.isActive {
+                        Button {
+                            voice.cancel()
+                            bar.text = textBeforeVoice
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.fadioInk2)
+                                .frame(minWidth: 32, minHeight: 44)
+                        }
+                        .accessibilityLabel(Text("bar.voice.cancel"))
+                    } else if !bar.text.isEmpty {
                         Button {
                             bar.text = ""
                         } label: {
@@ -75,21 +101,20 @@ struct FadioBarView: View {
                 .padding(.horizontal, 14)
                 .frame(minHeight: 48)
                 .background(.fadioSurface, in: Capsule())
-                .overlay(Capsule().strokeBorder(focused ? Color.fadioViolet : Color.fadioLine, lineWidth: focused ? 2 : 1))
+                .overlay(Capsule().strokeBorder(focused || voice.isActive ? Color.fadioViolet : Color.fadioLine,
+                                                lineWidth: focused || voice.isActive ? 2 : 1))
 
-                Button {
-                    focused = false
-                    bar.openCamera()
-                } label: {
-                    Image(systemName: "camera.fill")
-                        .font(.body.weight(.semibold))
-                        .frame(width: buttonSize, height: buttonSize)
-                        .background(LinearGradient.fadio, in: Circle())
-                        // Blanc sur le dégradé violet → corail : contraste ≥ 3:1 pour une icône (le dégradé est le même en sombre).
-                        .foregroundStyle(Color.white)
+                MicButton(phase: voice.phase, level: voice.level, size: buttonSize, animated: !reduceMotion) {
+                    if voice.phase == .listening {
+                        voice.finish()
+                    } else if voice.phase == .idle {
+                        Haptics.tap()
+                        focused = false
+                        bar.dismissChoices()
+                        textBeforeVoice = bar.text
+                        Task { await voice.start() }
+                    }
                 }
-                .accessibilityLabel(Text("bar.camera"))
-                .accessibilityHint(Text("bar.camera.hint"))
             }
 
             if focused, !bar.text.isEmpty, bar.preview != .empty {
@@ -105,6 +130,21 @@ struct FadioBarView: View {
             }
         }
         .animation(reduceMotion ? nil : .snappy, value: bar.pending)
+        .animation(reduceMotion ? nil : .snappy, value: voice.phase)
+        // La transcription arrive en direct dans le champ ; une fois la dictée finie, le texte reste
+        // modifiable et part avec la touche Envoyer, comme un texte tapé.
+        .onChange(of: voice.transcript) { _, text in
+            guard voice.isActive, !text.isEmpty else { return }
+            bar.text = text
+        }
+        .onChange(of: voice.phase) { old, new in
+            guard new == .idle, old != .idle, !voice.transcript.isEmpty else { return }
+            focused = true
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { voice.finish() }
+        }
+        .onDisappear { voice.cancel() }
         .sensoryFeedback(.success, trigger: bar.lastSent)
         // Avec VoiceOver, 4 s ne suffisent pas pour trouver « Annuler » : on laisse 10 s et on annonce l'action.
         .onAppear { bar.undoWindow = voiceOver ? 10 : 4 }
@@ -213,6 +253,108 @@ private struct ChoiceChips: View {
                         .frame(minWidth: 44, minHeight: 44)
                 }
             }
+        }
+    }
+}
+
+/// Le micro de la barre : dégradé Fadio au repos ; pendant l'écoute, il respire avec la voix et
+/// devient « Terminer ».
+private struct MicButton: View {
+    let phase: VoiceInput.Phase
+    let level: Double
+    let size: CGFloat
+    let animated: Bool
+    let action: () -> Void
+
+    private var listening: Bool { phase == .listening }
+    private var symbol: String {
+        switch phase {
+        case .idle: return "mic.fill"
+        case .listening: return "stop.fill"
+        case .starting, .finishing: return "ellipsis"
+        }
+    }
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                if listening {
+                    Circle()
+                        .fill(Color.fadioViolet.opacity(0.22))
+                        .scaleEffect(animated ? 1 + 0.45 * level : 1.15)
+                        .animation(.easeOut(duration: 0.12), value: level)
+                }
+                Image(systemName: symbol)
+                    .font(.body.weight(.semibold))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: size, height: size)
+                    .background(LinearGradient.fadio, in: Circle())
+                    // Blanc sur le dégradé violet → corail : contraste ≥ 3:1 pour une icône (le dégradé est le même en sombre).
+                    .foregroundStyle(Color.white)
+            }
+            .frame(width: size, height: size)
+        }
+        .disabled(phase == .starting || phase == .finishing)
+        .accessibilityLabel(Text(listening ? "bar.voice.stop" : "bar.voice.start"))
+        .accessibilityHint(Text(listening ? "bar.voice.stop.hint" : "bar.voice.start.hint"))
+    }
+}
+
+/// Quatre barres qui suivent la voix pendant l'écoute.
+private struct ListeningBars: View {
+    let level: Double
+    let animated: Bool
+    private let weights: [Double] = [0.55, 1, 0.75, 0.4]
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 2) {
+            ForEach(weights.indices, id: \.self) { index in
+                Capsule()
+                    .fill(Color.fadioViolet)
+                    .frame(width: 3, height: 5 + 13 * (animated ? level * weights[index] : 0.5))
+            }
+        }
+        .frame(width: 20, height: 20)
+        .animation(animated ? .easeOut(duration: 0.12) : nil, value: level)
+    }
+}
+
+/// Ce qui empêche la dictée, et ce qu'on peut y faire.
+private struct VoiceFailureRow: View {
+    let failure: VoiceInput.Failure
+    let openSettings: () -> Void
+    let dismiss: () -> Void
+
+    private var message: LocalizedStringKey {
+        switch failure {
+        case .denied: return "bar.voice.denied"
+        case .unavailable: return "bar.voice.unavailable"
+        case .interrupted: return "bar.voice.interrupted"
+        case .nothingHeard: return "bar.voice.nothingHeard"
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Label {
+                Text(message)
+            } icon: {
+                Image(systemName: "mic.slash.fill")
+            }
+            .font(.footnote)
+            .foregroundStyle(.fadioInk2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if failure == .denied {
+                Button("bar.voice.openSettings", action: openSettings)
+                    .font(.footnote.weight(.semibold))
+            }
+            Button(action: dismiss) {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.fadioInk3)
+                    .frame(minWidth: 32, minHeight: 32)
+            }
+            .accessibilityLabel(Text("bar.voice.dismiss"))
         }
     }
 }

@@ -42,6 +42,8 @@ struct FadioApp: App {
             if let model {
                 RootView(model: model)
                     .preferredColorScheme(demoScheme)
+                    // Réglages › Apparence (hors démo, dont les captures forcent leur apparence).
+                    .modifier(AppearanceApplier(enabled: demoScheme == nil))
             } else {
                 MissingConfigView(keys: missingKeys)
             }

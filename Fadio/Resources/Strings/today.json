@@ -1,11 +1,51 @@
 {
-  "bar.camera": {
-    "en": "Camera",
-    "fr": "Appareil photo"
+  "bar.voice.start": {
+    "en": "Dictate",
+    "fr": "Dicter"
   },
-  "bar.camera.hint": {
-    "en": "Scan a barcode or take a photo of your plate",
-    "fr": "Scanne un code-barres ou photographie ton assiette"
+  "bar.voice.start.hint": {
+    "en": "Say what you ate, drank or weighed; you can edit the text before sending",
+    "fr": "Dis ce que tu as mangé, bu ou pesé ; tu pourras corriger le texte avant l'envoi"
+  },
+  "bar.voice.stop": {
+    "en": "Finish dictation",
+    "fr": "Terminer la dictée"
+  },
+  "bar.voice.stop.hint": {
+    "en": "Stops listening and keeps the text",
+    "fr": "Coupe le micro et garde le texte"
+  },
+  "bar.voice.cancel": {
+    "en": "Cancel dictation",
+    "fr": "Annuler la dictée"
+  },
+  "bar.voice.dismiss": {
+    "en": "Hide",
+    "fr": "Masquer"
+  },
+  "bar.voice.listening": {
+    "en": "Listening…",
+    "fr": "Je t'écoute…"
+  },
+  "bar.voice.denied": {
+    "en": "Fadio can't use the microphone or speech recognition.",
+    "fr": "Fadio n'a pas accès au micro ou à la reconnaissance vocale."
+  },
+  "bar.voice.openSettings": {
+    "en": "Open Settings",
+    "fr": "Ouvrir Réglages"
+  },
+  "bar.voice.unavailable": {
+    "en": "Dictation isn't available right now. You can type instead.",
+    "fr": "La dictée n'est pas disponible pour le moment. Tu peux l'écrire."
+  },
+  "bar.voice.interrupted": {
+    "en": "Dictation was interrupted (call or another app).",
+    "fr": "Dictée interrompue (appel ou autre app)."
+  },
+  "bar.voice.nothingHeard": {
+    "en": "I didn't catch anything. Try again or type it.",
+    "fr": "Je n'ai rien entendu. Réessaie ou écris-le."
   },
   "bar.choose": {
     "en": "Did you mean…",
@@ -1500,8 +1540,8 @@
     "en": "Log something"
   },
   "today.panel.hint": {
-    "fr": "Écris « 2 œufs et un café », « 72,4 kg » ou « 500 ml » : Fadio comprend.",
-    "en": "Type \"2 eggs and a coffee\", \"72.4 kg\" or \"500 ml\": Fadio understands."
+    "fr": "Écris ou dis « 2 œufs et un café », « je pèse 72,4 kilos » ou « j'ai bu 500 ml d'eau » : Fadio comprend.",
+    "en": "Type or say \"2 eggs and a coffee\", \"I weigh 72.4 kg\" or \"500 ml of water\": Fadio understands."
   },
   "today.panel.quick": {
     "fr": "Gestes rapides",
