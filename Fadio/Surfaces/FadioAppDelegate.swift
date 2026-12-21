@@ -9,6 +9,9 @@ final class FadioAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         SurfaceIntentHandlers.install()
+        // Santé peut lancer l'app en arrière-plan pour livrer des pas ou une pesée : l'observation doit
+        // repartir dès le lancement, avant tout écran.
+        MainActor.assumeIsolated { HealthSyncHub.resumeObservingIfNeeded() }
         return true
     }
 

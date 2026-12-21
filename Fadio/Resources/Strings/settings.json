@@ -554,8 +554,12 @@
     "en": "Import from Apple Health"
   },
   "settings.health.footer": {
-    "fr": "Fadio lit tes pas et ton poids dans Santé et les ajoute à ton suivi, à l'ouverture de l'app (au plus toutes les 15 minutes). Rien n'est écrit dans Santé.",
-    "en": "Fadio reads your steps and weight from Health and adds them to your log when you open the app (at most every 15 minutes). Nothing is written to Health."
+    "fr": "Fadio lit tes pas et ton poids dans Santé et les ajoute à ton suivi : à l'ouverture de l'app, et dès que Santé reçoit une nouvelle donnée, même app fermée. Rien n'est écrit dans Santé.",
+    "en": "Fadio reads your steps and weight from Health and adds them to your log: when you open the app, and as soon as Health gets new data, even with the app closed. Nothing is written to Health."
+  },
+  "settings.health.lastFailure": {
+    "fr": "Dernier essai échoué",
+    "en": "Last attempt failed"
   },
   "settings.health.unavailable": {
     "fr": "Santé n'est pas disponible sur cet appareil.",

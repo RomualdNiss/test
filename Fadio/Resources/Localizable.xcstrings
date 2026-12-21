@@ -9596,13 +9596,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio reads your steps and weight from Health and adds them to your log when you open the app (at most every 15 minutes). Nothing is written to Health."
+            "value": "Fadio reads your steps and weight from Health and adds them to your log: when you open the app, and as soon as Health gets new data, even with the app closed. Nothing is written to Health."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio lit tes pas et ton poids dans Santé et les ajoute à ton suivi, à l'ouverture de l'app (au plus toutes les 15 minutes). Rien n'est écrit dans Santé."
+            "value": "Fadio lit tes pas et ton poids dans Santé et les ajoute à ton suivi : à l'ouverture de l'app, et dès que Santé reçoit une nouvelle donnée, même app fermée. Rien n'est écrit dans Santé."
+          }
+        }
+      }
+    },
+    "settings.health.lastFailure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last attempt failed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier essai échoué"
           }
         }
       }

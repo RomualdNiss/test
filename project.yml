@@ -44,6 +44,8 @@ targets:
         com.apple.developer.applesignin: [Default]
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        # Santé réveille l'app pour livrer pas et pesées (HKObserverQuery + enableBackgroundDelivery).
+        com.apple.developer.healthkit.background-delivery: true
         com.apple.security.application-groups: [group.fr.pixelprestige.fadio.test]
     info:
       path: Fadio/Info.plist

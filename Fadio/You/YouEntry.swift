@@ -122,9 +122,6 @@ private struct YouHome: View {
                 .accessibilityLabel(Text("you.settings"))
             }
         }
-        .navigationDestination(for: YouSheet.self) { route in
-            YouRouteContent(route: route)
-        }
         .task(id: app.syncGeneration) { await load() }
         .onAppear {
             // Réglages gardés sur cet iPhone (mode vacances) : relus à chaque retour sur le profil.

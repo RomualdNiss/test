@@ -84,13 +84,14 @@ struct SettingsDomain: ViewModifier {
             .onChange(of: app.isOnline) { _, online in
                 if online { Task { await syncHealthIfNeeded() } }
             }
+            // Des journées sont parties : les écrans relisent le serveur (pas, poids à jour), sans attendre
+            // un vidage de la file d'écritures.
+            .onChange(of: HealthSyncHub.controller.deliveries) { _, _ in
+                app.remoteDataChanged()
+            }
     }
 
     private func syncHealthIfNeeded() async {
-        let controller = HealthSyncHub.controller
-        controller.configure(userID: app.profile?.id)
-        guard app.isOnline, let context = app.context, let profile = app.profile else { return }
-        await controller.syncIfNeeded(timeZone: profile.timeZone, using: context.reader)
-        await HealthSyncHub.afterSync(controller, app: app)
+        await HealthSyncHub.syncIfNeeded(app: app)
     }
 }

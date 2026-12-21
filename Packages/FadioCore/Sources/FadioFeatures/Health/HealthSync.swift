@@ -76,7 +76,30 @@ public enum HealthSyncPlanner {
         }
     }
 
+    /// Ajoute aux entrées les pesées effacées de Santé : un jour de la période pour lequel une pesée a été
+    /// envoyée et que Santé n'a plus. L'entrée porte `weightRemoved` (la valeur envoyée alors).
+    public static func withRemovals(_ entries: [HealthIngestEntry], window: ClosedRange<DayKey>,
+                                    memory: HealthSyncMemory) -> [HealthIngestEntry] {
+        var byDay = Dictionary(uniqueKeysWithValues: entries.map { ($0.date, $0) })
+        for (key, digest) in memory.sent {
+            guard let day = DayKey(key), window.contains(day), let sentWeight = weight(inDigest: digest) else { continue }
+            if byDay[day]?.weight != nil { continue }
+            var entry = byDay[day] ?? HealthIngestEntry(date: day)
+            entry.weightRemoved = sentWeight
+            byDay[day] = entry
+        }
+        return byDay.values.sorted { $0.date < $1.date }
+    }
+
+    /// Le poids d'une empreinte (`"pas|poids"`), nil si aucun poids n'avait été envoyé.
+    static func weight(inDigest digest: String) -> Double? {
+        let parts = digest.split(separator: "|", omittingEmptySubsequences: false)
+        guard parts.count == 2 else { return nil }
+        return Double(parts[1])
+    }
+
     /// L'empreinte de ce qu'on a envoyé pour un jour, pour ne pas renvoyer une journée inchangée.
+    /// Une pesée effacée laisse « - » : la suppression part une fois, puis le jour est à jour.
     public static func digest(_ entry: HealthIngestEntry) -> String {
         let steps = entry.steps.map(String.init) ?? "-"
         let weight = entry.weight.map { String(format: "%.2f", $0) } ?? "-"
@@ -148,8 +171,9 @@ public final class MemoryHealthMemoryStore: HealthSyncMemoryStore, @unchecked Se
     public func remove(userID: String) { lock.withLock { memories[userID] = nil } }
 }
 
-/// La synchro Apple Santé d'un compte : activée par l'utilisateur, lancée au démarrage et au retour dans l'app
-/// (au plus toutes les `minimumInterval`), ou à la demande.
+/// La synchro Apple Santé d'un compte : activée par l'utilisateur, lancée au démarrage, au retour dans l'app,
+/// quand Santé signale une donnée nouvelle (observation, livraison en arrière-plan), ou à la demande.
+/// `minimumInterval` n'est qu'un anti-rafale entre deux tentatives automatiques : un signal de Santé passe outre.
 @MainActor
 @Observable
 public final class HealthSyncController {
@@ -166,13 +190,23 @@ public final class HealthSyncController {
     public private(set) var state: State = .idle
     public private(set) var memory = HealthSyncMemory()
     public private(set) var userID: String?
+    /// Santé a signalé une donnée nouvelle, ou la dernière tentative a échoué : la prochaine synchro
+    /// automatique part sans attendre l'anti-rafale.
+    public private(set) var changePending = false
+    /// La dernière tentative a échoué à cette date (nil : la dernière s'est bien passée).
+    public private(set) var lastFailureAt: Date?
+    /// Augmente après chaque envoi qui a fait partir au moins une journée : les écrans se rechargent.
+    public private(set) var deliveries = 0
+    /// Début de la dernière tentative (succès ou échec), pour l'anti-rafale. En mémoire seulement :
+    /// un lancement de l'app synchronise toujours.
+    private var lastAttemptAt: Date?
     public let minimumInterval: TimeInterval
     private let source: any HealthDataSource
     private let store: any HealthSyncMemoryStore
     private let now: @Sendable () -> Date
 
     public init(source: any HealthDataSource, store: any HealthSyncMemoryStore,
-                minimumInterval: TimeInterval = 15 * 60, now: @escaping @Sendable () -> Date = { Date() }) {
+                minimumInterval: TimeInterval = 60, now: @escaping @Sendable () -> Date = { Date() }) {
         self.source = source
         self.store = store
         self.minimumInterval = minimumInterval
@@ -190,7 +224,15 @@ public final class HealthSyncController {
         guard userID != self.userID else { return }
         self.userID = userID
         memory = userID.map(store.load(userID:)) ?? HealthSyncMemory()
+        lastAttemptAt = nil
+        lastFailureAt = nil
+        changePending = false
         if source.isAvailable { state = .idle }
+    }
+
+    /// Santé a reçu ou effacé des pas ou une pesée (observation HealthKit) : synchro due tout de suite.
+    public func healthDataChanged() {
+        changePending = true
     }
 
     /// Active : demande l'accès à Santé (seulement maintenant), puis synchronise.
@@ -215,10 +257,12 @@ public final class HealthSyncController {
         state = .idle
     }
 
-    /// Vrai si une synchro automatique est due.
+    /// Vrai si une synchro automatique est due : jamais tentée depuis le lancement, signal de Santé ou
+    /// échec à rattraper, ou dernière tentative plus vieille que l'anti-rafale.
     public func isDue(at date: Date) -> Bool {
         guard memory.enabled, userID != nil, source.isAvailable else { return false }
-        guard let last = memory.lastSyncAt else { return true }
+        if changePending { return true }
+        guard let last = lastAttemptAt else { return true }
         return date.timeIntervalSince(last) >= minimumInterval
     }
 
@@ -234,6 +278,8 @@ public final class HealthSyncController {
         if !force, !isDue(at: now()) { return }
         state = .syncing
         let startedAt = now()
+        lastAttemptAt = startedAt
+        changePending = false
         var working = memory
         let window = HealthSyncPlanner.window(lastSync: working.lastSyncAt, now: startedAt, timeZone: timeZone)
         let from = HealthSyncPlanner.startOfDay(window.lowerBound, timeZone: timeZone)
@@ -241,7 +287,8 @@ public final class HealthSyncController {
             async let stepsRead = source.dailySteps(from: from, to: startedAt, timeZone: timeZone)
             async let weightsRead = source.weights(from: from, to: startedAt)
             let (steps, weights) = try await (stepsRead, weightsRead)
-            let entries = HealthSyncPlanner.entries(steps: steps, weights: weights, window: window, timeZone: timeZone)
+            let read = HealthSyncPlanner.entries(steps: steps, weights: weights, window: window, timeZone: timeZone)
+            let entries = HealthSyncPlanner.withRemovals(read, window: window, memory: working)
             let toSend = HealthSyncPlanner.unsent(entries, memory: working)
             var sentDays = 0
             for batch in HealthIngestPayload(entries: toSend).batches(maxEntries: HealthSyncPlanner.batchSize) {
@@ -260,10 +307,15 @@ public final class HealthSyncController {
             // Le compte a pu changer pendant l'envoi : on ne touche plus à l'état affiché dans ce cas.
             guard self.userID == userID else { return }
             memory = working
+            lastFailureAt = nil
+            if sentDays > 0 { deliveries += 1 }
             state = .done(sentDays: sentDays)
         } catch {
             guard self.userID == userID else { return }
             let apiError = (error as? APIError) ?? APIError(kind: .transport, detail: String(describing: error))
+            // Rien n'est daté : la synchro reste due, et la prochaine occasion la retente.
+            lastFailureAt = startedAt
+            changePending = true
             state = .failed(apiError)
         }
     }

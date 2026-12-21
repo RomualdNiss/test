@@ -196,6 +196,98 @@ final class HealthSyncControllerTests: XCTestCase {
     }
 
     @MainActor
+    func testHealthSignalSyncsAtOnceAndScreensAreTold() async throws {
+        // Le matin, 3 000 pas partent. Santé reçoit ensuite les pas de la montre : son signal fait partir
+        // la synchro sans attendre l'anti-rafale, et les écrans savent qu'il faut relire.
+        let health = FakeHealth()
+        health.steps = [day("2026-12-17"): 3000]
+        let clock = Clock(date("2026-12-17T08:00:00Z"))
+        let sender = StubSender()
+        sender.respond("POST /integrations/apple-health/ingest", json: #"{"ok":true}"#)
+        let context = FadioContext.stub(sender)
+        let controller = await make(health, clock: clock)
+        controller.configure(userID: "u1")
+        await controller.enable(timeZone: paris, using: context.reader)
+        XCTAssertEqual(controller.deliveries, 1)
+
+        clock.now = clock.now.addingTimeInterval(60)
+        XCTAssertFalse(controller.isDue(at: clock.now), "anti-rafale")
+        health.steps[day("2026-12-17")] = 8000
+        controller.healthDataChanged()
+        XCTAssertTrue(controller.isDue(at: clock.now))
+        await controller.syncIfNeeded(timeZone: paris, using: context.reader)
+
+        XCTAssertEqual(sender.requests.count, 2)
+        XCTAssertEqual(String(data: sender.requests[1].body ?? Data(), encoding: .utf8),
+                       #"{"entries":[{"date":"2026-12-17","steps":8000}]}"#)
+        XCTAssertEqual(controller.deliveries, 2)
+        XCTAssertFalse(controller.changePending)
+    }
+
+    @MainActor
+    func testLaunchAlwaysSyncsWhateverTheLastSync() async throws {
+        // La dernière synchro réussie date de 2 minutes (autre lancement) : un nouveau lancement relit Santé.
+        let health = FakeHealth()
+        let clock = Clock(date("2026-12-17T10:00:00Z"))
+        let store = MemoryHealthMemoryStore()
+        store.save(HealthSyncMemory(enabled: true, lastSyncAt: clock.now.addingTimeInterval(-120)), userID: "u1")
+        let controller = await make(health, clock: clock, store: store)
+        controller.configure(userID: "u1")
+        XCTAssertTrue(controller.isDue(at: clock.now))
+    }
+
+    @MainActor
+    func testWeightDeletedFromHealthIsSentOnce() async throws {
+        let health = FakeHealth()
+        health.weightSamples = [HealthWeightSample(date: date("2026-12-17T06:30:00Z"), kilograms: 78.4)]
+        let clock = Clock(date("2026-12-17T10:00:00Z"))
+        let sender = StubSender()
+        sender.respond("POST /integrations/apple-health/ingest", json: #"{"ok":true}"#)
+        let context = FadioContext.stub(sender)
+        let controller = await make(health, clock: clock)
+        controller.configure(userID: "u1")
+        await controller.enable(timeZone: paris, using: context.reader)
+        XCTAssertEqual(sender.requests.count, 1)
+
+        // La pesée est effacée dans Santé.
+        health.weightSamples = []
+        controller.healthDataChanged()
+        await controller.syncIfNeeded(timeZone: paris, using: context.reader)
+        XCTAssertEqual(sender.requests.count, 2)
+        XCTAssertEqual(String(data: sender.requests[1].body ?? Data(), encoding: .utf8),
+                       #"{"entries":[{"date":"2026-12-17","weightRemoved":78.4}]}"#)
+
+        // Une seule fois : ensuite, le jour est à jour.
+        controller.healthDataChanged()
+        await controller.syncIfNeeded(timeZone: paris, using: context.reader)
+        XCTAssertEqual(sender.requests.count, 2)
+    }
+
+    @MainActor
+    func testFailureIsDatedApartAndRetriedAtNextOccasion() async throws {
+        let health = FakeHealth()
+        health.steps = [day("2026-12-17"): 3000]
+        let clock = Clock(date("2026-12-17T10:00:00Z"))
+        let sender = StubSender()
+        sender.respond("POST /integrations/apple-health/ingest", status: 503, json: #"{"error":"unavailable"}"#)
+        let context = FadioContext.stub(sender)
+        let controller = await make(health, clock: clock)
+        controller.configure(userID: "u1")
+        await controller.enable(timeZone: paris, using: context.reader)
+
+        XCTAssertNil(controller.lastSyncAt, "une tentative ratée ne date pas la dernière synchro")
+        XCTAssertEqual(controller.lastFailureAt, clock.now)
+        XCTAssertEqual(controller.deliveries, 0)
+        clock.now = clock.now.addingTimeInterval(5)
+        XCTAssertTrue(controller.isDue(at: clock.now), "l'échec se rattrape à la prochaine occasion")
+
+        sender.respond("POST /integrations/apple-health/ingest", json: #"{"ok":true}"#)
+        await controller.syncIfNeeded(timeZone: paris, using: context.reader)
+        XCTAssertEqual(controller.lastSyncAt, clock.now)
+        XCTAssertNil(controller.lastFailureAt)
+    }
+
+    @MainActor
     func testDisabledOrSignedOutSendsNothing() async throws {
         let health = FakeHealth()
         health.steps = [day("2026-12-16"): 10432]

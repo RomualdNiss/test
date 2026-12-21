@@ -126,9 +126,12 @@ public struct HealthIngestEntry: Encodable, Equatable, Sendable {
     public var restingHr: Double?
     public var hrv: Double?
     public var activeKcal: Double?
+    /// Pesée effacée de Santé depuis le dernier envoi : la valeur envoyée alors. Le serveur ne l'efface
+    /// que si le jour la porte encore (une pesée saisie depuis dans Fadio reste).
+    public var weightRemoved: Double?
 
     public init(date: DayKey, steps: Int? = nil, weight: Double? = nil, sleepHours: Double? = nil,
-                restingHr: Double? = nil, hrv: Double? = nil, activeKcal: Double? = nil) {
+                restingHr: Double? = nil, hrv: Double? = nil, activeKcal: Double? = nil, weightRemoved: Double? = nil) {
         self.date = date
         self.steps = steps
         self.weight = weight
@@ -136,11 +139,13 @@ public struct HealthIngestEntry: Encodable, Equatable, Sendable {
         self.restingHr = restingHr
         self.hrv = hrv
         self.activeKcal = activeKcal
+        self.weightRemoved = weightRemoved
     }
 
     /// Vrai si l'entrée ne porte aucune mesure (inutile de l'envoyer).
     public var isEmpty: Bool {
         steps == nil && weight == nil && sleepHours == nil && restingHr == nil && hrv == nil && activeKcal == nil
+            && weightRemoved == nil
     }
 }
 

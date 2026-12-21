@@ -18,7 +18,6 @@ struct TodayTabView: View {
     @State private var weekHolder = WeekModelHolder()
 
     var body: some View {
-        @Bindable var navigation = router
         ScrollView {
             LazyVStack(alignment: .leading, spacing: FadioSpacing.s) {
                 TodayHeader()
@@ -47,7 +46,6 @@ struct TodayTabView: View {
         .background(.fadioBackground)
         .navigationTitle(Text(verbatim: TodayText.dayTitle(today.day, context: today.context)))
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $navigation.isProfileShown) { YouScreen() }
         .safeAreaInset(edge: .bottom, spacing: 0) { TodayUndoToast() }
         .task(id: app.syncGeneration) {
             await today.load()

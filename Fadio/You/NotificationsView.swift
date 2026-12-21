@@ -12,7 +12,6 @@ struct YouNotificationsView: View {
 
 private struct NotificationsContent: View {
     @State private var model: NotificationsModel
-    @State private var opened: YouSheet?
     let context: FadioContext
     @Environment(AppModel.self) private var app
 
@@ -30,13 +29,23 @@ private struct NotificationsContent: View {
                 ForEach(model.sections) { section in
                     Section {
                         ForEach(section.groups) { group in
-                            Button {
-                                Task { await model.markRead(group, label: YouSyncLabel.notification) }
-                                opened = group.target
-                            } label: {
-                                NotificationRow(group: group)
+                            // Une cible : lien par valeur, empilé dans la pile qui porte la vue (profil,
+                            // feuille), au-dessus d'elle. Sans cible : l'appui marque lu, sans chevron.
+                            if let target = group.target {
+                                NavigationLink(value: target) {
+                                    NotificationRow(group: group)
+                                }
+                                .simultaneousGesture(TapGesture().onEnded {
+                                    Task { await model.markRead(group, label: YouSyncLabel.notification) }
+                                })
+                            } else {
+                                Button {
+                                    Task { await model.markRead(group, label: YouSyncLabel.notification) }
+                                } label: {
+                                    NotificationRow(group: group)
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
                     } header: {
                         YouDayHeader(day: section.day, context: context)
@@ -59,9 +68,6 @@ private struct NotificationsContent: View {
                 }
                 .disabled(model.unreadCount == 0)
             }
-        }
-        .navigationDestination(item: $opened) { route in
-            YouRouteContent(route: route)
         }
         .task(id: app.syncGeneration) { await model.load() }
         .youWriteErrorAlert($model.writeError)

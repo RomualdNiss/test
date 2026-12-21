@@ -21,7 +21,7 @@ struct MainShell: View {
         @Bindable var router = model.router
         TabView(selection: $router.tab) {
             Tab("tab.today", systemImage: "sun.max.fill", value: AppTab.today) {
-                stack { TodayScreen() }
+                TodayStack()
             }
             Tab("tab.training", systemImage: "dumbbell.fill", value: AppTab.training) {
                 stack { TrainingScreen() }
@@ -171,7 +171,7 @@ private enum ShellPresentation: Hashable {
 }
 
 /// Hors ligne, envois en attente ou refusés : un bandeau discret en haut de l'onglet.
-private struct SyncInset: View {
+struct SyncInset: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {

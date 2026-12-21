@@ -175,6 +175,11 @@ final class AppModel {
         await flush()
     }
 
+    /// Des données ont changé sur le serveur sans passer par la file (synchro Santé) : les écrans se rechargent.
+    func remoteDataChanged() {
+        syncGeneration += 1
+    }
+
     func discardFailed(_ id: UUID) async {
         await queue?.discardFailed(id)
         await refreshQueueCounts()

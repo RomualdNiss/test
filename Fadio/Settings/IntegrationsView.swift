@@ -67,9 +67,10 @@ struct IntegrationsView: View {
                                 guard let profile = app.profile else { return }
                                 health.configure(userID: profile.id)
                                 await health.enable(timeZone: profile.timeZone, using: context.reader)
-                                await HealthSyncHub.afterSync(health, app: app)
+                                if health.isEnabled { HealthSyncHub.startObserving(app: app) }
                             } else {
                                 health.disable()
+                                HealthSyncHub.stopObserving()
                             }
                         }
                     }
@@ -83,7 +84,6 @@ struct IntegrationsView: View {
                         Task {
                             guard let profile = app.profile else { return }
                             await health.sync(timeZone: profile.timeZone, using: context.reader, force: true)
-                            await HealthSyncHub.afterSync(health, app: app)
                         }
                     }
                     .frame(minHeight: 44)
@@ -122,10 +122,17 @@ struct IntegrationsView: View {
         default:
             EmptyView()
         }
+        // « Dernière synchro » ne date que les synchros réussies ; un échec plus récent est dit à côté.
         if let last = health.lastSyncAt {
             LabeledContent("settings.health.lastSync") {
-                Text(last, style: .relative)
+                Text(last.formatted(.relative(presentation: .named)))
             }
+        }
+        if let failed = health.lastFailureAt, !health.isSyncing {
+            LabeledContent("settings.health.lastFailure") {
+                Text(failed.formatted(.relative(presentation: .named)))
+            }
+            .foregroundStyle(Color.fadioCoralText)
         }
     }
 
