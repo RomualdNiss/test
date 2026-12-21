@@ -79,14 +79,17 @@ public struct DayEntry: Decodable, Equatable, Sendable {
         sessionSteps = d("sessionSteps")
         water = d("water")
         otherDrink = d("otherDrink")
-        weight = d("weight")
+        // La base garde 0 pour « pas de pesée » (colonne non nulle) : un poids, une durée de sommeil, une
+        // FC de repos ou une VFC à 0 n'existent pas, ce sont des mesures absentes. Jamais « 0 kg » à l'écran.
+        func measured(_ name: String) -> Double? { d(name).flatMap { $0 > 0 ? $0 : nil } }
+        weight = measured("weight")
         session = c.lenientString(LenientKey("session"))
         sessionDurationMin = d("sessionDurationMin")
         sessionCals = d("sessionCals")
-        sleepHours = d("sleepHours")
+        sleepHours = measured("sleepHours")
         sleepQuality = d("sleepQuality")
-        restingHr = d("restingHr")
-        hrv = d("hrv")
+        restingHr = measured("restingHr")
+        hrv = measured("hrv")
         soreness = d("soreness")
         mood = d("mood")
         restDay = c.lenientBool(LenientKey("restDay"))

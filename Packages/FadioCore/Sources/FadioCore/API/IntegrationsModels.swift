@@ -1,7 +1,7 @@
 import Foundation
 
-/// Les fournisseurs connus. Seul `apple-health` apparaît dans les chemins documentés ;
-/// les deux autres identifiants de chemin sont une hypothèse.
+/// Les fournisseurs connus : `apple-health`, `garmin` et `myfitnesspal` (chemins du serveur FitTrack,
+/// `POST /integrations/{id}/connect` rend `{ ok, provider, url }`).
 public enum IntegrationProvider: String, CaseIterable, Sendable {
     case appleHealth = "apple-health"
     case garmin
@@ -54,9 +54,19 @@ public struct IntegrationState: Decodable, Equatable, Sendable {
     public var lastSyncAt: String?
     public var status: String?
     public var error: String?
+    /// Faux quand le serveur n'a pas les accès du fournisseur (clés OAuth absentes, programme Garmin non
+    /// approuvé) : la connexion ne peut pas aboutir. Nil si le serveur ne le dit pas.
+    public var configured: Bool?
+
+    public init(connected: Bool, configured: Bool? = nil, error: String? = nil) {
+        self.connected = connected
+        self.configured = configured
+        self.error = error
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LooseKey.self)
+        configured = c.loose(Bool.self, "configured", "available")
         connected = c.loose(Bool.self, "connected", "isConnected", "active") ?? false
         bridge = c.loose(BridgeState.self, "bridge")
         lastSyncAt = c.loose(String.self, "lastSyncAt", "lastSyncedAt", "syncedAt")

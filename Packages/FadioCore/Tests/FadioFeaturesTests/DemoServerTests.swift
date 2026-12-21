@@ -107,7 +107,10 @@ final class DemoServerTests: XCTestCase {
         XCTAssertEqual(today.meals.value?.count, 2)
         XCTAssertEqual(today.meals.value?.map(\.totals.kcal).reduce(0) { $0 + ($1 ?? 0) }, 1_110)
         XCTAssertEqual(today.mealSlotKeys, ["breakfast", "lunch", "snack", "dinner"])
-        XCTAssertEqual(today.openIssues.count, 1)
+        XCTAssertEqual(today.openIssues.count, 2)
+        // La synchro en retard est l'affaire de l'app : seule la pesée à vérifier est pour l'utilisateur.
+        XCTAssertEqual(today.userIssues.map { $0.id }, ["q1"])
+        XCTAssertEqual(today.userIssue(for: "weight")?.id, "q1")
         XCTAssertNotNil(today.latestWeeklyInsight)
         XCTAssertNotNil(today.now)
         // Le fil du jour : seulement la séance d'aujourd'hui.

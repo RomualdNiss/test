@@ -15,6 +15,10 @@ public final class IntegrationsModel {
     /// Le fournisseur ou la connexion en cours de traitement.
     public private(set) var busy: String?
     public private(set) var lastError: APIError?
+    /// L'erreur d'un fournisseur tiers, montrée sur sa ligne (pas en bas de l'écran, hors de vue).
+    public private(set) var providerErrors: [IntegrationProvider: APIError] = [:]
+    /// Les fournisseurs dont le serveur a refusé la connexion faute d'accès configurés.
+    private var refusedAsUnconfigured: Set<IntegrationProvider> = []
 
     public init() {}
 
@@ -47,6 +51,15 @@ public final class IntegrationsModel {
         status.value?.state(for: provider)
     }
 
+    /// Vrai si la connexion peut aboutir. Faux quand le serveur annonce le fournisseur sans ses accès
+    /// (`configured: false`) ou l'a refusé pour cette raison : l'app montre « Bientôt disponible »,
+    /// jamais un bouton qui ne fait rien.
+    public func canConnect(_ provider: IntegrationProvider) -> Bool {
+        if refusedAsUnconfigured.contains(provider) { return false }
+        let state = state(for: provider)
+        return state?.connected == true || state?.configured != false
+    }
+
     public var appleHealthBridge: BridgeState? { state(for: .appleHealth)?.bridge }
 
     // MARK: Fournisseurs tiers
@@ -57,11 +70,17 @@ public final class IntegrationsModel {
         defer { busy = nil }
         do {
             let result: IntegrationConnectResult = try await reader.fetchLive(Endpoints.connectIntegration(provider))
-            lastError = nil
+            providerErrors[provider] = nil
             if result.authUrl == nil { await loadStatus(using: reader) }
             return result.authUrl
         } catch {
-            lastError = error.settingsAPIError
+            let apiError = error.settingsAPIError
+            if apiError.payload?.error == "provider-not-configured" || apiError.payload?.code == "provider-not-configured" {
+                refusedAsUnconfigured.insert(provider)
+                providerErrors[provider] = nil
+            } else {
+                providerErrors[provider] = apiError
+            }
             return nil
         }
     }

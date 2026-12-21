@@ -10342,6 +10342,40 @@
         }
       }
     },
+    "settings.integrations.soon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming soon"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bientôt disponible"
+          }
+        }
+      }
+    },
+    "settings.integrations.soon.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This connection is coming soon. Meanwhile, you can import your history from Settings, “Import history”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette connexion arrive bientôt. En attendant, tu peux importer ton historique depuis Réglages, « Importer un historique »."
+          }
+        }
+      }
+    },
     "settings.integrations.sync": {
       "extractionState": "manual",
       "localizations": {
@@ -21042,6 +21076,23 @@
         }
       }
     },
+    "today.quality.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The value is right"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La valeur est juste"
+          }
+        }
+      }
+    },
     "today.quality.empty": {
       "extractionState": "manual",
       "localizations": {
@@ -21076,19 +21127,70 @@
         }
       }
     },
+    "today.quality.fix": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix it"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corriger"
+          }
+        }
+      }
+    },
     "today.quality.footer": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The server flags odd values (outlier weigh-in, empty day…). Checking needs a connection."
+            "value": "Fadio flags values that look like typos (a weigh-in far from the others, an unusual day). Correct them, or confirm them: they won't come back."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le serveur repère les valeurs étranges (pesée aberrante, journée vide…). La vérification demande le réseau."
+            "value": "Fadio repère les valeurs qui ressemblent à une erreur de saisie (pesée très loin des autres, journée inhabituelle). Corrige-les, ou confirme-les : elles ne reviendront pas."
+          }
+        }
+      }
+    },
+    "today.quality.generic.reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This value is out of the ordinary. Check it to keep your summaries accurate."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette valeur sort de l'ordinaire. Vérifie-la pour garder des bilans justes."
+          }
+        }
+      }
+    },
+    "today.quality.hydration.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drinks on %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boissons du %@"
           }
         }
       }
@@ -21110,6 +21212,40 @@
         }
       }
     },
+    "today.quality.kcal.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intake on %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apport du %@"
+          }
+        }
+      }
+    },
+    "today.quality.kcal.value %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kcal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kcal"
+          }
+        }
+      }
+    },
     "today.quality.refresh": {
       "extractionState": "manual",
       "localizations": {
@@ -21127,36 +21263,104 @@
         }
       }
     },
-    "today.quality.resolve": {
+    "today.quality.source.health": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fixed"
+            "value": "Source: Apple Health"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "C'est corrigé"
+            "value": "Provenance : Apple Santé"
           }
         }
       }
     },
-    "today.quality.snooze": {
+    "today.quality.source.import": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Later (7 days)"
+            "value": "Source: import"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plus tard (7 j)"
+            "value": "Provenance : import"
+          }
+        }
+      }
+    },
+    "today.quality.source.manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source: entered in Fadio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provenance : saisie dans Fadio"
+          }
+        }
+      }
+    },
+    "today.quality.steps.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps on %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas du %@"
+          }
+        }
+      }
+    },
+    "today.quality.steps.value %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pas"
+          }
+        }
+      }
+    },
+    "today.quality.threshold.reason %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over %@ in a single day: that's unusual. A duplicate entry?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au-delà de %@ en une journée : c'est inhabituel. Une saisie en double ?"
           }
         }
       }
@@ -21174,6 +21378,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Qualité des données"
+          }
+        }
+      }
+    },
+    "today.quality.weight.reason %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Far from your previous weigh-in: %1$@ on %2$@. A typo or a scale glitch?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Très loin de ta pesée précédente : %1$@ le %2$@. Une erreur de saisie ou de balance ?"
+          }
+        }
+      }
+    },
+    "today.quality.weight.title %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weigh-in on %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesée du %@"
           }
         }
       }
@@ -23997,6 +24235,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tendance lissée"
+          }
+        }
+      }
+    },
+    "today.weight.toCheck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A weigh-in to check"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une pesée à vérifier"
           }
         }
       }

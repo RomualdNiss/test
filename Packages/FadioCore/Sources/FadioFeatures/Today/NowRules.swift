@@ -78,6 +78,9 @@ public enum NowRules {
     /// Une demi-heure d'écart (un verre) est tolérée avant de rappeler l'eau.
     public static let waterTolerance = 0.25
 
+    /// Les sévérités qui justifient d'interrompre l'accueil.
+    static let urgentSeverities: Set<String> = ["critical", "high", "error"]
+
     public static func pick(_ input: NowInput) -> NowItem {
         if let live = input.inProgress { return .resumeWorkout(live) }
         if let draft = input.pendingDraftIDs.first { return .reviewDraft(id: draft) }
@@ -93,12 +96,14 @@ public enum NowRules {
                 return .drinkWater(remainingLiters: input.waterRemainingLiters)
             }
         }
-        let important = input.openIssues.first { ["high", "error", "critical", "warning"].contains($0.severity ?? "") }
-        if let issue = important { return .dataIssue(id: issue.id, title: issue.title) }
+        // Une incohérence ne prend la carte « Maintenant » que si elle est grave et que l'utilisateur peut la
+        // corriger. Les autres restent discrètes (pastille sur le widget, badge du panneau) ; une synchro en
+        // retard ou une suggestion ne sont jamais une alerte.
+        let urgent = input.openIssues.first { $0.isUserFacing && Self.urgentSeverities.contains($0.severity ?? "") }
+        if let issue = urgent { return .dataIssue(id: issue.id, title: issue.title) }
         if input.isoWeekday == 1, let insight = input.latestWeeklyInsight, !input.seenInsightIDs.contains(insight.id) {
             return .weeklyInsight(id: insight.id, periodStart: insight.periodStart.flatMap { DayKey(String($0.prefix(10))) })
         }
-        if let issue = input.openIssues.first { return .dataIssue(id: issue.id, title: issue.title) }
         return .allDone
     }
 }

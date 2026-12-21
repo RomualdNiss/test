@@ -7,6 +7,7 @@ struct IntegrationsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.fadioContext) private var context
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model = IntegrationsModel()
     @State private var revoking: ChatGPTConnection?
     @State private var confirmBridgeRevoke = false
@@ -36,6 +37,10 @@ struct IntegrationsView: View {
         .task { await model.load(using: context.reader) }
         .refreshable { await model.load(using: context.reader) }
         .onDisappear { model.forgetBridgeToken() }
+        // Retour de la page de connexion d'un fournisseur (ouverte dans Safari) : l'état est relu.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.loadStatus(using: context.reader) } }
+        }
         .confirmationDialog(Text("settings.chatgpt.revoke.confirm"), isPresented: Binding(
             get: { revoking != nil }, set: { if !$0 { revoking = nil } }
         ), titleVisibility: .visible, presenting: revoking) { connection in
@@ -185,13 +190,35 @@ struct IntegrationsView: View {
         Section("settings.integrations.others") {
             ForEach(model.thirdPartyProviders, id: \.self) { provider in
                 let state = model.state(for: provider)
+                if !model.canConnect(provider) {
+                    // Le serveur n'a pas encore les accès de ce service : pas de faux bouton.
+                    VStack(alignment: .leading, spacing: 4) {
+                        LabeledContent {
+                            Text("settings.integrations.soon")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.fadioVioletText)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(Color.fadioViolet.opacity(0.12), in: Capsule())
+                        } label: {
+                            Text(provider.settingsTitleKey)
+                        }
+                        Text("settings.integrations.soon.detail")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(minHeight: 44)
+                    .accessibilityElement(children: .combine)
+                } else {
                 VStack(alignment: .leading, spacing: 8) {
                     LabeledContent {
                         Text(state?.connected == true ? LocalizedStringKey("settings.integrations.connected") : "settings.integrations.notConnected")
                     } label: {
                         Text(provider.settingsTitleKey)
                     }
-                    if let error = state?.error, !error.isEmpty {
+                    if let error = model.providerErrors[provider] {
+                        Text(verbatim: error.userMessage).font(.footnote).foregroundStyle(Color.fadioCoralText)
+                    } else if let error = state?.error, !error.isEmpty {
                         Text(verbatim: error).font(.footnote).foregroundStyle(Color.fadioCoralText)
                     }
                     HStack {
@@ -215,6 +242,7 @@ struct IntegrationsView: View {
                     .disabled(!app.isOnline || model.busy == provider.rawValue)
                 }
                 .padding(.vertical, 4)
+                }
             }
         }
     }

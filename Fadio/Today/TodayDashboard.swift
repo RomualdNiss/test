@@ -789,6 +789,18 @@ private struct WeightWidget: View {
         } label: {
             FadioCard {
                 WidgetCaption(title: String(localized: "today.feed.weight"), symbol: "scalemass.fill", color: .fadioViolet, chevron: latest != nil)
+                if today.userIssue(for: "weight") != nil {
+                    // Discret : une pesée récente semble être une erreur de saisie (détail dans la feuille).
+                    Button {
+                        router.present(.today(.dataQuality))
+                    } label: {
+                        Label("today.weight.toCheck", systemImage: "exclamationmark.circle.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.fadioAmberText)
+                    }
+                    .buttonStyle(.plain)
+                    .frame(minHeight: 28)
+                }
                 if let latest {
                     Text(verbatim: Format.kg(latest))
                         .font(.title3.weight(.heavy).monospacedDigit())

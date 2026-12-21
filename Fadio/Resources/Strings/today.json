@@ -430,8 +430,8 @@
     "fr": "Tes données semblent cohérentes."
   },
   "today.quality.footer": {
-    "en": "The server flags odd values (outlier weigh-in, empty day…). Checking needs a connection.",
-    "fr": "Le serveur repère les valeurs étranges (pesée aberrante, journée vide…). La vérification demande le réseau."
+    "en": "Fadio flags values that look like typos (a weigh-in far from the others, an unusual day). Correct them, or confirm them: they won't come back.",
+    "fr": "Fadio repère les valeurs qui ressemblent à une erreur de saisie (pesée très loin des autres, journée inhabituelle). Corrige-les, ou confirme-les : elles ne reviendront pas."
   },
   "today.quality.issue": {
     "en": "Inconsistency",
@@ -441,13 +441,61 @@
     "en": "Run the check again",
     "fr": "Relancer la vérification"
   },
-  "today.quality.resolve": {
-    "en": "Fixed",
-    "fr": "C'est corrigé"
+  "today.quality.fix": {
+    "fr": "Corriger",
+    "en": "Fix it"
   },
-  "today.quality.snooze": {
-    "en": "Later (7 days)",
-    "fr": "Plus tard (7 j)"
+  "today.quality.confirm": {
+    "fr": "La valeur est juste",
+    "en": "The value is right"
+  },
+  "today.quality.weight.title %@": {
+    "fr": "Pesée du %@",
+    "en": "Weigh-in on %@"
+  },
+  "today.quality.steps.title %@": {
+    "fr": "Pas du %@",
+    "en": "Steps on %@"
+  },
+  "today.quality.kcal.title %@": {
+    "fr": "Apport du %@",
+    "en": "Intake on %@"
+  },
+  "today.quality.hydration.title %@": {
+    "fr": "Boissons du %@",
+    "en": "Drinks on %@"
+  },
+  "today.quality.steps.value %@": {
+    "fr": "%@ pas",
+    "en": "%@ steps"
+  },
+  "today.quality.kcal.value %@": {
+    "fr": "%@ kcal",
+    "en": "%@ kcal"
+  },
+  "today.quality.weight.reason %@ %@": {
+    "fr": "Très loin de ta pesée précédente : %1$@ le %2$@. Une erreur de saisie ou de balance ?",
+    "en": "Far from your previous weigh-in: %1$@ on %2$@. A typo or a scale glitch?"
+  },
+  "today.quality.threshold.reason %@": {
+    "fr": "Au-delà de %@ en une journée : c'est inhabituel. Une saisie en double ?",
+    "en": "Over %@ in a single day: that's unusual. A duplicate entry?"
+  },
+  "today.quality.generic.reason": {
+    "fr": "Cette valeur sort de l'ordinaire. Vérifie-la pour garder des bilans justes.",
+    "en": "This value is out of the ordinary. Check it to keep your summaries accurate."
+  },
+  "today.quality.source.health": {
+    "fr": "Provenance : Apple Santé",
+    "en": "Source: Apple Health"
+  },
+  "today.quality.source.manual": {
+    "fr": "Provenance : saisie dans Fadio",
+    "en": "Source: entered in Fadio"
+  },
+  "today.quality.source.import": {
+    "fr": "Provenance : import",
+    "en": "Source: import"
   },
   "today.quality.title": {
     "fr": "Qualité des données",
@@ -1258,6 +1306,10 @@
   "today.weight.week %@": {
     "fr": "%@ par semaine",
     "en": "%@ per week"
+  },
+  "today.weight.toCheck": {
+    "fr": "Une pesée à vérifier",
+    "en": "A weigh-in to check"
   },
   "today.weight.none": {
     "fr": "Aucune pesée récente",

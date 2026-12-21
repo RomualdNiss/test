@@ -895,33 +895,7 @@ private struct DataQualityContent: View {
                     SheetEmptyState(pose: .thumbs, title: "today.quality.empty", detail: "today.quality.empty.detail")
                 }
                 ForEach(issues) { issue in
-                    FadioCard {
-                        HStack(alignment: .top, spacing: FadioSpacing.s) {
-                            FadioIconBadge(systemName: "exclamationmark.shield.fill", color: .fadioCoral, size: 32)
-                            VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
-                                Text(verbatim: issue.title ?? String(localized: "today.quality.issue"))
-                                    .font(.headline)
-                                    .foregroundStyle(.fadioInk)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                if let message = issue.message {
-                                    Text(verbatim: message)
-                                        .font(.subheadline)
-                                        .foregroundStyle(.fadioInk2)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                                if let date = issue.date.flatMap({ DayKey(String($0.prefix(10))) }) {
-                                    Text(verbatim: TodayText.format(date, context: context, .dateTime.day().month(.wide).year()))
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(.fadioInk3)
-                                }
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: FadioSpacing.xs) { actions(issue.id) }
-                            VStack(alignment: .leading, spacing: FadioSpacing.xs) { actions(issue.id) }
-                        }
-                    }
+                    DataQualityIssueCard(issue: issue, model: model)
                 }
                 if let error = model.writeError {
                     SheetError(message: error.userMessage)
@@ -948,12 +922,140 @@ private struct DataQualityContent: View {
         }
     }
 
+}
+
+/// Une incohérence que l'utilisateur peut corriger, dite concrètement : la mesure, sa valeur, son jour,
+/// sa provenance et pourquoi elle étonne. Deux gestes : la corriger (la saisie de ce jour-là s'ouvre),
+/// ou confirmer qu'elle est juste (elle n'est plus signalée). Rien ne se contente de masquer l'alerte.
+private struct DataQualityIssueCard: View {
+    let issue: DataQualityIssue
+    let model: DataQualityModel
+    @Environment(\.fadioContext) private var context
+    @Environment(AppRouter.self) private var router
+
+    private var day: DayKey? { issue.date.flatMap { DayKey(String($0.prefix(10))) } }
+
+    var body: some View {
+        FadioCard {
+            HStack(alignment: .top, spacing: FadioSpacing.s) {
+                FadioIconBadge(systemName: symbol, color: .fadioAmber, size: 36)
+                VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+                    Text(verbatim: title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.fadioInk2)
+                    if let value = formatted(issue.value) {
+                        Text(verbatim: value)
+                            .font(.title2.weight(.heavy).monospacedDigit())
+                            .foregroundStyle(.fadioInk)
+                    }
+                    Text(verbatim: reason)
+                        .font(.subheadline)
+                        .foregroundStyle(.fadioInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let source = sourceText {
+                        Text(verbatim: source)
+                            .font(.caption)
+                            .foregroundStyle(.fadioInk3)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: FadioSpacing.xs) { actions }
+                VStack(alignment: .leading, spacing: FadioSpacing.xs) { actions }
+            }
+        }
+    }
+
     @ViewBuilder
-    private func actions(_ id: String) -> some View {
-        Button("today.quality.resolve") { Task { await model.resolve(id) } }
+    private var actions: some View {
+        if let route = correction {
+            Button {
+                router.present(route)
+            } label: {
+                Label("today.quality.fix", systemImage: "pencil")
+            }
             .buttonStyle(.fadioSecondary)
-        Button("today.quality.snooze") { Task { await model.snooze(id) } }
+        }
+        Button("today.quality.confirm") { Task { await model.confirm(issue.id) } }
             .buttonStyle(FadioSecondaryButtonStyle(color: .fadioInk3, textColor: .fadioInk))
+    }
+
+    /// Où corriger : la saisie de la mesure, ce jour-là.
+    private var correction: SheetRoute? {
+        guard let day else { return nil }
+        switch issue.field {
+        case "weight": return .today(.weight(day: day))
+        case "hydration", "water": return .today(.water(day: day))
+        case "steps", "kcalIn": return .today(.energy(day: day))
+        default: return nil
+        }
+    }
+
+    private var dayText: String {
+        guard let day else { return "" }
+        return TodayText.format(day, context: context, .dateTime.weekday(.wide).day().month(.wide))
+    }
+
+    private var title: String {
+        guard day != nil else { return issue.title ?? String(localized: "today.quality.issue") }
+        switch issue.field {
+        case "weight": return String(localized: "today.quality.weight.title \(dayText)")
+        case "steps": return String(localized: "today.quality.steps.title \(dayText)")
+        case "kcalIn": return String(localized: "today.quality.kcal.title \(dayText)")
+        case "hydration", "water": return String(localized: "today.quality.hydration.title \(dayText)")
+        default: return issue.title ?? String(localized: "today.quality.issue")
+        }
+    }
+
+    private var symbol: String {
+        switch issue.field {
+        case "weight": return "scalemass.fill"
+        case "steps": return "figure.walk"
+        case "kcalIn": return "fork.knife"
+        case "hydration", "water": return "drop.fill"
+        default: return "exclamationmark.shield.fill"
+        }
+    }
+
+    private func formatted(_ value: Double?) -> String? {
+        guard let value else { return nil }
+        switch issue.field {
+        case "weight": return Format.kg(value)
+        case "steps": return String(localized: "today.quality.steps.value \(Format.whole(value))")
+        case "kcalIn": return String(localized: "today.quality.kcal.value \(Format.whole(value))")
+        case "hydration", "water": return Format.liters(value)
+        default: return nil
+        }
+    }
+
+    /// Pourquoi la valeur étonne, avec la référence (pesée voisine, seuil d'une journée).
+    private var reason: String {
+        switch issue.field {
+        case "weight":
+            if let previous = formatted(issue.previousValue),
+               let previousDay = issue.previousDate.flatMap({ DayKey(String($0.prefix(10))) }) {
+                let when = TodayText.format(previousDay, context: context, .dateTime.day().month(.wide))
+                return String(localized: "today.quality.weight.reason \(previous) \(when)")
+            }
+        case "steps", "kcalIn", "hydration", "water":
+            if let threshold = formatted(issue.threshold) {
+                return String(localized: "today.quality.threshold.reason \(threshold)")
+            }
+        default:
+            break
+        }
+        return issue.message ?? String(localized: "today.quality.generic.reason")
+    }
+
+    private var sourceText: String? {
+        switch issue.source {
+        case "apple_health", "apple-health": return String(localized: "today.quality.source.health")
+        case "manual", "journal": return String(localized: "today.quality.source.manual")
+        case nil, "": return nil
+        default: return String(localized: "today.quality.source.import")
+        }
     }
 }
 

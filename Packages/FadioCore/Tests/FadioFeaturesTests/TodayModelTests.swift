@@ -256,6 +256,26 @@ final class TodayModelTests: XCTestCase {
         XCTAssertEqual(writer.writes.map(\.request.path), ["/data-quality/issues/a/resolve", "/data-quality/issues/b/snooze"])
     }
 
+    func testDataQualityShowsOnlyWhatTheUserCanFixAndConfirmsForGood() async {
+        let sender = StubSender()
+        sender.respond("GET /data-quality/issues", json: #"{"issues":[{"id":"w","issueType":"outlier_value","audience":"user","status":"open","entityId":"2026-12-12","payload":{"field":"weight","value":96.8,"previousValue":78.4,"previousDate":"2026-12-10","date":"2026-12-12","source":"manual"}},{"id":"s","issueType":"missing_sync","audience":"system","status":"open"},{"id":"h","issueType":"stale_weight","status":"open"}]}"#)
+        let writer = RecordingWriter()
+        let model = DataQualityModel(context: FadioContext.stub(sender, writer: writer, now: { thursdayMorning }, timeZone: paris))
+        await model.load()
+        XCTAssertEqual(model.issues.value?.map(\.id), ["w"])
+        let issue = model.issues.value?.first
+        XCTAssertEqual(issue?.field, "weight")
+        XCTAssertEqual(issue?.value, 96.8)
+        XCTAssertEqual(issue?.previousValue, 78.4)
+        XCTAssertEqual(issue?.date, "2026-12-12")
+        XCTAssertEqual(issue?.source, "manual")
+
+        await model.confirm("w")
+        XCTAssertEqual(model.issues.value?.map(\.id), [])
+        XCTAssertEqual(writer.writes.map(\.request.path), ["/data-quality/issues/w/snooze"])
+        XCTAssertTrue(String(decoding: writer.writes.first?.request.body ?? Data(), as: UTF8.self).contains("2099-12-31"))
+    }
+
     func testHydrationGoal() async {
         let sender = StubSender()
         sender.respond("GET /hydration-goal", json: #"{"goal":2.5}"#)

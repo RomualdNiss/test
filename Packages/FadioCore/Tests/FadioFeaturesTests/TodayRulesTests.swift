@@ -61,18 +61,25 @@ final class TodayRulesTests: XCTestCase {
     func testDataIssuesAndMondayInsight() {
         let base = NowInput(hour: 15, isoWeekday: 1, hasWeightToday: true, loggedSlotKeys: ["snack"])
 
-        var withWarning = base
-        withWarning.openIssues = [issue("low"), issue("hi", severity: "warning")]
-        withWarning.latestWeeklyInsight = insight("i1")
-        XCTAssertEqual(NowRules.pick(withWarning), .dataIssue(id: "hi", title: "Pesée aberrante"))
+        // Seule une incohérence grave, que l'utilisateur peut corriger, prend la carte « Maintenant ».
+        var critical = base
+        critical.openIssues = [issue("low"), issue("warn", severity: "warning"), issue("hi", severity: "critical")]
+        critical.latestWeeklyInsight = insight("i1")
+        XCTAssertEqual(NowRules.pick(critical), .dataIssue(id: "hi", title: "Pesée aberrante"))
 
         var monday = base
         monday.latestWeeklyInsight = insight("i1")
-        monday.openIssues = [issue("low")]
+        monday.openIssues = [issue("low"), issue("warn", severity: "warning")]
         XCTAssertEqual(NowRules.pick(monday), .weeklyInsight(id: "i1", periodStart: DayKey("2026-12-07")))
 
+        // Une incohérence ordinaire n'est pas une alerte : rien d'autre à faire, c'est « tout est fait ».
         monday.seenInsightIDs = ["i1"]
-        XCTAssertEqual(NowRules.pick(monday), .dataIssue(id: "low", title: "Pesée aberrante"))
+        XCTAssertEqual(NowRules.pick(monday), .allDone)
+
+        // Une synchro en retard est l'affaire de l'app, même grave.
+        var system = base
+        system.openIssues = [todayDecode(DataQualityIssue.self, #"{"id":"s","issueType":"missing_sync","audience":"system","severity":"critical"}"#)]
+        XCTAssertEqual(NowRules.pick(system), .allDone)
 
         var tuesday = base
         tuesday.isoWeekday = 2

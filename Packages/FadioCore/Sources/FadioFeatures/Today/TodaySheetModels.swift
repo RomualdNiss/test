@@ -179,7 +179,20 @@ public final class DataQualityModel {
         issues.startLoading()
         issues = await context.reader.load(Endpoints.dataQualityIssues(status: .open, days: 60, refresh: false, limit: 100),
                                            previous: issues.map { LooseList(items: $0) }, as: LooseList<DataQualityIssue>.self)
-            .map { $0.items.filter { ($0.statusValue ?? .open) == .open } }
+            .map { $0.items.filter { ($0.statusValue ?? .open) == .open && $0.isUserFacing } }
+    }
+
+    /// « La valeur est juste » : l'utilisateur confirme. La même détection ne revient plus (le serveur garde
+    /// un report en cours tel quel et ne la recrée pas à côté).
+    public func confirm(_ id: String) async {
+        let never = DayKey("2099-12-31") ?? context.today.adding(days: 36_500)
+        do {
+            try await context.writer.enqueue(Endpoints.snoozeDataQualityIssue(id: id, until: never),
+                                             label: "dataQuality.confirm")
+            remove(id)
+        } catch {
+            writeError = error as? APIError ?? APIError(kind: .transport)
+        }
     }
 
     /// Demande au serveur de recalculer (en ligne), puis relit.

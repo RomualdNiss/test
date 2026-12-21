@@ -56,7 +56,7 @@ struct ActionPanelSheet: View {
                             router.present(.today(.insight(periodStart: nil)))
                         }
                         Divider().padding(.leading, 56)
-                        row("today.menu.dataQuality", symbol: "checkmark.shield.fill", color: .fadioSuccess, badge: today.openIssues.count) {
+                        row("today.menu.dataQuality", symbol: "checkmark.shield.fill", color: .fadioSuccess, badge: today.userIssues.count) {
                             router.present(.today(.dataQuality))
                         }
                         Divider().padding(.leading, 56)

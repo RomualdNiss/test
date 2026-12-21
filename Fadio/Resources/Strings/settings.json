@@ -541,6 +541,14 @@
     "fr": "Connecter",
     "en": "Connect"
   },
+  "settings.integrations.soon": {
+    "fr": "Bientôt disponible",
+    "en": "Coming soon"
+  },
+  "settings.integrations.soon.detail": {
+    "fr": "Cette connexion arrive bientôt. En attendant, tu peux importer ton historique depuis Réglages, « Importer un historique ».",
+    "en": "This connection is coming soon. Meanwhile, you can import your history from Settings, “Import history”."
+  },
   "settings.integrations.disconnect": {
     "fr": "Déconnecter",
     "en": "Disconnect"

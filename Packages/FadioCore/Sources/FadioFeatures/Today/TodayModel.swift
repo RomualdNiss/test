@@ -13,6 +13,13 @@ public final class TodayModel {
     public private(set) var settings: UserSettings?
     public private(set) var routines: [Routine] = []
     public private(set) var openIssues: [DataQualityIssue] = []
+    /// Les incohérences que l'utilisateur peut corriger (le reste ne s'affiche pas).
+    public var userIssues: [DataQualityIssue] { openIssues.filter(\.isUserFacing) }
+
+    /// L'incohérence ouverte qui vise une mesure (`weight`…), pour une pastille discrète sur son widget.
+    public func userIssue(for field: String) -> DataQualityIssue? {
+        userIssues.first { $0.field == field }
+    }
     public private(set) var latestWeeklyInsight: Insight?
     /// Eau ajoutée sur cet iPhone et pas encore relue depuis le serveur (par jour).
     public private(set) var pendingWater: [DayKey: Double] = [:]

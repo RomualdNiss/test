@@ -65,6 +65,18 @@ final class DayAPITests: XCTestCase {
         XCTAssertEqual(Endpoints.entries().query, [:])
     }
 
+    func testZeroMeansNoMeasurement() throws {
+        // La base renvoie 0 pour une journée sans pesée (colonne non nulle) : ce n'est pas « 0 kg ».
+        let entry = try decode(DayEntry.self, #"{"date":"2026-12-16","weight":0,"steps":0,"water":0,"sleepHours":0,"restingHr":0,"hrv":"0"}"#)
+        XCTAssertNil(entry.weight)
+        XCTAssertNil(entry.sleepHours)
+        XCTAssertNil(entry.restingHr)
+        XCTAssertNil(entry.hrv)
+        // Zéro pas ou zéro litre restent de vraies valeurs (journée qui commence).
+        XCTAssertEqual(entry.steps, 0)
+        XCTAssertEqual(entry.water, 0)
+    }
+
     func testEntryReadsMeasurementsFlatOrNested() throws {
         let flat = try decode(DayEntry.self, #"{"date":"2026-12-16","waistCm":82,"restDay":1,"poop":true,"session":"Push"}"#)
         XCTAssertEqual(flat.waistCm, 82)

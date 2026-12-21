@@ -301,8 +301,13 @@ struct DemoData {
 
     private var dataQualityJSON: String {
         Self.json(["issues": [
-            ["id": "q1", "kind": "weight_outlier", "severity": "medium", "status": "open", "date": today.adding(days: -6).rawValue,
-             "message": "Pesée à 76,8 kg très éloignée des jours voisins", "data": ["weight": 76.8]],
+            ["id": "q1", "issueType": "outlier_value", "audience": "user", "severity": "warning", "status": "open",
+             "entityType": "daily_entry", "entityId": today.adding(days: -6).rawValue,
+             "payload": ["field": "weight", "value": 76.8, "previousValue": 66.9, "deltaKg": 9.9,
+                         "previousDate": today.adding(days: -8).rawValue, "date": today.adding(days: -6).rawValue,
+                         "source": "manual"]],
+            ["id": "q2", "issueType": "missing_sync", "audience": "system", "severity": "warning", "status": "open",
+             "entityType": "integration", "entityId": "apple-health", "payload": ["provider": "apple-health"]],
         ]])
     }
 
