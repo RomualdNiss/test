@@ -387,14 +387,6 @@
     "fr": "Ce repas a été ajouté hors ligne. Tu pourras le modifier une fois envoyé.",
     "en": "This meal was added offline. You can edit it once it's synced."
   },
-  "nutrition.edit.addGrams %lld": {
-    "fr": "Ajouter %lld grammes",
-    "en": "Add %lld grams"
-  },
-  "nutrition.edit.removeGrams %lld": {
-    "fr": "Retirer %lld grammes",
-    "en": "Remove %lld grams"
-  },
   "nutrition.edit.quantity.footer": {
     "fr": "Les valeurs seront recalculées par Fadio.",
     "en": "Values will be recalculated by Fadio."
@@ -708,9 +700,6 @@
   "nutrition.alert.salt": {"fr": "Riche en sel", "en": "High in salt"},
   "nutrition.item.delete.title": {"fr": "Supprimer cet aliment ?", "en": "Delete this food?"},
   "nutrition.item.delete.message %@": {"fr": "« %@ » sera retiré du repas.", "en": "“%@” will be removed from the meal."},
-  "nutrition.item.quantity": {"fr": "Quantité", "en": "Amount"},
-  "nutrition.item.less": {"fr": "10 g de moins", "en": "10 g less"},
-  "nutrition.item.more": {"fr": "10 g de plus", "en": "10 g more"},
   "nutrition.item.dayShare %@": {"fr": "%@ %% du jour", "en": "%@%% of the day"},
   "nutrition.item.save": {"fr": "Enregistrer la quantité", "en": "Save amount"},
   "nutrition.item.move": {"fr": "Déplacer vers…", "en": "Move to…"},
@@ -826,5 +815,7 @@
   "nutrition.shopping.clearChecked": {"fr": "Retirer les articles cochés", "en": "Remove checked items"},
   "nutrition.shopping.section.manual": {"fr": "Ajoutés", "en": "Added"},
   "nutrition.shopping.section.recipe": {"fr": "Pour mes recettes", "en": "For my recipes"},
-  "nutrition.shopping.section.habit": {"fr": "Mes habitudes", "en": "My usual foods"}
+  "nutrition.shopping.section.habit": {"fr": "Mes habitudes", "en": "My usual foods"},
+  "nutrition.facts.micros": {"fr": "Fibres, sucres et sel", "en": "Fiber, sugar and salt"},
+  "nutrition.facts.per100": {"fr": "Pour 100 g", "en": "Per 100 g"}
 }

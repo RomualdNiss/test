@@ -31,9 +31,8 @@ extension DemoData {
             ],
             "status": [
                 "kcalIn": ["status": "under", "remaining": 990],
-                "balance": ["status": "on_target"],
-                "steps": ["status": "under", "remaining": 2_600],
-                "hydration": ["status": "under", "remaining": 1.3],
+                // Comme le vrai serveur : la balance dit `achieved`, l'eau et les pas n'ont pas de statut.
+                "balance": ["status": "achieved", "target": -400, "tolerance": 100, "percentage": 100],
             ],
         ])
     }

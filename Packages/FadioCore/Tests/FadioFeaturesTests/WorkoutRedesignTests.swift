@@ -168,6 +168,8 @@ final class WorkoutRedesignTests: XCTestCase {
             XCTFail("sans séance prévue, on propose le jour suivant du programme")
         }
         XCTAssertEqual(TodayTraining.pick(today: day("2026-12-16"), sessions: [], routines: [], recent: []), .nothingPlanned)
+        XCTAssertEqual(TodayTraining.lastDone(on: day("2026-12-14"), sessions: page.sessions)?.id, "s1")
+        XCTAssertNil(TodayTraining.lastDone(on: day("2026-12-15"), sessions: page.sessions), "une séance annulée n'est pas faite")
     }
 
     func testRecordKind() {

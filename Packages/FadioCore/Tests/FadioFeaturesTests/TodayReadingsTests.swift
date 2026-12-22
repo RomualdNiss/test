@@ -83,6 +83,66 @@ final class TodayReadingsTests: XCTestCase {
         XCTAssertEqual(DailyGoalScore(met: 0, total: 0).fraction, 0)
     }
 
+    /// La journée telle que le serveur la rend : ni statut d'eau, ni statut de pas, balance `achieved`…
+    private func serverDay(balance: Double, status: String, goal: Double = -400, water: Double, steps: Double,
+                           level: String = "intermediate") -> DaySummary {
+        todayDecode(DaySummary.self, """
+        {"date":"2026-12-17","planLevel":"\(level)","entry":{"date":"2026-12-17","kcalIn":1800,"steps":\(steps),"water":\(water)},
+         "energy":{"kcalIn":1800,"balance":\(balance)},"goals":{"kcalIn":2100,"steps":8000,"hydration":2.5,"balance":\(goal)},
+         "status":{"kcalIn":{"status":"under","remaining":300},"balance":{"status":"\(status)","target":\(goal)}}}
+        """)
+    }
+
+    func testWaterAndStepsLeftComeFromTheGoals() {
+        let day = serverDay(balance: -300, status: "achieved", water: 1, steps: 5000)
+        XCTAssertEqual(DailyGoals.message(summary: day), .waterAndSteps(liters: 1.5, steps: 3000))
+        XCTAssertEqual(DailyGoals.message(summary: day, extraWater: 1.5), .steps(3000))
+        XCTAssertEqual(DailyGoals.message(summary: serverDay(balance: 0, status: "adjust", water: 1, steps: 9000)), .water(liters: 1.5))
+        XCTAssertEqual(DailyGoals.message(summary: serverDay(balance: 0, status: "adjust", water: 2.5, steps: 9000)), .allDone)
+        XCTAssertNil(DailyGoals.message(summary: serverDay(balance: 0, status: "adjust", water: 2.5, steps: 0)),
+                     "aucun pas reçu : on ne dit pas « c'est bon »")
+        XCTAssertEqual(DailyGoals.message(summary: serverDay(balance: 0, status: "adjust", water: 2.5, steps: 0, level: "easy")), .allDone)
+        XCTAssertEqual(RemainingToday(summary: day).steps, 3000)
+        XCTAssertEqual(RemainingToday(summary: day).waterLiters ?? 0, 1.5, accuracy: 0.0001)
+    }
+
+    func testBalanceReadsAroundZero() throws {
+        func goal(_ summary: DaySummary) throws -> DailyGoal {
+            try XCTUnwrap(DailyGoals.build(summary: summary).first { $0.kind == .balance })
+        }
+        let deficit = try goal(serverDay(balance: -380, status: "achieved", water: 0, steps: 0))
+        XCTAssertTrue(deficit.isMet, "`achieved` est le mot du serveur")
+        XCTAssertLessThan(try XCTUnwrap(deficit.axis?.value), 0)
+        XCTAssertLessThan(try XCTUnwrap(deficit.axis?.goal), 0)
+
+        let surplus = try goal(serverDay(balance: 600, status: "opposite", water: 0, steps: 0))
+        XCTAssertFalse(surplus.isMet)
+        XCTAssertEqual(surplus.progress, 0, "un surplus ne remplit pas un objectif de déficit")
+        XCTAssertGreaterThan(try XCTUnwrap(surplus.axis?.value), 0)
+        XCTAssertLessThan(try XCTUnwrap(surplus.axis?.goal), 0)
+
+        XCTAssertEqual(try XCTUnwrap(BalanceAxis(balance: -2000, goal: -400).value), -0.8, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(BalanceAxis(balance: 50, goal: 0).value), 0.1, accuracy: 0.0001)
+        XCTAssertNil(BalanceAxis(balance: nil, goal: -400).value)
+    }
+
+    func testRecoveryPromptGoesAwayOnceLogged() {
+        XCTAssertEqual(NowRules.pick(NowInput(hour: 23, isoWeekday: 3, hasWeightToday: true, hasRecovery: false)), .logRecovery)
+        XCTAssertEqual(NowRules.pick(NowInput(hour: 23, isoWeekday: 3, hasWeightToday: true, hasRecovery: true)), .allDone)
+        func entry(_ fields: String) -> DayEntry { todayDecode(DayEntry.self, #"{"date":"2026-12-17"\#(fields)}"#) }
+        XCTAssertFalse(RecoveryValues.isLogged(in: entry(#","sleepHours":7.2,"soreness":0"#)), "le sommeil d'Apple Santé n'est pas un check-in")
+        XCTAssertTrue(RecoveryValues.isLogged(in: entry(#","soreness":2"#)))
+        XCTAssertTrue(RecoveryValues.isLogged(in: entry(#","restDay":true"#)))
+    }
+
+    @MainActor
+    func testRecoveryIsRememberedOnTheDevice() async {
+        let store = InMemoryTodayStore()
+        TodayMemory(store: store).markRecoveryLogged(on: day("2026-12-17"))
+        XCTAssertTrue(TodayMemory(store: store).hasLoggedRecovery(on: day("2026-12-17")))
+        XCTAssertFalse(TodayMemory(store: store).hasLoggedRecovery(on: day("2026-12-18")))
+    }
+
     func testMissingStepsAndWaterAreNotZero() {
         let json = """
         {"date":"2026-12-17","planLevel":"intermediate","entry":{"date":"2026-12-17","kcalIn":800,"steps":0},

@@ -44,6 +44,10 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var stepsGoal: Double?
     public var proteinGrams: Double?
     public var proteinGoalGrams: Double?
+    public var carbsGrams: Double?
+    public var carbsGoalGrams: Double?
+    public var fatGrams: Double?
+    public var fatGoalGrams: Double?
     public var weightKg: Double?
     /// Nom de la séance en cours, s'il y en a une.
     public var liveWorkoutName: String?
@@ -68,12 +72,16 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         kcalStatus = summary.status?.kcalIn?.status
         waterLiters = summary.entry?.water
         waterGoalLiters = summary.goals?.hydration
-        waterRemainingLiters = summary.status?.hydration?.remaining
+        waterRemainingLiters = summary.waterRemaining()
         // La base garde 0 pour « rien de mesuré » : ni « 0 pas » ni « 0 kg » sur l'écran d'accueil.
         steps = MeasuredValues.present(summary.entry?.steps)
         stepsGoal = summary.goals?.steps
         proteinGrams = summary.entry?.p
         proteinGoalGrams = summary.goals?.macros?.proteinGoal
+        carbsGrams = summary.entry?.c
+        carbsGoalGrams = summary.goals?.macros?.carbsGoal
+        fatGrams = summary.entry?.f
+        fatGoalGrams = summary.goals?.macros?.fatGoal
         weightKg = MeasuredValues.present(summary.entry?.weight)
         self.liveWorkoutName = liveWorkoutName
         nextAction = Self.nextAction(liveWorkout: liveWorkoutName != nil, weighedIn: weightKg != nil,
@@ -177,8 +185,8 @@ public struct RemainingToday: Equatable, Sendable {
 
     public init(summary: DaySummary) {
         kcal = summary.status?.kcalIn?.remaining
-        waterLiters = summary.status?.hydration?.remaining
-        steps = summary.status?.steps?.remaining
+        waterLiters = summary.waterRemaining()
+        steps = summary.stepsRemaining
     }
 
     public init(kcal: Double?, waterLiters: Double?, steps: Double?) {

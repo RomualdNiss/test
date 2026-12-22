@@ -122,6 +122,16 @@ public struct ReactionSummary: Decodable, Equatable, Sendable {
     public func isMine(_ type: ReactionType) -> Bool { mine.contains(type.rawValue) }
     public var total: Int { counts.values.reduce(0, +) }
 
+    /// Ma réaction affichée (une seule par personne dans l'app, même si le serveur en accepte plusieurs).
+    public var myReaction: ReactionType? { ReactionType.allCases.first(where: isMine) }
+
+    /// Les bascules à faire pour n'avoir plus que `target` (nil : plus aucune réaction).
+    public func toggles(toReach target: ReactionType?) -> [ReactionType] {
+        let removed = ReactionType.allCases.filter { isMine($0) && $0 != target }
+        guard let target, !isMine(target) else { return removed }
+        return removed + [target]
+    }
+
     /// L'état affiché juste après un geste, avant la réponse du serveur.
     public func toggling(_ type: ReactionType) -> ReactionSummary {
         var copy = self

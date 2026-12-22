@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carte énergie FADIO</title>
+<meta name="claude:search" content="Trois maquettes de la carte d'énergie en tête de l'écran Aujourd'hui de l'app FADIO, chacune en clair, en sombre et avec l'objectif dépassé. On les compare pour en choisir une. Cartes d'iPhone arrondies, violet, corail et ambre, sans dégradé.">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#fff,#0b0b12);--text:light-dark(#17162b,#f4f3fa);--soft:light-dark(#5c5a73,#adabc3);--rule:light-dark(#e2dff0,#2a2a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:auto;padding:36px max(16px,4vw) 56px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 12px;font-weight:900}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:900}
+p{margin:0;max-width:66ch;color:var(--soft)}
+section{border-top:1px solid var(--rule);margin-top:36px;padding-top:28px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:18px}
+figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:8px;font-weight:700}
+.scene{background:var(--bg);border-radius:32px;padding:18px;height:calc(100% - 30px);display:grid;align-items:center}
+.l{--bg:#f6f5fb;--sf:#fff;--sf2:#f0eef8;--ink:#17162b;--ink2:#5c5a73;--tr:#ebe9f3;--v:#7c5cfc;--c:#ff6f61;--a:#ffb547;--ok:#0b7650;--ko:#bf3f35;--solid:#4a35b0}
+.d{--bg:#12121c;--sf:#1c1c2b;--sf2:#262639;--ink:#f4f3fa;--ink2:#adabc3;--tr:#30304a;--v:#9a80ff;--c:#ff8a7e;--a:#ffc56e;--ok:#55dba9;--ko:#ff9f95;--solid:#3d2c96}
+.card{background:var(--sf);color:var(--ink);border-radius:28px;padding:18px;font-variant-numeric:tabular-nums}
+.l .card{box-shadow:0 8px 22px rgba(46,32,120,.07)}
+.card.full{background:var(--solid);color:#fff;--ink2:#ddd6ff;--ink:#fff;--sf2:rgba(255,255,255,.13);--tr:rgba(255,255,255,.22);--v:#fff;--c:#ff9a8f;--ok:#fff;--ko:#ffd0ca}
+.cap{font-size:14px;font-weight:800;color:var(--ink2);display:flex;justify-content:space-between}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.big{font-size:44px;font-weight:900;line-height:1}.sub{font-size:14px;font-weight:700;color:var(--ink2);margin-top:4px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trio div{background:var(--sf2);border-radius:16px;padding:8px 10px}.trio b,.line b{font-size:18px;font-weight:900;display:block}.trio span{font-size:13px;color:var(--ink2);font-weight:700}
+.bar{height:12px;border-radius:6px;background:var(--tr);display:flex;gap:2px;overflow:hidden;position:relative}.bar i{display:block;height:100%}
+.line{margin-top:12px}.line>div:first-child{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800;margin-bottom:5px}.line b{display:inline}
+.goal{position:relative;height:18px;font-size:13px;font-weight:700;color:var(--ink2)}.goal span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.mark{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+.chip{margin-top:12px;background:var(--sf2);border-radius:16px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--ink2)}.chip b{color:var(--ink)}
+.leg{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:8px;font-size:13px;font-weight:700;color:var(--ink2)}.leg span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--k);margin-right:5px}
+</style></head><body><main>
+<h1>Trois cartes énergie, sans dégradé</h1>
+<p>Je conseille la B : c'est la seule où l'on voit d'un coup d'œil ce que tu as mangé face à ce que tu as dépensé. Mêmes chiffres partout, données d'exemple.</p>
+<section><h2>A. Anneau clair</h2><p>La plus proche de la carte actuelle : fond blanc, un seul anneau violet. Calme, elle se fond avec les autres cartes.</p><div class="row" id="a"></div></section>
+<section><h2>B. Mangé face à dépensé</h2><p>Deux barres à la même échelle, l'objectif marqué d'un trait. La dépense est découpée en métabolisme, activité et digestion.</p><div class="row" id="b"></div></section>
+<section><h2>C. Violet uni</h2><p>Une couleur pleine à la place du dégradé. La plus visible en haut de l'écran, et la seule carte colorée de la page.</p><div class="row" id="c"></div></section>
+</main><script>
+{
+const f=n=>Math.abs(n).toLocaleString('fr-FR'),goal=2100,parts=[['Métabolisme',1169,'--v'],['Activité',240,'--c'],['Digestion',111,'--a']],out=1520;
+const sign=n=>(n<0?'−':'+')+f(n);
+const ring=(p,over)=>{const r=44,c=2*Math.PI*r;return `<svg width="108" height="108" viewBox="0 0 108 108" style="flex:none" aria-hidden="true"><circle cx="54" cy="54" r="${r}" fill="none" stroke="var(--tr)" stroke-width="12"/><circle cx="54" cy="54" r="${r}" fill="none" stroke="var(${over?'--c':'--v'})" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.min(p,1)*c} ${c}" transform="rotate(-90 54 54)"/><text x="54" y="60" text-anchor="middle" font-size="19" font-weight="900" fill="var(--ink)">${Math.round(p*100)} %</text></svg>`};
+const head=e=>{const r=goal-e;return `<div><div class="big">${f(r)}</div><div class="sub">${r>=0?'kcal restantes':'kcal au-dessus'} sur ${f(goal)}</div></div>`};
+const cap='<div class="cap"><span>Énergie</span><span aria-hidden="true">›</span></div>';
+const split=()=>`<div class="bar" style="margin-top:12px">${parts.map(p=>`<i style="width:${p[1]/out*100}%;background:var(${p[2]})"></i>`).join('')}</div>${leg()}`;
+const leg=()=>`<div class="leg">${parts.map(p=>`<span style="--k:var(${p[2]})">${p[0]} ${f(p[1])}</span>`).join('')}</div>`;
+const trio=e=>`<div class="trio"><div><b>${f(e)}</b><span>Mangé</span></div><div><b>${f(out)}</b><span>Dépensé</span></div><div><b>${sign(e-out)}</b><span>Balance</span></div></div>`;
+const A=e=>`<div class="card">${cap}<div class="top">${head(e)}${ring(e/goal,e>goal)}</div>${trio(e)}${split()}</div>`;
+const B=e=>{const m=2600,w=n=>n/m*100;return `<div class="card">${cap}<div class="top">${head(e)}</div>
+<div class="line"><div><span>Mangé</span><b>${f(e)}</b></div><div class="bar"><i style="width:${w(e)}%;background:var(${e>goal?'--c':'--v'})"></i><span class="mark" style="left:${w(goal)}%"></span></div><div class="goal"><span style="left:${w(goal)}%">Objectif</span></div></div>
+<div class="line" style="margin-top:4px"><div><span>Dépensé</span><b>${f(out)}</b></div><div class="bar">${parts.map(p=>`<i style="width:${w(p[1])}%;background:var(${p[2]})"></i>`).join('')}</div>${leg()}</div>
+<div class="chip">Balance <b>${sign(e-out)} kcal</b> : ${e<out?'tu as dépensé plus que mangé':'tu as mangé plus que dépensé'}</div></div>`};
+const C=e=>`<div class="card full">${cap}<div class="top">${head(e)}${ring(e/goal,e>goal)}</div>${trio(e)}</div>`;
+for(const [id,v] of [['a',A],['b',B],['c',C]])document.getElementById(id).innerHTML=[['l',1110,'Clair'],['d',1110,'Sombre'],['l',2340,'Objectif dépassé']].map(([t,e,n])=>`<figure><div class="scene ${t}">${v(e)}</div><figcaption>${n}</figcaption></figure>`).join('');
+}
+</script></body></html>

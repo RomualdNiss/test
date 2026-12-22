@@ -165,6 +165,8 @@ struct DemoData {
             ("GET /goal-history", goalHistoryJSON),
             ("GET /nutrition/meals", mealsJSON),
             ("GET /nutrition/foods/history", Self.foodHistoryJSON),
+            // Un produit scanné (ou son code tapé au clavier) : la fiche avec macros et quantité.
+            ("GET /nutrition/foods/barcode/3017620422003", Self.json(["food": Self.skyrFood, "source": "openfoodfacts"])),
             ("GET /nutrition/recipes", Self.recipesJSON),
             ("GET /workouts/routines", Self.routinesJSON),
             ("GET /workouts/sessions/live", Self.json(["session": NSNull()])),
@@ -178,8 +180,10 @@ struct DemoData {
                 ["label": "Préparer mes déjeuners", "done": true],
             ]]]])),
             ("GET /gamification/summary", Self.json([
-                "level": 7, "xp": 1_450, "nextLevelXp": 1_600, "levelStartXp": 1_300,
-                "streaks": [["key": "logging", "current": 12, "best": 21], ["key": "workouts", "current": 3, "best": 6]],
+                "xp": ["total": 1_450, "level": 7, "xpIntoLevel": 150, "xpForNextLevel": 300, "nextLevelXp": 1_600, "progress": 0.5] as [String: Any],
+                "lifetime": ["workoutsCompleted": 148, "firstWorkoutDate": today.adding(days: -420).rawValue] as [String: Any],
+                "streaks": [["streakType": "logging", "currentCount": 12, "bestCount": 21],
+                            ["streakType": "workouts", "currentCount": 3, "bestCount": 6]],
             ])),
             ("GET /gamification/badges/catalog", Self.badgeCatalogJSON),
             ("GET /gamification/badges/me", badgesMeJSON),
@@ -245,9 +249,8 @@ struct DemoData {
             ],
             "status": [
                 "kcalIn": ["status": "under", "remaining": 990],
-                "balance": ["status": "on_target"],
-                "steps": ["status": "under", "remaining": 2_600],
-                "hydration": ["status": "under", "remaining": 1.3],
+                // Comme le vrai serveur : la balance dit `achieved`, l'eau et les pas n'ont pas de statut.
+                "balance": ["status": "achieved", "target": -400, "tolerance": 100, "percentage": 100],
             ],
         ])
     }
@@ -386,16 +389,26 @@ struct DemoData {
 
     private var badgesMeJSON: String {
         Self.json(["badges": [
-            ["key": "first_workout", "title": "Première séance", "tier": "bronze", "unlockedAt": stamp(today.adding(days: -80), "18:30")],
-            ["key": "streak_7", "title": "7 jours d'affilée", "tier": "bronze", "unlockedAt": stamp(today.adding(days: -60), "21:00")],
-            ["key": "first_pr", "title": "Premier record", "tier": "bronze", "unlockedAt": stamp(today.adding(days: -40), "18:45")],
-            ["key": "workouts_25", "title": "25 séances", "tier": "silver", "unlockedAt": stamp(today.adding(days: -2), "18:50")],
+            earnedBadge("first_workout", "Première séance", tier: "bronze", daysAgo: 80, "18:30"),
+            earnedBadge("streak_7", "7 jours d'affilée", tier: "bronze", daysAgo: 60, "21:00"),
+            earnedBadge("first_pr", "Premier record", tier: "bronze", daysAgo: 40, "18:45"),
+            earnedBadge("workouts_25", "25 séances", tier: "silver", daysAgo: 2, "18:50"),
         ]])
+    }
+
+    /// Un badge gagné, emballé comme par le serveur (`badge` = la fiche du catalogue).
+    private func earnedBadge(_ key: String, _ name: String, tier: String, daysAgo: Int, _ time: String) -> [String: Any] {
+        ["id": "ub-\(key)", "earnedAt": stamp(today.adding(days: -daysAgo), time), "context": [String: Any](),
+         "badge": ["key": key, "name": name, "tier": tier] as [String: Any]]
     }
 
     private var recentUnlocksJSON: String {
         Self.json(["unlocks": [
-            ["badge": ["key": "workouts_25", "name": "25 séances", "tier": "silver"], "unlockedAt": stamp(today.adding(days: -2), "18:50"), "xp": 100],
+            ["kind": "badge", "id": "badge:ub-workouts_25", "at": stamp(today.adding(days: -2), "18:50"),
+             "badge": ["key": "workouts_25", "name": "25 séances", "tier": "silver"] as [String: Any]] as [String: Any],
+            ["kind": "level_up", "id": "event:lvl-7", "at": stamp(today.adding(days: -5), "19:10"), "level": 7] as [String: Any],
+            ["kind": "objective", "id": "event:obj-1", "at": stamp(today.adding(days: -9), "20:00"),
+             "title": "12 séances ce mois-ci", "xp": 50] as [String: Any],
         ]])
     }
 

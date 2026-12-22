@@ -24,6 +24,15 @@ public extension WidgetSnapshot {
     var measuredSteps: Double? { MeasuredValues.present(steps) }
     var proteinFraction: Double? { Self.fraction(proteinGrams, of: proteinGoalGrams) }
 
+    var carbsFraction: Double? { Self.fraction(carbsGrams, of: carbsGoalGrams) }
+    var fatFraction: Double? { Self.fraction(fatGrams, of: fatGoalGrams) }
+
+    /// Ce qui manque pour atteindre l'objectif (négatif s'il est dépassé) ; nil sans objectif.
+    static func left(_ value: Double?, of goal: Double?) -> Double? {
+        guard let goal, goal > 0 else { return nil }
+        return goal - (value ?? 0)
+    }
+
     /// Vrai si l'API dit que l'apport dépasse l'objectif.
     var isOverKcal: Bool { kcalStatus == "over" }
 

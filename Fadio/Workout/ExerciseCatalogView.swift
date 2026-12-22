@@ -32,7 +32,7 @@ struct ExerciseCatalogView: View {
     private var catalogBody: some View {
         Group {
             if let catalog = center.catalog {
-                content(catalog)
+                if embedded { embeddedContent(catalog) } else { content(catalog) }
             } else {
                 VStack(spacing: 0) {
                     header.padding(.horizontal)
@@ -47,18 +47,85 @@ struct ExerciseCatalogView: View {
         return false
     }
 
+    /// Dans l'onglet Entraînement : la même page qui défile que Programme et Progression (sélecteur en premier),
+    /// pour que le titre et le sélecteur ne bougent pas d'une section à l'autre. Une `List` avec `searchable`
+    /// remplace le grand titre par le champ et décale tout.
+    private func embeddedContent(_ catalog: ExerciseCatalogModel) -> some View {
+        @Bindable var catalog = catalog
+        let exercises = catalog.exercises
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                header
+                    .padding(.horizontal)
+                VStack(spacing: FadioSpacing.xs) {
+                    HStack(spacing: FadioSpacing.xs) {
+                        CatalogSearchField(text: $catalog.searchText)
+                        filterMenu(catalog)
+                            .labelStyle(.iconOnly)
+                            .font(.title3)
+                            .frame(minWidth: 44, minHeight: 44)
+                        Button {
+                            showsCreate = true
+                        } label: {
+                            Label("workout.catalog.create", systemImage: "plus")
+                                .labelStyle(.iconOnly)
+                                .font(.title3)
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                    }
+                    .foregroundStyle(Color.fadioVioletText)
+                    .padding(.horizontal)
+                    CategoryChips(selection: $catalog.category)
+                }
+                .padding(.vertical, FadioSpacing.xs)
+                if catalog.isStale {
+                    Label("workout.catalog.offline", systemImage: "wifi.slash")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.fadioInk2)
+                        .padding(.horizontal)
+                        .padding(.bottom, FadioSpacing.xs)
+                }
+                if exercises.isEmpty {
+                    emptyState(catalog)
+                        .frame(maxWidth: .infinity, minHeight: 320)
+                } else {
+                    ForEach(exercises) { exercise in
+                        CatalogCardRow(exercise: exercise, isFirst: exercise.id == exercises.first?.id,
+                                       isLast: exercise.id == exercises.last?.id) {
+                            Task { try? await catalog.archive(exercise) }
+                        }
+                        .padding(.horizontal)
+                    }
+                }
+            }
+            .padding(.bottom, FadioSpacing.xxl)
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .refreshable { await catalog.refresh() }
+        .task { await catalog.refresh() }
+        .sheet(isPresented: $showsCreate) {
+            CustomExerciseForm(catalog: catalog) { _ in }
+        }
+    }
+
+    @ViewBuilder
+    private func emptyState(_ catalog: ExerciseCatalogModel) -> some View {
+        if catalog.isLoading {
+            LoadingStateView()
+        } else if let error = catalog.error {
+            ErrorStateView(message: error.userMessage) { await catalog.refresh() }
+        } else if !catalog.searchText.isEmpty {
+            ContentUnavailableView.search(text: catalog.searchText)
+        } else {
+            ContentUnavailableView("workout.catalog.empty", systemImage: "dumbbell")
+        }
+    }
+
     @ViewBuilder
     private func content(_ catalog: ExerciseCatalogModel) -> some View {
         @Bindable var catalog = catalog
         let exercises = catalog.exercises
         List {
-            if let header {
-                header
-                    .padding(.horizontal)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-            }
             if catalog.isStale {
                 Label("workout.catalog.offline", systemImage: "wifi.slash")
                     .font(.footnote.weight(.semibold))
@@ -79,17 +146,7 @@ struct ExerciseCatalogView: View {
         }
         .workoutListBackground()
         .overlay {
-            if exercises.isEmpty {
-                if catalog.isLoading {
-                    LoadingStateView()
-                } else if let error = catalog.error {
-                    ErrorStateView(message: error.userMessage) { await catalog.refresh() }
-                } else if !catalog.searchText.isEmpty {
-                    ContentUnavailableView.search(text: catalog.searchText)
-                } else {
-                    ContentUnavailableView("workout.catalog.empty", systemImage: "dumbbell")
-                }
-            }
+            if exercises.isEmpty { emptyState(catalog) }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             CategoryChips(selection: $catalog.category)
@@ -178,6 +235,78 @@ struct ExerciseCatalogView: View {
     }
 }
 
+/// Le champ de recherche de la section Exercices, dans la page (toujours sous le sélecteur).
+private struct CatalogSearchField: View {
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: FadioSpacing.xs) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Color.fadioInk3)
+                .accessibilityHidden(true)
+            TextField("workout.catalog.search", text: $text)
+                .foregroundStyle(Color.fadioInk)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Color.fadioInk3)
+                        .frame(minWidth: 32, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("workout.catalog.search.clear"))
+            }
+        }
+        .padding(.horizontal, FadioSpacing.s)
+        .frame(minHeight: 44)
+        .background(Color.fadioSurface, in: Capsule())
+    }
+}
+
+/// Une ligne de la carte arrondie : seules la première et la dernière portent les coins, pour que la liste
+/// (plus de mille exercices) reste paresseuse.
+private struct CatalogCardRow: View {
+    let exercise: Exercise
+    let isFirst: Bool
+    let isLast: Bool
+    let archive: () -> Void
+
+    var body: some View {
+        NavigationLink(value: WorkoutSheet.exercise(exerciseId: exercise.id, name: exercise.displayName)) {
+            HStack(spacing: FadioSpacing.xs) {
+                ExerciseRow(exercise: exercise)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.fadioInk3)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, FadioSpacing.m)
+            .padding(.vertical, FadioSpacing.xxs)
+            .background(Color.fadioSurface)
+            .overlay(alignment: .bottom) {
+                if !isLast {
+                    Color.fadioLine
+                        .frame(height: 1)
+                        .padding(.leading, FadioSpacing.m + 40 + FadioSpacing.s)
+                }
+            }
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: isFirst ? FadioRadius.card : 0,
+                                              bottomLeadingRadius: isLast ? FadioRadius.card : 0,
+                                              bottomTrailingRadius: isLast ? FadioRadius.card : 0,
+                                              topTrailingRadius: isFirst ? FadioRadius.card : 0, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            if exercise.isCustom == true {
+                Button("workout.catalog.archive", role: .destructive, action: archive)
+            }
+        }
+    }
+}
+
 struct ExerciseRow: View {
     let exercise: Exercise
 
@@ -254,6 +383,9 @@ private struct CategoryChips: View {
             }
             .padding(.horizontal, FadioSpacing.m)
         }
+        // Les pastilles ne glissent que de gauche à droite.
+        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func chip(title: Text, isOn: Bool, action: @escaping () -> Void) -> some View {

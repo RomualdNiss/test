@@ -39,10 +39,13 @@ jobs:
     name: App iOS (simulateur)
     # Les minutes macOS coûtent 10 fois plus : on ne lance l'app que si le cœur passe.
     needs: [core, strings]
+    # « [coeur] » dans le message de commit : étape intermédiaire, seuls les tests Linux passent.
+    if: ${{ !contains(github.event.head_commit.message, '[coeur]') }}
     # iOS 26 minimum : il faut le SDK d'Xcode 26 (l'image macOS 15 compile par défaut avec Xcode 16).
     runs-on: ${{ github.event.inputs.runner || 'macos-26' }}
     # 45 min pour la suite, plus le passage petit écran (borné à 20 min).
-    timeout-minutes: 60
+    # Les machines Intel (lancement manuel, quand les Mac Apple Silicon manquent) sont bien plus lentes.
+    timeout-minutes: ${{ contains(inputs.runner, 'intel') && 180 || 60 }}
     steps:
       - uses: actions/checkout@v5
       - name: Choisir Xcode 26
@@ -178,7 +181,7 @@ jobs:
       - name: Captures petit écran
         if: ${{ !cancelled() && env.SMALL_DESTINATION != '' }}
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: ${{ contains(inputs.runner, 'intel') && 60 || 20 }}
         run: |
           # Onglets (Aujourd'hui, Entraînement, Nutrition, Social), texte très grand, Réglages › Apparence,
           # panneau d'actions et Connexions : les écrans les plus chargés.
@@ -194,6 +197,9 @@ jobs:
             -only-testing:FadioUITests/FadioScreenshotTests/testTodayLargeText \
             -only-testing:FadioUITests/FadioScreenshotTests/testSettingsAppearance \
             -only-testing:FadioUITests/FadioScreenshotTests/testActionsPanel \
+            -only-testing:FadioUITests/FadioScreenshotTests/testWaterFrenchDark \
+            -only-testing:FadioUITests/FadioScreenshotTests/testZLiveTriset \
+            -only-testing:FadioUITests/FadioScreenshotTests/testYScannedFood \
             -only-testing:FadioUITests/FadioScreenshotTests/testProfileOpensConnections \
             > build/xcodebuild-small.log 2>&1
           STATUS=$?

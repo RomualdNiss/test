@@ -22,6 +22,7 @@ struct TodayStack: View {
                     YouRouteContent(route: route)
                 }
         }
+        .environment(\.openYouRoute, OpenYouRoute { path.append($0) })
         .safeAreaInset(edge: .top, spacing: 0) { SyncInset() }
         .onAppear { follow(router.isProfileShown) }
         .onChange(of: router.isProfileShown) { _, shown in follow(shown) }

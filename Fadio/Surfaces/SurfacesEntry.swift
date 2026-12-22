@@ -47,12 +47,18 @@ struct SurfacesDomain: ViewModifier {
                 Task { await open(request.link, fromURL: request.fromURL) }
             }
             .task(id: app.syncGeneration) {
+                SurfaceActions.sendPendingWater()
                 await SurfaceActions.refreshSnapshot(model: app)
+                await SurfaceActions.refreshNextWorkout(model: app)
             }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .active:
-                    Task { await SurfaceActions.refreshSnapshot(model: app) }
+                    SurfaceActions.sendPendingWater()
+                    Task {
+                        await SurfaceActions.refreshSnapshot(model: app)
+                        await SurfaceActions.refreshNextWorkout(model: app)
+                    }
                 case .background:
                     updateQuickActions()
                 default:
@@ -61,7 +67,10 @@ struct SurfacesDomain: ViewModifier {
             }
             .onChange(of: app.router.liveWorkout) { _, _ in
                 updateQuickActions()
-                Task { await SurfaceActions.refreshSnapshot(model: app) }
+                Task {
+                    await SurfaceActions.refreshSnapshot(model: app)
+                    await SurfaceActions.refreshNextWorkout(model: app, force: true)
+                }
             }
             .onDisappear {
                 // La coquille disparaît à la déconnexion : plus rien du compte sur l'écran d'accueil.
@@ -83,6 +92,13 @@ struct SurfacesDomain: ViewModifier {
         if router.liveWorkout != nil {
             router.dismissFullScreen()
             router.expandWorkout()
+            return
+        }
+        // Une séance gardée sur cet iPhone (app relancée, même hors ligne) : c'est elle qu'on reprend.
+        if let kept = WorkoutCenter.shared.engine?.state {
+            WorkoutCenter.shared.pendingResume = nil
+            router.dismissFullScreen()
+            router.startWorkout(.resume(sessionId: kept.sessionId))
             return
         }
         guard let context = app.context else {

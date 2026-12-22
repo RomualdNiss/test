@@ -18,6 +18,8 @@ public enum NowItem: Equatable, Hashable, Sendable {
     case dataIssue(id: String, title: String?)
     /// Le bilan de la semaine passée est prêt (le lundi).
     case weeklyInsight(id: String, periodStart: DayKey?)
+    /// Rien d'urgent, et la récupération du jour n'est pas notée : l'occasion de le faire.
+    case logRecovery
     /// Rien d'urgent : la journée est sur les rails.
     case allDone
 }
@@ -41,13 +43,15 @@ public struct NowInput: Equatable, Sendable {
     public var openIssues: [DataQualityIssue]
     public var latestWeeklyInsight: Insight?
     public var seenInsightIDs: Set<String>
+    /// Le ressenti du jour est noté (les heures de sommeil d'Apple Santé ne comptent pas : personne ne les a notées).
+    public var hasRecovery: Bool
 
     public init(hour: Int, isoWeekday: Int, inProgress: SessionRef? = nil, planned: SessionRef? = nil,
                 pendingDraftIDs: [String] = [], hasWeightToday: Bool = false,
                 mealSlotKeys: [String] = ["breakfast", "lunch", "dinner", "snack"], loggedSlotKeys: Set<String> = [],
                 waterLiters: Double? = nil, waterGoalLiters: Double? = nil, waterRemainingLiters: Double? = nil,
                 hydrationOnTarget: Bool = false, openIssues: [DataQualityIssue] = [], latestWeeklyInsight: Insight? = nil,
-                seenInsightIDs: Set<String> = []) {
+                seenInsightIDs: Set<String> = [], hasRecovery: Bool = true) {
         self.hour = hour
         self.isoWeekday = isoWeekday
         self.inProgress = inProgress
@@ -63,6 +67,7 @@ public struct NowInput: Equatable, Sendable {
         self.openIssues = openIssues
         self.latestWeeklyInsight = latestWeeklyInsight
         self.seenInsightIDs = seenInsightIDs
+        self.hasRecovery = hasRecovery
     }
 }
 
@@ -104,6 +109,6 @@ public enum NowRules {
         if input.isoWeekday == 1, let insight = input.latestWeeklyInsight, !input.seenInsightIDs.contains(insight.id) {
             return .weeklyInsight(id: insight.id, periodStart: insight.periodStart.flatMap { DayKey(String($0.prefix(10))) })
         }
-        return .allDone
+        return input.hasRecovery ? .allDone : .logRecovery
     }
 }

@@ -107,29 +107,27 @@ private struct SheetFootnote: View {
     }
 }
 
-/// Un champ de saisie sur fond teinté, 44 pt au moins.
-private struct SheetFieldBackground: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, FadioSpacing.s)
-            .frame(minHeight: 44)
-            .background(.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
-    }
-}
-
 // MARK: - Eau
 
+/// L'eau du jour : le verre se remplit, on choisit un récipient (ou on ajuste la quantité), un seul bouton ajoute.
 struct WaterSheet: View {
     let day: DayKey
     @Environment(TodayModel.self) private var shared: TodayModel?
     @Environment(\.fadioContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .largeTitle) private var glassHeight = 128
-    @State private var custom = ""
+    @ScaledMetric(relativeTo: .largeTitle) private var glassHeight = 150
+    @ScaledMetric(relativeTo: .title2) private var amountWidth = 84
+    /// La quantité à ajouter, en millilitres, telle que saisie.
+    @State private var amount = "250"
     @State private var goalModel: HydrationGoalModel?
-    @State private var goalDraft = ""
+    /// Le nouvel objectif en cours de réglage (nil : inchangé).
+    @State private var goalDraft: Double?
     @State private var added: Double = 0
+    @State private var isAdding = false
+    @FocusState private var amountFocused: Bool
+
+    private var liters: Double? { WaterPresets.liters(fromMilliliters: amount) }
 
     var body: some View {
         let today = TodayModelResolver(shared: shared, context: context).resolve()
@@ -137,100 +135,40 @@ struct WaterSheet: View {
         NavigationStack {
             SheetColumn {
                 hero(progress)
-
-                FadioCard {
-                    CardTitle("today.water.quick")
-                    let featuredLayout = typeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(spacing: FadioSpacing.xs))
-                        : AnyLayout(HStackLayout(spacing: FadioSpacing.xs))
-                    featuredLayout {
-                        ForEach(WaterProgress.featured, id: \.self) { liters in
-                            addButton(liters, today: today, featured: true)
-                        }
-                    }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: FadioSpacing.xs)], spacing: FadioSpacing.xs) {
-                        ForEach(WaterProgress.others, id: \.self) { liters in
-                            addButton(liters, today: today, featured: false)
-                        }
-                    }
-                }
-
-                FadioCard {
-                    CardTitle("today.water.custom")
-                    let customLayout = rowLayout
-                    customLayout {
-                        HStack(spacing: FadioSpacing.xs) {
-                            TextField("today.water.custom.placeholder", text: $custom)
-                                .keyboardType(.numberPad)
-                                .font(.body.monospacedDigit())
-                            Text("today.water.custom.unit")
-                                .foregroundStyle(.fadioInk2)
-                        }
-                        .modifier(SheetFieldBackground())
-                        Button("today.water.custom.add") {
-                            guard let liters = WaterPresets.liters(fromMilliliters: custom) else { return }
-                            custom = ""
-                            Task { if await today.logWater(liters: liters, on: day) { added += liters } }
-                        }
-                        .buttonStyle(FadioSecondaryButtonStyle(color: .fadioSky, textColor: .fadioSkyText))
-                        .disabled(WaterPresets.liters(fromMilliliters: custom) == nil)
-                    }
-                }
-
-                FadioCard {
-                    CardTitle("today.water.goal.edit")
-                    let goalLayout = rowLayout
-                    goalLayout {
-                        HStack(spacing: FadioSpacing.xs) {
-                            TextField("today.water.goal.placeholder", text: $goalDraft)
-                                .keyboardType(.decimalPad)
-                                .font(.body.monospacedDigit())
-                            Text("today.water.goal.unit")
-                                .foregroundStyle(.fadioInk2)
-                        }
-                        .modifier(SheetFieldBackground())
-                        Button("today.water.goal.save") {
-                            let cleaned = goalDraft.replacingOccurrences(of: ",", with: ".")
-                            guard let liters = Double(cleaned), liters > 0, liters <= 10 else { return }
-                            Task { await goalModel?.set(liters: liters) }
-                        }
-                        .buttonStyle(.fadioSecondary)
-                    }
-                }
-
+                addCard(today)
+                goalCard(progress.goal)
                 if let error = today.writeError ?? goalModel?.writeError {
                     SheetError(message: error.userMessage)
                 }
                 SheetFootnote("today.water.footer")
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(Text("home.water.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { CloseToolbar(dismiss: dismiss) }
             .sensoryFeedback(.increase, trigger: added)
+            .sensoryFeedback(.success, trigger: progress.reached) { before, after in !before && after && added > 0 }
             .task {
                 let model = HydrationGoalModel(context: context)
                 goalModel = model
                 await model.load()
-                if let goal = model.goal.value ?? nil { goalDraft = goal.formatted(.number.precision(.fractionLength(0...2))) }
             }
         }
         .presentationDragIndicator(.visible)
     }
 
-    /// Le verre qui se remplit, la quantité bue et l'objectif.
+    /// Le verre qui se remplit (avec l'aperçu de l'ajout), la quantité bue et l'objectif.
     private func hero(_ progress: WaterProgress) -> some View {
         FadioCard(style: .tinted(.fadioSky), padding: FadioSpacing.l) {
-            let heroLayout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.m))
-                : AnyLayout(HStackLayout(alignment: .center, spacing: FadioSpacing.l))
-            heroLayout {
-                TodayWaterGlass(progress: progress.fraction)
-                    .frame(height: min(glassHeight, 180))
-                VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
-                    Eyebrow("today.water.today")
+            VStack(spacing: FadioSpacing.s) {
+                TodayWaterGlass(progress: progress.fraction, preview: progress.fraction(adding: liters ?? 0))
+                    .frame(height: min(glassHeight, 200))
+                VStack(spacing: FadioSpacing.xxs) {
                     Text(verbatim: Format.liters(progress.liters))
                         .font(.largeTitle.weight(.heavy).monospacedDigit())
                         .foregroundStyle(.fadioInk)
+                        .contentTransition(.numericText(value: progress.liters))
+                        .animation(FadioMotion.snappy, value: progress.liters)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                     if let goal = progress.goal {
@@ -246,34 +184,154 @@ struct WaterSheet: View {
                         Text(verbatim: String(localized: "today.now.water.remaining \(Format.liters(remaining))"))
                             .font(.footnote)
                             .foregroundStyle(.fadioInk2)
+                            .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .frame(maxWidth: .infinity)
         }
         .accessibilityElement(children: .combine)
     }
 
-    private func addButton(_ liters: Double, today: TodayModel, featured: Bool) -> some View {
-        Button {
-            Task { if await today.logWater(liters: liters, on: day) { added += liters } }
-        } label: {
-            Text(verbatim: "+\(Format.liters(liters))")
-                .font(featured ? Font.title3.weight(.heavy).monospacedDigit() : Font.subheadline.weight(.heavy).monospacedDigit())
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, minHeight: featured ? 56 : 44)
+    private func addCard(_ today: TodayModel) -> some View {
+        FadioCard(spacing: FadioSpacing.m) {
+            CardTitle("today.water.what")
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: FadioSpacing.xs), count: typeSize.isAccessibilitySize ? 2 : 4),
+                      spacing: FadioSpacing.xs) {
+                ForEach(WaterVessel.allCases, id: \.self) { vesselTile($0) }
+            }
+            HStack(spacing: FadioSpacing.s) {
+                stepButton("minus", label: "today.water.less") { step(up: false) }
+                HStack(alignment: .firstTextBaseline, spacing: FadioSpacing.xxs) {
+                    TextField("today.water.custom.placeholder", text: $amount)
+                        .keyboardType(.numberPad)
+                        .focused($amountFocused)
+                        .multilineTextAlignment(.trailing)
+                        .font(.title2.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(.fadioInk)
+                        .frame(width: amountWidth)
+                    Text("today.water.custom.unit")
+                        .font(.headline)
+                        .foregroundStyle(.fadioInk2)
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+                .onTapGesture { amountFocused = true }
+                stepButton("plus", label: "today.water.more") { step(up: true) }
+            }
+            Button { add(today) } label: {
+                if let liters {
+                    Text("today.water.add \(Format.milliliters(liters * 1000))")
+                } else {
+                    Text("today.water.custom.add")
+                }
+            }
+            .buttonStyle(.fadioPrimary)
+            .disabled(liters == nil || isAdding)
+            .accessibilityIdentifier("water.add")
         }
-        .buttonStyle(FadioSecondaryButtonStyle(color: .fadioSky, textColor: .fadioSkyText, expands: true))
-        .accessibilityLabel(Text("today.water.add \(Format.liters(liters))"))
     }
 
-    /// Champ et bouton côte à côte, en colonne aux tailles d'accessibilité.
-    private var rowLayout: AnyLayout {
-        typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.xs))
-            : AnyLayout(HStackLayout(spacing: FadioSpacing.xs))
+    private func vesselTile(_ vessel: WaterVessel) -> some View {
+        let isSelected = liters == Double(vessel.milliliters) / 1000
+        return Button {
+            Haptics.selection()
+            amountFocused = false
+            amount = String(vessel.milliliters)
+        } label: {
+            VStack(spacing: FadioSpacing.xxs) {
+                WaterVesselIcon(vessel: vessel)
+                    .padding(.bottom, FadioSpacing.xxs)
+                Text(Self.name(vessel))
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.fadioInk)
+                Text(verbatim: vessel.milliliters < 1000 ? Format.milliliters(Double(vessel.milliliters)) : Format.liters(1))
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.fadioInk2)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.vertical, FadioSpacing.s)
+            .padding(.horizontal, FadioSpacing.xxs)
+            .frame(maxWidth: .infinity)
+            .background(isSelected ? Color.fadioSky.opacity(0.16) : Color.fadioSurface2,
+                        in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous)
+                    .strokeBorder(Color.fadioSky, lineWidth: isSelected ? 2 : 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func goalCard(_ current: Double?) -> some View {
+        let shown = goalDraft ?? current ?? 2
+        return FadioCard {
+            CardTitle("today.water.goal.edit")
+            HStack(spacing: FadioSpacing.s) {
+                stepButton("minus", label: "today.water.goal.less") { goalDraft = WaterPresets.steppedGoal(liters: shown, up: false) }
+                Text(verbatim: Format.liters(shown))
+                    .font(.title2.weight(.heavy).monospacedDigit())
+                    .foregroundStyle(.fadioInk)
+                    .frame(maxWidth: .infinity)
+                stepButton("plus", label: "today.water.goal.more") { goalDraft = WaterPresets.steppedGoal(liters: shown, up: true) }
+            }
+            if shown != current {
+                Button("today.water.goal.save") {
+                    Task {
+                        await goalModel?.set(liters: shown)
+                        if goalModel?.writeError == nil { goalDraft = nil }
+                    }
+                }
+                .buttonStyle(.fadioSecondaryWide)
+                .disabled(goalModel == nil)
+            }
+        }
+    }
+
+    private func stepButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.selection()
+            action()
+        } label: {
+            Image(systemName: symbol)
+                .font(.headline.weight(.bold))
+                .foregroundStyle(.fadioSkyText)
+                .frame(width: 48, height: 48)
+                .background(Color.fadioSky.opacity(0.14), in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+    }
+
+    private func step(up: Bool) {
+        amountFocused = false
+        amount = String(Int(WaterPresets.stepped(milliliters: (liters ?? 0) * 1000, up: up)))
+    }
+
+    private func add(_ today: TodayModel) {
+        guard let liters, !isAdding else { return }
+        amountFocused = false
+        isAdding = true
+        Task {
+            if await today.logWater(liters: liters, on: day) { added += liters }
+            isAdding = false
+        }
+    }
+
+    private static func name(_ vessel: WaterVessel) -> LocalizedStringKey {
+        switch vessel {
+        case .cup: return "today.water.vessel.cup"
+        case .glass: return "today.water.vessel.glass"
+        case .flask: return "today.water.vessel.flask"
+        case .bottle: return "today.water.vessel.bottle"
+        }
     }
 
     /// L'objectif enregistré, sinon celui du jour affiché.

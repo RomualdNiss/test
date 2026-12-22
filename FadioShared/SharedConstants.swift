@@ -11,6 +11,9 @@ enum FadioShared {
         static let today = "today"
         static let lockScreen = "lockscreen"
         static let water = "water"
+        static let workout = "workout"
+        static let calories = "calories"
+        static let macros = "macros"
     }
 
     /// Le dossier partagé, ou nil (app non signée : simulateur de CI, aperçus).

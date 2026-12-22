@@ -18,6 +18,11 @@ enum Format {
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
     }
 
+    static func milliliters(_ value: Double) -> String {
+        Measurement(value: value, unit: UnitVolume.milliliters)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
+    }
+
     static func liters(_ value: Double) -> String {
         Measurement(value: value, unit: UnitVolume.liters)
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...2))))

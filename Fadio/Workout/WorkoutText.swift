@@ -44,6 +44,15 @@ enum WorkoutText {
         Duration.seconds(max(0, seconds)).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
     }
 
+    /// Le nom d'un groupe d'exercices enchaînés : superset (2), triset (3), circuit au-delà.
+    static func groupName(memberCount: Int) -> String {
+        switch memberCount {
+        case ...2: return String(localized: "workout.superset")
+        case 3: return String(localized: "workout.triset")
+        default: return String(localized: "workout.circuit")
+        }
+    }
+
     static func setType(_ type: WorkoutSetType) -> String {
         switch type {
         case .normal: return String(localized: "workout.setType.normal")
@@ -66,19 +75,31 @@ enum WorkoutText {
 
     /// Nom d'un muscle de l'API ; une valeur inconnue est montrée telle quelle, joliment.
     static func muscle(_ raw: String) -> String {
-        switch raw.lowercased() {
-        case "chest", "pectorals": return String(localized: "workout.muscle.chest")
-        case "back", "lats", "upper_back": return String(localized: "workout.muscle.back")
-        case "shoulders", "delts": return String(localized: "workout.muscle.shoulders")
-        case "biceps": return String(localized: "workout.muscle.biceps")
+        switch normalized(raw) {
+        case "chest", "pectorals", "pecs", "upper_chest", "lower_chest", "serratus_anterior": return String(localized: "workout.muscle.chest")
+        case "back", "lats", "latissimus_dorsi", "upper_back", "middle_back", "rhomboids", "teres_major": return String(localized: "workout.muscle.back")
+        case "lower_back", "spine", "erector_spinae": return String(localized: "workout.muscle.lowerBack")
+        case "shoulders", "delts", "deltoids", "front_delts", "rear_delts", "rear_deltoids", "rear_shoulders", "rotator_cuff": return String(localized: "workout.muscle.shoulders")
+        case "biceps", "brachialis": return String(localized: "workout.muscle.biceps")
         case "triceps": return String(localized: "workout.muscle.triceps")
-        case "forearms": return String(localized: "workout.muscle.forearms")
+        case "forearms", "grip", "grip_muscles", "wrists", "wrist_flexors", "wrist_extensors", "hands": return String(localized: "workout.muscle.forearms")
         case "quads", "quadriceps": return String(localized: "workout.muscle.quads")
-        case "hamstrings": return String(localized: "workout.muscle.hamstrings")
-        case "glutes": return String(localized: "workout.muscle.glutes")
-        case "calves": return String(localized: "workout.muscle.calves")
-        case "abs", "core", "abdominals": return String(localized: "workout.muscle.core")
-        case "traps", "trapezius": return String(localized: "workout.muscle.traps")
+        case "hamstrings", "hams": return String(localized: "workout.muscle.hamstrings")
+        case "glutes", "gluteus": return String(localized: "workout.muscle.glutes")
+        case "calves", "soleus", "ankles", "ankle_stabilizers", "feet", "shins": return String(localized: "workout.muscle.calves")
+        case "abs", "core", "abdominals", "lower_abs", "waist": return String(localized: "workout.muscle.core")
+        case "obliques": return String(localized: "workout.muscle.obliques")
+        case "traps", "trapezius", "levator_scapulae": return String(localized: "workout.muscle.traps")
+        case "abductors": return String(localized: "workout.muscle.abductors")
+        case "adductors", "inner_thighs", "groin": return String(localized: "workout.muscle.adductors")
+        case "hips": return String(localized: "workout.muscle.hips")
+        case "hip_flexors": return String(localized: "workout.muscle.hipFlexors")
+        case "neck": return String(localized: "workout.muscle.neck")
+        case "cardio", "cardiovascular_system": return String(localized: "workout.category.cardio")
+        case "upper_legs": return String(localized: "workout.muscle.upperLegs")
+        case "lower_legs": return String(localized: "workout.muscle.calves")
+        case "upper_arms": return String(localized: "workout.muscle.arms")
+        case "lower_arms": return String(localized: "workout.muscle.forearms")
         case "full_body", "fullbody": return String(localized: "workout.muscle.fullBody")
         case "legs": return String(localized: "workout.muscle.legs")
         case "arms": return String(localized: "workout.muscle.arms")
@@ -87,16 +108,43 @@ enum WorkoutText {
     }
 
     static func equipment(_ raw: String) -> String {
-        switch raw.lowercased() {
+        switch normalized(raw) {
         case "barbell": return String(localized: "workout.equipment.barbell")
         case "dumbbell", "dumbbells": return String(localized: "workout.equipment.dumbbell")
-        case "machine": return String(localized: "workout.equipment.machine")
-        case "cable": return String(localized: "workout.equipment.cable")
-        case "bodyweight", "none": return String(localized: "workout.equipment.bodyweight")
+        case "machine", "leverage_machine", "lever": return String(localized: "workout.equipment.machine")
+        case "cable", "pulley": return String(localized: "workout.equipment.cable")
+        case "bodyweight", "body_weight", "none": return String(localized: "workout.equipment.bodyweight")
         case "kettlebell": return String(localized: "workout.equipment.kettlebell")
-        case "band", "bands": return String(localized: "workout.equipment.band")
+        case "band", "bands", "resistance_band": return String(localized: "workout.equipment.band")
+        case "assisted": return String(localized: "workout.equipment.assisted")
+        case "weighted": return String(localized: "workout.equipment.weighted")
+        case "smith_machine", "smith": return String(localized: "workout.equipment.smith")
+        case "ez_barbell", "ez_bar": return String(localized: "workout.equipment.ezBar")
+        case "olympic_barbell": return String(localized: "workout.equipment.barbell")
+        case "trap_bar": return String(localized: "workout.equipment.trapBar")
+        case "sled_machine", "sled": return String(localized: "workout.equipment.sled")
+        case "medicine_ball": return String(localized: "workout.equipment.medicineBall")
+        case "stability_ball", "exercise_ball": return String(localized: "workout.equipment.stabilityBall")
+        case "bosu_ball", "bosu": return String(localized: "workout.equipment.bosu")
+        case "rope", "battling_ropes", "battle_ropes", "battle_rope": return String(localized: "workout.equipment.rope")
+        case "roller", "foam_roller": return String(localized: "workout.equipment.roller")
+        case "wheel_roller", "ab_wheel": return String(localized: "workout.equipment.abWheel")
+        case "elliptical_machine", "elliptical", "cross_trainer": return String(localized: "workout.equipment.elliptical")
+        case "stationary_bike": return String(localized: "workout.equipment.bike")
+        case "stepmill_machine", "stepmill", "stair_machine": return String(localized: "workout.equipment.stepper")
+        case "treadmill": return String(localized: "workout.equipment.treadmill")
+        case "skierg_machine": return String(localized: "workout.equipment.skierg")
+        case "upper_body_ergometer", "ergometer": return String(localized: "workout.equipment.ergometer")
+        case "hammer": return String(localized: "workout.equipment.hammer")
+        case "tire": return String(localized: "workout.equipment.tire")
         default: return pretty(raw)
         }
+    }
+
+    /// Le catalogue écrit « leverage machine », « leverage_machine » ou « Leverage-Machine » : une seule forme.
+    private static func normalized(_ raw: String) -> String {
+        raw.lowercased().trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: " ", with: "_").replacingOccurrences(of: "-", with: "_")
     }
 
     private static func pretty(_ raw: String) -> String {

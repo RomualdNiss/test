@@ -189,6 +189,18 @@ public final class CommentsModel {
         }
     }
 
+    /// Une seule réaction par personne : `target` remplace la mienne, nil la retire.
+    /// Part toujours de l'état affiché, et s'arrête si le retrait échoue pour ne jamais en laisser deux.
+    public func react(_ target: ReactionType?, on item: CommentItem, label: String? = nil) async {
+        guard let start = items.first(where: { $0.id == item.id }) else { return }
+        for type in start.reactions.toggles(toReach: target) {
+            guard let current = items.first(where: { $0.id == item.id }) else { return }
+            await toggleReaction(type, on: current, label: label)
+            let after = items.first(where: { $0.id == item.id })
+            guard after?.reactions.isMine(type) != current.reactions.isMine(type) else { return }
+        }
+    }
+
     public func toggleReaction(_ type: ReactionType, on item: CommentItem, label: String? = nil) async {
         guard !item.isPending, items.contains(where: { $0.id == item.id }) else { return }
         let wasMine = item.reactions.isMine(type)

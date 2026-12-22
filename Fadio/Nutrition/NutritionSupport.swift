@@ -33,9 +33,13 @@ enum NutritionText {
         switch unit {
         case .grams: return String(localized: "nutrition.unit.grams")
         case .portion(let portion):
-            let label = portion.label == "portion" ? String(localized: "nutrition.unit.serving") : portion.label
-            return "\(label) (\(Format.grams(portion.grams)))"
+            return "\(portionName(portion)) (\(Format.grams(portion.grams)))"
         }
+    }
+
+    /// « portion » (nom générique, traduit) ou le nom donné par la fiche (« pot »).
+    static func portionName(_ portion: Portion) -> String {
+        portion.label == "portion" || portion.label.isEmpty ? String(localized: "nutrition.unit.serving") : portion.label
     }
 
     /// Les textes montrés pour une écriture refusée par le serveur.
@@ -315,7 +319,8 @@ struct ItemMacrosLine: View {
     }
 }
 
-/// Une ligne « Protéines ▬▬▬ 72/130 g » : la valeur est toujours écrite à côté de la barre.
+/// « Protéines   72/130 g » puis la barre dessous, pleine largeur : les trois barres ont la même longueur,
+/// quelle que soit la valeur écrite.
 struct MacroGoalBar: View {
     let macro: MacroKey
     let value: Double
@@ -325,17 +330,21 @@ struct MacroGoalBar: View {
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
-        layout {
-            Text(macro.name)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.fadioInk2)
-                .frame(minWidth: typeSize.isAccessibilitySize ? nil : 72, alignment: .leading)
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        VStack(alignment: .leading, spacing: 4) {
+            layout {
+                Text(macro.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.fadioInk2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: valueText)
+                    .font(.subheadline.weight(.bold).monospacedDigit())
+                    .foregroundStyle(macro.kind.text)
+                    .fixedSize()
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             FadioProgressBar(progress: goal.map { $0 > 0 ? value / $0 : 0 } ?? 0, color: macro.kind.fill)
-            Text(verbatim: valueText)
-                .font(.subheadline.weight(.bold).monospacedDigit())
-                .foregroundStyle(macro.kind.text)
-                .fixedSize()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(macro.name))

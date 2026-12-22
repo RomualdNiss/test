@@ -271,10 +271,6 @@
     "fr": "Descendre",
     "en": "Move down"
   },
-  "workout.exercise.supersetWith %@": {
-    "fr": "Superset avec %@",
-    "en": "Superset with %@"
-  },
   "workout.exercise.unlink": {
     "fr": "Retirer du superset",
     "en": "Remove from superset"
@@ -1015,14 +1011,6 @@
     "fr": "Remplacer",
     "en": "Swap"
   },
-  "workout.live.superset.add": {
-    "fr": "Superset",
-    "en": "Superset"
-  },
-  "workout.live.superset.remove": {
-    "fr": "Défaire le superset",
-    "en": "Undo superset"
-  },
   "workout.plates.title": {
     "fr": "Disques",
     "en": "Plates"
@@ -1380,5 +1368,225 @@
   "workout.load.thisWeek.none": {
     "fr": "Pas encore de séance cette semaine.",
     "en": "No session yet this week."
+  },
+  "workout.muscle.lowerBack": {
+    "fr": "Lombaires",
+    "en": "Lower back"
+  },
+  "workout.muscle.obliques": {
+    "fr": "Obliques",
+    "en": "Obliques"
+  },
+  "workout.muscle.abductors": {
+    "fr": "Abducteurs",
+    "en": "Abductors"
+  },
+  "workout.muscle.adductors": {
+    "fr": "Adducteurs",
+    "en": "Adductors"
+  },
+  "workout.muscle.hips": {
+    "fr": "Hanches",
+    "en": "Hips"
+  },
+  "workout.muscle.hipFlexors": {
+    "fr": "Fléchisseurs de hanche",
+    "en": "Hip flexors"
+  },
+  "workout.muscle.neck": {
+    "fr": "Cou",
+    "en": "Neck"
+  },
+  "workout.muscle.upperLegs": {
+    "fr": "Cuisses",
+    "en": "Upper legs"
+  },
+  "workout.equipment.assisted": {
+    "fr": "Assisté",
+    "en": "Assisted"
+  },
+  "workout.equipment.weighted": {
+    "fr": "Lesté",
+    "en": "Weighted"
+  },
+  "workout.equipment.smith": {
+    "fr": "Smith machine",
+    "en": "Smith machine"
+  },
+  "workout.equipment.ezBar": {
+    "fr": "Barre EZ",
+    "en": "EZ bar"
+  },
+  "workout.equipment.trapBar": {
+    "fr": "Trap bar",
+    "en": "Trap bar"
+  },
+  "workout.equipment.sled": {
+    "fr": "Traîneau",
+    "en": "Sled"
+  },
+  "workout.equipment.medicineBall": {
+    "fr": "Medecine ball",
+    "en": "Medicine ball"
+  },
+  "workout.equipment.stabilityBall": {
+    "fr": "Ballon de gym",
+    "en": "Stability ball"
+  },
+  "workout.equipment.bosu": {
+    "fr": "Bosu",
+    "en": "Bosu"
+  },
+  "workout.equipment.rope": {
+    "fr": "Corde",
+    "en": "Rope"
+  },
+  "workout.equipment.roller": {
+    "fr": "Rouleau",
+    "en": "Roller"
+  },
+  "workout.equipment.abWheel": {
+    "fr": "Roue abdominale",
+    "en": "Ab wheel"
+  },
+  "workout.equipment.elliptical": {
+    "fr": "Vélo elliptique",
+    "en": "Elliptical"
+  },
+  "workout.equipment.bike": {
+    "fr": "Vélo d'appartement",
+    "en": "Stationary bike"
+  },
+  "workout.equipment.stepper": {
+    "fr": "Stepper",
+    "en": "Stepmill"
+  },
+  "workout.equipment.treadmill": {
+    "fr": "Tapis de course",
+    "en": "Treadmill"
+  },
+  "workout.equipment.skierg": {
+    "fr": "SkiErg",
+    "en": "SkiErg"
+  },
+  "workout.equipment.ergometer": {
+    "fr": "Ergomètre",
+    "en": "Ergometer"
+  },
+  "workout.equipment.hammer": {
+    "fr": "Masse",
+    "en": "Hammer"
+  },
+  "workout.equipment.tire": {
+    "fr": "Pneu",
+    "en": "Tire"
+  },
+  "workout.training.doneToday": {
+    "fr": "Fait aujourd'hui",
+    "en": "Done today"
+  },
+  "workout.training.doneToday.detail": {
+    "fr": "Bravo, ta séance est dans la boîte.",
+    "en": "Nice, today's workout is in the bag."
+  },
+  "workout.training.nextDetail": {
+    "fr": "Ton programme propose la suite, ou lance une séance libre.",
+    "en": "Your program suggests what's next, or start a free workout."
+  },
+  "workout.training.chooseProgram": {
+    "fr": "Choisir un programme",
+    "en": "Choose a program"
+  },
+  "workout.catalog.search.clear": {
+    "fr": "Effacer la recherche",
+    "en": "Clear search"
+  },
+  "workout.triset": {
+    "fr": "Triset",
+    "en": "Triset"
+  },
+  "workout.circuit": {
+    "fr": "Circuit",
+    "en": "Circuit"
+  },
+  "workout.round.position %lld %lld": {
+    "fr": "Tour %1$lld sur %2$lld",
+    "en": "Round %1$lld of %2$lld"
+  },
+  "workout.round.next %lld %lld": {
+    "fr": "Prochain tour : %1$lld sur %2$lld",
+    "en": "Next round: %1$lld of %2$lld"
+  },
+  "workout.round.rest %@": {
+    "fr": "Repos après le tour : %@",
+    "en": "Rest after round: %@"
+  },
+  "workout.round.doneThen %@": {
+    "fr": "Fait, passer à %@",
+    "en": "Done, on to %@"
+  },
+  "workout.round.finish": {
+    "fr": "Fait, fin du tour",
+    "en": "Done, round over"
+  },
+  "workout.round.completeAll": {
+    "fr": "Valider tout le tour",
+    "en": "Complete whole round"
+  },
+  "workout.round.completeAll.hint": {
+    "fr": "Valide les séries qui restent dans ce tour, puis lance le repos",
+    "en": "Completes the sets left in this round, then starts the rest"
+  },
+  "workout.round.noRest.hint": {
+    "fr": "Valide la série et passe à l'exercice suivant du tour, sans repos",
+    "en": "Completes the set and moves to the next exercise in the round, without rest"
+  },
+  "workout.round.select.hint": {
+    "fr": "Faire cet exercice maintenant",
+    "en": "Do this exercise now"
+  },
+  "workout.round.state.done": {
+    "fr": "Fait",
+    "en": "Done"
+  },
+  "workout.round.state.upcoming": {
+    "fr": "À faire dans ce tour",
+    "en": "Still to do in this round"
+  },
+  "workout.superset.create": {
+    "fr": "Créer un superset ou un triset",
+    "en": "Create a superset or triset"
+  },
+  "workout.superset.edit": {
+    "fr": "Modifier le groupe et son repos",
+    "en": "Edit the group and its rest"
+  },
+  "workout.superset.restNote": {
+    "fr": "Ce repos vaut pour tout le groupe : il se lance à la fin de chaque tour.",
+    "en": "This rest applies to the whole group: it starts at the end of each round."
+  },
+  "workout.superset.picker.title": {
+    "fr": "Superset ou triset",
+    "en": "Superset or triset"
+  },
+  "workout.superset.picker.message": {
+    "fr": "Coche deux exercices ou plus. Ils s'enchaînent sans repos, dans l'ordre de la séance.",
+    "en": "Tick two or more exercises. They run back to back without rest, in session order."
+  },
+  "workout.superset.picker.rest": {
+    "fr": "Repos après chaque tour",
+    "en": "Rest after each round"
+  },
+  "workout.superset.picker.pick": {
+    "fr": "Choisis au moins deux exercices",
+    "en": "Pick at least two exercises"
+  },
+  "workout.superset.picker.save %@": {
+    "fr": "Valider : %@",
+    "en": "Save: %@"
+  },
+  "workout.superset.picker.dissolve": {
+    "fr": "Séparer les exercices",
+    "en": "Ungroup the exercises"
   }
 }

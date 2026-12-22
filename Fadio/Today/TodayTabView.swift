@@ -20,7 +20,7 @@ struct TodayTabView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: FadioSpacing.s) {
-                TodayHeader()
+                TodayHeader(week: range == .week ? weekModel : nil)
                 Picker(selection: $range) {
                     Text("today.range.day").tag(TodayRange.day)
                     Text("today.range.week").tag(TodayRange.week)
@@ -51,6 +51,8 @@ struct TodayTabView: View {
             await today.load()
             await history.load()
         }
+        // Un jour ouvert depuis la semaine, le journal ou une notification s'affiche en vue Jour.
+        .onChange(of: today.dayRequests) { range = .day }
         .task(id: range) {
             if range == .week { await weekModel.load() }
         }
@@ -87,6 +89,8 @@ struct TodayTabView: View {
 
 /// Date, titre, recherche et avatar ; puis la salutation avec la mascotte du moment (la seule de l'écran).
 private struct TodayHeader: View {
+    /// La semaine affichée, quand la bascule est sur Semaine : le titre suit la semaine, pas le jour choisi avant.
+    var week: WeekModel?
     @Environment(TodayModel.self) private var today
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
@@ -97,10 +101,12 @@ private struct TodayHeader: View {
         VStack(alignment: .leading, spacing: FadioSpacing.s) {
             HStack(alignment: .center, spacing: FadioSpacing.xs) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: TodayText.format(today.day, context: today.context, .dateTime.weekday(.wide).day().month(.wide)))
+                    Text(verbatim: subtitle)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.fadioInk2)
-                    Text(verbatim: TodayText.dayTitle(today.day, context: today.context))
+                    Text(verbatim: title)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .font(.largeTitle.weight(.heavy))
                         .foregroundStyle(.fadioInk)
                         .accessibilityAddTraits(.isHeader)
@@ -123,7 +129,7 @@ private struct TodayHeader: View {
                 .accessibilityIdentifier("today.profile")
             }
 
-            if today.isToday {
+            if today.isToday && week == nil {
                 let layout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.xs))
                     : AnyLayout(HStackLayout(alignment: .center, spacing: FadioSpacing.s))
@@ -145,6 +151,20 @@ private struct TodayHeader: View {
         .padding(.top, FadioSpacing.xs)
     }
 
+    private var title: String {
+        guard let week else { return TodayText.dayTitle(today.day, context: today.context) }
+        if week.isCurrentWeek { return String(localized: "today.week.header.current") }
+        let last = today.context.weekStart(containing: today.context.today).adding(days: -7)
+        return week.weekStart == last ? String(localized: "today.week.header.last") : String(localized: "today.week.header")
+    }
+
+    private var subtitle: String {
+        guard let week else {
+            return TodayText.format(today.day, context: today.context, .dateTime.weekday(.wide).day().month(.wide))
+        }
+        return TodayText.weekRange(week)
+    }
+
     private var firstName: String? {
         app.profile?.firstName ?? app.profile?.displayName
     }
@@ -157,7 +177,10 @@ private struct TodayHeader: View {
             isRestDay: today.entry?.restDay == true,
             isEmptyDay: summary != nil && summary?.hasEntry == false,
             now: today.now,
-            eatenProgress: today.ring?.fraction ?? 0
+            eatenProgress: today.ring?.fraction ?? 0,
+            goalsComplete: summary.map {
+                DailyGoalScore(goals: DailyGoals.build(summary: $0, extraWater: today.pendingWater[today.day] ?? 0)).isComplete
+            } ?? false
         ))
     }
 }
@@ -184,6 +207,13 @@ private struct DayStrip: View {
 
     var body: some View {
         let start = today.context.weekStart(containing: today.day)
+        strip(start)
+            .modifier(WeekSwipe(previous: { Task { await today.show(today.day.adding(days: -7)) } },
+                                next: today.canGoForward
+                                    ? { Task { await today.show(min(today.day.adding(days: 7), today.context.today)) } } : nil))
+    }
+
+    private func strip(_ start: DayKey) -> some View {
         VStack(spacing: FadioSpacing.xs) {
             HStack(spacing: 2) {
                 Button {

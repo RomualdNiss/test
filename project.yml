@@ -123,6 +123,10 @@ targets:
     platform: iOS
     sources:
       - path: FadioTests
+      # Les vues des widgets, pour les dessiner en test (`WidgetRenderTests`) : l'extension n'est pas testable seule.
+      - path: FadioShared
+      - path: FadioWidgets
+        excludes: [FadioWidgetsBundle.swift, WidgetAssets.xcassets, PrivacyInfo.xcprivacy, "*.plist", "*.entitlements"]
     dependencies:
       - target: Fadio
     settings:

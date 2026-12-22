@@ -9,6 +9,7 @@ struct LiveWorkoutListView: View {
     @State private var showsPicker = false
     @State private var editedSet: EditedSet?
     @State private var restExercise: LiveExercise?
+    @State private var supersetExercise: LiveExercise?
 
     struct EditedSet: Identifiable {
         let exercise: LiveExercise
@@ -54,6 +55,9 @@ struct LiveWorkoutListView: View {
             .sheet(item: $restExercise) { exercise in
                 RestPicker(engine: engine, exercise: exercise)
                     .presentationDetents([.medium])
+            }
+            .sheet(item: $supersetExercise) { exercise in
+                SupersetPicker(engine: engine, exerciseID: exercise.id)
             }
         }
     }
@@ -116,11 +120,15 @@ struct LiveWorkoutListView: View {
                 HStack(spacing: FadioSpacing.xs) {
                     Text("workout.list.setsDone \(done) \(exercise.sets.count)")
                         .monospacedDigit()
-                    if exercise.supersetGroup != nil {
-                        Label("workout.superset", systemImage: "link")
-                            .foregroundStyle(Color.fadioSkyText)
+                    if let index = state.index(ofExercise: exercise.id), let letter = state.supersetLetter(of: exercise.id) {
+                        Label {
+                            Text(verbatim: WorkoutText.groupName(memberCount: state.supersetMembers(of: index).count) + " · " + letter)
+                        } icon: {
+                            Image(systemName: "link")
+                        }
+                        .foregroundStyle(Color.fadioSkyText)
                     }
-                    Text("workout.restShort \(WorkoutText.clock(exercise.restSec ?? engine.defaultRestSec))")
+                    Text("workout.restShort \(WorkoutText.clock(engine.restSec(after: exercise.id)))")
                         .monospacedDigit()
                 }
                 .font(.caption.weight(.semibold))
@@ -153,14 +161,18 @@ struct LiveWorkoutListView: View {
                         }
                     }
                 }
-                if let next = nextExercise(after: exercise, in: state) {
+                if state.exercises.count > 1 {
                     Button {
-                        Task { await engine.makeSuperset([exercise.id, next.id]) }
+                        supersetExercise = exercise
                     } label: {
-                        Label("workout.exercise.supersetWith \(next.name)", systemImage: "link")
+                        if state.isInSuperset(exercise.id) {
+                            Label("workout.superset.edit", systemImage: "link")
+                        } else {
+                            Label("workout.superset.create", systemImage: "link")
+                        }
                     }
                 }
-                if exercise.supersetGroup != nil {
+                if state.isInSuperset(exercise.id) {
                     Button {
                         Task { await engine.removeFromSuperset(exercise.id) }
                     } label: {
@@ -187,12 +199,6 @@ struct LiveWorkoutListView: View {
         }
     }
 
-    private func nextExercise(after exercise: LiveExercise, in state: LiveWorkoutState) -> LiveExercise? {
-        guard let index = state.index(ofExercise: exercise.id), index + 1 < state.exercises.count else { return nil }
-        let next = state.exercises[index + 1]
-        if let group = exercise.supersetGroup, next.supersetGroup == group { return nil }
-        return next
-    }
 }
 
 private struct SetRow: View {
@@ -313,7 +319,10 @@ private struct RestPicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var seconds: Double = 90
 
-    private let choices: [Double] = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300]
+    private var choices: [Double] {
+        let base = SupersetPicker.restChoices
+        return base.contains(seconds) ? base : (base + [seconds]).sorted()
+    }
 
     var body: some View {
         NavigationStack {
@@ -325,6 +334,12 @@ private struct RestPicker: View {
                 }
                 .pickerStyle(.wheel)
                 .listRowBackground(Color.fadioSurface)
+                if engine.state?.isInSuperset(exercise.id) == true {
+                    Text("workout.superset.restNote")
+                        .font(.footnote)
+                        .foregroundStyle(Color.fadioInk2)
+                        .listRowBackground(Color.fadioSurface)
+                }
                 Button("workout.rest.makeDefault") {
                     WorkoutCenter.shared.setDefaultRest(seconds)
                 }
@@ -344,7 +359,7 @@ private struct RestPicker: View {
                     }
                 }
             }
-            .onAppear { seconds = exercise.restSec ?? engine.defaultRestSec }
+            .onAppear { seconds = engine.restSec(after: exercise.id) }
         }
     }
 }

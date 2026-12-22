@@ -60,6 +60,7 @@ private struct TrainingContent: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: FadioSpacing.m) {
                 header
+                QuickStartRow()
                 if model.isFirstLoad {
                     LoadingStateView()
                         .frame(minHeight: 320)
@@ -86,8 +87,48 @@ private struct TrainingContent: View {
     }
 }
 
+// MARK: Démarrer tout de suite
+
+/// En tête de l'onglet : lancer une séance sans rien préparer.
+private struct QuickStartRow: View {
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: FadioSpacing.s) { buttons }
+            VStack(spacing: FadioSpacing.s) { buttons }
+        }
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        Button {
+            Haptics.tap()
+            if router.liveWorkout != nil {
+                router.expandWorkout()
+            } else {
+                router.startWorkout(.empty(name: nil))
+            }
+        } label: {
+            Label(router.liveWorkout != nil ? LocalizedStringKey("workout.training.resume") : LocalizedStringKey("workout.training.free"),
+                  systemImage: "play.fill")
+                .lineLimit(1)
+        }
+        .buttonStyle(.fadioPrimary)
+        .accessibilityIdentifier("training.free")
+        NavigationLink(value: WorkoutSheet.express) {
+            Label("workout.express.short", systemImage: "bolt.fill")
+                .lineLimit(1)
+                .frame(minHeight: 52)
+        }
+        .buttonStyle(.fadioSecondary)
+    }
+}
+
 // MARK: Séance du jour
 
+/// Ce qui est vraiment prévu aujourd'hui : la séance en cours ou planifiée, sinon « fait » ou « rien de prévu ».
+/// Le jour suivant du programme n'est qu'une suggestion, jamais présenté comme la séance du jour.
 private struct TodayTrainingCard: View {
     let model: TrainingHomeModel
 
@@ -95,107 +136,127 @@ private struct TodayTrainingCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        FadioCard(style: .hero, padding: FadioSpacing.l) {
-            HStack(alignment: .top, spacing: FadioSpacing.s) {
-                VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
-                    Text(eyebrow)
-                        .font(.caption.weight(.bold))
-                        .textCase(.uppercase)
-                        .opacity(0.85)
-                    Text(verbatim: title)
-                        .font(.title.weight(.bold))
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let detail {
-                        Text(verbatim: detail)
-                            .font(.subheadline.weight(.medium).monospacedDigit())
-                            .opacity(0.9)
-                    }
-                }
-                Spacer(minLength: 0)
-                if !dynamicTypeSize.isAccessibilitySize {
-                    MascotView(pose: .lift, size: 80)
-                }
+        switch model.todayTraining {
+        case .inProgress(let session):
+            scheduled(session, eyebrow: "workout.training.inProgress", button: "workout.training.resume") {
+                router.startWorkout(.resume(sessionId: session.id))
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: FadioSpacing.s) { buttons }
-                VStack(spacing: FadioSpacing.s) { buttons }
+        case .planned(let session):
+            scheduled(session, eyebrow: "workout.training.today", button: "workout.training.start") {
+                router.startWorkout(.planned(sessionId: session.id))
+            }
+        case .nextRoutineDay(let routine, let day):
+            unscheduled(next: (routine: routine, day: day))
+        case .nothingPlanned:
+            unscheduled(next: nil)
+        }
+    }
+
+    private func scheduled(_ session: WorkoutSession, eyebrow: LocalizedStringKey, button: LocalizedStringKey,
+                           start: @escaping () -> Void) -> some View {
+        FadioCard(style: .tinted(.fadioCoral), padding: FadioSpacing.l) {
+            heading(eyebrow: eyebrow, title: session.name ?? String(localized: "workout.defaultName"),
+                    detail: session.exerciseCount.flatMap { $0 > 0 ? String(localized: "workout.training.exercises \($0)") : nil },
+                    pose: .lift)
+            Button {
+                Haptics.tap()
+                if router.liveWorkout != nil { router.expandWorkout() } else { start() }
+            } label: {
+                Label(router.liveWorkout != nil ? LocalizedStringKey("workout.training.resume") : button, systemImage: "play.fill")
+            }
+            .buttonStyle(FadioSecondaryButtonStyle(color: .fadioCoral, textColor: .fadioCoralText, expands: true))
+            .accessibilityIdentifier("training.start")
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func unscheduled(next: (routine: Routine, day: RoutineDay)?) -> some View {
+        FadioCard {
+            if let done = model.doneToday {
+                heading(eyebrow: "workout.training.doneToday", title: done.name ?? String(localized: "workout.defaultName"),
+                        detail: String(localized: "workout.training.doneToday.detail"), pose: .celebrate)
+            } else {
+                heading(eyebrow: "workout.training.today", title: String(localized: "workout.training.freeTitle"),
+                        detail: String(localized: next == nil ? "workout.training.freeDetail" : "workout.training.nextDetail"), pose: .rest)
+            }
+            if let next {
+                Button {
+                    Haptics.tap()
+                    if router.liveWorkout != nil {
+                        router.expandWorkout()
+                    } else {
+                        router.startWorkout(.routineDay(routineId: next.routine.id, dayId: next.day.id,
+                                                        name: next.day.name ?? next.routine.name ?? ""))
+                    }
+                } label: {
+                    suggestion(next.routine, next.day)
+                }
+                .buttonStyle(.plain)
+            }
+            if next == nil || model.doneToday == nil {
+                NavigationLink(value: WorkoutSheet.programs) {
+                    Label("workout.training.chooseProgram", systemImage: "list.bullet.rectangle")
+                }
+                .buttonStyle(.fadioSecondaryWide)
             }
         }
         .accessibilityElement(children: .contain)
     }
 
-    @ViewBuilder
-    private var buttons: some View {
-        Button(action: start) {
-            Label(router.liveWorkout != nil ? LocalizedStringKey("workout.training.resume") : LocalizedStringKey("workout.training.start"),
-                  systemImage: "play.fill")
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .foregroundStyle(Color.fadioVioletText)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
-                // Le fond reste blanc en sombre : le violet doit rester celui du thème clair (sinon lavande sur blanc).
-                .environment(\.colorScheme, .light)
-        }
-        .buttonStyle(.plain)
-        NavigationLink(value: WorkoutSheet.express) {
-            Label("workout.express.short", systemImage: "bolt.fill")
-                .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .foregroundStyle(Color.white)
-                .background(Color.white.opacity(0.18), in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var eyebrow: LocalizedStringKey {
-        switch model.todayTraining {
-        case .inProgress: return "workout.training.inProgress"
-        case .planned: return "workout.training.today"
-        case .nextRoutineDay: return "workout.training.next"
-        case .nothingPlanned: return "workout.training.free"
+    private func heading(eyebrow: LocalizedStringKey, title: String, detail: String?, pose: MascotPose) -> some View {
+        HStack(alignment: .top, spacing: FadioSpacing.s) {
+            VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+                Text(eyebrow)
+                    .font(.caption.weight(.bold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(Color.fadioInk2)
+                Text(verbatim: title)
+                    .font(.title2.weight(.bold))
+                    .foregroundStyle(Color.fadioInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let detail {
+                    Text(verbatim: detail)
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(Color.fadioInk2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            if !dynamicTypeSize.isAccessibilitySize {
+                MascotView(pose: pose, size: 72)
+            }
         }
     }
 
-    private var title: String {
-        switch model.todayTraining {
-        case .inProgress(let session), .planned(let session):
-            return session.name ?? String(localized: "workout.defaultName")
-        case .nextRoutineDay(_, let day):
-            return day.name ?? String(localized: "workout.defaultName")
-        case .nothingPlanned:
-            return String(localized: "workout.training.freeTitle")
+    /// « Prochaine séance du programme : Push », à démarrer en un appui.
+    private func suggestion(_ routine: Routine, _ day: RoutineDay) -> some View {
+        HStack(spacing: FadioSpacing.s) {
+            FadioIconBadge(systemName: "dumbbell.fill", color: .fadioCoral, size: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("workout.training.next")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.fadioInk2)
+                Text(verbatim: day.name ?? String(localized: "workout.defaultName"))
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Color.fadioInk)
+                Text(verbatim: String(localized: "workout.training.dayDetail \(routine.name ?? "") \(day.exercises?.count ?? 0) \(RoutineEstimate.minutes(day))"))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(Color.fadioInk2)
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image(systemName: "play.circle.fill")
+                .font(.title)
+                .foregroundStyle(Color.fadioCoral)
+                .accessibilityHidden(true)
         }
-    }
-
-    private var detail: String? {
-        switch model.todayTraining {
-        case .nextRoutineDay(let routine, let day):
-            let count = day.exercises?.count ?? 0
-            return String(localized: "workout.training.dayDetail \(routine.name ?? "") \(count) \(RoutineEstimate.minutes(day))")
-        case .planned(let session), .inProgress(let session):
-            guard let count = session.exerciseCount, count > 0 else { return nil }
-            return String(localized: "workout.training.exercises \(count)")
-        case .nothingPlanned:
-            return String(localized: "workout.training.freeDetail")
-        }
-    }
-
-    private func start() {
-        Haptics.tap()
-        if router.liveWorkout != nil {
-            router.expandWorkout()
-            return
-        }
-        switch model.todayTraining {
-        case .inProgress(let session):
-            router.startWorkout(.resume(sessionId: session.id))
-        case .planned(let session):
-            router.startWorkout(.planned(sessionId: session.id))
-        case .nextRoutineDay(let routine, let day):
-            router.startWorkout(.routineDay(routineId: routine.id, dayId: day.id, name: day.name ?? routine.name ?? ""))
-        case .nothingPlanned:
-            router.startWorkout(.empty(name: nil))
-        }
+        .padding(FadioSpacing.s)
+        .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+        .background(Color.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text("workout.training.start"))
     }
 }
 
@@ -437,17 +498,14 @@ private struct RecentSessionsCard: View {
 
 // MARK: Plus
 
-/// Les autres écrans du domaine (rien de l'ancien onglet Semaine ne disparaît).
+/// Les outils de la salle. Planifier est dans la semaine, l'historique dans les dernières séances, la charge dans Progression.
 private struct MoreTrainingCard: View {
     var body: some View {
         FadioCard {
             FadioSectionHeader("workout.training.tools")
-            row("workout.load.title", symbol: "gauge.with.dots.needle.33percent", route: .trainingLoad)
             row("workout.duo.title", symbol: "person.2.fill", route: .duo)
             row("workout.plates.title", symbol: "circle.grid.2x1", route: .plates(weightKg: nil))
             row("workout.warmup.title", symbol: "flame", route: .warmup(weightKg: nil))
-            row("workout.schedule.title", symbol: "calendar.badge.plus", route: .schedule(routineId: nil))
-            row("workout.history.title", symbol: "clock.arrow.circlepath", route: .history)
         }
     }
 

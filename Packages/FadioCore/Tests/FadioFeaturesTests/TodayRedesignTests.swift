@@ -208,7 +208,8 @@ final class TodayRedesignTests: XCTestCase {
         XCTAssertEqual(TodayMascot.pose(TodayMascotInput(hour: 8, now: planned)), .hello, "le matin, on dit bonjour")
         XCTAssertEqual(TodayMascot.pose(TodayMascotInput(hour: 9, now: .weeklyInsight(id: "i", periodStart: nil))), .insights)
         XCTAssertEqual(TodayMascot.pose(TodayMascotInput(hour: 15, now: .drinkWater(remainingLiters: 1))), .hydrate)
-        XCTAssertEqual(TodayMascot.pose(TodayMascotInput(hour: 20, now: .allDone)), .celebrate)
+        XCTAssertEqual(TodayMascot.pose(TodayMascotInput(hour: 20, now: .allDone, goalsComplete: true)), .celebrate)
+        XCTAssertNotEqual(TodayMascot.pose(TodayMascotInput(hour: 20, now: .allDone)), .celebrate, "rien d'urgent ne veut pas dire tout fait")
         XCTAssertEqual(TodayMascot.pose(TodayMascotInput(hour: 14, isEmptyDay: true)), .tip)
         XCTAssertEqual(TodayMascot.pose(TodayMascotInput(hour: 14, now: .weighIn, eatenProgress: 0.8)), .keepGoing)
         XCTAssertEqual(TodayGreeting.at(hour: 7), .morning)
@@ -355,11 +356,20 @@ final class TodayRedesignTests: XCTestCase {
         XCTAssertNil(WaterProgress(liters: 1, goal: 0).goal, "un objectif nul ne compte pas")
     }
 
-    func testWaterFeaturedAmountsAreQuickAddsAndOthersKeepTheRest() {
-        XCTAssertEqual(WaterProgress.featured, [0.25, 0.5])
-        XCTAssertTrue(WaterProgress.featured.allSatisfy { WaterPresets.amounts.contains($0) })
-        XCTAssertEqual(WaterProgress.others.count + WaterProgress.featured.count, WaterPresets.amounts.count)
-        XCTAssertFalse(WaterProgress.others.contains(0.25))
+    func testWaterAmountStepsAndPreview() {
+        XCTAssertEqual(WaterVessel.allCases.map(\.milliliters), [150, 250, 500, 1000])
+        XCTAssertEqual(WaterPresets.stepped(milliliters: 250, up: true), 300)
+        XCTAssertEqual(WaterPresets.stepped(milliliters: 330, up: true), 350)
+        XCTAssertEqual(WaterPresets.stepped(milliliters: 330, up: false), 300)
+        XCTAssertEqual(WaterPresets.stepped(milliliters: 50, up: false), 50)
+        XCTAssertEqual(WaterPresets.stepped(milliliters: 5000, up: true), 5000)
+        XCTAssertEqual(WaterPresets.steppedGoal(liters: 2.5, up: true), 2.75)
+        XCTAssertEqual(WaterPresets.steppedGoal(liters: 2.3, up: false), 2.25)
+        XCTAssertEqual(WaterPresets.steppedGoal(liters: 0.5, up: false), 0.5)
+        XCTAssertEqual(WaterPresets.steppedGoal(liters: 10, up: true), 10)
+        XCTAssertEqual(WaterProgress(liters: 1, goal: 2).fraction(adding: 0.5), 0.75, accuracy: 0.0001)
+        XCTAssertEqual(WaterProgress(liters: 1.9, goal: 2).fraction(adding: 0.5), 1)
+        XCTAssertEqual(WaterProgress(liters: 1, goal: nil).fraction(adding: 0.5), 0)
     }
 
     func testRecoveryReadinessUsesOnlyWhatWasNoted() {

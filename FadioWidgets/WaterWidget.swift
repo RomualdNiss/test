@@ -3,7 +3,7 @@ import WidgetKit
 import AppIntents
 import FadioFeatures
 
-/// Widget Eau (petit, et rond sur l'écran verrouillé) : l'eau du jour et +250 ml d'un tap, sans ouvrir l'app.
+/// Widget Eau (petit, et rond sur l'écran verrouillé) : l'eau du jour, et un verre ou une gourde d'un tap, sans ouvrir l'app.
 struct WaterWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: FadioShared.WidgetKind.water, provider: SnapshotProvider()) { entry in
@@ -11,13 +11,47 @@ struct WaterWidget: Widget {
                 .containerBackground(for: .widget) {
                     ZStack {
                         WidgetPalette.surface
-                        WidgetPalette.skyFill.opacity(0.10)
+                        WaterFill(fraction: entry.isCurrent ? entry.snapshot?.waterFraction ?? 0 : 0)
                     }
                 }
         }
         .configurationDisplayName("surfaces.widget.water.name")
         .description("surfaces.widget.water.description")
         .supportedFamilies([.systemSmall, .accessoryCircular])
+    }
+}
+
+/// L'eau qui monte dans le widget, jusqu'en haut quand l'objectif est atteint.
+struct WaterFill: View {
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                WaterSurface()
+                    .fill(WidgetPalette.skyFill.opacity(0.22))
+                    .frame(height: geometry.size.height * min(max(fraction, 0.04), 1))
+            }
+        }
+        .animation(WidgetMotion.fill, value: fraction)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Un plein dont le bord du haut ondule.
+private struct WaterSurface: Shape {
+    func path(in rect: CGRect) -> Path {
+        let wave = min(6, rect.height / 2)
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY + wave))
+        path.addCurve(to: CGPoint(x: rect.maxX, y: rect.minY + wave),
+                      control1: CGPoint(x: rect.width * 0.35, y: rect.minY - wave),
+                      control2: CGPoint(x: rect.width * 0.65, y: rect.minY + wave * 3))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
     }
 }
 
@@ -51,6 +85,7 @@ struct WaterWidgetView: View {
             } currentValueLabel: {
                 Text(verbatim: WidgetFormat.liters(snapshot.waterLiters ?? 0))
                     .minimumScaleFactor(0.5)
+                    .rollingNumber(snapshot.waterLiters ?? 0)
             }
             .gaugeStyle(.accessoryCircular)
             .widgetAccentable()
@@ -83,6 +118,7 @@ struct WaterWidgetView: View {
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                     .widgetAccentable()
+                    .rollingNumber(snapshot.waterLiters ?? 0)
                 if let goal = snapshot.waterGoalLiters {
                     Text("surfaces.widget.waterGoal \(WidgetFormat.liters(goal))")
                         .font(.caption.weight(.semibold))
@@ -92,8 +128,31 @@ struct WaterWidgetView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text("surfaces.widget.water.a11y \(WidgetFormat.liters(snapshot.waterLiters ?? 0))"))
             WidgetBar(fraction: snapshot.waterFraction ?? 0, color: WidgetPalette.skyFill, height: 6)
-            AddWaterButton(expands: true)
-                .padding(.top, 2)
+            HStack(spacing: 6) {
+                VesselButton(titleKey: "today.water.vessel.glass", vessel: .glass)
+                VesselButton(titleKey: "today.water.vessel.flask", vessel: .flask)
+            }
+            .padding(.top, 2)
+        }
+    }
+}
+
+/// Un récipient de l'écran Eau, en bouton : « Verre 250 ml ».
+struct VesselButton: View {
+    let titleKey: LocalizedStringKey
+    let vessel: WaterVessel
+
+    var body: some View {
+        WaterTap(milliliters: vessel.milliliters) {
+            VStack(spacing: 0) {
+                Text(titleKey)
+                    .font(.caption2.weight(.heavy))
+                Text("surfaces.widget.water.amount \(vessel.milliliters)")
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, minHeight: 36)
         }
     }
 }

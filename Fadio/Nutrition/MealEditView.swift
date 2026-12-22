@@ -56,8 +56,8 @@ private struct MealEditContent: View {
             }
             .refreshable { await model.load() }
             .sheet(item: $editing) { selected in
-                ItemQuantityView(item: selected.item) { grams in
-                    await model.setGrams(grams, for: selected.item)
+                ItemQuantityView(item: selected.item) { choice in
+                    await model.setGrams(choice.grams, quantity: choice.quantity, unit: choice.unitForServer, for: selected.item)
                 }
             }
             .confirmationDialog("nutrition.edit.deleteMeal.title", isPresented: $confirmsDelete, titleVisibility: .visible) {
@@ -221,10 +221,10 @@ private struct MealEditContent: View {
     }
 
     private func quantityText(_ item: MealItem, grams: Double) -> String {
-        if let quantity = item.quantity, let unit = item.quantityUnit, !unit.isEmpty {
-            return "\(quantity.formatted(.number.precision(.fractionLength(0...2)))) \(unit) · \(Format.grams(grams))"
-        }
-        return Format.grams(grams)
+        let choice = PortionChoice.recorded(item, food: item.referenceFood)
+        guard case .portion(let portion) = choice.unit else { return Format.grams(grams) }
+        let count = choice.quantity.formatted(.number.precision(.fractionLength(0...2)))
+        return "\(count) × \(NutritionText.portionName(portion)) · \(Format.grams(grams))"
     }
 
     @ToolbarContentBuilder
@@ -262,45 +262,54 @@ private struct MealEditContent: View {
     }
 }
 
-/// Changer le poids d'un élément de repas.
+/// Un élément du repas : sa dose (grammes ou portions) et sa fiche complète.
 private struct ItemQuantityView: View {
     let item: MealItem
-    let onSave: (Double) async -> Void
+    let onSave: (PortionChoice) async -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var grams: Double?
+    @State private var choice: PortionChoice
+    @State private var isSaving = false
 
-    init(item: MealItem, onSave: @escaping (Double) async -> Void) {
+    init(item: MealItem, onSave: @escaping (PortionChoice) async -> Void) {
         self.item = item
         self.onSave = onSave
-        _grams = State(initialValue: item.grams)
+        _choice = State(initialValue: PortionChoice.recorded(item, food: item.referenceFood))
     }
 
-    private var isValid: Bool { (grams ?? 0) > 0 && (grams ?? 0) <= 10_000 }
+    private var food: Food { item.referenceFood }
+    private var values: NutritionValues {
+        NutritionJournal.scaled(item.nutrition, from: item.grams ?? 100, to: choice.grams)
+    }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    NumberField(titleKey: "nutrition.freeform.grams", value: $grams, unit: String(localized: "nutrition.unit.g"))
-                    HStack {
-                        ForEach([-50.0, -10, 10, 50], id: \.self) { delta in
-                            Button {
-                                grams = max(1, (grams ?? 0) + delta)
-                            } label: {
-                                Text(verbatim: delta > 0 ? "+\(Int(delta))" : "\(Int(delta))")
-                                    .monospacedDigit()
-                            }
-                            .buttonStyle(.fadioSecondaryWide)
-                            .accessibilityLabel(delta > 0 ? Text("nutrition.edit.addGrams \(Int(delta))") : Text("nutrition.edit.removeGrams \(Int(-delta))"))
+            ScrollView {
+                VStack(alignment: .leading, spacing: FadioSpacing.m) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let brand = item.brand, !brand.isEmpty {
+                            Text(verbatim: brand)
+                                .font(.subheadline)
+                                .foregroundStyle(.fadioInk2)
                         }
+                        Text(verbatim: NutritionText.kcal(values.kcal ?? 0))
+                            .font(.largeTitle.weight(.heavy).monospacedDigit())
+                            .foregroundStyle(.fadioInk)
                     }
-                } footer: {
+                    .accessibilityElement(children: .combine)
+                    PortionQuantityCard(choice: $choice, units: PortionChoice.units(for: food))
+                    MacroTiles(values: values)
+                    FoodRatingCard(food: food)
+                    MicrosCard(values: values)
+                    Per100Card(food: food)
                     Text("nutrition.edit.quantity.footer")
+                        .font(.footnote)
+                        .foregroundStyle(.fadioInk2)
                 }
-                .listRowBackground(Color.fadioSurface)
+                .padding(FadioSpacing.m)
             }
-            .fadioGroupedBackground()
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.fadioBackground.ignoresSafeArea())
             .navigationTitle(Text(verbatim: item.name ?? String(localized: "nutrition.edit.unnamed")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -309,15 +318,16 @@ private struct ItemQuantityView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("nutrition.edit.save") {
+                        isSaving = true
                         Task {
-                            if let grams { await onSave(grams) }
+                            await onSave(choice)
                             dismiss()
                         }
                     }
-                    .disabled(!isValid)
+                    .disabled(!choice.isValid || isSaving)
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 }

@@ -234,10 +234,10 @@ public final class NutritionHomeModel {
 
     /// Change le poids d'un aliment du journal (les valeurs sont recalculées par le serveur).
     @discardableResult
-    public func setGrams(_ grams: Double, for item: JournalItem) async -> Bool {
+    public func setGrams(_ grams: Double, quantity: Double? = nil, unit: String? = nil, for item: JournalItem) async -> Bool {
         guard grams > 0, grams <= 10_000 else { return false }
         do {
-            let request = try Endpoints.updateMealItem(mealID: item.mealID, itemID: item.item.id.rawValue, MealItemPatch(grams: grams))
+            let request = try Endpoints.updateMealItem(mealID: item.mealID, itemID: item.item.id.rawValue, MealItemPatch(grams: grams, quantity: quantity, quantityUnit: unit))
             try await context.writer.enqueue(request, label: labels.updateItem(item.item.name ?? ""), produces: nil)
             feedback = .itemUpdated(name: item.item.name ?? "")
             writeError = nil

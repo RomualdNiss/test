@@ -86,8 +86,8 @@
     "en": "Workouts"
   },
   "you.feed.title": {
-    "fr": "Tes amis",
-    "en": "Your friends"
+    "fr": "Fil",
+    "en": "Feed"
   },
   "you.feed.friends": {
     "fr": "Amis",
@@ -154,8 +154,8 @@
     }
   },
   "you.reaction.like": {
-    "fr": "J'aime",
-    "en": "Like"
+    "fr": "Bravo",
+    "en": "Nice"
   },
   "you.reaction.fire": {
     "fr": "En feu",
@@ -1468,5 +1468,13 @@
   "you.sync.monthGoals": {
     "fr": "Objectifs du mois",
     "en": "Monthly goals"
+  },
+  "you.journal.openDay": {
+    "fr": "Ouvre cette journée",
+    "en": "Opens this day"
+  },
+  "you.reaction.hint": {
+    "fr": "Appui long pour choisir une autre réaction",
+    "en": "Touch and hold to pick another reaction"
   }
 }

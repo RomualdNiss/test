@@ -29,6 +29,33 @@ public struct PortionChoice: Hashable, Sendable {
         return PortionChoice(unit: .grams, quantity: 100)
     }
 
+    /// Les unités génériques du serveur (« 1 serving »), sans nom de portion à montrer.
+    static let genericUnits: Set<String> = ["serving", "portion", "portions", "servings"]
+    static let weightUnits: Set<String> = ["g", "gram", "grams", "gramme", "grammes"]
+
+    /// La quantité d'un élément déjà noté, telle qu'elle a été saisie : « 2 portions » reste en portions.
+    public static func recorded(_ item: MealItem, food: Food) -> PortionChoice {
+        let grams = item.grams ?? 100
+        guard let quantity = item.quantity, quantity > 0, grams > 0,
+              let unit = item.quantityUnit?.trimmingCharacters(in: .whitespaces), !unit.isEmpty,
+              !weightUnits.contains(unit.lowercased()) else { return PortionChoice(unit: .grams, quantity: grams.rounded()) }
+        let each = grams / quantity
+        if let known = food.suggestedPortions.first(where: { $0.label == unit && abs($0.grams - each) < 0.5 }) {
+            return PortionChoice(unit: .portion(known), quantity: quantity)
+        }
+        guard genericUnits.contains(unit.lowercased()) else {
+            // Une unité de volume (ml, cl…) ou inconnue : les grammes font foi.
+            return PortionChoice(unit: .grams, quantity: grams.rounded())
+        }
+        if let known = food.suggestedPortions.first(where: { abs($0.grams - each) < 0.5 }) {
+            return PortionChoice(unit: .portion(known), quantity: quantity)
+        }
+        return PortionChoice(unit: .portion(Portion(label: "portion", grams: each)), quantity: quantity)
+    }
+
+    /// L'unité à enregistrer avec la quantité (« g » en grammes, pour remplacer une ancienne portion).
+    public var unitForServer: String { unit.label ?? "g" }
+
     /// Les unités possibles pour cet aliment : grammes, puis ses portions.
     public static func units(for food: Food) -> [PortionUnit] {
         [.grams] + food.suggestedPortions.map(PortionUnit.portion)
@@ -47,6 +74,12 @@ public struct PortionChoice: Hashable, Sendable {
     public var step: Double {
         if case .grams = unit { return 10 }
         return 0.5
+    }
+
+    /// Les doses proposées en un geste, dans l'unité choisie.
+    public var quickAmounts: [Double] {
+        if case .grams = unit { return [50, 100, 150, 200] }
+        return [0.5, 1, 2, 3]
     }
 
     public mutating func increment() { quantity = (quantity + step).rounded(toMultipleOf: step) }

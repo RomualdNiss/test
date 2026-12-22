@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 import ActivityKit
-import UserNotifications
+import WidgetKit
 import FadioFeatures
 import Supabase
 
@@ -20,6 +20,8 @@ final class WorkoutCenter {
 
     private let activity = WorkoutActivityController()
     private let notifier = RestNotifier()
+    /// Le widget Séance à redessiner : les réglages rapprochés (−/+) n'en font qu'un.
+    @ObservationIgnored private var widgetReload: Task<Void, Never>?
 
     static let defaultRestKey = "workoutDefaultRestSec"
 
@@ -32,7 +34,8 @@ final class WorkoutCenter {
 
     /// Crée (ou garde) les objets du compte connecté ; les oublie à la déconnexion.
     func configure(model: AppModel) async {
-        guard model.phase == .ready, let context = model.context else {
+        // Pendant le lancement, le compte suffit : un bouton de l'écran verrouillé ne doit pas attendre le serveur.
+        guard model.phase == .ready || model.phase == .launching, let context = model.context else {
             if model.phase == .signedOut { teardown() }
             return
         }
@@ -45,12 +48,17 @@ final class WorkoutCenter {
             id = session.user.id.uuidString
         }
         if id == userID, engine != nil { return }
-        teardown()
+        // Au premier passage, rien à défaire : l'activité encore affichée (app relancée par un de ses boutons)
+        // est celle de la séance gardée, elle doit être reprise et non effacée.
+        if userID != nil { teardown() }
         userID = id
 
         let folder = URL.applicationSupportDirectory.appending(path: "Fadio", directoryHint: .isDirectory)
+        let store = FileLiveWorkoutStore(url: folder.appending(path: "workout-live-\(id).json"))
+        // La démo repart toujours de zéro : pas de séance laissée par une capture précédente.
+        if model.isDemo { store.save(nil) }
         let engine = LiveWorkoutModel(context: context,
-                                      store: FileLiveWorkoutStore(url: folder.appending(path: "workout-live-\(id).json")),
+                                      store: store,
                                       resolver: resolver,
                                       deviceId: UIDevice.current.identifierForVendor?.uuidString)
         let savedRest = UserDefaults.standard.double(forKey: Self.defaultRestKey)
@@ -60,8 +68,12 @@ final class WorkoutCenter {
                                        persistence: FileExerciseCatalogPersistence(url: folder.appending(path: "exercises-\(id).json")))
         self.engine = engine
         WorkoutActivityBridge.handler = { [weak self] action in await self?.perform(action) }
-        if engine.restore(), model.router.liveWorkout == nil {
-            pendingResume = engine.state
+        if engine.restore() {
+            if model.router.liveWorkout == nil { pendingResume = engine.state }
+        } else {
+            // Aucune séance gardée : ni le widget ni l'écran verrouillé ne doivent en montrer une ancienne.
+            updateWidget(card: nil, name: nil)
+            activity.endOrphans()
         }
     }
 
@@ -76,8 +88,10 @@ final class WorkoutCenter {
         userID = nil
         pendingResume = nil
         activity.end()
-        notifier.cancel()
+        notifier.clear()
         WorkoutActivityBridge.handler = nil
+        widgetReload?.cancel()
+        widgetReload = nil
     }
 
     /// Les boutons de la Live Activity et des widgets.
@@ -88,29 +102,85 @@ final class WorkoutCenter {
         case .addRest: engine.addRest(30)
         case .skipRest: engine.skipRest()
         case .togglePause: await engine.togglePause()
+        case .fewerReps: engine.adjustCurrentReps(by: -1)
+        case .moreReps: engine.adjustCurrentReps(by: 1)
+        }
+        // Lancée en arrière-plan par un bouton, l'app peut être suspendue juste après : on redessine tout de suite.
+        reloadWidgetNow()
+        await activity.settle()
+    }
+
+    /// Un bouton de la notification de fin de repos. « Série faite » ne vaut que pour la série annoncée :
+    /// si elle a été validée entre-temps (écran, îlot), on ne valide pas la suivante par erreur.
+    func perform(_ action: RestNotifier.Action, forSet setID: String?) async {
+        switch action {
+        case .addRest:
+            await perform(WorkoutActivityAction.addRest)
+        case .completeSet:
+            guard let current = engine?.current, setID == nil || current.set.id == setID else { return }
+            await perform(WorkoutActivityAction.completeSet)
         }
     }
 
     private func stateChanged(_ state: LiveWorkoutState?) {
         guard let state else {
-            activity.end()
-            notifier.cancel()
+            if let engine, case .finished = engine.phase, let finished = engine.lastFinished {
+                activity.finish(card: LiveSessionCard(finished: finished, now: .now, texts: Self.cardTexts))
+            } else {
+                activity.end()
+            }
+            notifier.clear()
+            updateWidget(card: nil, name: nil)
             return
         }
+        let name = state.name ?? String(localized: "workout.defaultName")
+        let card = LiveSessionCard(state: state, now: .now, texts: Self.cardTexts)
+        activity.update(sessionName: name, startedAt: state.startedAt, card: card)
+        updateWidget(card: card, name: name)
+
+        let round = state.round
         let current = state.position.map { state.exercises[$0.exerciseIndex] }
-        let setNumber = state.position.map { $0.setIndex + 1 }
         let set = state.position.map { state.exercises[$0.exerciseIndex].sets[$0.setIndex] }
-        let title = current?.name ?? state.name ?? String(localized: "workout.defaultName")
-        var detail = String(localized: "workout.activity.allDone")
-        if let current, let setNumber, let set {
-            detail = String(localized: "workout.activity.detail \(setNumber) \(current.sets.count) \(WorkoutText.setLine(set))")
+        var next: String?
+        if let current, let set { next = Self.nextLine(current, set) }
+        notifier.sync(rest: state.isPaused ? nil : state.rest, next: next,
+                      round: round.map { String(localized: "workout.round.position \($0.number) \($0.total)") },
+                      setID: set?.id)
+    }
+
+    private static func nextLine(_ exercise: LiveExercise, _ set: LiveSet) -> String {
+        "\(exercise.name) · \(WorkoutText.setLine(set))"
+    }
+
+    private static var cardTexts: LiveSessionCard.Texts {
+        LiveSessionCard.Texts(
+            detail: { set, number, count in String(localized: "workout.activity.detail \(number) \(count) \(WorkoutText.setLine(set))") },
+            next: { exercise, set in nextLine(exercise, set) },
+            allDone: String(localized: "workout.activity.allDone"),
+            defaultName: String(localized: "workout.defaultName"))
+    }
+
+    private func updateWidget(card: LiveSessionCard?, name: String?) {
+        // Sans groupe d'apps (app non signée, CI), il n'y a pas de widget à nourrir.
+        guard let directory = FadioShared.containerURL else { return }
+        let changed = WorkoutWidgetStore(directory: directory).update { snapshot in
+            snapshot.live = card
+            snapshot.sessionName = name
         }
-        let content = WorkoutActivityAttributes.ContentState(
-            title: title, detail: detail, restEndsAt: state.isPaused ? nil : state.rest?.endsAt,
-            completedSets: state.completedSets, totalSets: state.totalSets, isPaused: state.isPaused)
-        activity.update(sessionName: state.name ?? String(localized: "workout.defaultName"), startedAt: state.startedAt, content: content)
-        notifier.sync(rest: state.isPaused ? nil : state.rest,
-                      next: current.map { item in "\(item.name) · \(set.map { WorkoutText.setLine($0) } ?? "")" })
+        guard changed else { return }
+        widgetReload?.cancel()
+        widgetReload = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled else { return }
+            self?.reloadWidgetNow()
+        }
+    }
+
+    private func reloadWidgetNow() {
+        guard widgetReload != nil else { return }
+        widgetReload?.cancel()
+        widgetReload = nil
+        WidgetCenter.shared.reloadTimelines(ofKind: FadioShared.WidgetKind.workout)
     }
 }
 
@@ -118,14 +188,22 @@ final class WorkoutCenter {
 @MainActor
 final class WorkoutActivityController {
     private var activity: ActivityKit.Activity<WorkoutActivityAttributes>?
-    private var last: WorkoutActivityAttributes.ContentState?
+    private var last: LiveSessionCard?
+    /// La dernière mise à jour envoyée à iOS.
+    private var sending: Task<Void, Never>?
 
-    func update(sessionName: String, startedAt: Date, content: WorkoutActivityAttributes.ContentState) {
+    /// Attend que la dernière mise à jour soit partie (avant de rendre la main à iOS).
+    func settle() async { await sending?.value }
+
+    func update(sessionName: String, startedAt: Date, card content: LiveSessionCard) {
         if activity == nil {
             // Reprise après un redémarrage : on retrouve l'activité de CETTE séance ; une autre (séance
             // précédente mal fermée) est terminée pour ne pas afficher deux séances.
             for running in ActivityKit.Activity<WorkoutActivityAttributes>.activities {
-                if running.attributes.startedAt == startedAt, running.activityState == .active, activity == nil {
+                // La date gardée sur disque peut être arrondie à la seconde ; « périmée » = repos fini, toujours affichée.
+                let isSame = abs(running.attributes.startedAt.timeIntervalSince(startedAt)) < 1
+                let isShown = running.activityState == .active || running.activityState == .stale
+                if isSame, isShown, activity == nil {
                     activity = running
                 } else {
                     Task { await running.end(nil, dismissalPolicy: .immediate) }
@@ -136,13 +214,28 @@ final class WorkoutActivityController {
             guard content != last else { return }
             last = content
             // Périmée à la fin du repos : iOS redessine l'activité sans le repos, même si l'app est suspendue.
-            Task { await activity.update(ActivityContent(state: content, staleDate: content.restEndsAt)) }
+            sending = Task { await activity.update(ActivityContent(state: content, staleDate: content.restEndsAt)) }
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let attributes = WorkoutActivityAttributes(sessionName: sessionName, startedAt: startedAt)
         activity = try? ActivityKit.Activity<WorkoutActivityAttributes>.request(attributes: attributes, content: ActivityContent(state: content, staleDate: content.restEndsAt), pushType: nil)
         last = content
+    }
+
+    /// La séance est terminée : son petit bilan reste un quart d'heure sur l'écran verrouillé.
+    func finish(card: LiveSessionCard) {
+        guard let finished = activity else { return end() }
+        activity = nil
+        last = nil
+        sending = Task { await finished.end(ActivityContent(state: card, staleDate: nil), dismissalPolicy: .after(.now.addingTimeInterval(15 * 60))) }
+    }
+
+    /// Ferme les activités d'une séance qui n'existe plus, sans toucher au bilan d'une séance terminée.
+    func endOrphans() {
+        for item in ActivityKit.Activity<WorkoutActivityAttributes>.activities where item.activityState == .active || item.activityState == .stale {
+            Task { await item.end(nil, dismissalPolicy: .immediate) }
+        }
     }
 
     func end() {
@@ -152,50 +245,5 @@ final class WorkoutActivityController {
         for item in running {
             Task { await item.end(nil, dismissalPolicy: .immediate) }
         }
-    }
-}
-
-/// La notification de fin de repos (quand l'app n'est pas à l'écran). L'autorisation est demandée
-/// au premier repos, jamais au lancement.
-@MainActor
-final class RestNotifier {
-    private static let identifier = (Bundle.main.bundleIdentifier ?? "fadio") + "-rest"
-    private var scheduledEnd: Date?
-
-    func sync(rest: RestTimer?, next: String?) {
-        guard let rest, rest.endsAt > .now else {
-            cancel()
-            return
-        }
-        guard rest.endsAt != scheduledEnd else { return }
-        scheduledEnd = rest.endsAt
-        let endsAt = rest.endsAt
-        let title = String(localized: "workout.rest.notification.title")
-        let body = next ?? ""
-        Task {
-            let center = UNUserNotificationCenter.current()
-            let settings = await center.notificationSettings()
-            if settings.authorizationStatus == .notDetermined {
-                _ = try? await center.requestAuthorization(options: [.alert, .sound])
-            }
-            // Pendant la demande d'autorisation, le repos a pu être passé, raccourci ou fini : on ne programme
-            // que s'il est toujours celui-là et pas encore terminé.
-            guard scheduledEnd == endsAt else { return }
-            let delay = endsAt.timeIntervalSinceNow
-            guard delay > 0.5 else { return }
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            content.sound = .default
-            let request = UNNotificationRequest(identifier: Self.identifier, content: content,
-                                                trigger: UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false))
-            try? await center.add(request)
-        }
-    }
-
-    func cancel() {
-        guard scheduledEnd != nil else { return }
-        scheduledEnd = nil
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.identifier])
     }
 }

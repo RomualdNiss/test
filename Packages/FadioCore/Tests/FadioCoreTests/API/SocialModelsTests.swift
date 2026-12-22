@@ -103,6 +103,17 @@ final class SocialModelsTests: XCTestCase {
         XCTAssertEqual(off.count(for: .fire), 1)
         XCTAssertFalse(off.isMine(.fire))
         XCTAssertEqual(ReactionSummary(counts: [:], mine: ["like"]).toggling(.like).count(for: .like), 0)
+        // Une seule réaction par personne : changer retire l'ancienne.
+        let mine = ReactionSummary(counts: ["like": 3, "fire": 1], mine: ["like"])
+        XCTAssertEqual(mine.myReaction, .like)
+        XCTAssertEqual(mine.total, 4)
+        XCTAssertEqual(mine.toggles(toReach: .fire), [.like, .fire])
+        XCTAssertEqual(mine.toggles(toReach: nil), [.like])
+        XCTAssertEqual(mine.toggles(toReach: .like), [])
+        XCTAssertEqual(ReactionSummary().toggles(toReach: .like), [.like])
+        let changed = mine.toggles(toReach: .fire).reduce(mine) { $0.toggling($1) }
+        XCTAssertEqual(changed.myReaction, .fire)
+        XCTAssertEqual(changed.total, 4)
     }
 
     // MARK: Publications, fil, commentaires

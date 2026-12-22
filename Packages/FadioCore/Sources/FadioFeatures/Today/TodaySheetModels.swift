@@ -1,9 +1,36 @@
 import Foundation
 import Observation
 
-/// Quantités proposées dans la feuille Eau (litres).
+/// Les récipients proposés dans la feuille Eau.
+public enum WaterVessel: CaseIterable, Sendable {
+    case cup, glass, flask, bottle
+
+    public var milliliters: Int {
+        switch self {
+        case .cup: return 150
+        case .glass: return 250
+        case .flask: return 500
+        case .bottle: return 1000
+        }
+    }
+}
+
+/// La quantité d'eau à ajouter et l'objectif, réglés dans la feuille Eau.
 public enum WaterPresets {
-    public static let amounts: [Double] = [0.15, 0.25, 0.33, 0.5, 0.75, 1.0]
+    /// Un cran de 50 ml, calé sur les multiples de 50 (330 → 350 ou 300), entre 50 ml et le maximum.
+    public static func stepped(milliliters: Double, up: Bool) -> Double {
+        let steps = milliliters / 50
+        let next = up ? steps.rounded(.down) + 1 : steps.rounded(.up) - 1
+        return min(max(next * 50, 50), BarParser.maxWaterLiters * 1000)
+    }
+
+    /// Un cran de 0,25 L pour l'objectif, entre 0,5 et 10 L.
+    public static func steppedGoal(liters: Double, up: Bool) -> Double {
+        let steps = liters / 0.25
+        let next = up ? steps.rounded(.down) + 1 : steps.rounded(.up) - 1
+        return min(max(next * 0.25, 0.5), 10)
+    }
+
     /// Une saisie libre en millilitres, validée (1 ml … 5 L).
     public static func liters(fromMilliliters text: String) -> Double? {
         let cleaned = text.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)

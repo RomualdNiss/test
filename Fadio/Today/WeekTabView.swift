@@ -60,6 +60,7 @@ struct WeekSections: View {
         } else {
             if model.days.isStale { StaleNotice() }
             WeekDaysCard(model: model)
+            WeekStatsCard(stats: model.stats)
             PlanCard(model: model)
             ProgramsCard(model: model)
             InsightCard(model: model)
@@ -72,6 +73,10 @@ private struct WeekNavigator: View {
     let model: WeekModel
 
     var body: some View {
+        bar.modifier(WeekSwipe(model: model))
+    }
+
+    private var bar: some View {
         HStack {
             Button {
                 Haptics.selection()
@@ -102,10 +107,42 @@ private struct WeekNavigator: View {
     }
 
     private var rangeText: String {
-        let context = model.context
-        let start = TodayText.format(model.weekStart, context: context, .dateTime.day().month(.abbreviated))
-        let end = TodayText.format(model.weekEnd, context: context, .dateTime.day().month(.abbreviated))
-        return "\(start) – \(end)"
+        TodayText.weekRange(model)
+    }
+}
+
+/// Glisser à gauche ou à droite change de semaine (les chevrons restent là pour VoiceOver).
+struct WeekSwipe: ViewModifier {
+    let previous: () -> Void
+    /// Nil sur la semaine en cours : pas de semaine à venir.
+    let next: (() -> Void)?
+
+    init(previous: @escaping () -> Void, next: (() -> Void)?) {
+        self.previous = previous
+        self.next = next
+    }
+
+    @MainActor
+    init(model: WeekModel) {
+        previous = { Task { await model.previousWeek() } }
+        next = model.isCurrentWeek ? nil : { Task { await model.nextWeek() } }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .contentShape(Rectangle())
+            // En même temps que le défilement vertical, et seulement pour un geste nettement horizontal.
+            .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { value in
+                let width = value.translation.width, height = value.translation.height
+                guard abs(width) > 60, abs(width) > abs(height) * 2 else { return }
+                if width > 0 {
+                    Haptics.selection()
+                    previous()
+                } else if let next {
+                    Haptics.selection()
+                    next()
+                }
+            })
     }
 }
 
@@ -113,8 +150,20 @@ private struct WeekDaysCard: View {
     let model: WeekModel
     @Environment(AppRouter.self) private var router
     @Environment(TodayModel.self) private var today
+    /// Le jour dont on a déplié les réussites.
+    @State private var expanded: DayKey?
+    /// La fin d'un glissement sur une ligne ne doit pas ouvrir le jour.
+    @State private var lastDrag = Date.distantPast
 
     var body: some View {
+        card
+            .simultaneousGesture(DragGesture(minimumDistance: 20).onChanged { value in
+                if abs(value.translation.width) > abs(value.translation.height) { lastDrag = .now }
+            })
+            .modifier(WeekSwipe(model: model))
+    }
+
+    private var card: some View {
         TodayCard {
             HStack {
                 Text("today.week.days.title")
@@ -129,13 +178,26 @@ private struct WeekDaysCard: View {
                 }
             }
             ForEach(model.days.value ?? []) { day in
-                Button {
-                    open(day)
-                } label: {
-                    WeekDayRow(day: day, context: model.context)
+                let achievements = day.achievements(goals: model.settings)
+                HStack(spacing: FadioSpacing.xs) {
+                    Button {
+                        guard Date.now.timeIntervalSince(lastDrag) > 0.3 else { return }
+                        open(day)
+                    } label: {
+                        WeekDayRow(day: day, context: model.context)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(day.isFuture && day.planned.isEmpty)
+                    if !achievements.isEmpty {
+                        AchievementIcons(achievements: achievements) {
+                            Haptics.selection()
+                            withAnimation(FadioMotion.snappy) { expanded = expanded == day.day ? nil : day.day }
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
-                .disabled(day.isFuture && day.planned.isEmpty)
+                if expanded == day.day, !achievements.isEmpty {
+                    AchievementList(achievements: achievements)
+                }
             }
         }
     }
@@ -177,11 +239,6 @@ private struct WeekDayRow: View {
                 }
             }
             Spacer()
-            ForEach(day.completed, id: \.id) { _ in
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Color.fadioSuccessText)
-                    .accessibilityHidden(true)
-            }
             ForEach(day.planned + day.inProgress, id: \.id) { _ in
                 Image(systemName: "circle.dashed")
                     .foregroundStyle(Color.fadioCoralText)
@@ -206,6 +263,111 @@ private struct WeekDayRow: View {
         let planned = day.planned.count + day.inProgress.count
         if planned > 0 { parts.append(String(localized: "today.week.day.planned \(planned)")) }
         return parts.joined(separator: ", ")
+    }
+}
+
+/// Une pastille par objectif réussi ; au-delà de trois, « +N ». Un appui dit lesquels.
+private struct AchievementIcons: View {
+    let achievements: [DayAchievement]
+    let toggle: () -> Void
+    @ScaledMetric(relativeTo: .caption) private var size: CGFloat = 24
+
+    var body: some View {
+        let shown = achievements.count > 3 ? Array(achievements.prefix(2)) : achievements
+        Button(action: toggle) {
+            HStack(spacing: 4) {
+                ForEach(shown, id: \.self) { item in
+                    Image(systemName: TodayText.achievementSymbol(item))
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(Color.white)
+                        .frame(width: size, height: size)
+                        .background(TodayText.achievementColor(item), in: Circle())
+                }
+                if achievements.count > shown.count {
+                    Text(verbatim: "+\(achievements.count - shown.count)")
+                        .font(.caption2.weight(.heavy).monospacedDigit())
+                        .foregroundStyle(.fadioInk2)
+                        .frame(width: size, height: size)
+                        .background(Color.fadioTrack, in: Circle())
+                }
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("today.week.achievements"))
+        .accessibilityValue(Text(verbatim: achievements.map(TodayText.achievementName).formatted(.list(type: .and))))
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+private struct AchievementList: View {
+    let achievements: [DayAchievement]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+            ForEach(achievements, id: \.self) { item in
+                Label {
+                    Text(verbatim: TodayText.achievementName(item))
+                        .foregroundStyle(.fadioInk)
+                } icon: {
+                    Image(systemName: TodayText.achievementSymbol(item))
+                        .foregroundStyle(TodayText.achievementColor(item))
+                }
+                .font(.footnote.weight(.semibold))
+            }
+        }
+        .padding(FadioSpacing.s)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+        // Le bouton des pastilles lit déjà la liste.
+        .accessibilityHidden(true)
+    }
+}
+
+/// Les moyennes de la semaine, avec l'écart à la semaine d'avant.
+private struct WeekStatsCard: View {
+    let stats: [WeekStat]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        TodayCard {
+            Text("today.week.stats.title")
+                .font(.title3.weight(.bold))
+                .accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: FadioSpacing.xs), count: typeSize.isAccessibilitySize ? 1 : 2),
+                      spacing: FadioSpacing.xs) {
+                ForEach(stats) { stat in
+                    tile(stat)
+                }
+            }
+            Text("today.week.stats.footer")
+                .font(.caption)
+                .foregroundStyle(.fadioInk2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func tile(_ stat: WeekStat) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: TodayText.statName(stat.kind))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.fadioInk2)
+            Text(verbatim: stat.value.map { TodayText.statValue(stat.kind, $0) } ?? "—")
+                .font(.headline.weight(.heavy).monospacedDigit())
+                .foregroundStyle(stat.value == nil ? Color.fadioInk3 : Color.fadioInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            // L'écart est neutre (ni vert ni rouge) : manger plus n'est ni bien ni mal en soi.
+            Text(verbatim: stat.delta.map { TodayText.statDelta(stat.kind, $0) } ?? String(localized: "today.week.stats.noPrevious"))
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.fadioInk2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(FadioSpacing.s)
+        .background(Color.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 

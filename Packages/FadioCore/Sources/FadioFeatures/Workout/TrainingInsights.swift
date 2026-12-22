@@ -178,6 +178,11 @@ public enum TodayTraining: Equatable, Sendable {
     /// Rien à proposer (aucun programme).
     case nothingPlanned
 
+    /// La dernière séance terminée ce jour-là.
+    public static func lastDone(on day: DayKey, sessions: [WorkoutSession]) -> WorkoutSession? {
+        sessions.last { $0.entryDay == day && $0.statusValue == .completed }
+    }
+
     /// Choisit la séance du jour.
     public static func pick(today: DayKey, sessions: [WorkoutSession], routines: [Routine], recent: [WorkoutSession]) -> TodayTraining {
         let todays = sessions.filter { $0.entryDay == today }

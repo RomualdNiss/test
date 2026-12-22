@@ -1,4 +1,5 @@
 import SwiftUI
+import FadioFeatures
 
 // Petits graphiques du lot Aujourd'hui, génériques (courbe, verre d'eau, barre empilée).
 // Toujours décoratifs : la carte qui les porte écrit la valeur et donne le libellé VoiceOver.
@@ -52,6 +53,8 @@ struct TodaySparkline: View {
 struct TodayWaterGlass: View {
     var progress: Double
     var color: Color = .fadioSky
+    /// Le niveau après l'ajout en cours de choix, plus pâle (nil : pas d'aperçu).
+    var preview: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown: Double = 0
 
@@ -59,6 +62,14 @@ struct TodayWaterGlass: View {
         ZStack(alignment: .bottom) {
             GlassShape()
                 .fill(color.opacity(0.12))
+            if let preview {
+                Rectangle()
+                    .fill(color.opacity(0.3))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .scaleEffect(x: 1, y: CGFloat(min(max(preview, 0), 1)), anchor: .bottom)
+                    .clipShape(GlassShape())
+                    .animation(reduceMotion ? nil : FadioMotion.fill, value: preview)
+            }
             Rectangle()
                 .fill(color)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -98,6 +109,86 @@ struct GlassShape: Shape {
                           control: CGPoint(x: rect.minX + inset, y: rect.maxY))
         path.closeSubpath()
         return path
+    }
+}
+
+/// Un récipient d'eau dessiné (tasse, verre, gourde, bouteille), posé sur le bas du cadre.
+/// Les tailles relatives disent la contenance d'un coup d'œil.
+struct WaterVesselIcon: View {
+    let vessel: WaterVessel
+    var color: Color = .fadioSky
+
+    var body: some View {
+        let size = Self.size(vessel)
+        let shape = WaterVesselShape(vessel: vessel)
+        ZStack(alignment: .bottom) {
+            shape.fill(color.opacity(0.16))
+            Rectangle()
+                .fill(color)
+                .frame(width: size.width, height: size.height * 0.62)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .clipShape(shape)
+            shape.stroke(color, style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+        }
+        .frame(width: size.width, height: size.height)
+        .overlay(alignment: .trailing) {
+            if vessel == .cup {
+                Circle()
+                    .trim(from: 0, to: 0.5)
+                    .stroke(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .frame(width: 12, height: 12)
+                    .offset(x: 6, y: -2)
+            }
+        }
+        .frame(height: 52, alignment: .bottom)
+        .accessibilityHidden(true)
+    }
+
+    private static func size(_ vessel: WaterVessel) -> CGSize {
+        switch vessel {
+        case .cup: return CGSize(width: 28, height: 22)
+        case .glass: return CGSize(width: 24, height: 32)
+        case .flask: return CGSize(width: 22, height: 42)
+        case .bottle: return CGSize(width: 22, height: 52)
+        }
+    }
+}
+
+private struct WaterVesselShape: Shape {
+    let vessel: WaterVessel
+
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGRect {
+            CGRect(x: rect.minX + x * w, y: rect.minY + y * h, width: width * w, height: height * h)
+        }
+        switch vessel {
+        case .cup:
+            return UnevenRoundedRectangle(topLeadingRadius: 2, bottomLeadingRadius: h * 0.5,
+                                          bottomTrailingRadius: h * 0.5, topTrailingRadius: 2, style: .continuous).path(in: rect)
+        case .glass:
+            return GlassShape().path(in: rect)
+        case .flask:
+            var path = Path(roundedRect: box(0, 0.2, 1, 0.8), cornerRadius: w * 0.32, style: .continuous)
+            path.addPath(Path(roundedRect: box(0.25, 0, 0.5, 0.15), cornerRadius: 2, style: .continuous))
+            return path
+        case .bottle:
+            var path = Path()
+            func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * w, y: rect.minY + y * h) }
+            path.move(to: point(0.34, 0))
+            path.addLine(to: point(0.66, 0))
+            path.addLine(to: point(0.66, 0.14))
+            path.addQuadCurve(to: point(1, 0.36), control: point(1, 0.22))
+            path.addLine(to: point(1, 0.92))
+            path.addQuadCurve(to: point(0.82, 1), control: point(1, 1))
+            path.addLine(to: point(0.18, 1))
+            path.addQuadCurve(to: point(0, 0.92), control: point(0, 1))
+            path.addLine(to: point(0, 0.36))
+            path.addQuadCurve(to: point(0.34, 0.14), control: point(0, 0.22))
+            path.closeSubpath()
+            return path
+        }
     }
 }
 

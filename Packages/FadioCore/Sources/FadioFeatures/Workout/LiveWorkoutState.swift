@@ -191,19 +191,26 @@ public struct LiveWorkoutState: Codable, Equatable, Sendable {
 
     /// Après une série faite dans `exerciseIndex` : l'exercice suivant et s'il faut se reposer avant.
     ///
-    /// - Superset : on enchaîne l'exercice suivant du groupe sans repos ; le repos vient après le dernier
-    ///   du tour, puis on revient au premier membre qui a encore des séries.
+    /// - Superset : on enchaîne sans repos les exercices du groupe qui n'ont pas fait ce tour (même si on a
+    ///   commencé par le deuxième, machine prise) ; le repos vient à la fin du tour, puis on passe au premier
+    ///   membre le moins avancé.
     /// - Sinon : repos, puis la série suivante du même exercice, ou l'exercice suivant qui en a encore.
-    public func next(afterCompletingIn exerciseIndex: Int) -> (exerciseID: String?, rest: Bool) {
+    ///
+    /// `setIndex` : la série qui vient d'être faite (sinon, la dernière faite de l'exercice).
+    public func next(afterCompletingIn exerciseIndex: Int, setIndex: Int? = nil) -> (exerciseID: String?, rest: Bool) {
         let members = supersetMembers(of: exerciseIndex)
         if members.count > 1, let place = members.firstIndex(of: exerciseIndex) {
-            // Le prochain membre du tour (après celui-ci) qui a encore une série.
-            for candidate in members[(place + 1)...] where exercises[candidate].firstIncompleteIndex != nil {
-                return (exercises[candidate].id, false)
+            let round = setIndex ?? (exercises[exerciseIndex].sets.lastIndex { $0.completed } ?? 0)
+            // Le prochain membre (après celui-ci, puis depuis le début) qui n'a pas encore fait ce tour.
+            for candidate in Array(members[(place + 1)...]) + Array(members[..<place]) {
+                if let pending = exercises[candidate].firstIncompleteIndex, pending <= round {
+                    return (exercises[candidate].id, false)
+                }
             }
-            // Fin du tour : repos, puis retour au premier membre qui a encore une série.
-            if let first = members.first(where: { exercises[$0].firstIncompleteIndex != nil }) {
-                return (exercises[first].id, true)
+            // Fin du tour : repos, puis le membre le moins avancé (le premier du groupe à égalité).
+            let pending = members.compactMap { member in exercises[member].firstIncompleteIndex.map { (member, $0) } }
+            if let first = pending.min(by: { $0.1 < $1.1 }) {
+                return (exercises[first.0].id, true)
             }
         } else if exercises[exerciseIndex].firstIncompleteIndex != nil {
             return (exercises[exerciseIndex].id, true)

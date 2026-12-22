@@ -88,8 +88,11 @@ final class FadioScreenshotTests: XCTestCase {
     @discardableResult
     private func scrollTo(_ target: XCUIElement, in app: XCUIApplication, maxSwipes: Int = 8) -> Bool {
         var swipes = 0
-        while !(target.exists && target.isHittable) && swipes < maxSwipes {
-            app.swipeUp()
+        // Glissé lent et tenu, sans élan : `swipeUp()` dépassait la cible sur un petit écran.
+        while !(target.exists && target.isHittable) && swipes < maxSwipes * 2 {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
             swipes += 1
         }
         return target.exists && target.isHittable
@@ -126,12 +129,26 @@ final class FadioScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// La feuille Eau en sombre : choisir la gourde, ajouter, le verre monte.
+    func testWaterFrenchDark() {
+        let app = launch(frDark, link: "fadiotest://log/water")
+        capture("e2-\(frDark.name)-eau")
+        let add = element(app, "water.add")
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "le bouton d'ajout d'eau n'apparaît pas")
+        XCTAssertTrue(scrollTo(add, in: app, maxSwipes: 2), "le bouton d'ajout d'eau n'est pas atteignable")
+        add.tap()
+        capture("e2-\(frDark.name)-eau-apres-ajout")
+        app.terminate()
+    }
+
     /// Profil → Connexions : l'appui sur la ligne doit ouvrir l'écran Connexions.
     /// Régression : la navigation ne se faisait pas (le profil restait affiché).
     func testProfileOpensConnections() {
         let app = launch(frLight)
         let avatar = element(app, "today.profile")
         XCTAssertTrue(avatar.waitForExistence(timeout: 10), "l'avatar du profil n'apparaît pas sur Aujourd'hui")
+        // Un appui pendant le premier chargement se perdait sur les simulateurs chargés : la journée d'abord.
+        XCTAssertTrue(app.buttons["Balance énergétique"].firstMatch.waitForExistence(timeout: 20), "la journée ne se charge pas")
         avatar.tap()
 
         let row = element(app, "you.profile.connections")
@@ -167,6 +184,82 @@ final class FadioScreenshotTests: XCTestCase {
     func testActionsPanel() {
         let app = launch(frLight, link: "fadiotest://screen/actions")
         capture("zb-actions-\(frLight.name)")
+        app.terminate()
+    }
+
+    /// Un produit scanné : rien n'est ajouté avant d'avoir vu les macros et choisi la quantité.
+    /// Le simulateur n'a pas de caméra : le code est tapé au clavier, la suite est la même.
+    func testYScannedFood() {
+        let app = launch(frLight, link: "fadiotest://camera/barcode")
+        dismissSystemAlert(timeout: 5)
+        let keyboard = element(app, "camera.typeBarcode")
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 10), "la saisie du code-barres n'apparaît pas")
+        keyboard.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "l'alerte de saisie n'apparaît pas")
+        alert.textFields.firstMatch.typeText("3017620422003")
+        alert.buttons.element(boundBy: 1).tap()
+
+        let add = element(app, "nutrition.detail.add")
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "la fiche du produit ne s'ouvre pas")
+        let dose = element(app, "nutrition.quick.2000")
+        XCTAssertTrue(dose.waitForExistence(timeout: 5) && dose.isHittable, "la quantité doit être visible sans défiler")
+        capture("d2-\(frLight.name)-scan-fiche")
+        // `isHittable` reste vrai sous la barre « Ajouter » : sur iPhone SE, l'appui ajoutait l'aliment.
+        XCTAssertLessThanOrEqual(dose.frame.maxY, add.frame.minY, "la quantité passe sous le bouton Ajouter")
+        dose.tap()
+        capture("d3-\(frLight.name)-scan-200g")
+        XCTAssertTrue(add.exists, "choisir une quantité ne doit rien ajouter")
+        add.tap()
+        capture("d4-\(frLight.name)-scan-ajoute")
+        app.terminate()
+    }
+
+    /// Une séance en triset, du début au repos : le tour, l'enchaînement, le repos, l'îlot et l'écran verrouillé.
+    /// En dernier dans la classe (ordre alphabétique) : il verrouille l'écran du simulateur.
+    func testZLiveTriset() {
+        let look = frDark
+        let app = launch(look, link: "fadiotest://training")
+        let start = element(app, "training.start")
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "le bouton de la séance du jour n'apparaît pas")
+        XCTAssertTrue(scrollTo(start, in: app, maxSwipes: 3), "le bouton de la séance du jour n'est pas atteignable")
+        start.tap()
+
+        let done = element(app, "workout.round.done")
+        XCTAssertTrue(done.waitForExistence(timeout: 15), "le tour du triset n'apparaît pas")
+        capture("s1-\(look.name)-triset-tour")
+        done.tap()
+        capture("s2-\(look.name)-triset-deuxieme")
+
+        let tool = element(app, "workout.tool.superset")
+        if scrollTo(tool, in: app, maxSwipes: 2) {
+            tool.tap()
+            capture("s3-\(look.name)-triset-choix")
+            app.swipeDown(velocity: .fast)
+        }
+
+        let whole = element(app, "workout.round.completeAll")
+        XCTAssertTrue(whole.waitForExistence(timeout: 10), "« Valider tout le tour » n'apparaît pas")
+        whole.tap()
+        // Le premier repos demande l'autorisation des notifications.
+        dismissSystemAlert(timeout: 5)
+        let skip = element(app, "workout.rest.skip")
+        XCTAssertTrue(skip.waitForExistence(timeout: 10), "le repos ne se lance pas à la fin du tour")
+        capture("s4-\(look.name)-triset-repos")
+
+        XCUIDevice.shared.press(.home)
+        capture("s5-\(look.name)-triset-ilot")
+        let lock = NSSelectorFromString("pressLockButton")
+        if XCUIDevice.shared.responds(to: lock) {
+            XCUIDevice.shared.perform(lock)
+            Thread.sleep(forTimeInterval: 1.5)
+            XCUIDevice.shared.perform(lock)
+            dismissSystemAlert(timeout: 1)
+            capture("s6-\(look.name)-triset-ecran-verrouille")
+            // Déverrouille pour la suite.
+            let bottom = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99))
+            bottom.press(forDuration: 0.05, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
+        }
         app.terminate()
     }
 

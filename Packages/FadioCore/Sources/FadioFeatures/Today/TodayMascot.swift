@@ -46,15 +46,18 @@ public struct TodayMascotInput: Equatable, Sendable {
     public var now: NowItem?
     /// Part de l'apport visé déjà consommée (0…1).
     public var eatenProgress: Double
+    /// Tous les objectifs du jour sont atteints : la seule raison de dire « tout est fait ».
+    public var goalsComplete: Bool
 
     public init(hour: Int, isOffline: Bool = false, isRestDay: Bool = false, isEmptyDay: Bool = false,
-                now: NowItem? = nil, eatenProgress: Double = 0) {
+                now: NowItem? = nil, eatenProgress: Double = 0, goalsComplete: Bool = false) {
         self.hour = hour
         self.isOffline = isOffline
         self.isRestDay = isRestDay
         self.isEmptyDay = isEmptyDay
         self.now = now
         self.eatenProgress = eatenProgress
+        self.goalsComplete = goalsComplete
     }
 }
 
@@ -79,7 +82,7 @@ public enum TodayMascot {
         if let now = input.now {
             switch now {
             case .drinkWater: return .hydrate
-            case .allDone: return .celebrate
+            case .allDone, .logRecovery: if input.goalsComplete { return .celebrate }
             default: break
             }
         }

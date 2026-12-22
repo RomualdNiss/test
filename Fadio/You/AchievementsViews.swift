@@ -92,6 +92,7 @@ struct YouBadgeCell: View {
 struct YouBadgeIcon: View {
     let icon: String?
     let unlocked: Bool
+    var symbol = "rosette"
     @ScaledMetric private var side: CGFloat = 44
 
     var body: some View {
@@ -101,7 +102,7 @@ struct YouBadgeIcon: View {
             if let icon, icon.count <= 2, !icon.contains("/") {
                 Text(verbatim: icon).font(.title2)
             } else {
-                Image(systemName: unlocked ? "rosette" : "lock.fill")
+                Image(systemName: unlocked ? symbol : "lock.fill")
                     .font(.title3)
                     .foregroundStyle(unlocked ? Color.fadioAmberText : Color.fadioInk3)
             }

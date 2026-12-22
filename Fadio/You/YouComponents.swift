@@ -35,51 +35,7 @@ struct YouPersonName: View {
     }
 }
 
-/// Les trois réactions, avec compteurs. Chaque bouton fait 44 pt et dit son état à VoiceOver.
-struct YouReactionBar: View {
-    let reactions: ReactionSummary
-    var isEnabled = true
-    let toggle: (ReactionType) -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(ReactionType.allCases, id: \.self) { type in
-                let mine = reactions.isMine(type)
-                let count = reactions.count(for: type)
-                Button {
-                    toggle(type)
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(verbatim: YouReactionStyle.emoji(type))
-                        if count > 0 {
-                            Text(count, format: .number)
-                                .monospacedDigit()
-                        }
-                    }
-                    .font(.subheadline.weight(mine ? .bold : .regular))
-                    .padding(.horizontal, 10)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .background(mine ? Color.fadioViolet.opacity(0.18) : Color.fadioSurface2, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .disabled(!isEnabled)
-                .accessibilityLabel(Text(YouReactionStyle.name(type)))
-                .accessibilityValue(Text("you.reaction.count \(count)"))
-                .accessibilityAddTraits(mine ? .isSelected : [])
-            }
-        }
-    }
-}
-
 enum YouReactionStyle {
-    static func emoji(_ type: ReactionType) -> String {
-        switch type {
-        case .like: return "👍"
-        case .fire: return "🔥"
-        case .strong: return "💪"
-        }
-    }
-
     static func name(_ type: ReactionType) -> LocalizedStringKey {
         switch type {
         case .like: return "you.reaction.like"

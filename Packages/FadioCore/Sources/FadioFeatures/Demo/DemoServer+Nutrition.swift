@@ -27,9 +27,10 @@ extension DemoData {
              "consumedAt": nutritionStamp("07:02"),
              "items": [
                 ["id": 5_011, "foodItemId": 88, "name": "Flocons d'avoine", "grams": 60, "kcal": 225, "protein": 8, "carbs": 36, "fat": 4,
-                 "fiber": 6, "sugar": 1, "saturatedFat": 0.7, "sodiumMg": 4, "itemSource": "food"],
+                 "fiber": 6, "sugar": 1, "saturatedFat": 0.7, "sodiumMg": 4, "itemSource": "food", "quantity": 60, "quantityUnit": "g"],
                 ["id": 5_012, "foodItemId": 4_012, "name": "Skyr nature", "brand": "Siggi's", "grams": 150, "kcal": 95, "protein": 16,
-                 "carbs": 6, "fat": 0, "fiber": 0, "sugar": 6, "saturatedFat": 0.1, "sodiumMg": 60, "itemSource": "food"],
+                 "carbs": 6, "fat": 0, "fiber": 0, "sugar": 6, "saturatedFat": 0.1, "sodiumMg": 60, "itemSource": "food",
+                 "quantity": 1, "quantityUnit": "serving", "foodItem": Self.skyrFood],
                 ["id": 5_013, "foodItemId": 77, "name": "Banane", "grams": 110, "kcal": 100, "protein": 1, "carbs": 23, "fat": 0,
                  "fiber": 3, "sugar": 14, "saturatedFat": 0.1, "sodiumMg": 1, "itemSource": "food"],
              ],
@@ -45,6 +46,13 @@ extension DemoData {
              "totals": ["kcal": 690, "protein": 47, "carbs": 63, "fat": 30, "fiber": 9, "sugar": 19, "saturatedFat": 5.5, "sodiumMg": 982]],
         ]])
     }
+
+    /// La fiche d'aliment que le serveur joint à chaque élément du catalogue.
+    static var skyrFood: [String: Any] { [
+        "id": 4_012, "name": "Skyr nature", "brand": "Siggi's", "kcalPer100g": 63, "proteinPer100g": 10.7, "carbsPer100g": 4,
+        "fatPer100g": 0.1, "fiberPer100g": 0, "sugarPer100g": 4, "saturatedFatPer100g": 0.1, "sodiumMgPer100g": 40,
+        "servingSizeG": 150, "servingUnit": "g", "portions": [["label": "pot", "grams": 150]],
+    ] }
 
     /// Les réglages communs, plus les objectifs secondaires (parité avec l'app web).
     static let nutritionSettingsJSON = json([

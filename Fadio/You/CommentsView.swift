@@ -34,8 +34,8 @@ private struct CommentsContent: View {
             List {
                 if stale { YouStaleNote() }
                 ForEach(items) { item in
-                    CommentRow(item: item, isMine: model.isMine(item)) { type in
-                        Task { await model.toggleReaction(type, on: item, label: YouSyncLabel.reaction) }
+                    CommentRow(item: item, isMine: model.isMine(item)) { target in
+                        Task { await model.react(target, on: item, label: YouSyncLabel.reaction) }
                     } reply: {
                         replyTo = item
                         inputFocused = true
@@ -129,7 +129,7 @@ private struct CommentsContent: View {
 private struct CommentRow: View {
     let item: CommentItem
     let isMine: Bool
-    let react: (ReactionType) -> Void
+    let react: (ReactionType?) -> Void
     let reply: () -> Void
     let edit: () -> Void
     let delete: () -> Void
@@ -161,7 +161,7 @@ private struct CommentRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !item.isPending {
                     HStack(spacing: 4) {
-                        SocialReactionBar(reactions: item.reactions, toggle: react)
+                        SocialReactionBar(reactions: item.reactions, react: react)
                         Button("you.comments.reply", action: reply)
                             .font(.footnote.weight(.semibold))
                             .frame(minHeight: 44)

@@ -48,7 +48,7 @@ Contrastes francs, en-têtes en dégradé violet → corail, cartes sombres mêm
 - La règle est donc la suivante : un anneau, une barre ou une jauge aux teintes vives porte **toujours sa valeur en texte** à côté (le graphique décore la donnée, il ne la porte pas seul). Quand un graphique doit se lire sans texte (icône d'état seule, contour d'un champ, interrupteur), on utilise la variante `text.*`.
 - En sombre, toutes les teintes vives dépassent 3:1.
 
-**Dégradé de marque** : `linear(135°, #7C5CFC → #FF6F61)`, plus une variante tricolore `#7C5CFC → #2BA4F7` pour l'eau. Il n'est autorisé que sur l'orbe, le widget héros et le mode séance.
+**Dégradé de marque** : `linear(135°, #7C5CFC → #FF6F61)`, plus une variante tricolore `#7C5CFC → #2BA4F7` pour l'eau. Il n'est autorisé que sur l'orbe, le widget héros et le mode séance. *Mise à jour du 22 décembre 2026, après les retours TestFlight : plus de dégradé sur la carte énergie (« anneau clair », voir `carte-energie.html`) ; le mode séance suit le thème.*
 
 ### Typographie (SF Pro Rounded, Dynamic Type)
 | Token | Style iOS | Taille / graisse | Usage |

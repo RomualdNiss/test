@@ -43,6 +43,7 @@ struct LockScreenView: View {
                 }
             }
             .gaugeStyle(.accessoryCircular)
+            .rollingNumber(snapshot.kcalRemaining ?? snapshot.kcalIn ?? 0)
             .accessibilityLabel(Text(accessibilityText(snapshot)))
         } else {
             ZStack {
@@ -60,6 +61,9 @@ struct LockScreenView: View {
                 Text(accessibilityText(snapshot))
                     .font(.headline)
                     .widgetAccentable()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .contentTransition(.numericText())
                 if let water = snapshot.waterLiters {
                     Label {
                         Text(verbatim: WidgetFormat.liters(water))

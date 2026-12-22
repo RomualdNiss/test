@@ -156,7 +156,6 @@ struct MacroSplitCard: View {
     @Binding var macro: MacroKey
     let slots: [MealSlot]
 
-    @Environment(NutritionMemory.self) private var memory
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -171,19 +170,6 @@ struct MacroSplitCard: View {
                     .font(.footnote.weight(.semibold).monospacedDigit())
                     .foregroundStyle(.fadioInk2)
             }
-            Toggle(isOn: perMealBinding) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("nutrition.split.perMeal")
-                        .font(.subheadline.weight(.semibold))
-                    Text("nutrition.split.perMeal.detail \(Format.whole(MealProteinGoal.defaultTarget))")
-                        .font(.caption)
-                        .foregroundStyle(.fadioInk2)
-                }
-            }
-            .tint(.fadioViolet)
-            .padding(FadioSpacing.s)
-            .background(Color.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
-
             Picker("nutrition.split.picker", selection: $macro) {
                 ForEach(MacroKey.allCases, id: \.self) { key in
                     Text(key.name).tag(key)
@@ -237,14 +223,12 @@ struct MacroSplitCard: View {
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .foregroundStyle(row.isEmpty ? Color.fadioInk3 : macro.kind.text)
                 .fixedSize()
+                // Même largeur pour toutes les valeurs : les barres finissent au même endroit.
+                .frame(minWidth: typeSize.isAccessibilitySize ? nil : 52, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: NutritionText.slotName(row.slotKey, slots: slots)))
         .accessibilityValue(row.isEmpty ? Text("nutrition.split.empty") : Text(verbatim: Format.grams(row.grams)))
-    }
-
-    private var perMealBinding: Binding<Bool> {
-        Binding(get: { memory.perMealProteinGoal }, set: { memory.setPerMealProteinGoal($0); Haptics.selection() })
     }
 }
 

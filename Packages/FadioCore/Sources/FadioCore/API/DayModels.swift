@@ -213,7 +213,8 @@ public struct DaySummary: Decodable, Equatable, Sendable {
             remaining = c.lenientDouble(.remaining)
         }
 
-        public var isOnTarget: Bool { status == "on_target" }
+        /// L'apport dit `on_target` ; la balance dit `achieved` (sinon `adjust`, `beyond`, `opposite`).
+        public var isOnTarget: Bool { status == "on_target" || status == "achieved" }
     }
 
     /// Les statuts par indicateur. Les indicateurs inconnus restent lisibles par leur nom.
@@ -234,6 +235,23 @@ public struct DaySummary: Decodable, Equatable, Sendable {
         public var balance: StatusItem? { items["balance"] }
         public var steps: StatusItem? { items["steps"] }
         public var hydration: StatusItem? { items["hydration"] }
+    }
+
+    /// L'eau qui reste à boire (litres, 0 une fois l'objectif atteint) ; `nil` sans objectif. Le serveur ne rend de
+    /// statut que pour l'apport et la balance : pour l'eau et les pas, le reste se lit sur l'objectif et la journée.
+    public func waterRemaining(extra: Double = 0) -> Double? {
+        if let remaining = status?.hydration?.remaining { return max(remaining - extra, 0) }
+        guard let goal = goals?.hydration, goal > 0 else { return nil }
+        return max(goal - (entry?.water ?? 0) - extra, 0)
+    }
+
+    /// Les pas qui restent à faire (0 une fois l'objectif atteint) ; `nil` sans objectif, en plan Facile, ou tant
+    /// qu'aucun pas n'est arrivé (la base garde 0 par défaut : on ne sait pas ce qu'il reste).
+    public var stepsRemaining: Double? {
+        guard planLevel != "easy" else { return nil }
+        if let remaining = status?.steps?.remaining { return max(remaining, 0) }
+        guard let goal = goals?.steps, goal > 0, let steps = entry?.steps, steps > 0 else { return nil }
+        return max(goal - steps, 0)
     }
 
     public let date: String

@@ -18,9 +18,10 @@ struct YouScreen: View {
 struct YouSheetView: View {
     let route: YouSheet
     @Environment(\.dismiss) private var dismiss
+    @State private var path = NavigationPath()
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             YouRouteContent(route: route)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -31,6 +32,27 @@ struct YouSheetView: View {
                     YouRouteContent(route: next)
                 }
         }
+        .environment(\.openYouRoute, OpenYouRoute { path.append($0) })
+    }
+}
+
+/// Empile une route dans la pile qui porte la vue (profil ou feuille), pour un appui qui fait aussi autre chose
+/// (marquer une notification lue) : un geste posé sur un `NavigationLink` de liste l'empêche de s'ouvrir.
+struct OpenYouRoute {
+    var push: @MainActor (YouSheet) -> Void
+
+    @MainActor
+    func callAsFunction(_ route: YouSheet) { push(route) }
+}
+
+private struct OpenYouRouteKey: EnvironmentKey {
+    static let defaultValue: OpenYouRoute? = nil
+}
+
+extension EnvironmentValues {
+    var openYouRoute: OpenYouRoute? {
+        get { self[OpenYouRouteKey.self] }
+        set { self[OpenYouRouteKey.self] = newValue }
     }
 }
 
@@ -175,7 +197,7 @@ private struct YouHome: View {
             }
             NavigationLink(value: YouSheet.badges) {
                 FadioCard {
-                    let unlocks = model.unlocks.value ?? []
+                    let unlocks = model.recentUnlocks
                     if unlocks.isEmpty {
                         Text("you.badges.recent.none")
                             .font(.subheadline)
@@ -185,8 +207,8 @@ private struct YouHome: View {
                             HStack(alignment: .top, spacing: FadioSpacing.s) {
                                 ForEach(unlocks) { unlock in
                                     VStack(spacing: FadioSpacing.xxs) {
-                                        YouBadgeIcon(icon: unlock.badge?.icon, unlocked: true)
-                                        Text(verbatim: unlock.badge?.name ?? unlock.badgeKey ?? "")
+                                        YouBadgeIcon(icon: unlock.badge?.icon, unlocked: true, symbol: unlock.symbol)
+                                        Text(verbatim: unlock.displayTitle)
                                             .font(.caption.weight(.semibold))
                                             .foregroundStyle(Color.fadioInk)
                                             .lineLimit(2)

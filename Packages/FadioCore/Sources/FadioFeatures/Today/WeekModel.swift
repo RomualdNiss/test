@@ -8,6 +8,8 @@ public struct WeekDay: Equatable, Identifiable, Sendable {
     public var balance: Double?
     public var weight: Double?
     public var steps: Double?
+    public var water: Double?
+    public var protein: Double?
     public var planned: [SessionRef]
     public var completed: [SessionRef]
     public var inProgress: [SessionRef]
@@ -16,6 +18,62 @@ public struct WeekDay: Equatable, Identifiable, Sendable {
 
     public var id: DayKey { day }
     public var hasData: Bool { kcalIn != nil || weight != nil || steps != nil || !completed.isEmpty }
+
+    /// Ce qui a été réussi ce jour-là, dans l'ordre d'affichage.
+    public func achievements(goals: UserSettings?) -> [DayAchievement] {
+        func reached(_ value: Double?, _ goal: Double?) -> Bool {
+            guard let value, let goal, goal > 0 else { return false }
+            return value >= goal
+        }
+        var result: [DayAchievement] = []
+        if !completed.isEmpty { result.append(.workout) }
+        // Le plan Facile n'a pas d'objectif de pas.
+        if goals?.goalPlan?.level != "easy", reached(steps, goals?.stepGoal) { result.append(.steps) }
+        if reached(water, goals?.hydrationGoal) { result.append(.water) }
+        if reached(protein, goals?.proteinGoal) { result.append(.protein) }
+        return result
+    }
+}
+
+/// Un objectif réussi dans la journée (une icône dans la semaine).
+public enum DayAchievement: String, CaseIterable, Hashable, Sendable {
+    case workout, steps, water, protein
+}
+
+/// Une ligne du bilan chiffré de la semaine, comparée à la semaine d'avant.
+public struct WeekStat: Equatable, Identifiable, Sendable {
+    public enum Kind: String, CaseIterable, Sendable { case kcal, steps, water, workouts }
+
+    public let kind: Kind
+    /// Moyenne par jour noté ; nombre de séances pour `workouts`. Nil : rien de noté.
+    public let value: Double?
+    public let previous: Double?
+
+    public var id: String { kind.rawValue }
+    public var delta: Double? {
+        guard let value, let previous else { return nil }
+        return value - previous
+    }
+
+    public static func build(days: [WeekDay], previous: [WeekDay]) -> [WeekStat] {
+        // La journée en cours n'est pas finie : elle tirerait les moyennes vers le bas.
+        let finished = days.filter { !$0.isToday && !$0.isFuture }
+        func average(_ list: [WeekDay], _ value: (WeekDay) -> Double?) -> Double? {
+            let values = list.compactMap(value)
+            return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+        }
+        // Séances : au même jour de la semaine d'avant, sinon un mardi paraîtrait toujours en retard.
+        let elapsed = days.filter { !$0.isFuture }.count
+        let previousDone = previous.prefix(elapsed).reduce(0) { $0 + $1.completed.count }
+        let hasPrevious = previous.contains { $0.hasData }
+        return [
+            WeekStat(kind: .kcal, value: average(finished) { $0.kcalIn }, previous: average(previous) { $0.kcalIn }),
+            WeekStat(kind: .steps, value: average(finished) { $0.steps }, previous: average(previous) { $0.steps }),
+            WeekStat(kind: .water, value: average(finished) { $0.water }, previous: average(previous) { $0.water }),
+            WeekStat(kind: .workouts, value: Double(WeekBuilder.workoutCounts(days).done),
+                     previous: hasPrevious ? Double(previousDone) : nil),
+        ]
+    }
 }
 
 public enum WeekBuilder {
@@ -32,6 +90,7 @@ public enum WeekBuilder {
             // Un 0 en base veut dire « rien de noté » : la ligne du jour ne montre ni « 0 kcal », ni « 0 kg », ni « 0 pas ».
             return WeekDay(day: day, kcalIn: MeasuredValues.present(entry?.kcalIn), balance: entry?.balance,
                            weight: MeasuredValues.present(entry?.weight), steps: MeasuredValues.present(entry?.steps),
+                           water: MeasuredValues.present(entry?.water), protein: MeasuredValues.present(entry?.p),
                            planned: refs(.planned), completed: refs(.completed), inProgress: refs(.inProgress),
                            isToday: day == today, isFuture: day > today)
         }
@@ -62,6 +121,8 @@ public enum InsightState: Equatable, Sendable {
 public final class WeekModel {
     public private(set) var weekStart: DayKey
     public private(set) var days: Loadable<[WeekDay]> = .idle
+    /// Les sept jours d'avant, pour la comparaison (vide tant qu'ils ne sont pas lus).
+    public private(set) var previousDays: [WeekDay] = []
     public private(set) var settings: UserSettings?
     public private(set) var routines: [Routine] = []
     public private(set) var insight: InsightState = .idle
@@ -76,6 +137,8 @@ public final class WeekModel {
         self.context = context
         self.weekStart = context.weekStart(containing: context.today)
     }
+
+    public var stats: [WeekStat] { WeekStat.build(days: days.value ?? [], previous: previousDays) }
 
     public var weekEnd: DayKey { weekStart.adding(days: 6) }
     public var isCurrentWeek: Bool { weekStart == context.weekStart(containing: context.today) }
@@ -92,6 +155,7 @@ public final class WeekModel {
     public func show(_ start: DayKey) async {
         weekStart = context.weekStart(containing: start)
         days = .idle
+        previousDays = []
         insight = .idle
         await load()
     }
@@ -99,13 +163,14 @@ public final class WeekModel {
     public func load() async {
         let reader = context.reader
         let start = weekStart, end = weekEnd, today = context.today
+        let previousStart = start.adding(days: -7)
         days.startLoading()
         if case .idle = insight { insight = .loading }
 
-        async let entriesResult = reader.load(Endpoints.entries(from: start, to: end), previous: Loadable<LenientList<DayEntry>>.idle,
+        async let entriesResult = reader.load(Endpoints.entries(from: previousStart, to: end), previous: Loadable<LenientList<DayEntry>>.idle,
                                               as: LenientList<DayEntry>.self)
         async let sessionsResult: Fresh<WorkoutSessionPage>? = try? reader.fetch(
-            Endpoints.workoutSessions(WorkoutSessionQuery(from: start, to: end, limit: 100)))
+            Endpoints.workoutSessions(WorkoutSessionQuery(from: previousStart, to: end, limit: 100)))
         async let settingsResult: Fresh<UserSettings>? = try? reader.fetch(Endpoints.settings())
         async let routinesResult: Fresh<RoutineList>? = try? reader.fetch(Endpoints.routines())
         async let insightResult = reader.load(Endpoints.insights(periodType: .weekly, periodStart: insightWeekStart, limit: 1),
@@ -121,6 +186,8 @@ public final class WeekModel {
         case .loaded(let list, let stale):
             days = .loaded(WeekBuilder.build(weekStart: start, today: today, entries: list.items,
                                              sessions: sessions?.value.sessions ?? []), isStale: stale || (sessions?.isStale ?? true))
+            previousDays = WeekBuilder.build(weekStart: previousStart, today: today, entries: list.items,
+                                             sessions: sessions?.value.sessions ?? [])
         case .failed(let error, _):
             days = .failed(error, previous: days.value)
         case .idle, .loading:

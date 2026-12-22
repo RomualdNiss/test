@@ -31,7 +31,7 @@ struct YouIdentityHeader: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.fadioInk2)
                 }
-                if let summary = model.gamification.value {
+                if let summary = model.gamification.value, summary.level != nil || summary.xp != nil {
                     levelPill(summary)
                 }
             }
@@ -45,10 +45,14 @@ struct YouIdentityHeader: View {
     @ViewBuilder
     private func levelPill(_ summary: GamificationSummary) -> some View {
         HStack(spacing: FadioSpacing.xxs) {
-            Image(systemName: "sparkles")
+            Image(systemName: "star.fill")
+                .imageScale(.small)
                 .accessibilityHidden(true)
             if let level = summary.level {
                 Text("you.level \(level)")
+            }
+            if summary.level != nil, summary.xp != nil {
+                Text(verbatim: "·").accessibilityHidden(true)
             }
             if let xp = summary.xp {
                 if let next = summary.nextLevelXp {
@@ -75,7 +79,7 @@ struct YouIdentityHeader: View {
             Button {
                 router.present(.workout(.history))
             } label: {
-                stat(value: model.recentWorkoutCount.map { Text($0, format: .number) }, label: "you.home.stat.workouts", color: .fadioInk)
+                stat(value: model.totalWorkoutCount.map { Text($0, format: .number) }, label: "you.home.stat.workouts", color: .fadioInk)
             }
             stat(value: model.mainStreak.map { Text("you.days \($0.current ?? 0)") }, label: "you.home.stat.streak", color: .fadioAmberText,
                  symbol: "flame.fill")

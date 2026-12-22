@@ -73,6 +73,7 @@ struct EnergySummary: View {
             .minimumScaleFactor(0.6)
             .lineLimit(1)
             .widgetAccentable()
+            .rollingNumber(Double(value))
     }
 }
 
@@ -123,6 +124,7 @@ struct WaterRow: View {
                     .font(.subheadline.weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(WidgetPalette.ink)
+                    .rollingNumber(snapshot.waterLiters ?? 0)
             }
             if let goal = snapshot.waterGoalLiters {
                 Text("surfaces.widget.waterGoal \(WidgetFormat.liters(goal))")
@@ -168,6 +170,7 @@ struct MetricLine: View {
                     .monospacedDigit()
                     .foregroundStyle(value == nil ? WidgetPalette.ink2 : WidgetPalette.ink)
                     .accessibilityHidden(value == nil)
+                    .contentTransition(.numericText())
             }
             .font(.caption.weight(.bold))
             .lineLimit(1)

@@ -112,6 +112,30 @@ final class YouFeedTests: XCTestCase {
     }
 
     @MainActor
+    func testReactingReplacesMyReaction() async throws {
+        let sender = StubSender()
+        sender.respond("GET /social/feed", json: feed)
+        let writer = RecordingWriter()
+        let model = FeedModel(context: context(sender, writer: writer), currentUserID: "me")
+        await model.load()
+
+        // Même en repartant d'une ancienne copie, une seule réaction reste.
+        let stale = model.items[0]
+        await model.react(.strong, on: stale)
+        XCTAssertEqual(model.items[0].reactions.mine, ["strong"])
+        XCTAssertEqual(writer.writes.map(\.request.method), [.delete, .post])
+        await model.react(nil, on: stale)
+        XCTAssertNil(model.items[0].reactions.myReaction)
+        XCTAssertEqual(writer.writes.last?.request.path, "/social/posts/p1/reactions/strong")
+
+        // Le retrait échoue : l'ancienne reste, la nouvelle n'est pas ajoutée.
+        await model.react(.fire, on: stale)
+        writer.failure = APIError(kind: .notSignedIn)
+        await model.react(.like, on: stale)
+        XCTAssertEqual(model.items[0].reactions.mine, ["fire"])
+    }
+
+    @MainActor
     func testFailedEnqueueRollsBackReaction() async throws {
         let sender = StubSender()
         sender.respond("GET /social/feed", json: feed)

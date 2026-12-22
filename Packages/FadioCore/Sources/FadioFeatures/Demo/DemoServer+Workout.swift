@@ -138,7 +138,9 @@ extension DemoData {
                  "weightKg": weight, "setType": "normal", "completed": done]
             }
             return ["id": "\(session.id)-\(item.id)", "exerciseId": item.id, "name": name, "orderIndex": index,
-                    "targetSets": item.sets, "restSecDefault": 120, "supersetGroup": NSNull(), "sets": sets]
+                    "targetSets": item.sets, "restSecDefault": 120,
+                    // La séance prévue est un triset : la démo (et les captures) montrent le tour en entier.
+                    "supersetGroup": done ? NSNull() as Any : "A" as Any, "sets": sets]
         }
         var object: [String: Any] = ["id": session.id, "name": session.name, "entryDate": session.day.rawValue,
                                      "status": session.status, "sourceRoutineId": "routine-ppl", "exercises": exercises]

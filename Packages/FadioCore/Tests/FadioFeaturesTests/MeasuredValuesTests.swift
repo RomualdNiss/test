@@ -38,6 +38,59 @@ final class MeasuredValuesTests: XCTestCase {
         XCTAssertFalse(days[2].hasData, "une journée faite de zéros est une journée vide")
     }
 
+    func testWeekAchievementsAndComparison() {
+        let entries = todayDecode(LenientList<DayEntry>.self, """
+        [{"date":"2026-12-08","kcalIn":1800,"steps":6000,"water":2},
+         {"date":"2026-12-14","kcalIn":2000,"steps":9000,"water":2.5,"p":140},
+         {"date":"2026-12-15","kcalIn":2200,"steps":7000,"water":1.5,"p":90},
+         {"date":"2026-12-16","kcalIn":300,"steps":500}]
+        """).items
+        let sessions = todayDecode(WorkoutSessionPage.self, """
+        {"sessions":[{"id":"a","entryDate":"2026-12-14","status":"completed"},{"id":"b","entryDate":"2026-12-16","status":"planned"},
+         {"id":"c","entryDate":"2026-12-07","status":"completed"},{"id":"d","entryDate":"2026-12-12","status":"completed"}]}
+        """).sessions
+        let goals = todayDecode(UserSettings.self, #"{"stepGoal":8000,"hydrationGoal":2.5,"proteinGoal":130}"#)
+        let today = DayKey("2026-12-16")!
+        let days = WeekBuilder.build(weekStart: DayKey("2026-12-14")!, today: today, entries: entries, sessions: sessions)
+        XCTAssertEqual(days[0].achievements(goals: goals), [.workout, .steps, .water, .protein])
+        XCTAssertEqual(days[1].achievements(goals: goals), [])
+        XCTAssertEqual(days[0].achievements(goals: nil), [.workout], "sans objectif connu, rien n'est dit réussi")
+        let easy = todayDecode(UserSettings.self, #"{"stepGoal":8000,"goalPlan":{"level":"easy"}}"#)
+        XCTAssertEqual(days[0].achievements(goals: easy), [.workout], "le plan Facile n'a pas d'objectif de pas")
+
+        let before = WeekBuilder.build(weekStart: DayKey("2026-12-07")!, today: today, entries: entries, sessions: sessions)
+        let stats = Dictionary(uniqueKeysWithValues: WeekStat.build(days: days, previous: before).map { ($0.kind, $0) })
+        XCTAssertEqual(stats[.kcal]?.value, 2100, "la journée en cours ne compte pas")
+        XCTAssertEqual(stats[.kcal]?.delta, 300)
+        XCTAssertEqual(stats[.steps]?.value, 8000)
+        XCTAssertEqual(stats[.water]?.delta, 0)
+        XCTAssertEqual(stats[.workouts]?.value, 1)
+        XCTAssertEqual(stats[.workouts]?.previous, 1, "au même jour : la séance du samedi d'avant ne compte pas encore")
+        let alone = WeekStat.build(days: days, previous: [])
+        XCTAssertTrue(alone.allSatisfy { $0.delta == nil })
+    }
+
+    func testRecordedPortionIsShownAsEntered() throws {
+        func item(_ json: String) -> MealItem { todayDecode(MealItem.self, json) }
+        let yogurt = item(#"{"id":1,"name":"Skyr","grams":300,"quantity":2,"quantityUnit":"serving","kcal":190,"foodItem":{"id":4,"name":"Skyr","kcalPer100g":63,"portions":[{"label":"pot","grams":150}]}}"#)
+        XCTAssertEqual(yogurt.referenceFood.kcalPer100g, 63)
+        let choice = PortionChoice.recorded(yogurt, food: yogurt.referenceFood)
+        XCTAssertEqual(choice.unit, .portion(Portion(label: "pot", grams: 150)))
+        XCTAssertEqual(choice.quantity, 2)
+        XCTAssertEqual(choice.grams, 300)
+
+        let free = item(#"{"id":2,"name":"Tarte","grams":120,"quantity":1,"quantityUnit":"serving","kcal":300,"sugar":24}"#)
+        XCTAssertEqual(PortionChoice.recorded(free, food: free.referenceFood).unit, .portion(Portion(label: "portion", grams: 120)))
+        XCTAssertEqual(try XCTUnwrap(free.referenceFood.kcalPer100g), 250, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(free.referenceFood.sugarPer100g), 20, accuracy: 0.001)
+
+        let weighed = item(#"{"id":3,"name":"Riz","grams":180,"quantity":180,"quantityUnit":"g"}"#)
+        XCTAssertEqual(PortionChoice.recorded(weighed, food: weighed.referenceFood), PortionChoice(unit: .grams, quantity: 180))
+        XCTAssertEqual(PortionChoice.recorded(weighed, food: weighed.referenceFood).unitForServer, "g")
+        let drink = item(#"{"id":4,"name":"Lait","grams":206,"quantity":200,"quantityUnit":"ml"}"#)
+        XCTAssertEqual(PortionChoice.recorded(drink, food: drink.referenceFood), PortionChoice(unit: .grams, quantity: 206))
+    }
+
     func testWidgetSnapshotNeverCarriesZeroWeightOrSteps() throws {
         let json = #"{"date":"2026-12-16","entry":{"date":"2026-12-16","kcalIn":900,"steps":0,"weight":0},"goals":{"steps":8000}}"#
         let summary = try JSONCoding.decoder.decode(DaySummary.self, from: Data(json.utf8))

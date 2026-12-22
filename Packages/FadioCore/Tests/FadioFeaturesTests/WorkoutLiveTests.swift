@@ -157,6 +157,162 @@ final class WorkoutLiveTests: XCTestCase {
         XCTAssertTrue(String(decoding: last, as: UTF8.self).contains(#""supersetGroup":null"#))
     }
 
+    // MARK: Supersets et trisets
+
+    /// Trois exercices A, B, C de trois séries, liés en triset.
+    @MainActor
+    private func makeTriset(writer: RecordingWriter = RecordingWriter(), clock: TestClock = TestClock()) async throws -> (LiveWorkoutModel, [String]) {
+        let engine = makeEngine(writer: writer, clock: clock)
+        await engine.start(.empty(name: nil))
+        for id in ["a", "b", "c"] { await engine.addExercise(Exercise(id: id, name: id.uppercased())) }
+        let ids = try XCTUnwrap(engine.state?.exercises.map(\.id))
+        await engine.setSuperset(of: ids[0], members: ids, restSec: 75)
+        return (engine, ids)
+    }
+
+    @MainActor
+    func testTrisetRoundShowsWhatIsDoneCurrentAndNext() async throws {
+        let (engine, _) = try await makeTriset()
+        var round = try XCTUnwrap(engine.state?.round)
+        XCTAssertEqual(round.number, 1)
+        XCTAssertEqual(round.total, 3)
+        XCTAssertEqual(round.memberCount, 3)
+        XCTAssertEqual(round.rows.map(\.letter), ["A", "B", "C"])
+        XCTAssertEqual(round.rows.map(\.progress), [.current, .upcoming, .upcoming])
+        XCTAssertEqual(round.following?.letter, "B")
+
+        await engine.completeCurrentSet()
+        round = try XCTUnwrap(engine.state?.round)
+        XCTAssertNil(engine.state?.rest)
+        XCTAssertEqual(round.rows.map(\.progress), [.done, .current, .upcoming])
+
+        await engine.completeCurrentSet()
+        round = try XCTUnwrap(engine.state?.round)
+        XCTAssertNil(round.following, "C est le dernier du tour")
+
+        await engine.completeCurrentSet()
+        round = try XCTUnwrap(engine.state?.round)
+        XCTAssertEqual(engine.state?.rest?.duration, 75)
+        XCTAssertEqual(round.number, 2)
+        XCTAssertEqual(round.rows.map(\.progress), [.current, .upcoming, .upcoming])
+    }
+
+    @MainActor
+    func testStartingTheRoundWithTheSecondExerciseStillChainsWithoutRest() async throws {
+        let (engine, ids) = try await makeTriset()
+        engine.select(exerciseID: ids[1])
+        XCTAssertEqual(engine.state?.round?.following?.letter, "C")
+        await engine.completeCurrentSet()
+        await engine.completeCurrentSet()
+        XCTAssertNil(engine.state?.rest, "A n'a pas encore fait ce tour")
+        XCTAssertEqual(engine.current?.exercise.id, ids[0])
+        await engine.completeCurrentSet()
+        XCTAssertNotNil(engine.state?.rest)
+        XCTAssertEqual(engine.current?.exercise.id, ids[0])
+        XCTAssertEqual(engine.current?.setNumber, 2)
+    }
+
+    @MainActor
+    func testCompleteWholeRoundSendsEachSetThenRestsOnce() async throws {
+        let writer = RecordingWriter()
+        let (engine, ids) = try await makeTriset(writer: writer)
+        await engine.completeCurrentSet()
+        let before = writer.writes.count
+        await engine.completeCurrentRound()
+        XCTAssertEqual(writer.writes[before...].map(\.request.path), ["/workouts/exercises/\(ids[1])/sets", "/workouts/exercises/\(ids[2])/sets"])
+        XCTAssertEqual(engine.state?.completedSets, 3)
+        XCTAssertEqual(engine.state?.rest?.duration, 75)
+        XCTAssertEqual(engine.state?.round?.number, 2)
+
+        await engine.completeCurrentRound()
+        await engine.completeCurrentRound()
+        XCTAssertNil(engine.current)
+        XCTAssertNil(engine.state?.round)
+        XCTAssertNil(engine.state?.rest)
+    }
+
+    @MainActor
+    func testUnequalSetCountsFinishTheRemainingExerciseAlone() async throws {
+        let (engine, ids) = try await makeTriset()
+        engine.addSet(to: ids[0])
+        for _ in 0..<3 { await engine.completeCurrentRound() }
+        let round = try XCTUnwrap(engine.state?.round)
+        XCTAssertEqual(round.number, 4)
+        XCTAssertEqual(round.total, 4)
+        XCTAssertEqual(round.rows.map(\.letter), ["A"])
+        XCTAssertNil(round.following)
+    }
+
+    @MainActor
+    func testGroupHasOneRestAndMembersCanBeEditedAtOnce() async throws {
+        let writer = RecordingWriter()
+        let (engine, ids) = try await makeTriset(writer: writer)
+        XCTAssertEqual(engine.state?.exercises.map(\.restSec), [75, 75, 75])
+        await engine.setRest(120, for: ids[1])
+        XCTAssertEqual(engine.state?.exercises.map(\.restSec), [120, 120, 120])
+        XCTAssertEqual(engine.restSec(after: ids[2]), 120)
+
+        // B décoché : A et C se suivent, B passe après.
+        await engine.setSuperset(of: ids[0], members: [ids[0], ids[2]], restSec: 120)
+        XCTAssertEqual(engine.state?.exercises.map(\.exerciseId), ["a", "c", "b"])
+        XCTAssertEqual(engine.state?.supersetLetter(of: ids[2]), "B")
+        XCTAssertNil(engine.state?.supersetLetter(of: ids[1]))
+
+        // Un seul coché : plus de groupe.
+        await engine.setSuperset(of: ids[0], members: [ids[0]], restSec: nil)
+        XCTAssertEqual(engine.state?.exercises.compactMap(\.supersetGroup), [])
+        XCTAssertNil(engine.state?.round)
+    }
+
+    @MainActor
+    func testTakingAnExerciseFromAnotherGroupLeavesNoLoneMember() async throws {
+        let (engine, ids) = try await makeTriset()
+        await engine.addExercise(Exercise(id: "d", name: "D"))
+        let d = try XCTUnwrap(engine.state?.exercises.last?.id)
+        await engine.removeFromSuperset(ids[2])
+        await engine.setSuperset(of: d, members: [d, ids[1]], restSec: nil)
+        XCTAssertFalse(engine.state?.isInSuperset(ids[0]) == true)
+        XCTAssertNil(engine.state?.exercises.first { $0.id == ids[0] }?.supersetGroup)
+        XCTAssertTrue(engine.state?.isInSuperset(d) == true)
+
+        await engine.removeExercise(ids[1])
+        XCTAssertNil(engine.state?.exercises.first { $0.id == d }?.supersetGroup)
+    }
+
+    func testProgramWithDifferentRestsUsesTheLongestForTheRound() {
+        let state = LiveWorkoutState(sessionId: "s", name: nil, day: DayKey("2026-12-16")!, startedAt: Date(timeIntervalSince1970: 0), exercises: [
+            LiveExercise(id: "1", exerciseId: "a", name: "A", restSec: 0, supersetGroup: "g"),
+            LiveExercise(id: "2", exerciseId: "b", name: "B", restSec: 120, supersetGroup: "g"),
+            LiveExercise(id: "3", exerciseId: "c", name: "C"),
+        ])
+        XCTAssertEqual(state.restSec(after: 0), 120)
+        XCTAssertNil(state.restSec(after: 2))
+    }
+
+    func testClockAndVolumeIgnorePausesAndWarmups() {
+        let start = Date(timeIntervalSince1970: 1000)
+        var state = LiveWorkoutState(sessionId: "s", name: nil, day: DayKey("2026-12-16")!, startedAt: start, pausedTotal: 60, exercises: [
+            LiveExercise(id: "1", exerciseId: "a", name: "A", sets: [
+                LiveSet(weightKg: 40, reps: 10, setType: .warmup, completed: true),
+                LiveSet(weightKg: 80, reps: 8, completed: true), LiveSet(weightKg: 80, reps: 8),
+            ]),
+        ])
+        XCTAssertEqual(state.clockStart, start.addingTimeInterval(60))
+        XCTAssertEqual(state.completedVolumeKg, 640)
+        state.pausedAt = start.addingTimeInterval(300)
+        XCTAssertNil(state.clockStart)
+    }
+
+    @MainActor
+    func testAddingRestAfterItEndedStartsFromNow() async throws {
+        let clock = TestClock()
+        let (engine, _) = try await makeTriset(clock: clock)
+        await engine.completeCurrentRound()
+        clock.advance(75 + 40)
+        engine.addRest(30)
+        XCTAssertEqual(engine.state?.rest?.remaining(at: clock.now), 30)
+    }
+
     @MainActor
     func testRestartRestoresTheSessionFromDisk() async throws {
         let store = MemoryLiveWorkoutStore()

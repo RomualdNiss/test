@@ -7,6 +7,8 @@ import Observation
 @Observable
 public final class TodayModel {
     public private(set) var day: DayKey
+    /// Compte les demandes « montre ce jour » : l'écran revient alors à la vue Jour, même pour le jour déjà affiché.
+    public private(set) var dayRequests = 0
     public private(set) var summary: Loadable<DaySummary> = .idle
     public private(set) var meals: Loadable<[Meal]> = .idle
     public private(set) var sessions: Loadable<[WorkoutSession]> = .idle
@@ -25,6 +27,8 @@ public final class TodayModel {
     public private(set) var pendingWater: [DayKey: Double] = [:]
     /// Pesée notée sur cet iPhone et pas encore relue (par jour).
     public private(set) var pendingWeight: [DayKey: Double] = [:]
+    /// Récupération notée sur cet iPhone et pas encore relue.
+    public private(set) var loggedRecoveryDays: Set<DayKey> = []
     /// Dernière écriture impossible à mettre dans la file.
     public private(set) var writeError: APIError?
 
@@ -48,6 +52,7 @@ public final class TodayModel {
         guard day <= context.today else { return }
         followsToday = day == context.today
         self.day = day
+        dayRequests += 1
         summary = .idle
         meals = .idle
         sessions = .idle
@@ -139,7 +144,7 @@ public final class TodayModel {
         let calendar = context.calendar
         let weekday = calendar.component(.weekday, from: context.now())
         let iso = weekday == 1 ? 7 : weekday - 1
-        let hydration = summary.value?.status?.hydration
+        let waterLeft = summary.value?.waterRemaining(extra: pendingWater[day] ?? 0)
         return NowRules.pick(NowInput(
             hour: context.hour,
             isoWeekday: iso,
@@ -151,11 +156,13 @@ public final class TodayModel {
             loggedSlotKeys: Set((meals.value ?? []).compactMap(\.mealSlotKey)),
             waterLiters: waterLiters,
             waterGoalLiters: hydrationGoal,
-            waterRemainingLiters: hydration?.remaining.map { max($0 - (pendingWater[day] ?? 0), 0) },
-            hydrationOnTarget: hydration?.isOnTarget ?? false,
+            waterRemainingLiters: waterLeft,
+            hydrationOnTarget: waterLeft == 0,
             openIssues: openIssues,
             latestWeeklyInsight: latestWeeklyInsight,
-            seenInsightIDs: memory.seenInsightIDs
+            seenInsightIDs: memory.seenInsightIDs,
+            hasRecovery: loggedRecoveryDays.contains(day) || memory.hasLoggedRecovery(on: day)
+                || RecoveryValues.isLogged(in: entry)
         ))
     }
 
@@ -232,6 +239,8 @@ public final class TodayModel {
                                         restingHr: values.restingHr, hrv: values.hrv, soreness: values.soreness,
                                         mood: values.mood, restDay: values.restDay, on: target)
             try await context.writer.enqueue(Endpoints.quickLog(log), label: "recovery")
+            memory.markRecoveryLogged(on: target)
+            loggedRecoveryDays.insert(target)
             writeError = nil
             return true
         } catch {
@@ -271,6 +280,12 @@ public struct RecoveryValues: Equatable, Sendable {
     public init(entry: DayEntry?) {
         self.init(sleepHours: entry?.sleepHours, sleepQuality: entry?.sleepQuality, restingHr: entry?.restingHr,
                   hrv: entry?.hrv, soreness: entry?.soreness, mood: entry?.mood, restDay: entry?.restDay)
+    }
+
+    /// Un ressenti a été noté ce jour-là (qualité de sommeil, courbatures, humeur) ou un jour de repos déclaré.
+    public static func isLogged(in entry: DayEntry?) -> Bool {
+        guard let entry else { return false }
+        return [entry.sleepQuality, entry.soreness, entry.mood].contains { ($0 ?? 0) > 0 } || entry.restDay == true
     }
 
     public var isEmpty: Bool {

@@ -145,8 +145,8 @@ struct SocialPostCard: View {
     }
 
     private var reactions: some View {
-        SocialReactionBar(reactions: item.reactions) { type in
-            Task { await model.toggleReaction(type, on: item, label: YouSyncLabel.reaction) }
+        SocialReactionBar(reactions: item.reactions) { target in
+            Task { await model.react(target, on: item, label: YouSyncLabel.reaction) }
         }
     }
 
@@ -360,7 +360,8 @@ struct SocialWorkoutCard: View {
                 HStack(spacing: FadioSpacing.xs) {
                     sessionNumber(card)
                     Spacer(minLength: FadioSpacing.xs)
-                    detailButton
+                    // Sur une seule ligne : sinon la disposition verticale prend le relais.
+                    detailButton.fixedSize()
                 }
                 VStack(alignment: .leading, spacing: FadioSpacing.xs) {
                     sessionNumber(card)
