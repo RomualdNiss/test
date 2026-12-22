@@ -58,7 +58,7 @@ public enum FastingPlan: String, Codable, CaseIterable, Sendable {
     public var eatingHours: Double { 24 - fastingHours }
 }
 
-public struct FastingSession: Codable, Equatable, Sendable {
+public struct FastingSession: Codable, Hashable, Sendable {
     public var start: Date
     public var plan: FastingPlan
     public var end: Date?
@@ -169,6 +169,8 @@ public final class NutritionMemory {
     public private(set) var dismissedCatchUps: Set<String>
 
     @ObservationIgnored private let store: NutritionDeviceStoring
+    /// Le jeûne a changé (commencé, déplacé, terminé) : l'app met à jour le widget et l'écran verrouillé.
+    @ObservationIgnored public var onFastingChange: (() -> Void)?
     static let historyLimit = 30
 
     public init(store: NutritionDeviceStoring) {
@@ -198,12 +200,14 @@ public final class NutritionMemory {
             fasting = current
             write(current, "fasting")
         }
+        onFastingChange?()
     }
 
     public func startFast(at date: Date) {
         let session = FastingSession(start: date, plan: fastingPlan)
         fasting = session
         write(session, "fasting")
+        onFastingChange?()
     }
 
     /// Change l'heure de début (jamais dans le futur).
@@ -212,6 +216,7 @@ public final class NutritionMemory {
         current.start = min(date, now)
         fasting = current
         write(current, "fasting")
+        onFastingChange?()
     }
 
     /// Termine le jeûne en cours et le garde dans l'historique.
@@ -224,6 +229,7 @@ public final class NutritionMemory {
         fasting = nil
         write(fastingHistory, "fastingHistory")
         store.set(nil, for: "fasting")
+        onFastingChange?()
         return current
     }
 

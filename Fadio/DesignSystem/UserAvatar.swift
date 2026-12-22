@@ -80,7 +80,7 @@ struct UserAvatar: View {
     private var background: some View {
         switch style {
         case .tinted: Circle().fill(Color.fadioViolet.opacity(0.16))
-        case .brand: Circle().fill(LinearGradient.fadio)
+        case .brand: Circle().fill(Color.fadioVioletFill)
         }
     }
 

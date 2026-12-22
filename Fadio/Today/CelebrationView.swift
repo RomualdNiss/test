@@ -16,7 +16,7 @@ struct CelebrationView: View {
             Spacer()
             ZStack(alignment: .bottomTrailing) {
                 MascotView(pose: .celebrate, size: medalSize * 1.4)
-                // Les badges sont ambrés (direction artistique) : le dégradé reste réservé aux héros.
+                // Les badges sont ambrés (direction artistique).
                 ZStack {
                     Circle()
                         .fill(Color.fadioAmber)

@@ -87,6 +87,9 @@ enum WidgetPalette {
     static let waterButton = dynamic(light: 0xDDF0FE, dark: 0x24384F)
     /// Tapé : le bleu du texte en clair, un bleu soutenu en sombre ; la coche blanche s'y lit.
     static let waterDone = dynamic(light: 0x0B6BAE, dark: 0x1C7FC4)
+    /// Les boutons du widget Repas rapide, et leur état tapé (la coche blanche s'y lit).
+    static let foodButton = dynamic(light: 0xF1EDFF, dark: 0x2B2745)
+    static let foodDone = dynamic(light: 0x7C5CFC, dark: 0x7C5CFC)
     static let track = Color(UIColor { traits in
         traits.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.12) : UIColor(red: 23 / 255, green: 22 / 255, blue: 43 / 255, alpha: 0.08)
     })
@@ -97,12 +100,6 @@ enum WidgetPalette {
 
     /// Anciens noms, gardés pour le code qui les lit encore.
     static var accent: Color { violet }
-
-    /// Le dégradé de la marque (violet → corail) : réservé au mode séance (Live Activity) et au héros.
-    static var gradient: LinearGradient {
-        LinearGradient(colors: [color(0x7C5CFC).swiftUI, color(0xA05CF0).swiftUI, color(0xFF6F61).swiftUI],
-                       startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -116,8 +113,52 @@ enum WidgetPalette {
     }
 }
 
-private extension UIColor {
-    var swiftUI: Color { Color(uiColor: self) }
+/// Le thème des widgets, choisi dans Réglages › Apparence : clair, sombre, ou comme l'iPhone.
+enum WidgetTheme {
+    static var preference: AppearancePreference {
+        AppearancePreference(widgetStored: FadioShared.defaults?.string(forKey: AppearancePreference.widgetStorageKey))
+    }
+
+    /// Nil : celui de l'iPhone.
+    static func forced(_ preference: AppearancePreference) -> ColorScheme? {
+        switch preference {
+        case .light: return .light
+        case .dark: return .dark
+        case .system: return nil
+        }
+    }
+
+    /// Une couleur de la palette, figée dans le thème choisi. Pour les teintes qu'iOS applique lui-même
+    /// (fond d'une activité en direct) : elles ignorent l'environnement des vues.
+    static func color(_ color: Color, for preference: AppearancePreference = WidgetTheme.preference) -> Color {
+        guard let scheme = forced(preference) else { return color }
+        let traits = UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light)
+        return Color(uiColor: UIColor(color).resolvedColor(with: traits))
+    }
+}
+
+/// Applique le thème choisi. Pas sur l'écran verrouillé en transparence ni sur un écran d'accueil teinté :
+/// là, iOS impose ses couleurs.
+private struct WidgetThemeModifier: ViewModifier {
+    @Environment(\.colorScheme) private var system
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    func body(content: Content) -> some View {
+        let forced = renderingMode == .fullColor ? WidgetTheme.forced(WidgetTheme.preference) : nil
+        content.environment(\.colorScheme, forced ?? system)
+    }
+}
+
+extension View {
+    func widgetTheme() -> some View { modifier(WidgetThemeModifier()) }
+
+    /// Le contenu et le fond d'un widget, dans le même thème.
+    func themedWidget() -> some View { themedWidget { WidgetPalette.surface } }
+
+    func themedWidget<Background: View>(@ViewBuilder background: () -> Background) -> some View {
+        let fill = background().widgetTheme()
+        return widgetTheme().containerBackground(for: .widget) { fill }
+    }
 }
 
 /// Les mouvements des widgets. iOS anime le passage d'un état au suivant ; on n'en règle que le rythme.
@@ -143,7 +184,7 @@ struct WaterTap<Content: View>: View {
         Toggle(isOn: false, intent: SurfaceAddWaterIntent(milliliters: milliliters)) {
             content()
         }
-        .toggleStyle(WaterTapStyle())
+        .toggleStyle(InstantTapStyle(ink: WidgetPalette.sky, fill: WidgetPalette.waterButton, done: WidgetPalette.waterDone))
         .widgetAccentable()
         .accessibilityLabel(Text("surfaces.widget.water.addVessel \(milliliters)"))
         .accessibilityRemoveTraits(.isToggle)
@@ -151,7 +192,12 @@ struct WaterTap<Content: View>: View {
     }
 }
 
-private struct WaterTapStyle: ToggleStyle {
+/// Un bouton de widget qui montre sa coche à l'instant du tap (voir `WaterTap`).
+struct InstantTapStyle: ToggleStyle {
+    let ink: Color
+    let fill: Color
+    let done: Color
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .opacity(configuration.isOn ? 0 : 1)
@@ -162,8 +208,8 @@ private struct WaterTapStyle: ToggleStyle {
                     .scaleEffect(configuration.isOn ? 1 : 0.4)
                     .opacity(configuration.isOn ? 1 : 0)
             }
-            .foregroundStyle(WidgetPalette.sky)
-            .background(configuration.isOn ? WidgetPalette.waterDone : WidgetPalette.waterButton,
+            .foregroundStyle(ink)
+            .background(configuration.isOn ? done : fill,
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
             .animation(.snappy(duration: 0.25), value: configuration.isOn)
@@ -296,6 +342,13 @@ enum WidgetFormat {
                                     numberFormatStyle: .number.precision(.fractionLength(0))))
     }
 
+    /// « −1,4 kg », « +0,3 kg ».
+    static func signedKilograms(_ value: Double) -> String {
+        Measurement(value: (value * 10).rounded() / 10, unit: UnitMass.kilograms)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                    numberFormatStyle: .number.precision(.fractionLength(0...1)).sign(strategy: .always(includingZero: false))))
+    }
+
     static func kilograms(_ value: Double) -> String {
         Measurement(value: value, unit: UnitMass.kilograms)
             .formatted(.measurement(width: .abbreviated, usage: .asProvided,
@@ -329,6 +382,20 @@ extension WidgetSnapshot.NextAction {
 /// Ce qu'affiche un widget sans données du jour : pas connecté, ou nouvelle journée pas encore ouverte.
 struct WidgetEmptyState: View {
     let entry: SnapshotEntry
+
+    var body: some View {
+        if entry.snapshot == nil {
+            WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.empty.message")
+        } else {
+            WidgetMessage(titleKey: "surfaces.widget.stale.title", messageKey: "surfaces.widget.stale.message")
+        }
+    }
+}
+
+/// Un widget qui n'a rien à montrer : le logo, un titre, quoi faire.
+struct WidgetMessage: View {
+    let titleKey: LocalizedStringKey
+    let messageKey: LocalizedStringKey
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
@@ -342,14 +409,12 @@ struct WidgetEmptyState: View {
                     .accessibilityHidden(true)
                 Spacer(minLength: 0)
             }
-            Text(entry.snapshot == nil ? LocalizedStringKey("surfaces.widget.empty.title")
-                                       : LocalizedStringKey("surfaces.widget.stale.title"))
+            Text(titleKey)
                 .font(.headline.weight(.heavy))
                 .foregroundStyle(WidgetPalette.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
-            Text(entry.snapshot == nil ? LocalizedStringKey("surfaces.widget.empty.message")
-                                       : LocalizedStringKey("surfaces.widget.stale.message"))
+            Text(messageKey)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(WidgetPalette.ink2)
                 .lineLimit(3)

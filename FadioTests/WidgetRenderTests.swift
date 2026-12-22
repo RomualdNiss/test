@@ -128,4 +128,85 @@ final class WidgetRenderTests: XCTestCase {
         render("jour-moyen", size: medium) { MediumToday(snapshot: snapshot) }
         render("jour-grand", size: CGSize(width: 338, height: 354)) { LargeToday(snapshot: snapshot) }
     }
+
+    // MARK: Repas rapide, jeûne, poids, semaine
+
+    func testQuickMealsWidget() {
+        var foods = QuickMealsEntry.sample.snapshot!
+        render("repas-petit", size: small) { QuickMealsGrid(snapshot: foods, date: .now, columns: 1) }
+        render("repas-moyen", size: medium) { QuickMealsGrid(snapshot: foods, date: .now, columns: 2) }
+        foods.foods = Array(foods.foods.prefix(2))
+        foods.lastAdded = .init(name: "Fromage blanc à la vanille", at: .now)
+        render("repas-petit-ajoute", size: small) { QuickMealsGrid(snapshot: foods, date: .now, columns: 1) }
+        render("repas-vide", size: small) { QuickMealsView(entry: QuickMealsEntry(date: .now, snapshot: QuickFoodsSnapshot())) }
+    }
+
+    func testFastingSurfaces() {
+        let running = FastingSession(start: .now.addingTimeInterval(-11.5 * 3_600), plan: .sixteenEight)
+        let reached = FastingSession(start: .now.addingTimeInterval(-16.2 * 3_600), plan: .sixteenEight)
+        for (name, session, isReached) in [("en-cours", running, false), ("atteint", reached, true)] {
+            let view = FastingLockScreenView(session: session, isReached: isReached)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+            let height = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: lockWidth, height: 600)).height
+            XCTAssertLessThanOrEqual(height, 160, "jeûne \(name) : iOS coupe la Live Activity au-delà de 160 points")
+            render("jeune-ecran-verrouille-\(name)", size: CGSize(width: lockWidth, height: height), margin: 0, background: LivePalette.background) { view }
+            render("jeune-petit-\(name)", size: small) { FastingSmall(snapshot: .init(session: session), date: .now) }
+            lock("jeune-rectangle-\(name)") { FastingLock(session: session, date: .now) }
+            render("jeune-rond-\(name)", size: circle, margin: 0) { FastingCircle(session: session, date: .now) }
+        }
+        render("jeune-petit-repos", size: small) { FastingSmall(snapshot: .init(), date: .now) }
+        lock("jeune-rectangle-repos") { FastingLock(session: nil, date: .now) }
+    }
+
+    func testFastingTimeline() {
+        let now = Date.now
+        XCTAssertEqual(FastingProvider.dates(for: nil, from: now), [now])
+        let session = FastingSession(start: now, plan: .fourteenTen)
+        let dates = FastingProvider.dates(for: session, from: now)
+        XCTAssertEqual(dates.last, session.targetEnd)
+        XCTAssertEqual(dates.count, 14 * 4 + 1)
+        XCTAssertEqual(dates, dates.sorted())
+    }
+
+    func testWeightWidget() throws {
+        let snapshot = WeightWidgetSnapshot.sample
+        let latest = try XCTUnwrap(snapshot.visible(at: .now).last)
+        render("poids-petit", size: small) { WeightSmall(snapshot: snapshot, latest: latest, date: .now) }
+        render("poids-moyen", size: medium) { WeightMedium(snapshot: snapshot, latest: latest, date: .now) }
+        lock("poids-rectangle") { WeightLock(snapshot: snapshot, latest: latest, date: .now) }
+        let single = WeightWidgetSnapshot(points: [latest], timeZoneID: TimeZone.current.identifier)
+        render("poids-petit-une-pesee", size: small) { WeightSmall(snapshot: single, latest: latest, date: .now) }
+    }
+
+    func testSportWeekWidget() {
+        let week = SportWeekSnapshot.sample
+        // Le vendredi, jour de la séance prévue de l'exemple.
+        let today = week.weekStart.adding(days: 4)
+        render("semaine-petit", size: small) { SportWeekSmall(week: week, today: today) }
+        render("semaine-moyen", size: medium) { SportWeekMedium(week: week, today: today) }
+        lock("semaine-rectangle") { SportWeekLock(week: week, today: today) }
+        let empty = SportWeekSnapshot(weekStart: week.weekStart, days: week.days.map { .init(day: $0.day) }, streakWeeks: 0, timeZoneID: "Europe/Paris")
+        render("semaine-petit-vide", size: small) { SportWeekSmall(week: empty, today: today) }
+        XCTAssertEqual(SportWeekMedium.letters.count, 7)
+    }
+
+    // MARK: Thème
+
+    /// Le fond d'une activité en direct, en clair puis en sombre : le choix fait dans l'app l'emporte.
+    func testThemeChoiceFixesTheColors() {
+        func red(_ preference: AppearancePreference, on style: UIUserInterfaceStyle) -> CGFloat {
+            var red: CGFloat = 0
+            UIColor(WidgetTheme.color(WidgetPalette.surface, for: preference))
+                .resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&red, green: nil, blue: nil, alpha: nil)
+            return red
+        }
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertGreaterThan(red(.light, on: style), 0.95)
+            XCTAssertLessThan(red(.dark, on: style), 0.2)
+        }
+        XCTAssertGreaterThan(red(.system, on: .light), 0.95)
+        XCTAssertLessThan(red(.system, on: .dark), 0.2)
+        XCTAssertNil(WidgetTheme.forced(.system))
+    }
 }

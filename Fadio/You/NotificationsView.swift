@@ -205,7 +205,7 @@ private struct NotificationVisualView: View {
                 MascotView(pose: .icon, size: side * 0.7)
                     .frame(width: side, height: side)
                     .background(Color.fadioSurface2, in: Circle())
-                    .overlay(Circle().strokeBorder(LinearGradient.fadio, lineWidth: 2))
+                    .overlay(Circle().strokeBorder(Color.fadioVioletFill, lineWidth: 2))
             case .badge, .level, .objective, .streak, .bell:
                 Image(systemName: visualSymbol)
                     .font(.system(size: side * 0.46, weight: .bold))

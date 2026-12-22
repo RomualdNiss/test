@@ -9,7 +9,7 @@ struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: FadioShared.WidgetKind.today, provider: SnapshotProvider()) { entry in
             TodayWidgetView(entry: entry)
-                .containerBackground(WidgetPalette.surface, for: .widget)
+                .themedWidget()
         }
         .configurationDisplayName("surfaces.widget.today.name")
         .description("surfaces.widget.today.description")

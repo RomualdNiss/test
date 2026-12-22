@@ -815,7 +815,7 @@ private struct RestRing: View {
                 .stroke(LivePalette.track, lineWidth: 12)
             Circle()
                 .trim(from: 0, to: progress)
-                .stroke(LinearGradient.fadio, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                .stroke(Color.fadioCoral, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
         .padding(6)

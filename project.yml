@@ -54,6 +54,9 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false
         CFBundleDisplayName: Fadio App
+        # Siri comprend aussi « Fadio » tout court.
+        INAlternativeAppNames:
+          - INAlternativeAppName: Fadio
         CFBundleDevelopmentRegion: fr
         CFBundleLocalizations: [fr, en]
         UILaunchScreen: {}

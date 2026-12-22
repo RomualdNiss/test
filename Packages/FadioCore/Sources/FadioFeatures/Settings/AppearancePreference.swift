@@ -16,4 +16,12 @@ public enum AppearancePreference: String, CaseIterable, Sendable {
     public init(stored: String?) {
         self = stored.flatMap(Self.init(rawValue:)) ?? Self.initial
     }
+
+    /// La clé du thème des widgets, dans les préférences partagées avec l'extension.
+    public static let widgetStorageKey = "widgetAppearance"
+
+    /// Le thème des widgets, réglé à part : au départ, il suit l'iPhone.
+    public init(widgetStored stored: String?) {
+        self = stored.flatMap(Self.init(rawValue:)) ?? .system
+    }
 }

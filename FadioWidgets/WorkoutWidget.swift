@@ -8,7 +8,7 @@ struct WorkoutWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: FadioShared.WidgetKind.workout, provider: WorkoutProvider()) { entry in
             WorkoutWidgetView(entry: entry)
-                .containerBackground(for: .widget) {
+                .themedWidget {
                     ZStack {
                         WidgetPalette.surface
                         WidgetPalette.violet.opacity(entry.live == nil ? 0 : 0.10)

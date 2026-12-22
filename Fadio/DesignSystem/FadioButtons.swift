@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Action principale : capsule en dégradé de la marque, une seule par écran.
+/// Action principale : capsule violette unie (jamais de dégradé), une seule par écran.
 struct FadioPrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -11,7 +11,7 @@ struct FadioPrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 52)
             .padding(.horizontal, FadioSpacing.l)
-            .background(LinearGradient.fadio, in: Capsule())
+            .background(Color.fadioVioletFill, in: Capsule())
             .opacity(isEnabled ? 1 : 0.45)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
             .animation(FadioMotion.snappy, value: configuration.isPressed)

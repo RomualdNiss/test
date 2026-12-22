@@ -1,7 +1,7 @@
 import Foundation
 
 /// Une pesée.
-public struct WeightPoint: Equatable, Identifiable, Sendable {
+public struct WeightPoint: Codable, Equatable, Identifiable, Sendable {
     public let day: DayKey
     public let kg: Double
 

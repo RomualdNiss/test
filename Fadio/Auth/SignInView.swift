@@ -2,7 +2,7 @@ import AuthenticationServices
 import SwiftUI
 import Supabase
 
-/// Connexion : Apple en un geste, ou e-mail et mot de passe. En-tête au dégradé de la marque, mascotte « Hello ».
+/// Connexion : Apple en un geste, ou e-mail et mot de passe. En-tête violet de la marque, mascotte « Hello ».
 struct SignInView: View {
     @Environment(AppModel.self) private var model
     @State private var email = ""
@@ -103,7 +103,7 @@ struct SignInView: View {
         }
     }
 
-    /// L'en-tête : dégradé de la marque, logo, mascotte « Hello », titre et promesse.
+    /// L'en-tête : violet de la marque, logo, mascotte « Hello », titre et promesse.
     private var hero: some View {
         VStack(spacing: FadioSpacing.s) {
             HStack {
@@ -127,7 +127,7 @@ struct SignInView: View {
         .frame(maxWidth: .infinity)
         .background {
             UnevenRoundedRectangle(bottomLeadingRadius: FadioRadius.hero, bottomTrailingRadius: FadioRadius.hero, style: .continuous)
-                .fill(LinearGradient.fadio)
+                .fill(Color.fadioVioletFill)
                 .ignoresSafeArea(edges: .top)
         }
     }

@@ -257,7 +257,7 @@ private struct ChoiceChips: View {
     }
 }
 
-/// Le micro de la barre : dégradé Fadio au repos ; pendant l'écoute, il respire avec la voix et
+/// Le micro de la barre : violet plein au repos ; pendant l'écoute, il respire avec la voix et
 /// devient « Terminer ».
 private struct MicButton: View {
     let phase: VoiceInput.Phase
@@ -288,8 +288,8 @@ private struct MicButton: View {
                     .font(.body.weight(.semibold))
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: size, height: size)
-                    .background(LinearGradient.fadio, in: Circle())
-                    // Blanc sur le dégradé violet → corail : contraste ≥ 3:1 pour une icône (le dégradé est le même en sombre).
+                    .background(Color.fadioVioletFill, in: Circle())
+                    // Blanc sur le violet plein : contraste ≥ 3:1 pour une icône, en clair comme en sombre.
                     .foregroundStyle(Color.white)
             }
             .frame(width: size, height: size)

@@ -1,20 +1,44 @@
 import SwiftUI
 import WidgetKit
 
-/// L'extension : widgets Aujourd'hui, Séance, Calories, Macros, Eau et écran verrouillé, Live Activity de séance, commandes du Centre de contrôle.
+/// L'extension : widgets de l'écran d'accueil et de l'écran verrouillé, activités en direct (séance, jeûne),
+/// commandes du Centre de contrôle. En trois lots : un lot n'accepte que dix éléments.
 @main
 struct FadioWidgetsBundle: WidgetBundle {
+    var body: some Widget {
+        HomeWidgets().body
+        LiveActivities().body
+        Controls().body
+    }
+}
+
+private struct HomeWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
         WorkoutWidget()
         CaloriesWidget()
         MacrosWidget()
         WaterWidget()
+        QuickMealsWidget()
+        FastingWidget()
+        WeightWidget()
+        SportWeekWidget()
         LockScreenWidget()
+    }
+}
+
+private struct LiveActivities: WidgetBundle {
+    var body: some Widget {
         WorkoutLiveActivity()
-        if #available(iOS 18.0, *) {
-            WaterControl()
-            WorkoutControl()
-        }
+        FastingLiveActivity()
+    }
+}
+
+private struct Controls: WidgetBundle {
+    var body: some Widget {
+        WaterControl()
+        MealControl()
+        ScannerControl()
+        WorkoutControl()
     }
 }

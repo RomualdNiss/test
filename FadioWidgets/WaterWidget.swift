@@ -8,7 +8,7 @@ struct WaterWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: FadioShared.WidgetKind.water, provider: SnapshotProvider()) { entry in
             WaterWidgetView(entry: entry)
-                .containerBackground(for: .widget) {
+                .themedWidget {
                     ZStack {
                         WidgetPalette.surface
                         WaterFill(fraction: entry.isCurrent ? entry.snapshot?.waterFraction ?? 0 : 0)

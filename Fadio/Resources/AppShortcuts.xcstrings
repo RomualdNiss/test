@@ -1,6 +1,40 @@
 {
   "sourceLanguage": "fr",
   "strings": {
+    "Ajoute ${amount} d'eau dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add ${amount} of water in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute ${amount} d'eau dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Ajoute ${amount} d'eau sur ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add ${amount} of water to ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute ${amount} d'eau sur ${applicationName}"
+          }
+        }
+      }
+    },
     "Ajoute de l'eau dans ${applicationName}": {
       "extractionState": "manual",
       "localizations": {
@@ -14,6 +48,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajoute de l'eau dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Ajoute de l'eau sur ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add water to ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute de l'eau sur ${applicationName}"
+          }
+        }
+      }
+    },
+    "Ajoute un repas dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a meal in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute un repas dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Ajoute un repas sur ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a meal to ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute un repas sur ${applicationName}"
+          }
+        }
+      }
+    },
+    "Commence mon jeûne dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start my fast in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commence mon jeûne dans ${applicationName}"
           }
         }
       }
@@ -35,6 +137,23 @@
         }
       }
     },
+    "Démarre mon jeûne sur ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start my fast with ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarre mon jeûne sur ${applicationName}"
+          }
+        }
+      }
+    },
     "Enregistre ma pesée dans ${applicationName}": {
       "extractionState": "manual",
       "localizations": {
@@ -52,19 +171,36 @@
         }
       }
     },
-    "J'ai bu un verre d'eau avec ${applicationName}": {
+    "J'ai bu ${amount} d'eau avec ${applicationName}": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I drank a glass of water with ${applicationName}"
+            "value": "I drank ${amount} of water with ${applicationName}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "J'ai bu un verre d'eau avec ${applicationName}"
+            "value": "J'ai bu ${amount} d'eau avec ${applicationName}"
+          }
+        }
+      }
+    },
+    "J'ai bu de l'eau avec ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I drank water with ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'ai bu de l'eau avec ${applicationName}"
           }
         }
       }
@@ -99,6 +235,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Montre-moi ${section} dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Note ce que j'ai mangé dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log what I ate in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note ce que j'ai mangé dans ${applicationName}"
           }
         }
       }
@@ -218,6 +371,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scanne un repas avec ${applicationName}"
+          }
+        }
+      }
+    },
+    "Série faite dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set done in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Série faite dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Série faite sur ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set done with ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Série faite sur ${applicationName}"
+          }
+        }
+      }
+    },
+    "Valide ma série dans ${applicationName}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete my set in ${applicationName}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valide ma série dans ${applicationName}"
           }
         }
       }

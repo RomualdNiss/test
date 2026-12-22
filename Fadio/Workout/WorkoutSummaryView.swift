@@ -172,9 +172,7 @@ private struct SummaryRecordCard: View {
                     .font(.title3.weight(.bold))
                     .foregroundStyle(Color.white)
                     .frame(width: 44, height: 44)
-                    .background(
-                        LinearGradient(colors: [Color.fadioAmber, Color.fadioCoral], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: Circle())
+                    .background(Color.fadioCoral, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: record.exerciseName ?? String(localized: "workout.record.generic"))

@@ -62,6 +62,8 @@ final class NutritionServices {
         let context = app.context ?? FadioContext.stub()
         home = NutritionHomeModel(context: context, labels: NutritionText.homeLabels)
         memory = NutritionMemory(store: UserDefaultsNutritionStore(defaults: .standard, accountID: app.userID))
+        // En démo, rien ne sort de l'app (ni activité en direct, ni notification).
+        if !app.isDemo, app.userID != nil { FastingCenter.shared.attach(memory) }
     }
 }
 

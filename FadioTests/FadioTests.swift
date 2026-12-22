@@ -30,7 +30,7 @@ final class FadioTests: XCTestCase {
     }
 
     func testDesignSystemTokensAndMascotShip() throws {
-        let tokens = ["Violet", "VioletText", "GradientMid", "CoralFill", "SkyFill", "AmberFill", "Amber",
+        let tokens = ["Violet", "VioletText", "CoralFill", "SkyFill", "AmberFill", "Amber",
                       "SuccessFill", "Surface2", "Ink2", "Ink3", "Line", "Track"]
         for name in tokens {
             let color = try XCTUnwrap(UIColor(named: name), name)

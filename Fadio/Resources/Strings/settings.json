@@ -44,8 +44,12 @@
     "en": "System"
   },
   "settings.appearance.footer": {
-    "fr": "« Système » suit le réglage de l'iPhone et bascule tout seul le soir. Les widgets suivent toujours l'iPhone.",
-    "en": "“System” follows your iPhone setting and switches on its own in the evening. Widgets always follow the iPhone."
+    "fr": "« Système » suit le réglage de l'iPhone et bascule tout seul le soir. Les widgets ont leur propre réglage : clair, sombre, ou comme l'iPhone. Sur l'écran verrouillé et avec des icônes teintées, iOS impose ses couleurs.",
+    "en": "“System” follows your iPhone setting and switches on its own in the evening. Widgets have their own setting: light, dark, or matching the iPhone. On the Lock Screen and with tinted icons, iOS uses its own colors."
+  },
+  "settings.appearance.widgets": {
+    "fr": "Widgets",
+    "en": "Widgets"
   },
   "settings.section.connections": {
     "fr": "Connexions",

@@ -14,7 +14,14 @@ enum FadioShared {
         static let workout = "workout"
         static let calories = "calories"
         static let macros = "macros"
+        static let meals = "meals"
+        static let fasting = "fasting"
+        static let weight = "weight"
+        static let week = "week"
     }
+
+    /// Les préférences lues par l'app et par les widgets (le thème des widgets).
+    static let defaults = UserDefaults(suiteName: appGroup)
 
     /// Le dossier partagé, ou nil (app non signée : simulateur de CI, aperçus).
     static var containerURL: URL? {

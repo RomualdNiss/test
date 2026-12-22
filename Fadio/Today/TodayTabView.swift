@@ -185,7 +185,7 @@ private struct TodayHeader: View {
     }
 }
 
-/// L'avatar en haut d'Aujourd'hui : la photo de profil, sinon les initiales sur le dégradé Fadio.
+/// L'avatar en haut d'Aujourd'hui : la photo de profil, sinon les initiales sur le violet Fadio.
 private struct ProfileAvatar: View {
     let person: PersonRow?
 

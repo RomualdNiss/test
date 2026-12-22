@@ -110,6 +110,23 @@ final class WorkoutCenter {
         await activity.settle()
     }
 
+    struct SpokenProgress {
+        /// La série suivante ; nil si c'était la dernière.
+        var next: String?
+        var restSeconds: Int?
+    }
+
+    /// « Série faite », dit à Siri : valide la série en cours (et reprend la séance si elle était en pause).
+    /// Nil sans séance en cours, ou sans série à faire.
+    func completeSetAloud() async -> SpokenProgress? {
+        guard let engine, engine.current != nil else { return nil }
+        if engine.state?.isPaused == true { await perform(WorkoutActivityAction.togglePause) }
+        await perform(WorkoutActivityAction.completeSet)
+        let rest = engine.state?.rest.map { Int($0.endsAt.timeIntervalSinceNow.rounded()) }
+        return SpokenProgress(next: engine.current.map { Self.nextLine($0.exercise, $0.set) },
+                              restSeconds: rest.flatMap { $0 > 0 ? $0 : nil })
+    }
+
     /// Un bouton de la notification de fin de repos. « Série faite » ne vaut que pour la série annoncée :
     /// si elle a été validée entre-temps (écran, îlot), on ne valide pas la suivante par erreur.
     func perform(_ action: RestNotifier.Action, forSet setID: String?) async {

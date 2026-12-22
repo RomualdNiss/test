@@ -10,4 +10,12 @@ final class AppearanceTests: XCTestCase {
         }
         XCTAssertEqual(AppearancePreference.allCases, [.light, .dark, .system])
     }
+
+    func testWidgetsFollowTheIPhoneUntilAChoiceIsMade() {
+        XCTAssertEqual(AppearancePreference(widgetStored: nil), .system)
+        XCTAssertEqual(AppearancePreference(widgetStored: "inconnu"), .system)
+        for choice in AppearancePreference.allCases {
+            XCTAssertEqual(AppearancePreference(widgetStored: choice.rawValue), choice)
+        }
+    }
 }

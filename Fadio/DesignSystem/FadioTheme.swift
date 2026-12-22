@@ -7,6 +7,8 @@ import SwiftUI
 
 extension ShapeStyle where Self == Color {
     static var fadioViolet: Color { Color("Violet") }
+    /// Le violet des boutons pleins et des aplats : le même en clair et en sombre, un texte blanc gras s'y lit.
+    static var fadioVioletFill: Color { Color("VioletFill") }
     static var fadioVioletText: Color { Color("VioletText") }
     static var fadioCoral: Color { Color("CoralFill") }
     static var fadioCoralText: Color { Color("Coral") }
@@ -45,17 +47,6 @@ enum MacroKind: CaseIterable {
         case .carbs: .fadioSkyText
         case .fat: .fadioVioletText
         }
-    }
-}
-
-extension LinearGradient {
-    /// Le dégradé de la marque (violet → corail), réservé aux héros et à l'action principale.
-    static var fadio: LinearGradient {
-        LinearGradient(
-            colors: [Color("Violet"), Color("GradientMid"), Color("CoralFill")],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
     }
 }
 

@@ -20,6 +20,11 @@ enum SurfaceIntentHandlers {
         SurfaceIntentBridge.prepareWorkout = {
             await SurfaceActions.prepareWorkout()
         }
+        SurfaceIntentBridge.addFood = { id in
+            try await SurfaceActions.addFood(id: id)
+        }
+        SurfaceIntentBridge.startFast = { try await FastingCenter.shared.start() }
+        SurfaceIntentBridge.endFast = { try await FastingCenter.shared.end() }
     }
 }
 
@@ -117,6 +122,86 @@ enum SurfaceActions {
         }
     }
 
+    /// L'eau du jour telle que le widget la montre (ajouts pas encore envoyés compris), et l'objectif.
+    static func waterToday() -> (drunk: Double, goal: Double)? {
+        guard let snapshot = FadioShared.containerURL.flatMap({ WidgetSnapshotStore(directory: $0).load() }),
+              snapshot.isCurrent(at: .now), let drunk = snapshot.waterLiters, let goal = snapshot.waterGoalLiters, goal > 0 else { return nil }
+        return (drunk, goal)
+    }
+
+    // MARK: Repas
+
+    private static let mealWriter = QuickMealWriter()
+    private static var isSendingFoods = false
+
+    /// Un aliment du widget Repas rapide : noté sur disque, confirmé sur le widget, puis envoyé.
+    static func addFood(id: String) async throws {
+        guard let directory = FadioShared.containerURL else { throw SurfaceIntentError.unavailable }
+        let file = QuickFoodsSnapshot.file(in: directory)
+        guard var snapshot = file.load(), let food = snapshot.foods.first(where: { $0.id == id }) else { throw SurfaceIntentError.unavailable }
+        let now = Date.now
+        try FoodInbox(directory: directory).add(.init(food: food, at: now))
+        snapshot.lastAdded = .init(name: food.name, at: now)
+        _ = try? file.save(snapshot)
+        WidgetCenter.shared.reloadTimelines(ofKind: FadioShared.WidgetKind.meals)
+        sendPendingFoods()
+    }
+
+    /// Remet à la file les aliments notés par le widget (comme `sendPendingWater`).
+    static func sendPendingFoods() {
+        guard !isSendingFoods, let directory = FadioShared.containerURL else { return }
+        let inbox = FoodInbox(directory: directory)
+        guard !inbox.entries().isEmpty else { return }
+        isSendingFoods = true
+        let time = BackgroundTime(name: "meal")
+        Task {
+            await sendFoods(from: inbox)
+            isSendingFoods = false
+            time.end()
+        }
+    }
+
+    private static func sendFoods(from inbox: FoodInbox) async {
+        while !inbox.entries().isEmpty {
+            guard let (model, context) = try? await readyContext(accountOnly: true) else { return }
+            for entry in inbox.entries() {
+                do {
+                    try await mealWriter.add([entry.food.source], at: entry.at, context: context, labels: NutritionText.writeLabels)
+                    try inbox.remove(entry.id)
+                } catch {
+                    return
+                }
+            }
+            await finishMeals(model: model)
+        }
+    }
+
+    /// Ce que Siri a compris d'un repas dicté, pas encore ajouté.
+    static func readMeal(_ text: String) async throws -> SpokenMeal {
+        let (_, context) = try await readyContext()
+        do {
+            return try await SpokenMealReader.read(text, context: context)
+        } catch SpokenMealError.notUnderstood(let names) {
+            throw SurfaceIntentError.unknownFood(names)
+        }
+    }
+
+    /// Ajoute le repas confirmé ; rend le moment de la journée choisi.
+    static func addMeal(_ meal: SpokenMeal) async throws -> String {
+        let (model, context) = try await readyContext()
+        let slot = try await mealWriter.add(meal.sources, at: context.now(), context: context, labels: NutritionText.writeLabels)
+        await finishMeals(model: model)
+        return slot
+    }
+
+    private static func finishMeals(model: AppModel) async {
+        await model.flush()
+        // Hors ligne, le prochain ajout doit retrouver le repas créé ici ; une fois tout envoyé, le serveur le donne.
+        guard model.pendingCount == 0 else { return }
+        mealWriter.forgetCreatedMeals()
+        await refreshSnapshot(model: model)
+    }
+
     private static func bumpSnapshotWater(liters: Double, now: Date) {
         guard let directory = FadioShared.containerURL else { return }
         let store = WidgetSnapshotStore(directory: directory)
@@ -133,6 +218,7 @@ enum SurfaceActions {
         let (model, context) = try await readyContext()
         let request = try Endpoints.quickLog(.weight(kilograms, on: context.today))
         try await context.writer.enqueue(request, label: String(localized: "surfaces.queue.weight"))
+        setWidgetWeight(kilograms, on: context.today)
         await model.flush()
         await refreshSnapshot(model: model)
     }
@@ -156,6 +242,7 @@ enum SurfaceActions {
         guard let summary: Fresh<DaySummary> = try? await context.reader.fetch(Endpoints.day(context.today)) else { return }
         guard WidgetSnapshot.shouldReplace(store.load(), withStaleRead: summary.isStale, day: summary.value.day ?? context.today)
         else { return }
+        if !summary.isStale, let kg = summary.value.entry?.weight { setWidgetWeight(kg, on: summary.value.day ?? context.today) }
         guard afterWater || !isSendingWater else { return }
         let snapshot = WidgetSnapshot(summary: summary.value, fallbackDay: context.today, timeZone: context.timeZone(),
                                       now: context.now(), hour: context.hour,
@@ -188,13 +275,57 @@ enum SurfaceActions {
         if changed { WidgetCenter.shared.reloadTimelines(ofKind: FadioShared.WidgetKind.workout) }
     }
 
+    private static var trendsReadAt: Date?
+
+    /// Repas rapide, Poids et Semaine sport. Ils changent lentement : relus au plus toutes les dix minutes,
+    /// sauf `force` (une séance vient de commencer ou de finir).
+    static func refreshTrends(model: AppModel, force: Bool = false) async {
+        guard !model.isDemo, let directory = FadioShared.containerURL, let context = model.context else { return }
+        if !force, let last = trendsReadAt, Date.now.timeIntervalSince(last) < 10 * 60 { return }
+        trendsReadAt = .now
+        let account = model.userID
+        let target = model.profile?.targetWeightKg
+        async let foods = TrendWidgetLoader.quickFoods(context: context)
+        async let weight = TrendWidgetLoader.weight(context: context, targetKg: target)
+        async let week = TrendWidgetLoader.sportWeek(context: context)
+        let (newFoods, newWeight, newWeek) = await (foods, weight, week)
+        // Déconnexion (ou autre compte) pendant la lecture : ne rien remettre sur l'écran d'accueil.
+        guard model.context != nil, model.userID == account else { return }
+        if let newFoods {
+            let file = QuickFoodsSnapshot.file(in: directory)
+            save(QuickFoodsSnapshot(foods: newFoods, lastAdded: file.load()?.lastAdded), to: file, kind: FadioShared.WidgetKind.meals)
+        }
+        if let newWeight { save(newWeight, to: WeightWidgetSnapshot.file(in: directory), kind: FadioShared.WidgetKind.weight) }
+        if let newWeek { save(newWeek, to: SportWeekSnapshot.file(in: directory), kind: FadioShared.WidgetKind.week) }
+        if newFoods == nil || newWeight == nil || newWeek == nil { trendsReadAt = nil }
+    }
+
+    /// La pesée du jour, montrée sans attendre la prochaine lecture du mois.
+    private static func setWidgetWeight(_ kilograms: Double, on day: DayKey) {
+        guard let directory = FadioShared.containerURL else { return }
+        let file = WeightWidgetSnapshot.file(in: directory)
+        guard let snapshot = file.load() else { return }
+        save(snapshot.setting(kilograms, on: day), to: file, kind: FadioShared.WidgetKind.weight)
+    }
+
+    private static func save<Value>(_ value: Value, to file: SurfaceFile<Value>, kind: String) {
+        if (try? file.save(value)) == true { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
+    }
+
     /// Déconnexion : les widgets ne montrent plus rien du compte.
     static func clearSnapshot() {
         nextWorkoutReadAt = nil
+        trendsReadAt = nil
+        mealWriter.forgetCreatedMeals()
+        FastingCenter.shared.detach()
         guard let directory = FadioShared.containerURL else { return }
         WorkoutWidgetStore(directory: directory).clear()
         WidgetSnapshotStore(directory: directory).clear()
         WaterInbox(directory: directory).clear()
+        FoodInbox(directory: directory).clear()
+        QuickFoodsSnapshot.file(in: directory).clear()
+        WeightWidgetSnapshot.file(in: directory).clear()
+        SportWeekSnapshot.file(in: directory).clear()
         WidgetCenter.shared.reloadAllTimelines()
     }
 

@@ -146,7 +146,7 @@ struct YouWeeklyWorkoutsChart: View {
         Chart(weeks) { week in
             BarMark(x: .value(LocalizedStringKey("you.chart.week"), context.startOfDay(week.weekStart), unit: .weekOfYear, calendar: context.calendar),
                     y: .value(LocalizedStringKey("you.chart.workouts"), week.count))
-                .foregroundStyle(Color.fadioCoral.gradient)
+                .foregroundStyle(Color.fadioCoral)
                 .cornerRadius(4)
         }
         .chartYAxis {

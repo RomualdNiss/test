@@ -1,9 +1,12 @@
 import SwiftUI
+import WidgetKit
 import FadioFeatures
 
 /// Réglages › Apparence : clair, sombre ou comme l'iPhone. Trois vignettes qui montrent le résultat.
 struct AppearanceSection: View {
     @AppStorage(AppearancePreference.storageKey) private var stored = AppearancePreference.initial.rawValue
+
+    @AppStorage(AppearancePreference.widgetStorageKey, store: FadioShared.defaults) private var widgetStored = AppearancePreference.system.rawValue
 
     private var selection: AppearancePreference { AppearancePreference(stored: stored) }
 
@@ -25,6 +28,13 @@ struct AppearanceSection: View {
             // Repère des tests UI (capture Réglages › Apparence) ; les vignettes restent des boutons distincts.
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("settings.appearance")
+            Picker("settings.appearance.widgets", selection: $widgetStored) {
+                Text("settings.appearance.system").tag(AppearancePreference.system.rawValue)
+                Text("settings.appearance.light").tag(AppearancePreference.light.rawValue)
+                Text("settings.appearance.dark").tag(AppearancePreference.dark.rawValue)
+            }
+            .tint(Color.fadioInk2)
+            .onChange(of: widgetStored) { _, _ in WidgetCenter.shared.reloadAllTimelines() }
         } header: {
             Text("settings.section.appearance")
         } footer: {
@@ -90,7 +100,7 @@ private struct AppearanceTile: View {
         ZStack(alignment: .topLeading) {
             Color.fadioBackground
             VStack(alignment: .leading, spacing: 4) {
-                Capsule().fill(LinearGradient.fadio).frame(width: 28, height: 8)
+                Capsule().fill(Color.fadioVioletFill).frame(width: 28, height: 8)
                 RoundedRectangle(cornerRadius: 4).fill(Color.fadioSurface).frame(height: 14)
                 RoundedRectangle(cornerRadius: 4).fill(Color.fadioSurface).frame(width: 30, height: 14)
             }

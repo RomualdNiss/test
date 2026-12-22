@@ -48,16 +48,21 @@ struct SurfacesDomain: ViewModifier {
             }
             .task(id: app.syncGeneration) {
                 SurfaceActions.sendPendingWater()
+                SurfaceActions.sendPendingFoods()
                 await SurfaceActions.refreshSnapshot(model: app)
                 await SurfaceActions.refreshNextWorkout(model: app)
+                await SurfaceActions.refreshTrends(model: app)
             }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .active:
                     SurfaceActions.sendPendingWater()
+                    SurfaceActions.sendPendingFoods()
+                    FastingCenter.shared.refresh()
                     Task {
                         await SurfaceActions.refreshSnapshot(model: app)
                         await SurfaceActions.refreshNextWorkout(model: app)
+                        await SurfaceActions.refreshTrends(model: app)
                     }
                 case .background:
                     updateQuickActions()
@@ -70,6 +75,7 @@ struct SurfacesDomain: ViewModifier {
                 Task {
                     await SurfaceActions.refreshSnapshot(model: app)
                     await SurfaceActions.refreshNextWorkout(model: app, force: true)
+                    await SurfaceActions.refreshTrends(model: app, force: true)
                 }
             }
             .onDisappear {

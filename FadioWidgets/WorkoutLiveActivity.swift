@@ -13,8 +13,9 @@ struct WorkoutLiveActivity: Widget {
             WorkoutLockScreenView(sessionName: context.attributes.sessionName, card: context.shownState)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
-                .activityBackgroundTint(LivePalette.background)
-                .activitySystemActionForegroundColor(LivePalette.ink)
+                .widgetTheme()
+                .activityBackgroundTint(WidgetTheme.color(LivePalette.background))
+                .activitySystemActionForegroundColor(WidgetTheme.color(LivePalette.ink))
                 .widgetURL(DeepLink.resumeWorkout.url)
         } dynamicIsland: { context in
             let card = context.shownState
@@ -324,7 +325,7 @@ enum LivePalette {
     static let neutral = WidgetPalette.neutral
 }
 
-private extension View {
+extension View {
     /// La Dynamic Island est noire quel que soit le mode de l'iPhone.
     func islandColors() -> some View { environment(\.colorScheme, .dark) }
 }

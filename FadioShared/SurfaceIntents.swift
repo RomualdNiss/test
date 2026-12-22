@@ -13,6 +13,10 @@ enum SurfaceIntentBridge {
     static var logWater: ((Int) async throws -> Void)?
     /// Prépare la séance en direct (app lancée en arrière-plan par un bouton de la Live Activity).
     static var prepareWorkout: (() async -> Void)?
+    /// Ajoute un aliment habituel (identifiant de `QuickFood`) au repas du moment.
+    static var addFood: ((String) async throws -> Void)?
+    static var startFast: (() async throws -> FastingStart)?
+    static var endFast: (() async throws -> Void)?
     /// Ouvre une destination ; tant que l'app n'a pas branché son routeur, les liens attendent ici.
     static var openHandler: ((DeepLink) -> Void)? {
         didSet {
@@ -40,6 +44,9 @@ enum SurfaceIntentError: Error, CustomLocalizedStringResourceConvertible {
     case unavailable
     case invalidAmount
     case invalidWeight
+    case noWorkout
+    /// Les aliments que Siri n'a pas reconnus ; vide : rien compris.
+    case unknownFood([String])
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -47,6 +54,10 @@ enum SurfaceIntentError: Error, CustomLocalizedStringResourceConvertible {
         case .unavailable: return "surfaces.intent.error.unavailable"
         case .invalidAmount: return "surfaces.intent.error.invalidAmount"
         case .invalidWeight: return "surfaces.intent.error.invalidWeight"
+        case .noWorkout: return "surfaces.intent.error.noWorkout"
+        case .unknownFood(let names):
+            guard !names.isEmpty else { return "surfaces.intent.error.unknownMeal" }
+            return "surfaces.intent.error.unknownFood \(names.formatted(.list(type: .and)))"
         }
     }
 }
@@ -85,6 +96,94 @@ struct SurfaceStartWorkoutIntent: LiveActivityIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         SurfaceIntentBridge.open(.startWorkout)
+        return .result()
+    }
+}
+
+/// Ouvre le viseur (code-barres ou photo de l'assiette).
+struct SurfaceOpenCameraIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "surfaces.intent.camera.title"
+    static let description = IntentDescription("surfaces.intent.camera.description")
+    static let openAppWhenRun = true
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        SurfaceIntentBridge.open(.camera(.auto))
+        return .result()
+    }
+}
+
+/// Ouvre l'ajout d'un repas, au moment de la journée.
+struct SurfaceOpenMealIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "surfaces.intent.meal.open.title"
+    static let description = IntentDescription("surfaces.intent.meal.open.description")
+    static let openAppWhenRun = true
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        SurfaceIntentBridge.open(.meal(slotKey: nil, query: nil))
+        return .result()
+    }
+}
+
+/// Un aliment du widget Repas rapide, ajouté avec sa portion habituelle.
+struct SurfaceAddFoodIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "surfaces.intent.food.title"
+    static let isDiscoverable = false
+
+    @Parameter(title: "surfaces.intent.food.title")
+    var foodID: String
+
+    init() {}
+
+    init(foodID: String) {
+        self.foodID = foodID
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        guard let addFood = SurfaceIntentBridge.addFood else { throw SurfaceIntentError.unavailable }
+        try await addFood(foodID)
+        return .result()
+    }
+}
+
+// MARK: Jeûne
+
+/// Commence un jeûne maintenant, avec le rythme choisi dans l'app (Siri, widget).
+struct SurfaceStartFastIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "surfaces.intent.fast.start.title"
+    static let description = IntentDescription("surfaces.intent.fast.start.description")
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard let startFast = SurfaceIntentBridge.startFast else { throw SurfaceIntentError.unavailable }
+        let start = try await startFast()
+        let end = start.session.targetEnd.formatted(date: .omitted, time: .shortened)
+        if start.wasRunning {
+            return .result(dialog: IntentDialog(LocalizedStringResource("surfaces.intent.fast.running \(end)")))
+        }
+        return .result(dialog: IntentDialog(LocalizedStringResource("surfaces.intent.fast.started \(end)")))
+    }
+}
+
+/// Termine le jeûne en cours (bouton proposé une fois l'objectif atteint).
+struct SurfaceEndFastIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "surfaces.intent.fast.end.title"
+    static let description = IntentDescription("surfaces.intent.fast.end.description")
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        guard let endFast = SurfaceIntentBridge.endFast else { throw SurfaceIntentError.unavailable }
+        try await endFast()
         return .result()
     }
 }

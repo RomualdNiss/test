@@ -105,10 +105,14 @@ final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
         let content = response.notification.request.content
         let isRest = content.categoryIdentifier == RestNotifier.category
+        let isFasting = content.categoryIdentifier == FastingCenter.notificationCategory
         let setID = content.userInfo[RestNotifier.setIDKey] as? String
         let identifier = response.actionIdentifier
         Task { @MainActor in
             defer { completionHandler() }
+            if isFasting, identifier == UNNotificationDefaultActionIdentifier {
+                SurfaceInbox.shared.receive(.screen(.fasting))
+            }
             guard isRest else { return }
             if let action = RestNotifier.Action(rawValue: identifier) {
                 // L'app a pu être lancée en arrière-plan par ce bouton : on relit d'abord la séance gardée.

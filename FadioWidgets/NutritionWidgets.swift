@@ -7,7 +7,7 @@ struct CaloriesWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: FadioShared.WidgetKind.calories, provider: SnapshotProvider()) { entry in
             CaloriesWidgetView(entry: entry)
-                .containerBackground(WidgetPalette.surface, for: .widget)
+                .themedWidget()
         }
         .configurationDisplayName("surfaces.widget.calories.name")
         .description("surfaces.widget.calories.description")
@@ -86,7 +86,7 @@ struct MacrosWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: FadioShared.WidgetKind.macros, provider: SnapshotProvider()) { entry in
             MacrosWidgetView(entry: entry)
-                .containerBackground(WidgetPalette.surface, for: .widget)
+                .themedWidget()
         }
         .configurationDisplayName("surfaces.widget.macros.name")
         .description("surfaces.widget.macros.description")
