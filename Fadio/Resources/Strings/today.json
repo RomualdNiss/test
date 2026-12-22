@@ -689,10 +689,6 @@
     "en": "Add %@ of water",
     "fr": "Ajouter %@ d'eau"
   },
-  "today.water.custom": {
-    "en": "Other amount",
-    "fr": "Autre quantité"
-  },
   "today.water.custom.add": {
     "en": "Add",
     "fr": "Ajouter"
@@ -713,25 +709,9 @@
     "en": "My daily goal",
     "fr": "Mon objectif quotidien"
   },
-  "today.water.goal.placeholder": {
-    "en": "Goal",
-    "fr": "Objectif"
-  },
   "today.water.goal.save": {
     "en": "Save",
     "fr": "Enregistrer"
-  },
-  "today.water.goal.unit": {
-    "en": "L",
-    "fr": "L"
-  },
-  "today.water.quick": {
-    "en": "Quick add",
-    "fr": "Ajout rapide"
-  },
-  "today.water.today": {
-    "en": "Drunk this day",
-    "fr": "Bu ce jour"
   },
   "today.week.day.done %lld": {
     "en": {
@@ -1336,8 +1316,8 @@
     "en": "of %@"
   },
   "today.water.hint": {
-    "fr": "Ajoute 250 ml",
-    "en": "Adds 250 ml"
+    "fr": "Ouvre le détail de l'eau",
+    "en": "Opens water details"
   },
   "today.steps.of %lld %@": {
     "fr": "%1$lld %% de %2$@ pas",
@@ -1836,5 +1816,41 @@
   "today.water.glass": {
     "fr": "+1 verre",
     "en": "+1 glass"
+  },
+  "today.water.what": {
+    "fr": "Qu'est-ce que tu as bu ?",
+    "en": "What did you drink?"
+  },
+  "today.water.vessel.cup": {
+    "fr": "Tasse",
+    "en": "Cup"
+  },
+  "today.water.vessel.glass": {
+    "fr": "Verre",
+    "en": "Glass"
+  },
+  "today.water.vessel.flask": {
+    "fr": "Gourde",
+    "en": "Flask"
+  },
+  "today.water.vessel.bottle": {
+    "fr": "Bouteille",
+    "en": "Bottle"
+  },
+  "today.water.less": {
+    "fr": "Moins d'eau",
+    "en": "Less water"
+  },
+  "today.water.more": {
+    "fr": "Plus d'eau",
+    "en": "More water"
+  },
+  "today.water.goal.less": {
+    "fr": "Baisser l'objectif",
+    "en": "Lower goal"
+  },
+  "today.water.goal.more": {
+    "fr": "Augmenter l'objectif",
+    "en": "Raise goal"
   }
 }

@@ -196,6 +196,7 @@ jobs:
             -only-testing:FadioUITests/FadioScreenshotTests/testTodayLargeText \
             -only-testing:FadioUITests/FadioScreenshotTests/testSettingsAppearance \
             -only-testing:FadioUITests/FadioScreenshotTests/testActionsPanel \
+            -only-testing:FadioUITests/FadioScreenshotTests/testWaterFrenchDark \
             -only-testing:FadioUITests/FadioScreenshotTests/testProfileOpensConnections \
             > build/xcodebuild-small.log 2>&1
           STATUS=$?

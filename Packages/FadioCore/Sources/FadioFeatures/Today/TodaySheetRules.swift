@@ -7,10 +7,6 @@ public struct WaterProgress: Equatable, Sendable {
     public let liters: Double
     public let goal: Double?
 
-    /// Les deux ajouts mis en avant (250 et 500 ml) ; les autres préréglages restent en dessous.
-    public static let featured: [Double] = [0.25, 0.5]
-    public static var others: [Double] { WaterPresets.amounts.filter { !featured.contains($0) } }
-
     public init(liters: Double, goal: Double?) {
         self.liters = max(liters, 0)
         self.goal = goal.flatMap { $0 > 0 ? $0 : nil }
@@ -20,6 +16,11 @@ public struct WaterProgress: Equatable, Sendable {
     public var fraction: Double {
         guard let goal else { return 0 }
         return min(liters / goal, 1)
+    }
+
+    /// Le niveau du verre si on ajoutait `extra` litres (aperçu avant l'ajout).
+    public func fraction(adding extra: Double) -> Double {
+        WaterProgress(liters: liters + max(extra, 0), goal: goal).fraction
     }
 
     /// Part de l'objectif en pour cent, arrondie (peut dépasser 100).

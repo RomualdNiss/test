@@ -23436,23 +23436,6 @@
         }
       }
     },
-    "today.water.custom": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Other amount"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autre quantité"
-          }
-        }
-      }
-    },
     "today.water.custom.add": {
       "extractionState": "manual",
       "localizations": {
@@ -23555,19 +23538,36 @@
         }
       }
     },
-    "today.water.goal.placeholder": {
+    "today.water.goal.less": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goal"
+            "value": "Lower goal"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Objectif"
+            "value": "Baisser l'objectif"
+          }
+        }
+      }
+    },
+    "today.water.goal.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raise goal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Augmenter l'objectif"
           }
         }
       }
@@ -23589,36 +23589,53 @@
         }
       }
     },
-    "today.water.goal.unit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L"
-          }
-        }
-      }
-    },
     "today.water.hint": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adds 250 ml"
+            "value": "Opens water details"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoute 250 ml"
+            "value": "Ouvre le détail de l'eau"
+          }
+        }
+      }
+    },
+    "today.water.less": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less water"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moins d'eau"
+          }
+        }
+      }
+    },
+    "today.water.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More water"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus d'eau"
           }
         }
       }
@@ -23640,23 +23657,6 @@
         }
       }
     },
-    "today.water.quick": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quick add"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajout rapide"
-          }
-        }
-      }
-    },
     "today.water.reached": {
       "extractionState": "manual",
       "localizations": {
@@ -23674,19 +23674,87 @@
         }
       }
     },
-    "today.water.today": {
+    "today.water.vessel.bottle": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drunk this day"
+            "value": "Bottle"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu ce jour"
+            "value": "Bouteille"
+          }
+        }
+      }
+    },
+    "today.water.vessel.cup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cup"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasse"
+          }
+        }
+      }
+    },
+    "today.water.vessel.flask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flask"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gourde"
+          }
+        }
+      }
+    },
+    "today.water.vessel.glass": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glass"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verre"
+          }
+        }
+      }
+    },
+    "today.water.what": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What did you drink?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qu'est-ce que tu as bu ?"
           }
         }
       }

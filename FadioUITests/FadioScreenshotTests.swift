@@ -126,6 +126,18 @@ final class FadioScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// La feuille Eau en sombre : choisir la gourde, ajouter, le verre monte.
+    func testWaterFrenchDark() {
+        let app = launch(frDark, link: "fadiotest://log/water")
+        capture("e2-\(frDark.name)-eau")
+        let add = element(app, "water.add")
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "le bouton d'ajout d'eau n'apparaît pas")
+        XCTAssertTrue(scrollTo(add, in: app, maxSwipes: 2), "le bouton d'ajout d'eau n'est pas atteignable")
+        add.tap()
+        capture("e2-\(frDark.name)-eau-apres-ajout")
+        app.terminate()
+    }
+
     /// Profil → Connexions : l'appui sur la ligne doit ouvrir l'écran Connexions.
     /// Régression : la navigation ne se faisait pas (le profil restait affiché).
     func testProfileOpensConnections() {
