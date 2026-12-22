@@ -182,6 +182,31 @@ final class FadioScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Un produit scanné : rien n'est ajouté avant d'avoir vu les macros et choisi la quantité.
+    /// Le simulateur n'a pas de caméra : le code est tapé au clavier, la suite est la même.
+    func testYScannedFood() {
+        let app = launch(frLight, link: "fadiotest://camera/barcode")
+        dismissSystemAlert(timeout: 5)
+        let keyboard = element(app, "camera.typeBarcode")
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 10), "la saisie du code-barres n'apparaît pas")
+        keyboard.tap()
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "l'alerte de saisie n'apparaît pas")
+        alert.textFields.firstMatch.typeText("3017620422003")
+        alert.buttons.element(boundBy: 1).tap()
+
+        let add = element(app, "nutrition.detail.add")
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "la fiche du produit ne s'ouvre pas")
+        let dose = element(app, "nutrition.quick.2000")
+        XCTAssertTrue(dose.waitForExistence(timeout: 5) && dose.isHittable, "la quantité doit être visible sans défiler")
+        capture("d2-\(frLight.name)-scan-fiche")
+        dose.tap()
+        capture("d3-\(frLight.name)-scan-200g")
+        add.tap()
+        capture("d4-\(frLight.name)-scan-ajoute")
+        app.terminate()
+    }
+
     /// Une séance en triset, du début au repos : le tour, l'enchaînement, le repos, l'îlot et l'écran verrouillé.
     /// En dernier dans la classe (ordre alphabétique) : il verrouille l'écran du simulateur.
     func testZLiveTriset() {

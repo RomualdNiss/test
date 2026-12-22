@@ -99,6 +99,17 @@ final class NutritionLogicTests: XCTestCase {
         XCTAssertFalse(PortionChoice(unit: .grams, quantity: 0).isValid)
     }
 
+    func testQuickAmountsFollowTheUnit() {
+        var choice = PortionChoice(unit: .grams, quantity: 100)
+        XCTAssertEqual(choice.quickAmounts, [50, 100, 150, 200])
+        choice.unit = .portion(Portion(label: "pot", grams: 150))
+        XCTAssertEqual(choice.quickAmounts, [0.5, 1, 2, 3])
+        for amount in choice.quickAmounts {
+            choice.quantity = amount
+            XCTAssertTrue(choice.isValid)
+        }
+    }
+
     func testInitialChoicePrefersLastGramsThenFirstPortion() {
         let withPortion = food("Pain", id: 1, portions: [Portion(label: "tranche", grams: 30)])
         XCTAssertEqual(PortionChoice.initial(for: withPortion, lastGrams: 60), PortionChoice(unit: .grams, quantity: 60))

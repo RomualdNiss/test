@@ -111,7 +111,12 @@ private struct CameraContent: View {
         .sheet(item: $selection, onDismiss: { filter.finish(at: .now) }) { selected in
             FoodDetailView(selection: selected, slotName: slotName) { choice in
                 let ok = await model.add(selected.food, choice: choice)
-                if ok { show(String(localized: "nutrition.camera.added \(selected.food.name)")) }
+                if ok {
+                    // Avec la dose : on voit tout de suite ce qui a été compté.
+                    var parts = [String(localized: "nutrition.camera.added \(selected.food.name)"), Format.grams(choice.grams)]
+                    if let kcal = choice.preview(of: selected.food).kcal { parts.append(NutritionText.kcal(kcal)) }
+                    show(parts.joined(separator: " · "))
+                }
                 return ok
             }
         }
@@ -302,6 +307,7 @@ private struct CameraContent: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("nutrition.camera.typeBarcode"))
+            .accessibilityIdentifier("camera.typeBarcode")
         }
         .foregroundStyle(.white)
         .padding(.horizontal, FadioSpacing.m)

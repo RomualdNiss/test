@@ -40,7 +40,7 @@ struct FoodRatingCard: View {
     }
 }
 
-/// La dose, en grammes ou en portions, avec − et +.
+/// La dose, en grammes ou en portions : − et +, saisie au clavier, ou une dose courante en un geste.
 struct PortionQuantityCard: View {
     @Binding var choice: PortionChoice
 
@@ -83,6 +83,12 @@ struct PortionQuantityCard: View {
                     .background(Color.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
                 stepButton(symbol: "plus", label: "nutrition.detail.more") { choice.increment() }
             }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 120 : 64), spacing: FadioSpacing.xs)],
+                      spacing: FadioSpacing.xs) {
+                ForEach(choice.quickAmounts, id: \.self) { amount in
+                    quickButton(amount)
+                }
+            }
             if case .portion = choice.unit, choice.isValid {
                 Text("nutrition.detail.equals \(Format.grams(choice.grams))")
                     .font(.footnote.monospacedDigit())
@@ -92,6 +98,27 @@ struct PortionQuantityCard: View {
         .onChange(of: quantity) { _, newValue in
             choice.quantity = newValue ?? 0
         }
+    }
+
+    private func quickButton(_ amount: Double) -> some View {
+        let selected = choice.quantity == amount
+        return Button {
+            quantity = amount
+            choice.quantity = amount
+            Haptics.selection()
+        } label: {
+            Text(verbatim: choice.unit == .grams ? Format.grams(amount) : "× " + amount.formatted(.number.precision(.fractionLength(0...1))))
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .foregroundStyle(selected ? Color.white : Color.fadioInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(selected ? Color.fadioViolet : Color.fadioSurface2, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("nutrition.quick.\(Int(amount * 10))")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func stepButton(symbol: String, label: LocalizedStringKey, change: @escaping () -> Void) -> some View {

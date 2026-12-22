@@ -1,7 +1,8 @@
 import SwiftUI
 import FadioFeatures
 
-/// La fiche d'un aliment : choisir la dose (grammes ou portions), voir l'aperçu, ajouter en un geste.
+/// La fiche d'un aliment : ses valeurs pour la dose choisie, la dose (grammes ou portions), puis l'ajout.
+/// Ouverte en grand : à mi-hauteur, seul « Ajouter » se voyait et la quantité passait inaperçue.
 struct FoodDetailView: View {
     let selection: FoodSelection
     /// Le moment visé, affiché sur le bouton (« Ajouter au déjeuner »).
@@ -28,9 +29,9 @@ struct FoodDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: FadioSpacing.m) {
                     header
-                    FoodRatingCard(food: food)
-                    PortionQuantityCard(choice: $choice, units: PortionChoice.units(for: food))
                     previewCard
+                    PortionQuantityCard(choice: $choice, units: PortionChoice.units(for: food))
+                    FoodRatingCard(food: food)
                     MicrosCard(values: choice.preview(of: food))
                     Per100Card(food: food)
                 }
@@ -59,6 +60,7 @@ struct FoodDetailView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.fadioPrimary)
+                .accessibilityIdentifier("nutrition.detail.add")
                 .disabled(!choice.isValid || isAdding)
                 .padding(.horizontal, FadioSpacing.m)
                 .padding(.vertical, FadioSpacing.s)
@@ -66,7 +68,7 @@ struct FoodDetailView: View {
             }
             .sensoryFeedback(.success, trigger: addedCount)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 
     // MARK: Parties

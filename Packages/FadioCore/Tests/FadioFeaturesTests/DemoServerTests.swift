@@ -39,6 +39,19 @@ final class DemoServerTests: XCTestCase {
                      writer: RecordingWriter(), now: { now }, timeZone: { paris })
     }
 
+    func testScannedProductOpensWithItsMacrosAndLastQuantity() async {
+        let ctx = DemoServer.context(now: thursday, timeZone: paris)
+        let model = MealLogModel(context: ctx, day: ctx.today, slotKey: "lunch", query: nil)
+        await model.load()
+        guard case .found(let food) = await model.lookup(barcode: "3017620422003") else {
+            return XCTFail("le produit scanné n'est pas trouvé")
+        }
+        let choice = PortionChoice.initial(for: food, lastGrams: model.lastGrams(for: food))
+        XCTAssertEqual(choice.grams, 150)
+        XCTAssertEqual(choice.preview(of: food).protein ?? 0, 16.05, accuracy: 0.001)
+        XCTAssertTrue(model.added.isEmpty, "scanner n'ajoute rien tout seul")
+    }
+
     private func loadEverything(_ ctx: FadioContext) async -> [String: Any] {
         var models: [String: Any] = [:]
         let today = TodayModel(context: ctx, memory: TodayMemory(store: InMemoryTodayStore()))

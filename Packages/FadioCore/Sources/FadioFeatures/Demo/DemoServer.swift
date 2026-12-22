@@ -165,6 +165,8 @@ struct DemoData {
             ("GET /goal-history", goalHistoryJSON),
             ("GET /nutrition/meals", mealsJSON),
             ("GET /nutrition/foods/history", Self.foodHistoryJSON),
+            // Un produit scanné (ou son code tapé au clavier) : la fiche avec macros et quantité.
+            ("GET /nutrition/foods/barcode/3017620422003", Self.json(["food": Self.skyrFood, "source": "openfoodfacts"])),
             ("GET /nutrition/recipes", Self.recipesJSON),
             ("GET /workouts/routines", Self.routinesJSON),
             ("GET /workouts/sessions/live", Self.json(["session": NSNull()])),

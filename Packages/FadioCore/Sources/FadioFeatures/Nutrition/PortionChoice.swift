@@ -76,6 +76,12 @@ public struct PortionChoice: Hashable, Sendable {
         return 0.5
     }
 
+    /// Les doses proposées en un geste, dans l'unité choisie.
+    public var quickAmounts: [Double] {
+        if case .grams = unit { return [50, 100, 150, 200] }
+        return [0.5, 1, 2, 3]
+    }
+
     public mutating func increment() { quantity = (quantity + step).rounded(toMultipleOf: step) }
 
     public mutating func decrement() {
