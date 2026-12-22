@@ -181,7 +181,7 @@ jobs:
       - name: Captures petit écran
         if: ${{ !cancelled() && env.SMALL_DESTINATION != '' }}
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: ${{ contains(inputs.runner, 'intel') && 60 || 20 }}
         run: |
           # Onglets (Aujourd'hui, Entraînement, Nutrition, Social), texte très grand, Réglages › Apparence,
           # panneau d'actions et Connexions : les écrans les plus chargés.
