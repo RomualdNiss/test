@@ -6,6 +6,11 @@ on:
   pull_request:
     paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Image macOS du job iOS (si macos-26 manque de machines, essayer macos-15 : Xcode 26 y est aussi)"
+        required: false
+        default: macos-26
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -35,7 +40,7 @@ jobs:
     # Les minutes macOS coûtent 10 fois plus : on ne lance l'app que si le cœur passe.
     needs: [core, strings]
     # iOS 26 minimum : il faut le SDK d'Xcode 26 (l'image macOS 15 compile par défaut avec Xcode 16).
-    runs-on: macos-26
+    runs-on: ${{ github.event.inputs.runner || 'macos-26' }}
     # 45 min pour la suite, plus le passage petit écran (borné à 20 min).
     timeout-minutes: 60
     steps:
