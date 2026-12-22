@@ -47,12 +47,14 @@ struct SurfacesDomain: ViewModifier {
                 Task { await open(request.link, fromURL: request.fromURL) }
             }
             .task(id: app.syncGeneration) {
+                SurfaceActions.sendPendingWater()
                 await SurfaceActions.refreshSnapshot(model: app)
                 await SurfaceActions.refreshNextWorkout(model: app)
             }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .active:
+                    SurfaceActions.sendPendingWater()
                     Task {
                         await SurfaceActions.refreshSnapshot(model: app)
                         await SurfaceActions.refreshNextWorkout(model: app)

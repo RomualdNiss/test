@@ -3,7 +3,7 @@ import SwiftUI
 import WidgetKit
 import FadioFeatures
 
-/// Widget Séance (petit, moyen) : la séance en cours avec « Série faite » ; sinon la prochaine, avec « Commencer ».
+/// Widget Séance (petit, moyen, écran verrouillé) : la séance en cours avec « Série faite » ; sinon la prochaine, avec « Commencer ».
 struct WorkoutWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: FadioShared.WidgetKind.workout, provider: WorkoutProvider()) { entry in
@@ -13,11 +13,12 @@ struct WorkoutWidget: Widget {
                         WidgetPalette.surface
                         WidgetPalette.violet.opacity(entry.live == nil ? 0 : 0.10)
                     }
+                    .animation(WidgetMotion.fill, value: entry.live == nil)
                 }
         }
         .configurationDisplayName("surfaces.widget.workout.name")
         .description("surfaces.widget.workout.description")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
     }
 }
 
@@ -81,6 +82,17 @@ struct WorkoutWidgetView: View {
     let entry: WorkoutEntry
 
     var body: some View {
+        switch family {
+        case .accessoryRectangular, .accessoryCircular, .accessoryInline:
+            WorkoutLock(entry: entry, family: family)
+                .widgetURL(entry.live == nil ? DeepLink.training.url : DeepLink.resumeWorkout.url)
+        default:
+            home
+        }
+    }
+
+    @ViewBuilder
+    private var home: some View {
         if let card = entry.live {
             Group {
                 if family == .systemMedium {
@@ -94,6 +106,96 @@ struct WorkoutWidgetView: View {
             NextWorkoutView(next: entry.next, hasData: entry.hasData, isWide: family == .systemMedium)
                 .widgetURL(DeepLink.training.url)
         }
+    }
+}
+
+/// Écran verrouillé : la séance en cours (exercice, série, repos), sinon la prochaine.
+struct WorkoutLock: View {
+    let entry: WorkoutEntry
+    let family: WidgetFamily
+
+    private var upcoming: NextWorkoutView { NextWorkoutView(next: entry.next, hasData: entry.hasData, isWide: false) }
+
+    var body: some View {
+        switch family {
+        case .accessoryInline:
+            Label {
+                Text(verbatim: entry.live?.title ?? upcoming.title)
+            } icon: {
+                Image(systemName: "dumbbell.fill")
+            }
+        case .accessoryCircular:
+            if let card = entry.live {
+                Gauge(value: min(max(card.fraction, 0), 1)) {
+                    Image(systemName: "dumbbell.fill")
+                } currentValueLabel: {
+                    Text(verbatim: "\(card.completedSets)/\(card.totalSets)")
+                        .minimumScaleFactor(0.5)
+                }
+                .gaugeStyle(.accessoryCircular)
+                .widgetAccentable()
+                .accessibilityLabel(Text("surfaces.activity.sets \(card.completedSets) \(card.totalSets)"))
+            } else {
+                ZStack {
+                    AccessoryWidgetBackground()
+                    Image(systemName: "dumbbell.fill")
+                        .font(.title3)
+                        .accessibilityLabel(Text(verbatim: upcoming.title))
+                }
+            }
+        default:
+            if let card = entry.live { live(card) } else { next }
+        }
+    }
+
+    private func live(_ card: LiveSessionCard) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Text(verbatim: card.title)
+                    .font(.headline)
+                    .widgetAccentable()
+                Spacer(minLength: 2)
+                if let round = card.roundNumber, let total = card.roundTotal {
+                    Text(verbatim: "\(round)/\(total)")
+                        .font(.caption2.weight(.bold).monospacedDigit())
+                        .accessibilityLabel(Text("surfaces.activity.round \(round) \(total)"))
+                }
+            }
+            WorkoutCardDetail(card: card)
+                .font(.caption)
+            if let end = card.restEndsAt, card.isResting(at: entry.date) {
+                HStack(spacing: 4) {
+                    Image(systemName: "timer")
+                    Text("surfaces.activity.rest")
+                    Text(timerInterval: entry.date...max(entry.date, end), countsDown: true)
+                        .monospacedDigit()
+                }
+                .font(.caption.weight(.heavy))
+            } else {
+                LockBar(fraction: card.fraction)
+            }
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var next: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Label(entry.next?.isDoneToday == true ? LocalizedStringKey("surfaces.widget.workout.nextTime")
+                                                  : LocalizedStringKey("surfaces.widget.workout.today"),
+                  systemImage: "dumbbell.fill")
+                .font(.caption2.weight(.heavy))
+            Text(verbatim: upcoming.title)
+                .font(.headline)
+                .widgetAccentable()
+            Text(verbatim: upcoming.detail)
+                .font(.caption)
+                .minimumScaleFactor(0.8)
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -267,11 +369,11 @@ struct NextWorkoutView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var title: String {
+    var title: String {
         next?.name ?? String(localized: "surfaces.widget.workout.free")
     }
 
-    private var detail: String {
+    var detail: String {
         if !hasData { return String(localized: "surfaces.widget.workout.open") }
         if next?.isDoneToday == true {
             if let done = next?.doneTodayName { return String(localized: "surfaces.widget.workout.doneNamed \(done)") }

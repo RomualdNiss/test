@@ -17192,23 +17192,6 @@
         }
       }
     },
-    "surfaces.widget.addWater.a11y": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add 250 ml of water"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter 250 ml d'eau"
-          }
-        }
-      }
-    },
     "surfaces.widget.calories.description": {
       "extractionState": "manual",
       "localizations": {
@@ -17562,6 +17545,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld kcal restantes"
+          }
+        }
+      }
+    },
+    "surfaces.widget.macros.left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left today"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reste aujourd'hui"
           }
         }
       }

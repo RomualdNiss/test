@@ -47,6 +47,7 @@ struct CaloriesSmall: View {
                         .monospacedDigit()
                         .foregroundStyle(WidgetPalette.ink)
                         .widgetAccentable()
+                        .rollingNumber(snapshot.kcalRemaining ?? snapshot.kcalIn ?? 0)
                     Text(caption)
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(snapshot.isOverKcal ? WidgetPalette.coral : WidgetPalette.ink2)
@@ -80,7 +81,7 @@ struct CaloriesSmall: View {
     }
 }
 
-/// Widget Macros (petit : trois barres ; moyen : trois anneaux).
+/// Widget Macros (petit : trois barres ; moyen : trois anneaux ; écran verrouillé : ce qu'il reste, ou les protéines).
 struct MacrosWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: FadioShared.WidgetKind.macros, provider: SnapshotProvider()) { entry in
@@ -89,7 +90,7 @@ struct MacrosWidget: Widget {
         }
         .configurationDisplayName("surfaces.widget.macros.name")
         .description("surfaces.widget.macros.description")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
     }
 }
 
@@ -100,9 +101,22 @@ struct MacrosWidgetView: View {
     var body: some View {
         if let snapshot = entry.snapshot, entry.isCurrent {
             Group {
-                if family == .systemMedium { MacrosMedium(snapshot: snapshot) } else { MacrosSmall(snapshot: snapshot) }
+                switch family {
+                case .systemMedium: MacrosMedium(snapshot: snapshot)
+                case .accessoryRectangular: MacrosLock(snapshot: snapshot)
+                case .accessoryCircular: ProteinLock(snapshot: snapshot)
+                default: MacrosSmall(snapshot: snapshot)
+                }
             }
             .widgetURL(DeepLink.nutrition.url)
+        } else if family == .accessoryCircular {
+            ZStack {
+                AccessoryWidgetBackground()
+                Image(systemName: "chart.pie.fill")
+                    .font(.title3)
+                    .accessibilityLabel(Text("surfaces.widget.macros.title"))
+            }
+            .widgetURL(DeepLink.today.url)
         } else {
             WidgetEmptyState(entry: entry)
                 .widgetURL(DeepLink.today.url)
@@ -132,6 +146,84 @@ struct WidgetMacro: Identifiable {
 
     /// Rien de noté : « 0 g », comme dans l'app.
     var value: String { WidgetFormat.grams(grams ?? 0) }
+
+    /// Ce qu'il reste ; « +12 g » une fois l'objectif dépassé ; sans objectif, ce qui est mangé.
+    var left: String {
+        guard let left = WidgetSnapshot.left(grams, of: goal) else { return value }
+        return left >= 0 ? WidgetFormat.grams(left) : "+" + WidgetFormat.grams(-left)
+    }
+}
+
+/// Écran verrouillé, rectangle : ce qu'il reste de chaque macro (« +12 g » au-delà de l'objectif).
+struct MacrosLock: View {
+    let snapshot: WidgetSnapshot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text("surfaces.widget.macros.left")
+                .font(.caption2.weight(.heavy))
+                .widgetAccentable()
+            Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 1) {
+                ForEach(WidgetMacro.all(snapshot)) { macro in
+                    GridRow {
+                        Text(macro.titleKey)
+                            .minimumScaleFactor(0.8)
+                        LockBar(fraction: macro.fraction ?? 0)
+                        Text(verbatim: macro.left)
+                            .fontWeight(.heavy)
+                            .monospacedDigit()
+                            .gridColumnAlignment(.trailing)
+                            .contentTransition(.numericText())
+                    }
+                }
+            }
+            .font(.caption2.weight(.semibold))
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Une barre pour l'écran verrouillé, où iOS impose sa teinte : seules les opacités comptent.
+struct LockBar: View {
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.primary.opacity(0.25))
+                Capsule()
+                    .fill(Color.primary)
+                    .frame(width: max(4, geometry.size.width * min(max(fraction, 0), 1)))
+                    .opacity(fraction > 0 ? 1 : 0)
+                    .widgetAccentable()
+                    .animation(WidgetMotion.fill, value: fraction)
+            }
+            .frame(height: 4)
+            .frame(maxHeight: .infinity)
+        }
+        .frame(minWidth: 24, maxHeight: 12)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Écran verrouillé, rond : les protéines du jour.
+struct ProteinLock: View {
+    let snapshot: WidgetSnapshot
+
+    var body: some View {
+        let grams = snapshot.proteinGrams ?? 0
+        Gauge(value: snapshot.proteinFraction ?? 0) {
+            Image(systemName: "bolt.fill")
+        } currentValueLabel: {
+            Text(WidgetFormat.whole(grams), format: .number)
+                .rollingNumber(grams)
+        }
+        .gaugeStyle(.accessoryCircular)
+        .widgetAccentable()
+        .accessibilityLabel(Text("surfaces.widget.protein \(WidgetFormat.whole(grams))"))
+    }
 }
 
 struct MacrosSmall: View {
@@ -147,7 +239,7 @@ struct MacrosSmall: View {
                         Text(macro.titleKey)
                             .foregroundStyle(WidgetPalette.ink2)
                         Spacer(minLength: 2)
-                        Text(verbatim: macro.value)
+                        Text(verbatim: macro.value).contentTransition(.numericText())
                             .monospacedDigit()
                             .foregroundStyle(WidgetPalette.ink)
                     }
@@ -181,7 +273,7 @@ struct MacrosMedium: View {
                     VStack(spacing: 4) {
                         ZStack {
                             WidgetRing(fraction: macro.fraction ?? 0, color: macro.fill, lineWidth: 7)
-                            Text(verbatim: macro.value)
+                            Text(verbatim: macro.value).contentTransition(.numericText())
                                 .font(.system(.subheadline, design: .rounded).weight(.black))
                                 .monospacedDigit()
                                 .foregroundStyle(WidgetPalette.ink)

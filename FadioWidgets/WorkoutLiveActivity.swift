@@ -14,7 +14,7 @@ struct WorkoutLiveActivity: Widget {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
                 .activityBackgroundTint(LivePalette.background)
-                .activitySystemActionForegroundColor(Color.white)
+                .activitySystemActionForegroundColor(LivePalette.ink)
                 .widgetURL(DeepLink.resumeWorkout.url)
         } dynamicIsland: { context in
             let card = context.shownState
@@ -22,16 +22,19 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     if let pills = card.pills, !pills.isEmpty {
                         RoundPills(pills: pills, size: 22)
+                            .islandColors()
                     } else {
                         Image(systemName: "dumbbell.fill")
                             .font(.headline)
                             .foregroundStyle(LivePalette.violet)
+                            .islandColors()
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     RestOrClock(card: card)
                         .font(.headline.monospacedDigit().weight(.heavy))
                         .frame(maxWidth: 80, alignment: .trailing)
+                        .islandColors()
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(spacing: 1) {
@@ -43,6 +46,7 @@ struct WorkoutLiveActivity: Widget {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
+                    .islandColors()
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     if card.summary == nil {
@@ -50,18 +54,22 @@ struct WorkoutLiveActivity: Widget {
                             WorkoutActivityButtons(card: card)
                             NextLine(card: card)
                         }
+                        .islandColors()
                     }
                 }
             } compactLeading: {
                 CompactLeading(card: card)
+                    .islandColors()
                     .accessibilityLabel(Text(verbatim: context.attributes.sessionName))
             } compactTrailing: {
                 RestOrClock(card: card)
                     .font(.caption2.monospacedDigit().weight(.bold))
                     .frame(maxWidth: 52)
+                    .islandColors()
             } minimal: {
                 Image(systemName: Self.minimalSymbolName(card))
                     .foregroundStyle(card.isResting(at: .now) ? LivePalette.coral : LivePalette.violet)
+                    .islandColors()
             }
             .widgetURL(DeepLink.resumeWorkout.url)
             .keylineTint(LivePalette.violet)
@@ -132,8 +140,8 @@ struct WorkoutClock: View {
 struct RoundPills: View {
     let pills: [LiveSessionCard.Pill]
     var size: CGFloat = 24
-    var idle: Color = Color.white.opacity(0.16)
-    var idleText: Color = .white
+    var idle: Color = LivePalette.neutral
+    var idleText: Color = LivePalette.ink
 
     var body: some View {
         HStack(spacing: 4) {
@@ -143,7 +151,7 @@ struct RoundPills: View {
                     if pill.isDone {
                         Image(systemName: "checkmark")
                             .font(.system(size: size * 0.46, weight: .heavy))
-                            .foregroundStyle(LivePalette.background)
+                            .foregroundStyle(LivePalette.onSuccess)
                     } else {
                         Text(verbatim: pill.letter)
                             .font(.system(size: size * 0.52, weight: .heavy, design: .rounded))
@@ -200,7 +208,7 @@ struct WorkoutLockScreenView: View {
                     .foregroundStyle(LivePalette.violet)
                     .accessibilityHidden(true)
                 Text(verbatim: sessionName)
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(LivePalette.ink)
                     .lineLimit(1)
                 if let round = card.roundNumber, let total = card.roundTotal {
                     Text("surfaces.activity.round \(round) \(total)")
@@ -235,7 +243,7 @@ struct WorkoutLockScreenView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: card.title)
                         .font(.headline.weight(.heavy))
-                        .foregroundStyle(Color.white)
+                        .foregroundStyle(LivePalette.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     WorkoutCardDetail(card: card)
@@ -280,7 +288,7 @@ struct WorkoutLockScreenView: View {
 /// La progression des séries, en violet uni.
 struct WorkoutSetsBar: View {
     let fraction: Double
-    var track: Color = Color.white.opacity(0.16)
+    var track: Color = LivePalette.neutral
 
     var body: some View {
         GeometryReader { geometry in
@@ -290,6 +298,7 @@ struct WorkoutSetsBar: View {
                     .fill(LivePalette.violet)
                     .frame(width: max(5, geometry.size.width * min(max(fraction, 0), 1)))
                     .widgetAccentable()
+                    .animation(WidgetMotion.fill, value: fraction)
             }
         }
         .frame(height: 5)
@@ -297,15 +306,27 @@ struct WorkoutSetsBar: View {
     }
 }
 
-/// Teintes fixes de la Live Activity : fond sombre lavande (jamais noir pur), texte blanc.
+/// Teintes de la Live Activity : claires ou sombres comme l'iPhone sur l'écran verrouillé, toujours sombres
+/// dans la Dynamic Island (`islandColors`).
 enum LivePalette {
-    static let background = Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x2B / 255)
-    static let violet = Color(red: 0x9A / 255, green: 0x80 / 255, blue: 0xFF / 255)
+    static let background = WidgetPalette.surface
+    static let ink = WidgetPalette.ink
+    static let secondary = WidgetPalette.ink2
+    static let violet = WidgetPalette.violet
     /// Le violet de la marque : un texte blanc s'y lit.
     static let violetFill = Color(red: 0x7C / 255, green: 0x5C / 255, blue: 0xFC / 255)
-    static let coral = Color(red: 0xFF / 255, green: 0x8A / 255, blue: 0x7E / 255)
-    static let success = Color(red: 0x3F / 255, green: 0xD1 / 255, blue: 0x9E / 255)
-    static let secondary = Color(red: 0xAD / 255, green: 0xAB / 255, blue: 0xC3 / 255)
+    /// Lu en texte (repos, pause).
+    static let coral = WidgetPalette.coral
+    static let success = WidgetPalette.successFill
+    /// L'encre posée sur le vert, sombre dans les deux modes.
+    static let onSuccess = Color(red: 0x12 / 255, green: 0x12 / 255, blue: 0x1C / 255)
+    /// Boutons discrets, pastilles à venir, piste de la barre.
+    static let neutral = WidgetPalette.neutral
+}
+
+private extension View {
+    /// La Dynamic Island est noire quel que soit le mode de l'iPhone.
+    func islandColors() -> some View { environment(\.colorScheme, .dark) }
 }
 
 /// Les boutons de la séance (exécutés dans l'app par `LiveActivityIntent`, sans déverrouiller) :
@@ -314,8 +335,8 @@ struct WorkoutActivityButtons: View {
     let card: LiveSessionCard
     var date: Date = .now
     /// Le fond et l'encre des boutons discrets : clairs sur la Live Activity, à la teinte du widget sur l'accueil.
-    var neutral: Color = Color.white.opacity(0.14)
-    var ink: Color = .white
+    var neutral: Color = LivePalette.neutral
+    var ink: Color = LivePalette.ink
 
     var body: some View {
         HStack(spacing: 8) {
@@ -334,7 +355,7 @@ struct WorkoutActivityButtons: View {
                 if let reps = card.reps {
                     RepsStepper(reps: reps, neutral: neutral, ink: ink)
                     Button(intent: SurfaceCompleteSetIntent()) {
-                        WideLabel(titleKey: "surfaces.activity.completeSet", symbol: "checkmark", fill: LivePalette.success, ink: LivePalette.background)
+                        WideLabel(titleKey: "surfaces.activity.completeSet", symbol: "checkmark", fill: LivePalette.success, ink: LivePalette.onSuccess)
                     }
                 }
                 Button(intent: SurfaceTogglePauseIntent()) {
@@ -365,6 +386,7 @@ private struct RepsStepper: View {
             .accessibilityLabel(Text("surfaces.activity.reps.less"))
             Text("surfaces.activity.reps \(reps)")
                 .monospacedDigit()
+                .rollingNumber(Double(reps))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(minWidth: 44)

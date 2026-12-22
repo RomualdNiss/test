@@ -83,8 +83,16 @@ enum WidgetPalette {
     static let surface = dynamic(light: 0xFFFFFF, dark: 0x1C1C2B)
     static let ink = dynamic(light: 0x17162B, dark: 0xF4F3FA)
     static let ink2 = dynamic(light: 0x5C5A73, dark: 0xADABC3)
+    /// Les boutons d'eau, posés sur le verre qui se remplit : opaques, pour rester lisibles à tous les niveaux.
+    static let waterButton = dynamic(light: 0xDDF0FE, dark: 0x24384F)
+    /// Tapé : le bleu du texte en clair, un bleu soutenu en sombre ; la coche blanche s'y lit.
+    static let waterDone = dynamic(light: 0x0B6BAE, dark: 0x1C7FC4)
     static let track = Color(UIColor { traits in
         traits.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.12) : UIColor(red: 23 / 255, green: 22 / 255, blue: 43 / 255, alpha: 0.08)
+    })
+
+    static let neutral = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.15) : UIColor(red: 124 / 255, green: 92 / 255, blue: 252 / 255, alpha: 0.14)
     })
 
     /// Anciens noms, gardés pour le code qui les lit encore.
@@ -110,6 +118,56 @@ enum WidgetPalette {
 
 private extension UIColor {
     var swiftUI: Color { Color(uiColor: self) }
+}
+
+/// Les mouvements des widgets. iOS anime le passage d'un état au suivant ; on n'en règle que le rythme.
+enum WidgetMotion {
+    static let fill = Animation.smooth(duration: 0.7)
+}
+
+extension View {
+    /// Un nombre qui défile vers sa nouvelle valeur au lieu de sauter.
+    func rollingNumber(_ value: Double) -> some View {
+        contentTransition(.numericText(value: value))
+            .animation(WidgetMotion.fill, value: value)
+    }
+}
+
+/// Un bouton d'eau. C'est un `Toggle` et non un `Button` : iOS montre son état « coché » à l'instant du tap,
+/// avant même d'avoir réveillé l'app ; le widget redessiné revient ensuite à l'état normal.
+struct WaterTap<Content: View>: View {
+    let milliliters: Int
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Toggle(isOn: false, intent: SurfaceAddWaterIntent(milliliters: milliliters)) {
+            content()
+        }
+        .toggleStyle(WaterTapStyle())
+        .widgetAccentable()
+        .accessibilityLabel(Text("surfaces.widget.water.addVessel \(milliliters)"))
+        .accessibilityRemoveTraits(.isToggle)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+private struct WaterTapStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isOn ? 0 : 1)
+            .overlay {
+                Image(systemName: "checkmark")
+                    .font(.subheadline.weight(.black))
+                    .foregroundStyle(Color.white)
+                    .scaleEffect(configuration.isOn ? 1 : 0.4)
+                    .opacity(configuration.isOn ? 1 : 0)
+            }
+            .foregroundStyle(WidgetPalette.sky)
+            .background(configuration.isOn ? WidgetPalette.waterDone : WidgetPalette.waterButton,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+            .animation(.snappy(duration: 0.25), value: configuration.isOn)
+    }
 }
 
 /// Surtitre de widget : pastille d'icône et libellé en capitales espacées (token `caption` de la DA).
@@ -148,6 +206,7 @@ struct WidgetRing: View {
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .widgetAccentable()
+                .animation(WidgetMotion.fill, value: fraction)
         }
         .padding(lineWidth / 2)
         .accessibilityHidden(true)
@@ -169,6 +228,7 @@ struct WidgetBar: View {
                     .frame(width: max(height, geometry.size.width * min(max(fraction, 0), 1)))
                     .opacity(fraction > 0 ? 1 : 0)
                     .widgetAccentable()
+                    .animation(WidgetMotion.fill, value: fraction)
             }
         }
         .frame(height: height)
@@ -196,25 +256,19 @@ struct WidgetMascotImage: View {
     private var mascotImageName: String { "widget-mascot-" + mascot.rawValue }
 }
 
-/// Le bouton « +250 ml » (intent exécuté dans l'app, fonctionne hors ligne). 44 pt de haut.
+/// Le bouton « +250 ml » (intent exécuté dans l'app, fonctionne hors ligne).
 struct AddWaterButton: View {
     var expands = false
 
     var body: some View {
-        Button(intent: SurfaceAddWaterIntent(milliliters: 250)) {
+        WaterTap(milliliters: 250) {
             Label("surfaces.widget.addWater", systemImage: "plus")
                 .font(.caption.weight(.heavy))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .foregroundStyle(WidgetPalette.sky)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: expands ? .infinity : nil, minHeight: 32)
-                .background(WidgetPalette.skyFill.opacity(0.16), in: Capsule())
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
-        .widgetAccentable()
-        .accessibilityLabel(Text("surfaces.widget.addWater.a11y"))
     }
 }
 

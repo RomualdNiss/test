@@ -34,7 +34,8 @@ final class WorkoutCenter {
 
     /// Crée (ou garde) les objets du compte connecté ; les oublie à la déconnexion.
     func configure(model: AppModel) async {
-        guard model.phase == .ready, let context = model.context else {
+        // Pendant le lancement, le compte suffit : un bouton de l'écran verrouillé ne doit pas attendre le serveur.
+        guard model.phase == .ready || model.phase == .launching, let context = model.context else {
             if model.phase == .signedOut { teardown() }
             return
         }
