@@ -6,8 +6,6 @@ enum FadioCardStyle {
     case plain
     /// Surface légèrement teintée par une couleur de donnée (eau, effort…).
     case tinted(Color)
-    /// Dégradé de la marque, texte blanc : une seule par écran.
-    case hero
 }
 
 /// Une carte FADIO : marges, coins et fond communs à tous les écrans.
@@ -33,18 +31,11 @@ struct FadioCard<Content: View>: View {
         VStack(alignment: .leading, spacing: spacing) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
-            .foregroundStyle(isHero ? Color.white : Color("Ink"))
+            .foregroundStyle(Color("Ink"))
             .background { background }
-            .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .fadioShadow(isHero ? 1.6 : 1)
+            .clipShape(RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
+            .fadioShadow(1)
     }
-
-    private var isHero: Bool {
-        if case .hero = style { return true }
-        return false
-    }
-
-    private var radius: CGFloat { isHero ? FadioRadius.hero : FadioRadius.card }
 
     @ViewBuilder private var background: some View {
         switch style {
@@ -55,8 +46,6 @@ struct FadioCard<Content: View>: View {
                 Color("Surface")
                 color.opacity(0.10)
             }
-        case .hero:
-            LinearGradient.fadio
         }
     }
 }

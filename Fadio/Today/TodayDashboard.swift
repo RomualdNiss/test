@@ -314,26 +314,25 @@ struct WidgetCaption: View {
     let symbol: String
     var color: Color = .fadioViolet
     var chevron = false
-    var onHero = false
 
     var body: some View {
         HStack(spacing: FadioSpacing.xs) {
             Image(systemName: symbol)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(onHero ? Color.white : color)
+                .foregroundStyle(color)
                 .frame(width: 24, height: 24)
-                .background((onHero ? Color.white : color).opacity(onHero ? 0.22 : 0.15), in: Circle())
+                .background(color.opacity(0.15), in: Circle())
                 .accessibilityHidden(true)
             Text(verbatim: title)
                 .font(.caption.weight(.bold))
                 .textCase(.uppercase)
-                .foregroundStyle(onHero ? Color.white.opacity(0.9) : Color.fadioInk2)
+                .foregroundStyle(Color.fadioInk2)
                 .lineLimit(2)
             Spacer(minLength: 0)
             if chevron {
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(onHero ? Color.white.opacity(0.8) : Color.fadioInk3)
+                    .foregroundStyle(Color.fadioInk3)
                     .accessibilityHidden(true)
             }
         }
@@ -343,7 +342,7 @@ struct WidgetCaption: View {
 // MARK: - Balance énergétique (héros)
 
 /// Le widget héros : restant, consommé, dépensé (métabolisme + activité + digestion), balance.
-/// Seul dégradé de l'écran (direction artistique).
+/// Fond de carte ordinaire et anneau violet (« anneau clair », choisi sur maquette) ; corail quand l'objectif est dépassé.
 struct EnergyHeroCard: View {
     let balance: EnergyBalance
     let day: DayKey
@@ -356,8 +355,8 @@ struct EnergyHeroCard: View {
             Haptics.tap()
             router.present(.today(.energy(day: day)))
         } label: {
-            FadioCard(style: .hero, padding: FadioSpacing.l) {
-                WidgetCaption(title: String(localized: "today.widget.energy"), symbol: "flame.fill", chevron: true, onHero: true)
+            FadioCard(padding: FadioSpacing.l) {
+                WidgetCaption(title: String(localized: "today.widget.energy"), symbol: "flame.fill", chevron: true)
                 let layout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.s))
                     : AnyLayout(HStackLayout(alignment: .center, spacing: FadioSpacing.m))
@@ -369,33 +368,28 @@ struct EnergyHeroCard: View {
                             .lineLimit(1)
                         Text(verbatim: headlineCaption)
                             .font(.subheadline.weight(.semibold))
-                            .opacity(0.9)
+                            .foregroundStyle(.fadioInk2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     ZStack {
-                        Circle().stroke(Color.white.opacity(0.25), lineWidth: 12)
-                        Circle()
-                            .trim(from: 0, to: balance.eatenProgress)
-                            .stroke(Color.white, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
+                        FadioRing(progress: balance.eatenProgress, color: isOver ? .fadioCoral : .fadioViolet, lineWidth: 12)
                         VStack(spacing: 0) {
                             Text(verbatim: balance.eatenPercent.map { "\($0) %" } ?? "—")
                                 .font(.headline.weight(.heavy).monospacedDigit())
                             Text("today.energy.eatenShort")
                                 .font(.caption2.weight(.semibold))
-                                .opacity(0.85)
+                                .foregroundStyle(.fadioInk2)
                         }
                     }
-                    .frame(width: ringSize, height: ringSize)
-                    .padding(6)
+                    .frame(width: ringSize + 12, height: ringSize + 12)
                 }
                 trio
                 if let shares = balance.outShares {
                     TodayStackedBar(segments: [
-                        TodayBarSegment(id: 0, fraction: shares.base, color: Color.white.opacity(0.55)),
-                        TodayBarSegment(id: 1, fraction: shares.active, color: Color.white),
-                        TodayBarSegment(id: 2, fraction: shares.tef, color: Color.fadioAmber),
+                        TodayBarSegment(id: 0, fraction: shares.base, color: .fadioViolet),
+                        TodayBarSegment(id: 1, fraction: shares.active, color: .fadioCoral),
+                        TodayBarSegment(id: 2, fraction: shares.tef, color: .fadioAmber),
                     ])
                     legend
                 }
@@ -408,6 +402,8 @@ struct EnergyHeroCard: View {
         .accessibilityHint(Text("today.energy.hint"))
         .accessibilityAddTraits(.isButton)
     }
+
+    private var isOver: Bool { (balance.remaining ?? 0) < 0 }
 
     private var headline: String {
         if let remaining = balance.remaining { return Format.whole(abs(remaining)) }
@@ -444,12 +440,12 @@ struct EnergyHeroCard: View {
                 .font(.title3.weight(.heavy).monospacedDigit())
             Text(label)
                 .font(.caption.weight(.semibold))
-                .opacity(0.85)
+                .foregroundStyle(.fadioInk2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, FadioSpacing.xs)
         .padding(.horizontal, FadioSpacing.s)
-        .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+        .background(Color.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
     }
 
     private var legend: some View {
@@ -458,14 +454,15 @@ struct EnergyHeroCard: View {
             VStack(alignment: .leading, spacing: 4) { legendItems }
         }
         .font(.caption.weight(.semibold))
+        .foregroundStyle(.fadioInk2)
     }
 
     @ViewBuilder
     private var legendItems: some View {
         // Une part inconnue reste « — » : l'activité non reçue n'est pas une activité nulle.
-        legendItem(Color.white.opacity(0.55), String(localized: "today.energy.base \(Self.amount(balance.base))"))
-        legendItem(Color.white, String(localized: "today.energy.active \(Self.amount(balance.active))"))
-        legendItem(Color.fadioAmber, String(localized: "today.energy.tef \(Self.amount(balance.tef))"))
+        legendItem(.fadioViolet, String(localized: "today.energy.base \(Self.amount(balance.base))"))
+        legendItem(.fadioCoral, String(localized: "today.energy.active \(Self.amount(balance.active))"))
+        legendItem(.fadioAmber, String(localized: "today.energy.tef \(Self.amount(balance.tef))"))
     }
 
     private static func amount(_ value: Double?) -> String {
