@@ -57,19 +57,17 @@ struct PortionQuantityCard: View {
 
     var body: some View {
         FadioCard {
-            Text("nutrition.detail.quantity")
-                .font(.headline)
-                .foregroundStyle(.fadioInk)
-                .accessibilityAddTraits(.isHeader)
-            if units.count > 1 {
-                Picker("nutrition.detail.unit", selection: unitBinding) {
-                    ForEach(units, id: \.self) { unit in
-                        Text(verbatim: NutritionText.unitName(unit)).tag(unit)
-                    }
+            // L'unité sur la ligne du titre, tant que son nom y tient.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: FadioSpacing.xs) {
+                    title
+                    Spacer(minLength: FadioSpacing.xs)
+                    unitPicker.fixedSize()
                 }
-                .pickerStyle(.menu)
-                .tint(Color.fadioVioletText)
-                .frame(minHeight: 44)
+                VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+                    title
+                    unitPicker
+                }
             }
             // Aux tailles d'accessibilité, les boutons passent au-dessus et au-dessous du champ.
             let layout = typeSize.isAccessibilitySize
@@ -97,6 +95,27 @@ struct PortionQuantityCard: View {
         }
         .onChange(of: quantity) { _, newValue in
             choice.quantity = newValue ?? 0
+        }
+    }
+
+    private var title: some View {
+        Text("nutrition.detail.quantity")
+            .font(.headline)
+            .foregroundStyle(.fadioInk)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private var unitPicker: some View {
+        if units.count > 1 {
+            Picker("nutrition.detail.unit", selection: unitBinding) {
+                ForEach(units, id: \.self) { unit in
+                    Text(verbatim: NutritionText.unitName(unit)).tag(unit)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(Color.fadioVioletText)
+            .frame(minHeight: 44)
         }
     }
 

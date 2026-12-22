@@ -88,8 +88,11 @@ final class FadioScreenshotTests: XCTestCase {
     @discardableResult
     private func scrollTo(_ target: XCUIElement, in app: XCUIApplication, maxSwipes: Int = 8) -> Bool {
         var swipes = 0
-        while !(target.exists && target.isHittable) && swipes < maxSwipes {
-            app.swipeUp()
+        // Glissé lent et tenu, sans élan : `swipeUp()` dépassait la cible sur un petit écran.
+        while !(target.exists && target.isHittable) && swipes < maxSwipes * 2 {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
             swipes += 1
         }
         return target.exists && target.isHittable
@@ -202,8 +205,11 @@ final class FadioScreenshotTests: XCTestCase {
         let dose = element(app, "nutrition.quick.2000")
         XCTAssertTrue(dose.waitForExistence(timeout: 5) && dose.isHittable, "la quantité doit être visible sans défiler")
         capture("d2-\(frLight.name)-scan-fiche")
+        // `isHittable` reste vrai sous la barre « Ajouter » : sur iPhone SE, l'appui ajoutait l'aliment.
+        XCTAssertLessThanOrEqual(dose.frame.maxY, add.frame.minY, "la quantité passe sous le bouton Ajouter")
         dose.tap()
         capture("d3-\(frLight.name)-scan-200g")
+        XCTAssertTrue(add.exists, "choisir une quantité ne doit rien ajouter")
         add.tap()
         capture("d4-\(frLight.name)-scan-ajoute")
         app.terminate()

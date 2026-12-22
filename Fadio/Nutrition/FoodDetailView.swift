@@ -3,6 +3,7 @@ import FadioFeatures
 
 /// La fiche d'un aliment : ses valeurs pour la dose choisie, la dose (grammes ou portions), puis l'ajout.
 /// Ouverte en grand : à mi-hauteur, seul « Ajouter » se voyait et la quantité passait inaperçue.
+/// Les valeurs et la quantité tiennent sans défiler jusqu'au plus petit iPhone (vérifié par `testYScannedFood`).
 struct FoodDetailView: View {
     let selection: FoodSelection
     /// Le moment visé, affiché sur le bouton (« Ajouter au déjeuner »).
@@ -31,6 +32,10 @@ struct FoodDetailView: View {
                     header
                     previewCard
                     PortionQuantityCard(choice: $choice, units: PortionChoice.units(for: food))
+                    Text("nutrition.detail.preview.footer")
+                        .font(.footnote)
+                        .foregroundStyle(.fadioInk2)
+                        .padding(.horizontal, FadioSpacing.xxs)
                     FoodRatingCard(food: food)
                     MicrosCard(values: choice.preview(of: food))
                     Per100Card(food: food)
@@ -103,32 +108,39 @@ struct FoodDetailView: View {
 
     private var previewCard: some View {
         let preview = choice.preview(of: food)
-        return VStack(alignment: .leading, spacing: FadioSpacing.xs) {
-            FadioCard {
-                Text("nutrition.detail.preview")
-                    .font(.headline)
-                    .foregroundStyle(.fadioInk)
-                    .accessibilityAddTraits(.isHeader)
-                if let kcal = preview.kcal, choice.isValid {
+        return FadioCard {
+            if let kcal = preview.kcal, choice.isValid {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: FadioSpacing.xxs))
+                    : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: FadioSpacing.xs))
+                layout {
                     Text(verbatim: NutritionText.kcal(kcal))
                         .font(.largeTitle.weight(.heavy).monospacedDigit())
                         .foregroundStyle(.fadioInk)
                         .accessibilityLabel(Text("nutrition.detail.energy"))
                         .accessibilityValue(Text(verbatim: NutritionText.kcal(kcal)))
-                    FadioMacroStack(protein: MacroKey.protein.grams(in: preview), carbs: MacroKey.carbs.grams(in: preview),
-                                    fat: MacroKey.fat.grams(in: preview), height: 8)
-                    macroTiles(preview)
-                } else if food.kcalPer100g == nil {
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                    previewTitle
+                }
+                FadioMacroStack(protein: MacroKey.protein.grams(in: preview), carbs: MacroKey.carbs.grams(in: preview),
+                                fat: MacroKey.fat.grams(in: preview), height: 8)
+                macroTiles(preview)
+            } else {
+                previewTitle
+                if food.kcalPer100g == nil {
                     Text("nutrition.detail.noValues")
                         .font(.subheadline)
                         .foregroundStyle(.fadioInk2)
                 }
             }
-            Text("nutrition.detail.preview.footer")
-                .font(.footnote)
-                .foregroundStyle(.fadioInk2)
-                .padding(.horizontal, FadioSpacing.xxs)
         }
+    }
+
+    private var previewTitle: some View {
+        Text("nutrition.detail.preview")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.fadioInk2)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func macroTiles(_ values: NutritionValues) -> some View {
