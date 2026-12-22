@@ -360,7 +360,8 @@ struct SocialWorkoutCard: View {
                 HStack(spacing: FadioSpacing.xs) {
                     sessionNumber(card)
                     Spacer(minLength: FadioSpacing.xs)
-                    detailButton
+                    // Sur une seule ligne : sinon la disposition verticale prend le relais.
+                    detailButton.fixedSize()
                 }
                 VStack(alignment: .leading, spacing: FadioSpacing.xs) {
                     sessionNumber(card)

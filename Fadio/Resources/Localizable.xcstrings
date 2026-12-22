@@ -18089,13 +18089,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@: done today, well done."
+            "value": "%@: done today"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ : fait aujourd'hui, bravo."
+            "value": "%@ : fait aujourd'hui"
           }
         }
       }
@@ -18174,13 +18174,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Fadio to see your next workout."
+            "value": "Set it up in Fadio."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre Fadio pour voir ta prochaine séance."
+            "value": "Prépare-la dans Fadio."
           }
         }
       }

@@ -197,6 +197,8 @@ private struct CurrentRoundRow: View {
     @Binding var tool: LiveTool?
 
     @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 46
+    /// Côte à côte sur un iPhone courant : les exercices suivants du tour restent visibles.
+    @ScaledMetric(relativeTo: .largeTitle) private var compactSize: CGFloat = 30
     @State private var editing: LiveEditedValue?
 
     var body: some View {
@@ -227,8 +229,9 @@ private struct CurrentRoundRow: View {
                 .accessibilityLabel(Text("workout.live.technique"))
             }
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: FadioSpacing.xs) { controls }
-                VStack(spacing: FadioSpacing.xs) { controls }
+                HStack(alignment: .top, spacing: FadioSpacing.xs) { controls(size: numberSize) }
+                HStack(alignment: .top, spacing: FadioSpacing.xs) { controls(size: compactSize) }
+                VStack(spacing: FadioSpacing.xs) { controls(size: numberSize) }
             }
         }
         .padding(FadioSpacing.s)
@@ -255,12 +258,12 @@ private struct CurrentRoundRow: View {
     }
 
     @ViewBuilder
-    private var controls: some View {
-        ValueControl(title: "workout.weight", value: row.set.weightKg.map(Format.kg) ?? "—", size: numberSize,
+    private func controls(size: CGFloat) -> some View {
+        ValueControl(title: "workout.weight", value: row.set.weightKg.map(Format.kg) ?? "—", size: size,
                      decrement: { engine.adjustCurrentWeight(by: -2.5) },
                      increment: { engine.adjustCurrentWeight(by: 2.5) },
                      edit: { editing = .weight })
-        ValueControl(title: "workout.reps", value: row.set.reps.map { String($0) } ?? "—", size: numberSize,
+        ValueControl(title: "workout.reps", value: row.set.reps.map { String($0) } ?? "—", size: size,
                      decrement: { engine.adjustCurrentReps(by: -1) },
                      increment: { engine.adjustCurrentReps(by: 1) },
                      edit: { editing = .reps })

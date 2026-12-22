@@ -186,6 +186,7 @@ struct WidgetHeader: View {
                 .textCase(.uppercase)
                 .tracking(0.6)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .foregroundStyle(color)
         .accessibilityHidden(true)

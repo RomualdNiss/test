@@ -144,6 +144,8 @@ final class FadioScreenshotTests: XCTestCase {
         let app = launch(frLight)
         let avatar = element(app, "today.profile")
         XCTAssertTrue(avatar.waitForExistence(timeout: 10), "l'avatar du profil n'apparaît pas sur Aujourd'hui")
+        // Un appui pendant le premier chargement se perdait sur les simulateurs chargés : la journée d'abord.
+        XCTAssertTrue(app.buttons["Balance énergétique"].firstMatch.waitForExistence(timeout: 20), "la journée ne se charge pas")
         avatar.tap()
 
         let row = element(app, "you.profile.connections")
