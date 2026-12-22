@@ -47,7 +47,9 @@ final class WorkoutCenter {
             id = session.user.id.uuidString
         }
         if id == userID, engine != nil { return }
-        teardown()
+        // Au premier passage, rien à défaire : l'activité encore affichée (app relancée par un de ses boutons)
+        // est celle de la séance gardée, elle doit être reprise et non effacée.
+        if userID != nil { teardown() }
         userID = id
 
         let folder = URL.applicationSupportDirectory.appending(path: "Fadio", directoryHint: .isDirectory)
@@ -68,8 +70,9 @@ final class WorkoutCenter {
         if engine.restore() {
             if model.router.liveWorkout == nil { pendingResume = engine.state }
         } else {
-            // Aucune séance gardée : le widget ne doit pas en montrer une ancienne.
+            // Aucune séance gardée : ni le widget ni l'écran verrouillé ne doivent en montrer une ancienne.
             updateWidget(card: nil, name: nil)
+            activity.endOrphans()
         }
     }
 
@@ -103,6 +106,7 @@ final class WorkoutCenter {
         }
         // Lancée en arrière-plan par un bouton, l'app peut être suspendue juste après : on redessine tout de suite.
         reloadWidgetNow()
+        await activity.settle()
     }
 
     /// Un bouton de la notification de fin de repos. « Série faite » ne vaut que pour la série annoncée :
@@ -184,13 +188,21 @@ final class WorkoutCenter {
 final class WorkoutActivityController {
     private var activity: ActivityKit.Activity<WorkoutActivityAttributes>?
     private var last: LiveSessionCard?
+    /// La dernière mise à jour envoyée à iOS.
+    private var sending: Task<Void, Never>?
+
+    /// Attend que la dernière mise à jour soit partie (avant de rendre la main à iOS).
+    func settle() async { await sending?.value }
 
     func update(sessionName: String, startedAt: Date, card content: LiveSessionCard) {
         if activity == nil {
             // Reprise après un redémarrage : on retrouve l'activité de CETTE séance ; une autre (séance
             // précédente mal fermée) est terminée pour ne pas afficher deux séances.
             for running in ActivityKit.Activity<WorkoutActivityAttributes>.activities {
-                if running.attributes.startedAt == startedAt, running.activityState == .active, activity == nil {
+                // La date gardée sur disque peut être arrondie à la seconde ; « périmée » = repos fini, toujours affichée.
+                let isSame = abs(running.attributes.startedAt.timeIntervalSince(startedAt)) < 1
+                let isShown = running.activityState == .active || running.activityState == .stale
+                if isSame, isShown, activity == nil {
                     activity = running
                 } else {
                     Task { await running.end(nil, dismissalPolicy: .immediate) }
@@ -201,7 +213,7 @@ final class WorkoutActivityController {
             guard content != last else { return }
             last = content
             // Périmée à la fin du repos : iOS redessine l'activité sans le repos, même si l'app est suspendue.
-            Task { await activity.update(ActivityContent(state: content, staleDate: content.restEndsAt)) }
+            sending = Task { await activity.update(ActivityContent(state: content, staleDate: content.restEndsAt)) }
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -215,7 +227,14 @@ final class WorkoutActivityController {
         guard let finished = activity else { return end() }
         activity = nil
         last = nil
-        Task { await finished.end(ActivityContent(state: card, staleDate: nil), dismissalPolicy: .after(.now.addingTimeInterval(15 * 60))) }
+        sending = Task { await finished.end(ActivityContent(state: card, staleDate: nil), dismissalPolicy: .after(.now.addingTimeInterval(15 * 60))) }
+    }
+
+    /// Ferme les activités d'une séance qui n'existe plus, sans toucher au bilan d'une séance terminée.
+    func endOrphans() {
+        for item in ActivityKit.Activity<WorkoutActivityAttributes>.activities where item.activityState == .active || item.activityState == .stale {
+            Task { await item.end(nil, dismissalPolicy: .immediate) }
+        }
     }
 
     func end() {
