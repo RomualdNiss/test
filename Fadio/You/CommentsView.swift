@@ -35,11 +35,7 @@ private struct CommentsContent: View {
                 if stale { YouStaleNote() }
                 ForEach(items) { item in
                     CommentRow(item: item, isMine: model.isMine(item)) { target in
-                        Task {
-                            for type in item.reactions.toggles(toReach: target) {
-                                await model.toggleReaction(type, on: item, label: YouSyncLabel.reaction)
-                            }
-                        }
+                        Task { await model.react(target, on: item, label: YouSyncLabel.reaction) }
                     } reply: {
                         replyTo = item
                         inputFocused = true
