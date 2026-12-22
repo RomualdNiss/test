@@ -54,8 +54,6 @@ private struct LiveWorkoutContent: View {
                 }
             }
             .background { LiveWorkoutBackground(bench: benchMode) }
-            // Mode séance (refonte) : toujours sombre, lisible de loin, dégradé autorisé.
-            .environment(\.colorScheme, .dark)
             .toolbar { toolbar }
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showsList) {
@@ -471,7 +469,7 @@ private struct ValueControl: View {
         }
         .padding(FadioSpacing.s)
         .frame(maxWidth: .infinity)
-        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(LivePalette.panel, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
         .accessibilityValue(Text(verbatim: value))
@@ -489,9 +487,9 @@ private struct ValueControl: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.title2.weight(.bold))
-                .foregroundStyle(Color.white)
+                .foregroundStyle(Color.fadioInk)
                 .frame(width: 56, height: 52)
-                .background(Color.white.opacity(0.14), in: Capsule())
+                .background(LivePalette.control, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -595,7 +593,7 @@ private struct RestView: View {
                 }
                 .padding(FadioSpacing.m)
                 .frame(maxWidth: .infinity)
-                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
+                .background(LivePalette.panel, in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
                 .padding(.horizontal)
             }
             Spacer(minLength: 0)
@@ -628,18 +626,33 @@ private struct RestView: View {
 
 // MARK: Mode séance (refonte, lot 3)
 
-/// Le fond du mode séance : sombre (#15131F) avec deux halos violet et corail. Noir pur au banc.
+/// Les surfaces du mode séance, dans le thème de l'app : voile clair sur fond sombre, blanc sur fond lavande.
+private enum LivePalette {
+    static let panel = adaptive(dark: UIColor.white.withAlphaComponent(0.08), light: .white)
+    static let control = adaptive(dark: UIColor.white.withAlphaComponent(0.14), light: UIColor(named: "Violet")?.withAlphaComponent(0.12) ?? .systemGray5)
+    static let track = adaptive(dark: UIColor.white.withAlphaComponent(0.14), light: UIColor.black.withAlphaComponent(0.10))
+    /// Au banc : le contraste maximal, noir la nuit, blanc le jour.
+    static let bench = adaptive(dark: .black, light: .white)
+
+    private static func adaptive(dark: UIColor, light: UIColor) -> Color {
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+    }
+}
+
+/// Le fond du mode séance : celui de l'app avec deux halos violet et corail ; uni au banc.
 private struct LiveWorkoutBackground: View {
     let bench: Bool
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         if bench {
-            Color.black.ignoresSafeArea()
+            LivePalette.bench.ignoresSafeArea()
         } else {
+            let strength = colorScheme == .dark ? 1 : 0.4
             ZStack {
-                Color(red: 0x15 / 255, green: 0x13 / 255, blue: 0x1F / 255)
-                RadialGradient(colors: [Color.fadioViolet.opacity(0.45), .clear], center: .topLeading, startRadius: 0, endRadius: 420)
-                RadialGradient(colors: [Color.fadioCoral.opacity(0.28), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 380)
+                Color.fadioBackground
+                RadialGradient(colors: [Color.fadioViolet.opacity(0.45 * strength), .clear], center: .topLeading, startRadius: 0, endRadius: 420)
+                RadialGradient(colors: [Color.fadioCoral.opacity(0.28 * strength), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 380)
             }
             .ignoresSafeArea()
         }
@@ -667,7 +680,7 @@ private struct RPEPicker: View {
                             .font(.headline.monospacedDigit())
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .foregroundStyle(selected ? Color.white : Color.primary)
-                            .background(selected ? Color.fadioViolet : Color.white.opacity(0.08),
+                            .background(selected ? Color.fadioViolet : LivePalette.panel,
                                         in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -769,7 +782,7 @@ private struct RestRing: View {
         let progress = min(max(left / total, 0), 1)
         ZStack {
             Circle()
-                .stroke(Color.white.opacity(0.1), lineWidth: 12)
+                .stroke(LivePalette.track, lineWidth: 12)
             Circle()
                 .trim(from: 0, to: progress)
                 .stroke(LinearGradient.fadio, style: StrokeStyle(lineWidth: 12, lineCap: .round))
@@ -779,9 +792,9 @@ private struct RestRing: View {
     }
 }
 
-/// Bouton du mode séance : capsule translucide sur le fond sombre (ou blanche, pour « Passer »).
+/// Bouton du mode séance : capsule légère sur le fond (ou pleine, pour « Passer »).
 private struct LiveGlassButtonStyle: ButtonStyle {
-    var tint: Color = .white
+    var tint: Color?
     var height: CGFloat = 44
     var filled = false
     var font: Font = .subheadline.weight(.bold)
@@ -791,7 +804,7 @@ private struct LiveGlassButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(font)
-            .foregroundStyle(filled ? Color(red: 0x15 / 255, green: 0x13 / 255, blue: 0x1F / 255) : Color.white)
+            .foregroundStyle(filled ? Color.fadioBackground : Color.fadioInk)
             .padding(.horizontal, FadioSpacing.m)
             .frame(minHeight: height)
             .background(background(pressed: configuration.isPressed), in: Capsule())
@@ -800,8 +813,9 @@ private struct LiveGlassButtonStyle: ButtonStyle {
     }
 
     private func background(pressed: Bool) -> Color {
-        if filled { return Color.white.opacity(pressed ? 0.8 : 1) }
-        return tint.opacity(pressed ? 0.28 : (tint == .white ? 0.12 : 0.3))
+        if filled { return Color.fadioInk.opacity(pressed ? 0.8 : 1) }
+        guard let tint else { return pressed ? LivePalette.track : LivePalette.control }
+        return tint.opacity(pressed ? 0.4 : 0.25)
     }
 }
 
@@ -827,6 +841,6 @@ private struct ExerciseProgressDots: View {
     private static func fill(done: Bool, isCurrent: Bool) -> Color {
         if done { return .fadioCoral }
         if isCurrent { return Color.fadioCoral.opacity(0.55) }
-        return Color.white.opacity(0.16)
+        return LivePalette.track
     }
 }

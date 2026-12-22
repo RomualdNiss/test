@@ -25531,6 +25531,23 @@
         }
       }
     },
+    "workout.catalog.search.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear search"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer la recherche"
+          }
+        }
+      }
+    },
     "workout.catalog.title": {
       "extractionState": "manual",
       "localizations": {
@@ -30874,6 +30891,23 @@
         }
       }
     },
+    "workout.training.chooseProgram": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a program"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un programme"
+          }
+        }
+      }
+    },
     "workout.training.day.done %@": {
       "extractionState": "manual",
       "localizations": {
@@ -30938,6 +30972,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$lld exercices · environ %3$lld min"
+          }
+        }
+      }
+    },
+    "workout.training.doneToday": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done today"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fait aujourd'hui"
+          }
+        }
+      }
+    },
+    "workout.training.doneToday.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nice, today's workout is in the bag."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bravo, ta séance est dans la boîte."
           }
         }
       }
@@ -31064,6 +31132,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prochaine séance du programme"
+          }
+        }
+      }
+    },
+    "workout.training.nextDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your program suggests what's next, or start a free workout."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton programme propose la suite, ou lance une séance libre."
           }
         }
       }

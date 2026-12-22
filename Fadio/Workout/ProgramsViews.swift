@@ -51,12 +51,6 @@ struct ProgramsView: View {
                 NavigationLink(value: WorkoutSheet.schedule(routineId: nil)) {
                     WorkoutLinkLabel(title: "workout.schedule.title", symbol: "calendar.badge.plus", color: .fadioViolet)
                 }
-                NavigationLink(value: WorkoutSheet.exerciseCatalog) {
-                    WorkoutLinkLabel(title: "workout.catalog.title", symbol: "books.vertical", color: .fadioCoral)
-                }
-                NavigationLink(value: WorkoutSheet.history) {
-                    WorkoutLinkLabel(title: "workout.history.title", symbol: "clock.arrow.circlepath", color: .fadioSky)
-                }
             }
             .listRowBackground(Color.fadioSurface)
         }

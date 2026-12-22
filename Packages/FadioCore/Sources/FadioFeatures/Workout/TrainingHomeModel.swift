@@ -65,6 +65,15 @@ public final class TrainingHomeModel {
         TodayTraining.pick(today: today, sessions: weekSessions.value ?? [], routines: visibleRoutines, recent: recent.value ?? [])
     }
 
+    /// La dernière séance terminée aujourd'hui, quand plus rien n'est prévu ni en cours.
+    public var doneToday: WorkoutSession? {
+        switch todayTraining {
+        case .inProgress, .planned: return nil
+        case .nextRoutineDay, .nothingPlanned:
+            return TodayTraining.lastDone(on: today, sessions: weekSessions.value ?? [])
+        }
+    }
+
     public var visibleRoutines: [Routine] { (routines.value ?? []).filter { !$0.isArchived } }
 
     /// Le programme suivi (le premier non archivé).

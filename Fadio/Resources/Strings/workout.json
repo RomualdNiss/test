@@ -1492,5 +1492,25 @@
   "workout.equipment.tire": {
     "fr": "Pneu",
     "en": "Tire"
+  },
+  "workout.training.doneToday": {
+    "fr": "Fait aujourd'hui",
+    "en": "Done today"
+  },
+  "workout.training.doneToday.detail": {
+    "fr": "Bravo, ta séance est dans la boîte.",
+    "en": "Nice, today's workout is in the bag."
+  },
+  "workout.training.nextDetail": {
+    "fr": "Ton programme propose la suite, ou lance une séance libre.",
+    "en": "Your program suggests what's next, or start a free workout."
+  },
+  "workout.training.chooseProgram": {
+    "fr": "Choisir un programme",
+    "en": "Choose a program"
+  },
+  "workout.catalog.search.clear": {
+    "fr": "Effacer la recherche",
+    "en": "Clear search"
   }
 }

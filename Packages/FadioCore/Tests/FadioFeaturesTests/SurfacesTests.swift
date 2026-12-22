@@ -222,7 +222,7 @@ final class SurfacesSnapshotTests: XCTestCase {
 
     func testRemainingToday() throws {
         let remaining = RemainingToday(summary: try summary())
-        XCTAssertEqual(remaining, RemainingToday(kcal: 530, waterLiters: 0.75, steps: nil))
+        XCTAssertEqual(remaining, RemainingToday(kcal: 530, waterLiters: 0.75, steps: 0), "9 400 pas pour 9 000 : il n'en reste pas")
         XCTAssertFalse(remaining.isEmpty)
     }
 }
