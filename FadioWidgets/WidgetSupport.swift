@@ -25,6 +25,10 @@ struct SnapshotEntry: TimelineEntry {
         snapshot.stepsGoal = 9000
         snapshot.proteinGrams = 120
         snapshot.proteinGoalGrams = 165
+        snapshot.carbsGrams = 190
+        snapshot.carbsGoalGrams = 260
+        snapshot.fatGrams = 52
+        snapshot.fatGoalGrams = 75
         return SnapshotEntry(date: .now, snapshot: snapshot, isCurrent: true)
     }
 }
@@ -220,6 +224,13 @@ enum WidgetFormat {
         Measurement(value: value, unit: UnitVolume.liters)
             .formatted(.measurement(width: .abbreviated, usage: .asProvided,
                                     numberFormatStyle: .number.precision(.fractionLength(0...2))))
+    }
+
+    /// « 23:10 », « 1:02:10 ».
+    static func clock(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds.rounded()))
+        let h = total / 3600, m = (total % 3600) / 60, s = total % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
     }
 
     static func whole(_ value: Double) -> Int { Int(value.rounded()) }

@@ -133,6 +133,28 @@ struct SurfaceSkipRestIntent: LiveActivityIntent {
     }
 }
 
+/// − / + sur les répétitions de la série à faire, depuis l'écran verrouillé.
+struct SurfaceAdjustRepsIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "surfaces.activity.adjustReps"
+    static let isDiscoverable = false
+
+    @Parameter(title: "surfaces.activity.adjustReps.more")
+    var more: Bool
+
+    init() {}
+
+    init(more: Bool) {
+        self.more = more
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        await SurfaceIntentBridge.prepareWorkout?()
+        await WorkoutActivityBridge.perform(more ? .moreReps : .fewerReps)
+        return .result()
+    }
+}
+
 struct SurfaceTogglePauseIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "surfaces.activity.togglePause"
     static let isDiscoverable = false

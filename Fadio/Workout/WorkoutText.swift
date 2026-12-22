@@ -44,6 +44,15 @@ enum WorkoutText {
         Duration.seconds(max(0, seconds)).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
     }
 
+    /// Le nom d'un groupe d'exercices enchaînés : superset (2), triset (3), circuit au-delà.
+    static func groupName(memberCount: Int) -> String {
+        switch memberCount {
+        case ...2: return String(localized: "workout.superset")
+        case 3: return String(localized: "workout.triset")
+        default: return String(localized: "workout.circuit")
+        }
+    }
+
     static func setType(_ type: WorkoutSetType) -> String {
         switch type {
         case .normal: return String(localized: "workout.setType.normal")

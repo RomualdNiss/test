@@ -114,9 +114,28 @@ enum SurfaceActions {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    private static var nextWorkoutReadAt: Date?
+
+    /// La prochaine séance, pour le widget Séance. Relue au plus toutes les cinq minutes, sauf `force`
+    /// (une séance vient de commencer ou de finir) : elle change rarement.
+    static func refreshNextWorkout(model: AppModel, force: Bool = false) async {
+        guard let directory = FadioShared.containerURL, let context = model.context else { return }
+        if !force, let last = nextWorkoutReadAt, Date.now.timeIntervalSince(last) < 5 * 60 { return }
+        nextWorkoutReadAt = .now
+        guard let loaded = await NextWorkoutLoader.load(context: context), model.context != nil else { return }
+        let changed = WorkoutWidgetStore(directory: directory).update { snapshot in
+            snapshot.next = loaded.next
+            snapshot.nextDay = context.today
+            snapshot.timeZoneID = context.timeZone().identifier
+        }
+        if changed { WidgetCenter.shared.reloadTimelines(ofKind: FadioShared.WidgetKind.workout) }
+    }
+
     /// Déconnexion : les widgets ne montrent plus rien du compte.
     static func clearSnapshot() {
+        nextWorkoutReadAt = nil
         guard let directory = FadioShared.containerURL else { return }
+        WorkoutWidgetStore(directory: directory).clear()
         WidgetSnapshotStore(directory: directory).clear()
         WidgetCenter.shared.reloadAllTimelines()
     }

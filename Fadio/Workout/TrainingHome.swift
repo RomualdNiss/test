@@ -165,6 +165,7 @@ private struct TodayTrainingCard: View {
                 Label(router.liveWorkout != nil ? LocalizedStringKey("workout.training.resume") : button, systemImage: "play.fill")
             }
             .buttonStyle(FadioSecondaryButtonStyle(color: .fadioCoral, textColor: .fadioCoralText, expands: true))
+            .accessibilityIdentifier("training.start")
         }
         .accessibilityElement(children: .contain)
     }

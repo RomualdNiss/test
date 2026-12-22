@@ -56,6 +56,8 @@ Chaque domaine remplace ses vues d'entrée (fichier `<Domaine>Entry.swift`), **s
 | Surfaces (liens `fadiotest://`, actions rapides, Live Activity, widgets, App Intents, Centre de contrôle) | `SurfacesDomain`, extension `FadioWidgets` | `Fadio/Surfaces`, `FadioWidgets`, `FadioShared`, `FadioFeatures/Surfaces` |
 
 Le routeur vit dans `AppModel.router` ; `AppModel.current` (fil principal) sert aux App Intents et aux liens profonds, qui s'exécutent dans le processus de l'app.
+Séance en direct hors de l'app : `LiveSessionCard` (`FadioFeatures/Surfaces/WorkoutSurface.swift`, testée) est la même carte pour l'écran verrouillé, la Dynamic Island et le widget Séance (déposée dans le groupe d'apps par `WorkoutWidgetStore`). Le tour d'un superset ou d'un triset est `LiveRound`. La fin du repos est une notification avec boutons (`Fadio/Workout/RestNotifier.swift`). Les vues des widgets sont aussi compilées dans `FadioTests`, qui les dessine et vérifie la hauteur de la Live Activity (160 points au plus).
+
 Live Activity de séance : `FadioShared/WorkoutActivity.swift` est le contrat (attributs, état, actions). L'agent Workout démarre, met à jour et termine l'activité et branche `WorkoutActivityBridge.handler` ; l'agent Surfaces dessine l'activité (îlot dynamique, écran verrouillé) et écrit les `LiveActivityIntent` qui appellent `WorkoutActivityBridge.perform`.
 
 Présentations : la coquille n'en montre qu'une à la fois. Un domaine peut appeler `router.present(...)` ou `router.startWorkout(...)` juste après avoir fermé une feuille ou un plein écran : la coquille ferme d'abord, attend la fin de l'animation, puis présente.

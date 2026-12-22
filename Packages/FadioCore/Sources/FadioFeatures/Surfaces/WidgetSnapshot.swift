@@ -44,6 +44,10 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var stepsGoal: Double?
     public var proteinGrams: Double?
     public var proteinGoalGrams: Double?
+    public var carbsGrams: Double?
+    public var carbsGoalGrams: Double?
+    public var fatGrams: Double?
+    public var fatGoalGrams: Double?
     public var weightKg: Double?
     /// Nom de la séance en cours, s'il y en a une.
     public var liveWorkoutName: String?
@@ -74,6 +78,10 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         stepsGoal = summary.goals?.steps
         proteinGrams = summary.entry?.p
         proteinGoalGrams = summary.goals?.macros?.proteinGoal
+        carbsGrams = summary.entry?.c
+        carbsGoalGrams = summary.goals?.macros?.carbsGoal
+        fatGrams = summary.entry?.f
+        fatGoalGrams = summary.goals?.macros?.fatGoal
         weightKg = MeasuredValues.present(summary.entry?.weight)
         self.liveWorkoutName = liveWorkoutName
         nextAction = Self.nextAction(liveWorkout: liveWorkoutName != nil, weighedIn: weightKg != nil,

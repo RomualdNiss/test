@@ -1,4 +1,5 @@
 import UIKit
+import UserNotifications
 
 /// Délégué d'app pour les surfaces iOS : actions rapides (lancement à froid et à chaud), lien de lancement,
 /// et branchement des intents dès le démarrage (même lancé en arrière-plan par un widget ou Siri).
@@ -9,6 +10,9 @@ final class FadioAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         SurfaceIntentHandlers.install()
+        // Avant la fin du lancement : iOS peut lancer l'app en arrière-plan pour un bouton de notification.
+        UNUserNotificationCenter.current().delegate = NotificationResponder.shared
+        MainActor.assumeIsolated { RestNotifier.registerCategory() }
         // Santé peut lancer l'app en arrière-plan pour livrer des pas ou une pesée : l'observation doit
         // repartir dès le lancement, avant tout écran.
         MainActor.assumeIsolated { HealthSyncHub.resumeObservingIfNeeded() }

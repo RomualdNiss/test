@@ -1,7 +1,8 @@
 import Foundation
 
 /// Choisit comment démarrer une séance depuis une surface (widget, action rapide, Siri) :
-/// reprendre celle en cours, sinon lancer celle prévue aujourd'hui, sinon une séance libre.
+/// reprendre celle en cours, sinon lancer celle prévue aujourd'hui, sinon le prochain jour du programme
+/// (celui que proposent l'onglet Sport et le widget), sinon une séance libre.
 public enum WorkoutLauncher {
     public enum Choice: Equatable, Sendable {
         case start(WorkoutStart)
@@ -17,6 +18,9 @@ public enum WorkoutLauncher {
         if resumeOnly { return .nothingToResume }
         if let planned = await firstSession(context: context, status: .planned, date: context.today) {
             return .start(.planned(sessionId: planned.id))
+        }
+        if case .nextRoutineDay(let routine, let day) = await NextWorkoutLoader.load(context: context)?.training {
+            return .start(.routineDay(routineId: routine.id, dayId: day.id, name: day.name ?? routine.name ?? ""))
         }
         return .start(.empty(name: nil))
     }

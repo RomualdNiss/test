@@ -3,7 +3,7 @@ import WidgetKit
 import AppIntents
 import FadioFeatures
 
-/// Widget Eau (petit, et rond sur l'écran verrouillé) : l'eau du jour et +250 ml d'un tap, sans ouvrir l'app.
+/// Widget Eau (petit, et rond sur l'écran verrouillé) : l'eau du jour, et un verre ou une gourde d'un tap, sans ouvrir l'app.
 struct WaterWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: FadioShared.WidgetKind.water, provider: SnapshotProvider()) { entry in
@@ -92,8 +92,37 @@ struct WaterWidgetView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text("surfaces.widget.water.a11y \(WidgetFormat.liters(snapshot.waterLiters ?? 0))"))
             WidgetBar(fraction: snapshot.waterFraction ?? 0, color: WidgetPalette.skyFill, height: 6)
-            AddWaterButton(expands: true)
-                .padding(.top, 2)
+            HStack(spacing: 6) {
+                VesselButton(titleKey: "today.water.vessel.glass", vessel: .glass)
+                VesselButton(titleKey: "today.water.vessel.flask", vessel: .flask)
+            }
+            .padding(.top, 2)
         }
+    }
+}
+
+/// Un récipient de l'écran Eau, en bouton : « Verre 250 ml ».
+struct VesselButton: View {
+    let titleKey: LocalizedStringKey
+    let vessel: WaterVessel
+
+    var body: some View {
+        Button(intent: SurfaceAddWaterIntent(milliliters: vessel.milliliters)) {
+            VStack(spacing: 0) {
+                Text(titleKey)
+                    .font(.caption2.weight(.heavy))
+                Text("surfaces.widget.water.amount \(vessel.milliliters)")
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(WidgetPalette.sky)
+            .frame(maxWidth: .infinity, minHeight: 36)
+            .background(WidgetPalette.skyFill.opacity(0.16), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .widgetAccentable()
+        .accessibilityLabel(Text("surfaces.widget.water.addVessel \(vessel.milliliters)"))
     }
 }

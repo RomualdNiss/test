@@ -182,6 +182,54 @@ final class FadioScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// Une séance en triset, du début au repos : le tour, l'enchaînement, le repos, l'îlot et l'écran verrouillé.
+    /// En dernier dans la classe (ordre alphabétique) : il verrouille l'écran du simulateur.
+    func testZLiveTriset() {
+        let look = frDark
+        let app = launch(look, link: "fadiotest://training")
+        let start = element(app, "training.start")
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "le bouton de la séance du jour n'apparaît pas")
+        XCTAssertTrue(scrollTo(start, in: app, maxSwipes: 3), "le bouton de la séance du jour n'est pas atteignable")
+        start.tap()
+
+        let done = element(app, "workout.round.done")
+        XCTAssertTrue(done.waitForExistence(timeout: 15), "le tour du triset n'apparaît pas")
+        capture("s1-\(look.name)-triset-tour")
+        done.tap()
+        capture("s2-\(look.name)-triset-deuxieme")
+
+        let tool = element(app, "workout.tool.superset")
+        if scrollTo(tool, in: app, maxSwipes: 2) {
+            tool.tap()
+            capture("s3-\(look.name)-triset-choix")
+            app.swipeDown(velocity: .fast)
+        }
+
+        let whole = element(app, "workout.round.completeAll")
+        XCTAssertTrue(whole.waitForExistence(timeout: 10), "« Valider tout le tour » n'apparaît pas")
+        whole.tap()
+        // Le premier repos demande l'autorisation des notifications.
+        dismissSystemAlert(timeout: 5)
+        let skip = element(app, "workout.rest.skip")
+        XCTAssertTrue(skip.waitForExistence(timeout: 10), "le repos ne se lance pas à la fin du tour")
+        capture("s4-\(look.name)-triset-repos")
+
+        XCUIDevice.shared.press(.home)
+        capture("s5-\(look.name)-triset-ilot")
+        let lock = NSSelectorFromString("pressLockButton")
+        if XCUIDevice.shared.responds(to: lock) {
+            XCUIDevice.shared.perform(lock)
+            Thread.sleep(forTimeInterval: 1.5)
+            XCUIDevice.shared.perform(lock)
+            dismissSystemAlert(timeout: 1)
+            capture("s6-\(look.name)-triset-ecran-verrouille")
+            // Déverrouille pour la suite.
+            let bottom = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99))
+            bottom.press(forDuration: 0.05, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
+        }
+        app.terminate()
+    }
+
     func testTodayLargeText() {
         let app = launch(frLargeText)
         capture("c-\(frLargeText.name)-aujourdhui")

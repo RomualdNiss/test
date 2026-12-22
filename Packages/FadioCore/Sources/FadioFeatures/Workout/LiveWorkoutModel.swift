@@ -207,11 +207,7 @@ public final class LiveWorkoutModel {
 
     /// La série qui suivra la série en cours (« Ensuite : … »).
     public var upcoming: (exercise: LiveExercise, set: LiveSet)? {
-        guard var copy = state, let position = copy.position else { return nil }
-        copy.exercises[position.exerciseIndex].sets[position.setIndex].completed = true
-        let next = copy.next(afterCompletingIn: position.exerciseIndex)
-        guard let id = next.exerciseID, let e = copy.index(ofExercise: id), let s = copy.exercises[e].firstIncompleteIndex else { return nil }
-        return (copy.exercises[e], copy.exercises[e].sets[s])
+        state?.upcoming
     }
 
     public func adjustCurrentWeight(by delta: Double) {
@@ -248,6 +244,16 @@ public final class LiveWorkoutModel {
         await complete(exerciseID: exerciseID, setID: setID)
     }
 
+    /// « Valider tout le tour » : fait d'un coup les séries qui restent dans le tour du superset,
+    /// avec leurs charges et répétitions affichées, puis lance le repos.
+    public func completeCurrentRound() async {
+        guard let round = state?.round else { return await completeCurrentSet() }
+        let pending = round.remaining.map { (exerciseID: $0.exercise.id, setID: $0.set.id) }
+        for item in pending {
+            await complete(exerciseID: item.exerciseID, setID: item.setID)
+        }
+    }
+
     /// Valide une série précise (aussi depuis la liste).
     public func complete(exerciseID: String, setID: String) async {
         guard let (e, s) = locate(exerciseID, setID), state?.exercises[e].sets[s].completed == false else { return }
@@ -273,10 +279,10 @@ public final class LiveWorkoutModel {
             if next.reps == nil { state?.exercises[e].sets[nextIndex].reps = set.reps }
         }
         guard let current = state else { return }
-        let next = current.next(afterCompletingIn: e)
+        let next = current.next(afterCompletingIn: e, setIndex: s)
         state?.currentExerciseID = next.exerciseID ?? exerciseID
         if next.rest, next.exerciseID != nil {
-            let seconds = current.exercises[e].restSec ?? defaultRestSec
+            let seconds = current.restSec(after: e) ?? defaultRestSec
             state?.rest = seconds > 0 ? RestTimer(startedAt: now, endsAt: now.addingTimeInterval(seconds)) : nil
         } else {
             state?.rest = nil
@@ -350,16 +356,6 @@ public final class LiveWorkoutModel {
         persist()
     }
 
-    /// Lie l'exercice à celui qui le suit en superset, ou l'en détache s'il en fait déjà partie.
-    public func toggleSupersetWithNext(_ exerciseID: String) async {
-        guard let e = state?.index(ofExercise: exerciseID), let current = state else { return }
-        if current.exercises[e].supersetGroup != nil {
-            await removeFromSuperset(exerciseID)
-        } else if e + 1 < current.exercises.count {
-            await makeSuperset([exerciseID, current.exercises[e + 1].id])
-        }
-    }
-
     /// Remplace un exercice par un équivalent. Les séries déjà faites restent sur l'ancien ; les séries
     /// restantes passent sur le nouveau, placé juste après (ou à sa place si rien n'était fait).
     public func replaceExercise(_ exerciseID: String, with exercise: Exercise) async {
@@ -413,11 +409,13 @@ public final class LiveWorkoutModel {
     public func removeExercise(_ exerciseID: String) async {
         guard let e = state?.index(ofExercise: exerciseID) else { return }
         state?.exercises.remove(at: e)
+        let alone = dissolveLoneGroups()
         if state?.currentExerciseID == exerciseID, let current = state {
             state?.currentExerciseID = current.position.map { current.exercises[$0.exerciseIndex].id } ?? current.exercises.first?.id
         }
         persist()
         await write(Endpoints.deleteSessionExercise(sessionId: sessionID, exerciseID), label: nil)
+        await sendUngrouped(alone)
     }
 
     /// Passe à un autre exercice (choisi dans la liste).
@@ -440,11 +438,33 @@ public final class LiveWorkoutModel {
         await sendOrder()
     }
 
-    /// Lie deux exercices (ou plus) en superset.
+    /// Le groupe voulu, d'un coup : ces exercices (deux ou plus) et eux seuls, avec un seul repos après
+    /// chaque tour. Les membres décochés du groupe de `exerciseID` en sortent ; moins de deux : plus de groupe.
+    public func setSuperset(of exerciseID: String, members exerciseIDs: [String], restSec: Double?) async {
+        guard let current = state, let e = current.index(ofExercise: exerciseID) else { return }
+        let before = current.supersetMembers(of: e).map { current.exercises[$0].id }
+        let kept = exerciseIDs.count > 1 ? exerciseIDs : []
+        if before.count > 1 {
+            for id in before where !kept.contains(id) { await removeFromSuperset(id) }
+        }
+        guard kept.count > 1 else { return }
+        // Son groupe garde son nom ; un exercice pris à un autre groupe quitte seulement celui-ci.
+        await link(kept, group: state?.exercises.first { $0.id == exerciseID }?.supersetGroup ?? Self.newGroup())
+        if let restSec, let first = kept.first, let index = state?.index(ofExercise: first), state?.restSec(after: index) != restSec {
+            await setRest(restSec, for: first)
+        }
+    }
+
+    private static func newGroup() -> String { "ss-" + UUID().uuidString.prefix(8).lowercased() }
+
+    /// Lie deux exercices (ou plus) en superset ; si l'un est déjà dans un groupe, les autres le rejoignent.
     public func makeSuperset(_ exerciseIDs: [String]) async {
         guard exerciseIDs.count > 1 else { return }
         let existing = exerciseIDs.compactMap { id in state?.exercises.first { $0.id == id }?.supersetGroup }.first
-        let group = existing ?? "ss-" + UUID().uuidString.prefix(8).lowercased()
+        await link(exerciseIDs, group: existing ?? Self.newGroup())
+    }
+
+    private func link(_ exerciseIDs: [String], group: String) async {
         for id in exerciseIDs {
             guard let e = state?.index(ofExercise: id) else { continue }
             state?.exercises[e].supersetGroup = group
@@ -456,7 +476,10 @@ public final class LiveWorkoutModel {
             exercises.insert(contentsOf: members, at: min(first, exercises.count))
             state?.exercises = exercises
         }
+        // Un exercice pris à un autre groupe peut y laisser un membre seul.
+        let alone = dissolveLoneGroups()
         persist()
+        await sendUngrouped(alone)
         for id in exerciseIDs {
             await write(try? Endpoints.updateSessionExercise(sessionId: sessionID, id, SessionExercisePatch(supersetGroup: .some(group))), label: nil)
         }
@@ -467,32 +490,61 @@ public final class LiveWorkoutModel {
         guard let e = state?.index(ofExercise: exerciseID), let group = state?.exercises[e].supersetGroup else { return }
         state?.exercises[e].supersetGroup = nil
         // Un superset d'un seul exercice n'en est plus un.
-        let rest = state?.exercises.indices.filter { state?.exercises[$0].supersetGroup == group } ?? []
-        var touched = [exerciseID]
-        if rest.count == 1, let lone = rest.first, let id = state?.exercises[lone].id {
-            state?.exercises[lone].supersetGroup = nil
-            touched.append(id)
-        }
+        let alone = dissolveLoneGroups()
         persist()
-        for id in touched {
+        await sendUngrouped([exerciseID] + alone)
+        // Sorti du milieu du groupe : il passe après, pour que les membres restants se suivent.
+        if let exercises = state?.exercises, let last = exercises.lastIndex(where: { $0.supersetGroup == group }),
+           let place = exercises.firstIndex(where: { $0.id == exerciseID }), place < last,
+           exercises[..<place].contains(where: { $0.supersetGroup == group }) {
+            await moveExercises(from: IndexSet(integer: place), to: last + 1)
+        }
+    }
+
+    /// Défait les groupes réduits à un exercice ; rend les exercices concernés.
+    private func dissolveLoneGroups() -> [String] {
+        guard let exercises = state?.exercises else { return [] }
+        let sizes = Dictionary(grouping: exercises.compactMap(\.supersetGroup)) { $0 }.mapValues(\.count)
+        var touched: [String] = []
+        for (index, exercise) in exercises.enumerated() {
+            guard let group = exercise.supersetGroup, sizes[group] == 1 else { continue }
+            state?.exercises[index].supersetGroup = nil
+            touched.append(exercise.id)
+        }
+        return touched
+    }
+
+    private func sendUngrouped(_ exerciseIDs: [String]) async {
+        for id in exerciseIDs {
             await write(try? Endpoints.updateSessionExercise(sessionId: sessionID, id, SessionExercisePatch(supersetGroup: .some(nil))), label: nil)
         }
     }
 
+    /// Le repos après chaque série de l'exercice, ou après chaque tour de son groupe (un seul réglage pour tous).
     public func setRest(_ seconds: Double?, for exerciseID: String) async {
-        guard let e = state?.index(ofExercise: exerciseID) else { return }
-        state?.exercises[e].restSec = seconds
+        guard let e = state?.index(ofExercise: exerciseID), let current = state else { return }
+        let members = current.supersetMembers(of: e)
+        for member in members { state?.exercises[member].restSec = seconds }
         persist()
-        if let seconds {
-            await write(try? Endpoints.updateSessionExercise(sessionId: sessionID, exerciseID, SessionExercisePatch(restSecDefault: seconds)), label: nil)
+        guard let seconds else { return }
+        for member in members {
+            await write(try? Endpoints.updateSessionExercise(sessionId: sessionID, current.exercises[member].id,
+                                                             SessionExercisePatch(restSecDefault: seconds)), label: nil)
         }
+    }
+
+    /// Le repos qui suivra cet exercice (ou le tour de son groupe), repos par défaut compris.
+    public func restSec(after exerciseID: String) -> Double {
+        guard let current = state, let e = current.index(ofExercise: exerciseID) else { return defaultRestSec }
+        return current.restSec(after: e) ?? defaultRestSec
     }
 
     // MARK: Repos et pause
 
     public func addRest(_ seconds: TimeInterval) {
         let now = context.now()
-        if let rest = state?.rest {
+        // Un repos déjà fini (app suspendue, bouton de la notification) : « +30 s » repart de maintenant.
+        if let rest = state?.rest, !rest.isOver(at: now) {
             state?.rest = rest.adjusted(by: seconds, now: now)
         } else if seconds > 0 {
             state?.rest = RestTimer(startedAt: now, endsAt: now.addingTimeInterval(seconds))
