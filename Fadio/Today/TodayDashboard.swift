@@ -756,7 +756,7 @@ private struct MacrosWidget: View {
 
 /// Hauteur commune des visuels de demi-carte (verre d'eau, jauge des pas), qui suit la taille du texte.
 private enum HalfCardMetrics {
-    static let visualHeight: CGFloat = 64
+    static let visualHeight: CGFloat = 48
 }
 
 /// La valeur principale d'une demi-carte et sa ligne de détail : même typographie partout pour que les rangées
@@ -801,39 +801,55 @@ private struct WaterWidget: View {
         // L'eau est notée à la main : rien de noté, c'est un vrai « 0 l » (le verre vide), avec le bouton pour boire.
         let liters = today.waterLiters
         FadioCard(style: .tinted(.fadioSky)) {
-            Button {
-                router.present(.today(.water(day: today.day)))
-            } label: {
-                VStack(alignment: .leading, spacing: FadioSpacing.s) {
-                    WidgetCaption(title: String(localized: "home.water.title"), symbol: "drop.fill", color: .fadioSky)
-                    TodayWaterGlass(progress: goal.map { $0 > 0 ? liters / $0 : 0 } ?? 0)
-                        .frame(height: visualHeight)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    HalfCardValue(value: Format.liters(liters),
-                                  detail: goal.map { String(localized: "today.water.of \(Format.liters($0))") })
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+            let detail = goal.map { String(localized: "today.water.of \(Format.liters($0))") }
+            Button(action: open) {
+                WidgetCaption(title: String(localized: "home.water.title"), symbol: "drop.fill", color: .fadioSky)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text("home.water.title"))
+            .accessibilityValue(Text(verbatim: [Format.liters(liters), detail].compactMap { $0 }.joined(separator: " ")))
             .accessibilityHint(Text("today.water.hint"))
 
-            Spacer(minLength: 0)
-
-            Button {
-                Haptics.tap()
-                if today.isToday {
-                    Task { await bar.perform(.water(liters: BarParser.glassLiters)) }
-                } else {
-                    Task { await today.logWater(liters: BarParser.glassLiters, on: today.day) }
+            // Le verre à gauche, l'ajout juste à sa droite.
+            HStack(spacing: FadioSpacing.xs) {
+                Button(action: open) {
+                    TodayWaterGlass(progress: goal.map { $0 > 0 ? liters / $0 : 0 } ?? 0)
+                        .frame(width: visualHeight * 0.8, height: visualHeight)
+                        .contentShape(Rectangle())
                 }
-            } label: {
-                Text(verbatim: "+\(Format.liters(BarParser.glassLiters))")
-                    .frame(maxWidth: .infinity)
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+                Button(action: addGlass) {
+                    Text("today.water.glass")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .buttonStyle(FadioSecondaryButtonStyle(color: .fadioSky, textColor: .fadioSkyText, expands: true))
+                .accessibilityLabel(Text("today.water.add \(Format.liters(BarParser.glassLiters))"))
             }
-            .buttonStyle(FadioSecondaryButtonStyle(color: .fadioSky, textColor: .fadioSkyText, expands: true))
-            .accessibilityLabel(Text("today.water.add \(Format.liters(BarParser.glassLiters))"))
+
+            Button(action: open) {
+                HalfCardValue(value: Format.liters(liters), detail: detail)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)
+
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func open() {
+        router.present(.today(.water(day: today.day)))
+    }
+
+    private func addGlass() {
+        Haptics.tap()
+        if today.isToday {
+            Task { await bar.perform(.water(liters: BarParser.glassLiters)) }
+        } else {
+            Task { await today.logWater(liters: BarParser.glassLiters, on: today.day) }
         }
     }
 }

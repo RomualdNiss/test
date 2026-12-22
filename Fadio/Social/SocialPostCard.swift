@@ -145,8 +145,12 @@ struct SocialPostCard: View {
     }
 
     private var reactions: some View {
-        SocialReactionBar(reactions: item.reactions) { type in
-            Task { await model.toggleReaction(type, on: item, label: YouSyncLabel.reaction) }
+        SocialReactionBar(reactions: item.reactions) { target in
+            Task {
+                for type in item.reactions.toggles(toReach: target) {
+                    await model.toggleReaction(type, on: item, label: YouSyncLabel.reaction)
+                }
+            }
         }
     }
 

@@ -20,7 +20,7 @@
   "sync.detail.failed.footer": { "fr": "Ces gestes n'ont pas été enregistrés. Réessaie, ou abandonne-les pour les retirer de l'écran.", "en": "These items were not saved. Try again, or discard them to remove them from the screen." },
   "sync.detail.retry": { "fr": "Réessayer", "en": "Try again" },
   "sync.detail.discard": { "fr": "Abandonner", "en": "Discard" },
-  "tab.training": {"fr": "Entraînement", "en": "Training"},
+  "tab.training": {"fr": "Sport", "en": "Workout"},
   "tab.nutrition": {"fr": "Nutrition", "en": "Nutrition"},
   "tab.social": {"fr": "Social", "en": "Social"},
   "shell.accessory.prompt": {"fr": "Dis ou ajoute…", "en": "Say or add…"},

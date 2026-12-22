@@ -51,6 +51,8 @@ struct TodayTabView: View {
             await today.load()
             await history.load()
         }
+        // Un jour ouvert depuis la semaine, le journal ou une notification s'affiche en vue Jour.
+        .onChange(of: today.dayRequests) { range = .day }
         .task(id: range) {
             if range == .week { await weekModel.load() }
         }
@@ -205,6 +207,13 @@ private struct DayStrip: View {
 
     var body: some View {
         let start = today.context.weekStart(containing: today.day)
+        strip(start)
+            .modifier(WeekSwipe(previous: { Task { await today.show(today.day.adding(days: -7)) } },
+                                next: today.canGoForward
+                                    ? { Task { await today.show(min(today.day.adding(days: 7), today.context.today)) } } : nil))
+    }
+
+    private func strip(_ start: DayKey) -> some View {
         VStack(spacing: FadioSpacing.xs) {
             HStack(spacing: 2) {
                 Button {

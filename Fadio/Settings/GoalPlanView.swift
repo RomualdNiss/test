@@ -31,6 +31,7 @@ private struct GoalPlanForm: View {
     @Environment(AppModel.self) private var app
     @Environment(\.fadioContext) private var context
     @Bindable var model: GoalPlanEditorModel
+    @Environment(NutritionMemory.self) private var nutrition: NutritionMemory?
     @State private var savedMessage = false
 
     private var timeZone: TimeZone { context.timeZone() }
@@ -46,6 +47,7 @@ private struct GoalPlanForm: View {
             }
             .listRowBackground(Color.fadioSurface)
             caloriesSection
+            if let nutrition { perMealSection(nutrition) }
             previewSection
             refreshSection
             Section {
@@ -124,6 +126,22 @@ private struct GoalPlanForm: View {
 
     private var dateRange: ClosedRange<Date> {
         context.today.adding(days: 7).settingsDate(in: timeZone)...context.today.adding(days: 3 * 365).settingsDate(in: timeZone)
+    }
+
+    // MARK: Protéines par repas
+
+    /// Un repère gardé sur l'iPhone (il ne change pas le plan du serveur) : appliqué tout de suite.
+    private func perMealSection(_ nutrition: NutritionMemory) -> some View {
+        Section {
+            Toggle(isOn: Binding(get: { nutrition.perMealProteinGoal },
+                                 set: { nutrition.setPerMealProteinGoal($0); Haptics.selection() })) {
+                Text("nutrition.split.perMeal")
+            }
+            .tint(.fadioViolet)
+        } footer: {
+            Text("nutrition.split.perMeal.detail \(Format.whole(MealProteinGoal.defaultTarget))")
+        }
+        .listRowBackground(Color.fadioSurface)
     }
 
     // MARK: Calories

@@ -2755,23 +2755,6 @@
         }
       }
     },
-    "nutrition.edit.addGrams %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add %lld grams"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter %lld grammes"
-          }
-        }
-      }
-    },
     "nutrition.edit.deleteMeal": {
       "extractionState": "manual",
       "localizations": {
@@ -2959,23 +2942,6 @@
         }
       }
     },
-    "nutrition.edit.removeGrams %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remove %lld grams"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retirer %lld grammes"
-          }
-        }
-      }
-    },
     "nutrition.edit.save": {
       "extractionState": "manual",
       "localizations": {
@@ -3057,6 +3023,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossible d'enregistrer"
+          }
+        }
+      }
+    },
+    "nutrition.facts.micros": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiber, sugar and salt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fibres, sucres et sel"
+          }
+        }
+      }
+    },
+    "nutrition.facts.per100": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per 100 g"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour 100 g"
           }
         }
       }
@@ -4557,40 +4557,6 @@
         }
       }
     },
-    "nutrition.item.less": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10 g less"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10 g de moins"
-          }
-        }
-      }
-    },
-    "nutrition.item.more": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10 g more"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10 g de plus"
-          }
-        }
-      }
-    },
     "nutrition.item.move": {
       "extractionState": "manual",
       "localizations": {
@@ -4604,23 +4570,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Déplacer vers…"
-          }
-        }
-      }
-    },
-    "nutrition.item.quantity": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amount"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quantité"
           }
         }
       }
@@ -18161,13 +18110,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Training"
+            "value": "Workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entraînement"
+            "value": "Sport"
           }
         }
       }
@@ -23572,6 +23521,23 @@
         }
       }
     },
+    "today.water.glass": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 glass"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 verre"
+          }
+        }
+      }
+    },
     "today.water.goal.edit": {
       "extractionState": "manual",
       "localizations": {
@@ -23721,6 +23687,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu ce jour"
+          }
+        }
+      }
+    },
+    "today.week.achievement.protein": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protein goal reached"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif de protéines atteint"
+          }
+        }
+      }
+    },
+    "today.week.achievement.steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step goal reached"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif de pas atteint"
+          }
+        }
+      }
+    },
+    "today.week.achievement.water": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water goal reached"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif d'eau atteint"
+          }
+        }
+      }
+    },
+    "today.week.achievement.workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séance faite"
+          }
+        }
+      }
+    },
+    "today.week.achievements": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goals reached"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectifs réussis"
           }
         }
       }
@@ -24415,6 +24466,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "Programme"
+          }
+        }
+      }
+    },
+    "today.week.stats.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change from the week before. Today isn't counted in averages, and workouts are compared up to the same day."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écart avec la semaine d'avant. Aujourd'hui ne compte pas dans les moyennes, les séances sont comparées au même jour."
+          }
+        }
+      }
+    },
+    "today.week.stats.kcal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eaten per day"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mangé par jour"
+          }
+        }
+      }
+    },
+    "today.week.stats.noPrevious": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No comparison"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de comparaison"
+          }
+        }
+      }
+    },
+    "today.week.stats.same": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pareil"
+          }
+        }
+      }
+    },
+    "today.week.stats.steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps per day"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas par jour"
+          }
+        }
+      }
+    },
+    "today.week.stats.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On average"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En moyenne"
+          }
+        }
+      }
+    },
+    "today.week.stats.water": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water per day"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau par jour"
+          }
+        }
+      }
+    },
+    "today.week.stats.workouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séances"
           }
         }
       }
@@ -32866,13 +33053,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your friends"
+            "value": "Feed"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tes amis"
+            "value": "Fil"
           }
         }
       }
@@ -33696,6 +33883,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mois suivant"
+          }
+        }
+      }
+    },
+    "you.journal.openDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens this day"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre cette journée"
           }
         }
       }
@@ -36328,19 +36532,36 @@
         }
       }
     },
+    "you.reaction.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold to pick another reaction"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appui long pour choisir une autre réaction"
+          }
+        }
+      }
+    },
     "you.reaction.like": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Like"
+            "value": "Nice"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "J'aime"
+            "value": "Bravo"
           }
         }
       }

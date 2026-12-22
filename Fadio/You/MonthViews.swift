@@ -505,6 +505,15 @@ private struct JournalContent: View {
     @Environment(AppModel.self) private var app
     @ScaledMetric private var columnWidth: CGFloat = 84
     @ScaledMetric private var dayCell: CGFloat = 40
+    @Environment(AppRouter.self) private var router
+    @Environment(TodayModel.self) private var today
+
+    /// Ouvre Aujourd'hui sur ce jour.
+    private func open(_ day: DayKey) {
+        Haptics.selection()
+        router.show(.today)
+        Task { await today.show(day) }
+    }
 
     init(model: JournalModel, context: FadioContext) {
         _model = State(wrappedValue: model)
@@ -613,9 +622,17 @@ private struct JournalContent: View {
                             ForEach(rows) { row in
                                 Divider().overlay(Color.fadioLine)
                                 GridRow {
-                                    Text(context.startOfDay(row.day), format: dayStyle)
-                                        .font(.subheadline.weight(.bold))
-                                        .frame(width: columnWidth, alignment: .leading)
+                                    Button {
+                                        open(row.day)
+                                    } label: {
+                                        Text(context.startOfDay(row.day), format: dayStyle)
+                                            .font(.subheadline.weight(.bold))
+                                            .foregroundStyle(Color.fadioVioletText)
+                                            .frame(width: columnWidth, alignment: .leading)
+                                            .frame(minHeight: 44)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
                                     ForEach(model.columns, id: \.self) { column in
                                         cell(row, column)
                                             .frame(width: columnWidth, alignment: .leading)
@@ -625,6 +642,7 @@ private struct JournalContent: View {
                                 .monospacedDigit()
                                 .foregroundStyle(Color.fadioInk)
                                 .accessibilityElement(children: .combine)
+                                .accessibilityHint(Text("you.journal.openDay"))
                             }
                         }
                     }
@@ -712,7 +730,15 @@ private struct JournalContent: View {
                     }
                     ForEach(Array(model.calendarDays.enumerated()), id: \.offset) { item in
                         if let day = item.element {
-                            calendarCell(day)
+                            Button {
+                                open(day.day)
+                            } label: {
+                                calendarCell(day)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(day.isFuture)
+                            .accessibilityHint(Text("you.journal.openDay"))
                         } else {
                             Color.clear.frame(height: dayCell)
                         }

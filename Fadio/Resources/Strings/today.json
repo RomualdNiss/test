@@ -1780,5 +1780,61 @@
   "today.week.header.last": {
     "fr": "Semaine dernière",
     "en": "Last week"
+  },
+  "today.week.achievements": {
+    "fr": "Objectifs réussis",
+    "en": "Goals reached"
+  },
+  "today.week.achievement.workout": {
+    "fr": "Séance faite",
+    "en": "Workout done"
+  },
+  "today.week.achievement.steps": {
+    "fr": "Objectif de pas atteint",
+    "en": "Step goal reached"
+  },
+  "today.week.achievement.water": {
+    "fr": "Objectif d'eau atteint",
+    "en": "Water goal reached"
+  },
+  "today.week.achievement.protein": {
+    "fr": "Objectif de protéines atteint",
+    "en": "Protein goal reached"
+  },
+  "today.week.stats.title": {
+    "fr": "En moyenne",
+    "en": "On average"
+  },
+  "today.week.stats.kcal": {
+    "fr": "Mangé par jour",
+    "en": "Eaten per day"
+  },
+  "today.week.stats.steps": {
+    "fr": "Pas par jour",
+    "en": "Steps per day"
+  },
+  "today.week.stats.water": {
+    "fr": "Eau par jour",
+    "en": "Water per day"
+  },
+  "today.week.stats.workouts": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "today.week.stats.same": {
+    "fr": "Pareil",
+    "en": "Same"
+  },
+  "today.week.stats.noPrevious": {
+    "fr": "Pas de comparaison",
+    "en": "No comparison"
+  },
+  "today.week.stats.footer": {
+    "fr": "Écart avec la semaine d'avant. Aujourd'hui ne compte pas dans les moyennes, les séances sont comparées au même jour.",
+    "en": "Change from the week before. Today isn't counted in averages, and workouts are compared up to the same day."
+  },
+  "today.water.glass": {
+    "fr": "+1 verre",
+    "en": "+1 glass"
   }
 }

@@ -11,7 +11,6 @@ struct FoodDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var choice: PortionChoice
-    @State private var quantity: Double?
     @State private var isAdding = false
     @State private var addedCount = 0
 
@@ -19,9 +18,7 @@ struct FoodDetailView: View {
         self.selection = selection
         self.slotName = slotName
         self.onAdd = onAdd
-        let initial = PortionChoice.initial(for: selection.food, lastGrams: selection.lastGrams)
-        _choice = State(initialValue: initial)
-        _quantity = State(initialValue: initial.quantity)
+        _choice = State(initialValue: PortionChoice.initial(for: selection.food, lastGrams: selection.lastGrams))
     }
 
     private var food: Food { selection.food }
@@ -31,9 +28,11 @@ struct FoodDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: FadioSpacing.m) {
                     header
-                    ratingCard
-                    quantityCard
+                    FoodRatingCard(food: food)
+                    PortionQuantityCard(choice: $choice, units: PortionChoice.units(for: food))
                     previewCard
+                    MicrosCard(values: choice.preview(of: food))
+                    Per100Card(food: food)
                 }
                 .padding(FadioSpacing.m)
             }
@@ -64,9 +63,6 @@ struct FoodDetailView: View {
                 .padding(.horizontal, FadioSpacing.m)
                 .padding(.vertical, FadioSpacing.s)
                 .background(.bar)
-            }
-            .onChange(of: quantity) { _, newValue in
-                choice.quantity = newValue ?? 0
             }
             .sensoryFeedback(.success, trigger: addedCount)
         }
@@ -102,94 +98,6 @@ struct FoodDetailView: View {
     }
 
     private var per100g: NutritionValues { food.per100gValues }
-
-    /// Le Nutri-Score estimé et les alertes douces (pour 100 g), seulement si les valeurs le permettent.
-    @ViewBuilder
-    private var ratingCard: some View {
-        let grade = NutriScore.grade(of: food)
-        let alerts = FoodAlert.alerts(for: food)
-        if grade != nil || !alerts.isEmpty {
-            VStack(alignment: .leading, spacing: FadioSpacing.xs) {
-                FadioCard(spacing: FadioSpacing.xs) {
-                    if let grade {
-                        NutriScoreStrip(grade: grade)
-                    }
-                    ForEach(alerts, id: \.self) { alert in
-                        Label {
-                            Text(alert.title)
-                                .foregroundStyle(.fadioInk)
-                        } icon: {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.fadioCoral)
-                        }
-                        .font(.subheadline)
-                        .frame(minHeight: 32)
-                    }
-                }
-                if grade != nil {
-                    Text("nutrition.nutriscore.footer")
-                        .font(.footnote)
-                        .foregroundStyle(.fadioInk2)
-                        .padding(.horizontal, FadioSpacing.xxs)
-                }
-            }
-        }
-    }
-
-    private var quantityCard: some View {
-        FadioCard {
-            Text("nutrition.detail.quantity")
-                .font(.headline)
-                .foregroundStyle(.fadioInk)
-                .accessibilityAddTraits(.isHeader)
-            let units = PortionChoice.units(for: food)
-            if units.count > 1 {
-                Picker("nutrition.detail.unit", selection: unitBinding) {
-                    ForEach(units, id: \.self) { unit in
-                        Text(verbatim: NutritionText.unitName(unit)).tag(unit)
-                    }
-                }
-                .pickerStyle(.menu)
-                .tint(Color.fadioVioletText)
-                .frame(minHeight: 44)
-            }
-            // Aux tailles d'accessibilité, les boutons passent au-dessus et au-dessous du champ.
-            let stepperLayout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(spacing: FadioSpacing.s)) : AnyLayout(HStackLayout(spacing: FadioSpacing.s))
-            stepperLayout {
-                Button {
-                    choice.decrement()
-                    quantity = choice.quantity
-                    Haptics.selection()
-                } label: {
-                    Image(systemName: "minus")
-                }
-                .buttonStyle(.fadioIcon)
-                .accessibilityLabel(Text("nutrition.detail.less"))
-
-                NumberField(titleKey: "nutrition.detail.amount", value: $quantity,
-                            unit: choice.unit == .grams ? String(localized: "nutrition.unit.g") : nil)
-                    .font(.title3.weight(.bold).monospacedDigit())
-                    .padding(.horizontal, FadioSpacing.s)
-                    .background(Color.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
-
-                Button {
-                    choice.increment()
-                    quantity = choice.quantity
-                    Haptics.selection()
-                } label: {
-                    Image(systemName: "plus")
-                }
-                .buttonStyle(.fadioIcon)
-                .accessibilityLabel(Text("nutrition.detail.more"))
-            }
-            if case .portion = choice.unit, choice.isValid {
-                Text("nutrition.detail.equals \(Format.grams(choice.grams))")
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(.fadioInk2)
-            }
-        }
-    }
 
     private var previewCard: some View {
         let preview = choice.preview(of: food)
@@ -244,16 +152,6 @@ struct FoodDetailView: View {
                 .accessibilityElement(children: .combine)
             }
         }
-    }
-
-    private var unitBinding: Binding<PortionUnit> {
-        Binding(
-            get: { choice.unit },
-            set: { newUnit in
-                choice.switchUnit(to: newUnit)
-                quantity = choice.quantity
-            }
-        )
     }
 
     private func add() async {

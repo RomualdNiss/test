@@ -242,6 +242,59 @@ extension TodayText {
         return "0"
     }
 
+    // MARK: Semaine
+
+    static func achievementSymbol(_ item: DayAchievement) -> String {
+        switch item {
+        case .workout: return "dumbbell.fill"
+        case .steps: return "figure.walk"
+        case .water: return "drop.fill"
+        case .protein: return "fork.knife"
+        }
+    }
+
+    static func achievementColor(_ item: DayAchievement) -> Color {
+        switch item {
+        case .workout: return .fadioCoral
+        case .steps: return .fadioSuccess
+        case .water: return .fadioSky
+        case .protein: return .fadioViolet
+        }
+    }
+
+    static func achievementName(_ item: DayAchievement) -> String {
+        switch item {
+        case .workout: return String(localized: "today.week.achievement.workout")
+        case .steps: return String(localized: "today.week.achievement.steps")
+        case .water: return String(localized: "today.week.achievement.water")
+        case .protein: return String(localized: "today.week.achievement.protein")
+        }
+    }
+
+    static func statName(_ kind: WeekStat.Kind) -> String {
+        switch kind {
+        case .kcal: return String(localized: "today.week.stats.kcal")
+        case .steps: return String(localized: "today.week.stats.steps")
+        case .water: return String(localized: "today.week.stats.water")
+        case .workouts: return String(localized: "today.week.stats.workouts")
+        }
+    }
+
+    static func statValue(_ kind: WeekStat.Kind, _ value: Double) -> String {
+        switch kind {
+        case .kcal: return kcal(value)
+        case .steps, .workouts: return Format.whole(value)
+        case .water: return Format.liters(value)
+        }
+    }
+
+    /// « +320 kcal », « −0,2 l », « = » si rien ne bouge.
+    static func statDelta(_ kind: WeekStat.Kind, _ delta: Double) -> String {
+        let text = statValue(kind, abs(delta))
+        if text == statValue(kind, 0) { return String(localized: "today.week.stats.same") }
+        return (delta < 0 ? "−" : "+") + text
+    }
+
     static func signedKg(_ value: Double) -> String {
         let text = Format.kg(abs(value))
         if value < -0.05 { return "−" + text }

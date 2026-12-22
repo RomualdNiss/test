@@ -5,39 +5,67 @@ import FadioFeatures
 
 // Composants du domaine Social (lot 5) : réactions, tracé de course, QR code, stockage des défis.
 
-/// Les trois réactions du web (bravo, feu, fort), en icônes, avec compteur. 44 pt, état lu par VoiceOver.
+/// Une réaction par personne : un appui dit bravo (ou retire ma réaction), un appui long propose les autres.
+/// À côté, les réactions reçues et leur total.
 struct SocialReactionBar: View {
     let reactions: ReactionSummary
-    let toggle: (ReactionType) -> Void
+    /// La réaction voulue, nil pour la retirer.
+    let react: (ReactionType?) -> Void
 
     var body: some View {
+        let mine = reactions.myReaction
         HStack(spacing: FadioSpacing.xs) {
-            ForEach(ReactionType.allCases, id: \.self) { type in
-                let mine = reactions.isMine(type)
-                let count = reactions.count(for: type)
-                Button {
-                    Haptics.selection()
-                    toggle(type)
-                } label: {
-                    HStack(spacing: FadioSpacing.xxs) {
-                        Image(systemName: SocialReactionSymbol.icon(type, filled: mine))
-                            .accessibilityHidden(true)
-                        Text(count, format: .number)
-                            .monospacedDigit()
+            Menu {
+                ControlGroup {
+                    ForEach(ReactionType.allCases, id: \.self) { type in
+                        Button {
+                            choose(type == mine ? nil : type)
+                        } label: {
+                            Label(YouReactionStyle.name(type), systemImage: SocialReactionSymbol.icon(type, filled: type == mine))
+                        }
                     }
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(mine ? Color.fadioVioletText : Color.fadioInk2)
-                    .padding(.horizontal, FadioSpacing.s)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .background(mine ? Color.fadioViolet.opacity(0.16) : Color.fadioSurface2, in: Capsule())
-                    .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(YouReactionStyle.name(type)))
-                .accessibilityValue(Text("you.reaction.count \(count)"))
-                .accessibilityAddTraits(mine ? .isSelected : [])
+            } label: {
+                HStack(spacing: FadioSpacing.xxs) {
+                    Image(systemName: SocialReactionSymbol.icon(mine ?? .like, filled: mine != nil))
+                        .accessibilityHidden(true)
+                    Text(YouReactionStyle.name(mine ?? .like))
+                        .lineLimit(1)
+                }
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(mine != nil ? Color.fadioVioletText : Color.fadioInk2)
+                .padding(.horizontal, FadioSpacing.s)
+                .frame(minWidth: 44, minHeight: 44)
+                .background(mine != nil ? Color.fadioViolet.opacity(0.16) : Color.fadioSurface2, in: Capsule())
+                .contentShape(Capsule())
+            } primaryAction: {
+                choose(mine == nil ? .like : nil)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(YouReactionStyle.name(mine ?? .like)))
+            .accessibilityAddTraits(mine != nil ? .isSelected : [])
+            .accessibilityHint(Text("you.reaction.hint"))
+            if reactions.total > 0 {
+                HStack(spacing: 2) {
+                    ForEach(ReactionType.allCases.filter { reactions.count(for: $0) > 0 }, id: \.self) { type in
+                        Image(systemName: SocialReactionSymbol.icon(type, filled: true))
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(SocialReactionSymbol.color(type))
+                    }
+                    Text(reactions.total, format: .number)
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundStyle(.fadioInk2)
+                        .padding(.leading, 2)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("you.reaction.count \(reactions.total)"))
             }
         }
+    }
+
+    private func choose(_ type: ReactionType?) {
+        Haptics.selection()
+        react(type)
     }
 }
 
@@ -47,6 +75,14 @@ enum SocialReactionSymbol {
         case .like: return filled ? "hands.clap.fill" : "hands.clap"
         case .fire: return filled ? "flame.fill" : "flame"
         case .strong: return filled ? "bolt.fill" : "bolt"
+        }
+    }
+
+    static func color(_ type: ReactionType) -> Color {
+        switch type {
+        case .like: return .fadioViolet
+        case .fire: return .fadioCoral
+        case .strong: return .fadioAmber
         }
     }
 }

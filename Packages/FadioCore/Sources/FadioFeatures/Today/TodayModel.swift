@@ -7,6 +7,8 @@ import Observation
 @Observable
 public final class TodayModel {
     public private(set) var day: DayKey
+    /// Compte les demandes « montre ce jour » : l'écran revient alors à la vue Jour, même pour le jour déjà affiché.
+    public private(set) var dayRequests = 0
     public private(set) var summary: Loadable<DaySummary> = .idle
     public private(set) var meals: Loadable<[Meal]> = .idle
     public private(set) var sessions: Loadable<[WorkoutSession]> = .idle
@@ -50,6 +52,7 @@ public final class TodayModel {
         guard day <= context.today else { return }
         followsToday = day == context.today
         self.day = day
+        dayRequests += 1
         summary = .idle
         meals = .idle
         sessions = .idle

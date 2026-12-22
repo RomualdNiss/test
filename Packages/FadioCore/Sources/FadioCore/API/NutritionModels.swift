@@ -435,6 +435,25 @@ public struct MealItem: Decodable, Equatable, Identifiable, Sendable {
     public var barcode: String?
     /// `food` (aliment du catalogue) ou `manual` (saisie libre).
     public var itemSource: String?
+    /// La fiche complète de l'aliment (valeurs pour 100 g, portions), quand le serveur la joint.
+    public var foodItem: Food?
+
+    /// L'aliment pour 100 g : la fiche du serveur, sinon ce que l'élément enregistré permet de déduire.
+    public var referenceFood: Food {
+        if let foodItem { return foodItem }
+        var food = Food(id: foodItemId, name: name ?? "", brand: brand, barcode: barcode)
+        guard let grams, grams > 0 else { return food }
+        func per100(_ value: Double?) -> Double? { value.map { $0 * 100 / grams } }
+        food.kcalPer100g = per100(kcal)
+        food.proteinPer100g = per100(protein)
+        food.carbsPer100g = per100(carbs)
+        food.fatPer100g = per100(fat)
+        food.fiberPer100g = per100(fiber)
+        food.sugarPer100g = per100(sugar)
+        food.saturatedFatPer100g = per100(saturatedFat)
+        food.sodiumMgPer100g = per100(sodiumMg)
+        return food
+    }
 
     public var nutrition: NutritionValues {
         NutritionValues(kcal: kcal, protein: protein, carbs: carbs, fat: fat, fiber: fiber, sugar: sugar,
@@ -464,6 +483,7 @@ public struct MealItem: Decodable, Equatable, Identifiable, Sendable {
         sodiumMg = d("sodiumMg")
         barcode = c.lenientString(LenientKey("barcode"))
         itemSource = c.lenientString(LenientKey("itemSource"))
+        foodItem = c.lenient(Food.self, LenientKey("foodItem"))
     }
 }
 
