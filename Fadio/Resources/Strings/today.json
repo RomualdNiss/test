@@ -398,8 +398,8 @@
     "fr": "Tout est à jour"
   },
   "today.now.allDone.detail": {
-    "en": "Nothing urgent. You can log your recovery if you like.",
-    "fr": "Rien d'urgent. Tu peux noter ta récupération si tu veux."
+    "fr": "Rien d'urgent pour l'instant.",
+    "en": "Nothing urgent right now."
   },
   "today.now.dataIssue": {
     "en": "Something looks off in your data",
@@ -1744,5 +1744,41 @@
   "today.sleep.add": {
     "fr": "Ajouter ma nuit",
     "en": "Log my night"
+  },
+  "today.now.recovery": {
+    "fr": "Comment tu te sens aujourd'hui ?",
+    "en": "How do you feel today?"
+  },
+  "today.now.recovery.detail": {
+    "fr": "Note ton sommeil et tes courbatures : ça prend dix secondes.",
+    "en": "Log your sleep and soreness: it takes ten seconds."
+  },
+  "today.celebration.level %lld": {
+    "fr": "Niveau %lld",
+    "en": "Level %lld"
+  },
+  "today.celebration.level.generic": {
+    "fr": "Nouveau niveau",
+    "en": "New level"
+  },
+  "today.celebration.level.detail": {
+    "fr": "Tu passes au niveau supérieur, continue comme ça.",
+    "en": "You've reached the next level, keep it up."
+  },
+  "today.celebration.objective": {
+    "fr": "Objectif atteint",
+    "en": "Goal reached"
+  },
+  "today.week.header": {
+    "fr": "Semaine",
+    "en": "Week"
+  },
+  "today.week.header.current": {
+    "fr": "Cette semaine",
+    "en": "This week"
+  },
+  "today.week.header.last": {
+    "fr": "Semaine dernière",
+    "en": "Last week"
   }
 }

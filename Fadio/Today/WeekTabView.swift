@@ -102,10 +102,7 @@ private struct WeekNavigator: View {
     }
 
     private var rangeText: String {
-        let context = model.context
-        let start = TodayText.format(model.weekStart, context: context, .dateTime.day().month(.abbreviated))
-        let end = TodayText.format(model.weekEnd, context: context, .dateTime.day().month(.abbreviated))
-        return "\(start) – \(end)"
+        TodayText.weekRange(model)
     }
 }
 

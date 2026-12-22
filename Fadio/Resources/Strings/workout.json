@@ -1380,5 +1380,117 @@
   "workout.load.thisWeek.none": {
     "fr": "Pas encore de séance cette semaine.",
     "en": "No session yet this week."
+  },
+  "workout.muscle.lowerBack": {
+    "fr": "Lombaires",
+    "en": "Lower back"
+  },
+  "workout.muscle.obliques": {
+    "fr": "Obliques",
+    "en": "Obliques"
+  },
+  "workout.muscle.abductors": {
+    "fr": "Abducteurs",
+    "en": "Abductors"
+  },
+  "workout.muscle.adductors": {
+    "fr": "Adducteurs",
+    "en": "Adductors"
+  },
+  "workout.muscle.hips": {
+    "fr": "Hanches",
+    "en": "Hips"
+  },
+  "workout.muscle.hipFlexors": {
+    "fr": "Fléchisseurs de hanche",
+    "en": "Hip flexors"
+  },
+  "workout.muscle.neck": {
+    "fr": "Cou",
+    "en": "Neck"
+  },
+  "workout.muscle.upperLegs": {
+    "fr": "Cuisses",
+    "en": "Upper legs"
+  },
+  "workout.equipment.assisted": {
+    "fr": "Assisté",
+    "en": "Assisted"
+  },
+  "workout.equipment.weighted": {
+    "fr": "Lesté",
+    "en": "Weighted"
+  },
+  "workout.equipment.smith": {
+    "fr": "Smith machine",
+    "en": "Smith machine"
+  },
+  "workout.equipment.ezBar": {
+    "fr": "Barre EZ",
+    "en": "EZ bar"
+  },
+  "workout.equipment.trapBar": {
+    "fr": "Trap bar",
+    "en": "Trap bar"
+  },
+  "workout.equipment.sled": {
+    "fr": "Traîneau",
+    "en": "Sled"
+  },
+  "workout.equipment.medicineBall": {
+    "fr": "Medecine ball",
+    "en": "Medicine ball"
+  },
+  "workout.equipment.stabilityBall": {
+    "fr": "Ballon de gym",
+    "en": "Stability ball"
+  },
+  "workout.equipment.bosu": {
+    "fr": "Bosu",
+    "en": "Bosu"
+  },
+  "workout.equipment.rope": {
+    "fr": "Corde",
+    "en": "Rope"
+  },
+  "workout.equipment.roller": {
+    "fr": "Rouleau",
+    "en": "Roller"
+  },
+  "workout.equipment.abWheel": {
+    "fr": "Roue abdominale",
+    "en": "Ab wheel"
+  },
+  "workout.equipment.elliptical": {
+    "fr": "Vélo elliptique",
+    "en": "Elliptical"
+  },
+  "workout.equipment.bike": {
+    "fr": "Vélo d'appartement",
+    "en": "Stationary bike"
+  },
+  "workout.equipment.stepper": {
+    "fr": "Stepper",
+    "en": "Stepmill"
+  },
+  "workout.equipment.treadmill": {
+    "fr": "Tapis de course",
+    "en": "Treadmill"
+  },
+  "workout.equipment.skierg": {
+    "fr": "SkiErg",
+    "en": "SkiErg"
+  },
+  "workout.equipment.ergometer": {
+    "fr": "Ergomètre",
+    "en": "Ergometer"
+  },
+  "workout.equipment.hammer": {
+    "fr": "Masse",
+    "en": "Hammer"
+  },
+  "workout.equipment.tire": {
+    "fr": "Pneu",
+    "en": "Tire"
   }
 }

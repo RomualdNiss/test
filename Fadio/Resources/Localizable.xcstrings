@@ -18342,6 +18342,74 @@
         }
       }
     },
+    "today.celebration.level %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveau %lld"
+          }
+        }
+      }
+    },
+    "today.celebration.level.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've reached the next level, keep it up."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu passes au niveau supérieur, continue comme ça."
+          }
+        }
+      }
+    },
+    "today.celebration.level.generic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New level"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau niveau"
+          }
+        }
+      }
+    },
+    "today.celebration.objective": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal reached"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif atteint"
+          }
+        }
+      }
+    },
     "today.celebration.seeBadges": {
       "extractionState": "manual",
       "localizations": {
@@ -20973,13 +21041,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing urgent. You can log your recovery if you like."
+            "value": "Nothing urgent right now."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien d'urgent. Tu peux noter ta récupération si tu veux."
+            "value": "Rien d'urgent pour l'instant."
           }
         }
       }
@@ -21133,6 +21201,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Séance du jour : %@"
+          }
+        }
+      }
+    },
+    "today.now.recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do you feel today?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment tu te sens aujourd'hui ?"
+          }
+        }
+      }
+    },
+    "today.now.recovery.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your sleep and soreness: it takes ten seconds."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note ton sommeil et tes courbatures : ça prend dix secondes."
           }
         }
       }
@@ -23756,6 +23858,57 @@
         }
       }
     },
+    "today.week.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine"
+          }
+        }
+      }
+    },
+    "today.week.header.current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette semaine"
+          }
+        }
+      }
+    },
+    "today.week.header.last": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last week"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaine dernière"
+          }
+        }
+      }
+    },
     "today.week.insight.generate": {
       "extractionState": "manual",
       "localizations": {
@@ -26048,6 +26201,40 @@
         }
       }
     },
+    "workout.equipment.abWheel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab wheel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roue abdominale"
+          }
+        }
+      }
+    },
+    "workout.equipment.assisted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assisted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assisté"
+          }
+        }
+      }
+    },
     "workout.equipment.band": {
       "extractionState": "manual",
       "localizations": {
@@ -26082,6 +26269,23 @@
         }
       }
     },
+    "workout.equipment.bike": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stationary bike"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vélo d'appartement"
+          }
+        }
+      }
+    },
     "workout.equipment.bodyweight": {
       "extractionState": "manual",
       "localizations": {
@@ -26095,6 +26299,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Poids du corps"
+          }
+        }
+      }
+    },
+    "workout.equipment.bosu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bosu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bosu"
           }
         }
       }
@@ -26133,6 +26354,74 @@
         }
       }
     },
+    "workout.equipment.elliptical": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elliptical"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vélo elliptique"
+          }
+        }
+      }
+    },
+    "workout.equipment.ergometer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergometer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergomètre"
+          }
+        }
+      }
+    },
+    "workout.equipment.ezBar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EZ bar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barre EZ"
+          }
+        }
+      }
+    },
+    "workout.equipment.hammer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hammer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masse"
+          }
+        }
+      }
+    },
     "workout.equipment.kettlebell": {
       "extractionState": "manual",
       "localizations": {
@@ -26163,6 +26452,210 @@
           "stringUnit": {
             "state": "translated",
             "value": "Machine"
+          }
+        }
+      }
+    },
+    "workout.equipment.medicineBall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medicine ball"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medecine ball"
+          }
+        }
+      }
+    },
+    "workout.equipment.roller": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roller"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouleau"
+          }
+        }
+      }
+    },
+    "workout.equipment.rope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rope"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corde"
+          }
+        }
+      }
+    },
+    "workout.equipment.skierg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SkiErg"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SkiErg"
+          }
+        }
+      }
+    },
+    "workout.equipment.sled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sled"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traîneau"
+          }
+        }
+      }
+    },
+    "workout.equipment.smith": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smith machine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smith machine"
+          }
+        }
+      }
+    },
+    "workout.equipment.stabilityBall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stability ball"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ballon de gym"
+          }
+        }
+      }
+    },
+    "workout.equipment.stepper": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stepmill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stepper"
+          }
+        }
+      }
+    },
+    "workout.equipment.tire": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tire"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pneu"
+          }
+        }
+      }
+    },
+    "workout.equipment.trapBar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trap bar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trap bar"
+          }
+        }
+      }
+    },
+    "workout.equipment.treadmill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treadmill"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapis de course"
+          }
+        }
+      }
+    },
+    "workout.equipment.weighted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weighted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesté"
           }
         }
       }
@@ -27939,6 +28432,40 @@
         }
       }
     },
+    "workout.muscle.abductors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abductors"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abducteurs"
+          }
+        }
+      }
+    },
+    "workout.muscle.adductors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adductors"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adducteurs"
+          }
+        }
+      }
+    },
     "workout.muscle.arms": {
       "extractionState": "manual",
       "localizations": {
@@ -28109,6 +28636,40 @@
         }
       }
     },
+    "workout.muscle.hipFlexors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip flexors"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fléchisseurs de hanche"
+          }
+        }
+      }
+    },
+    "workout.muscle.hips": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hips"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanches"
+          }
+        }
+      }
+    },
     "workout.muscle.legs": {
       "extractionState": "manual",
       "localizations": {
@@ -28122,6 +28683,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jambes"
+          }
+        }
+      }
+    },
+    "workout.muscle.lowerBack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower back"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lombaires"
+          }
+        }
+      }
+    },
+    "workout.muscle.neck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neck"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cou"
+          }
+        }
+      }
+    },
+    "workout.muscle.obliques": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obliques"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obliques"
           }
         }
       }
@@ -28190,6 +28802,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Triceps"
+          }
+        }
+      }
+    },
+    "workout.muscle.upperLegs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper legs"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuisses"
           }
         }
       }

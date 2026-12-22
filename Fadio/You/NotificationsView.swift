@@ -14,10 +14,19 @@ private struct NotificationsContent: View {
     @State private var model: NotificationsModel
     let context: FadioContext
     @Environment(AppModel.self) private var app
+    @Environment(AppRouter.self) private var router
+    @Environment(\.openYouRoute) private var openYouRoute
 
     init(model: NotificationsModel, context: FadioContext) {
         _model = State(wrappedValue: model)
         self.context = context
+    }
+
+    private func open(_ group: NotificationGroup) {
+        if let target = group.target {
+            if let openYouRoute { openYouRoute(target) } else { router.present(.you(target)) }
+        }
+        Task { await model.markRead(group, label: YouSyncLabel.notification) }
     }
 
     var body: some View {
@@ -29,23 +38,22 @@ private struct NotificationsContent: View {
                 ForEach(model.sections) { section in
                     Section {
                         ForEach(section.groups) { group in
-                            // Une cible : lien par valeur, empilé dans la pile qui porte la vue (profil,
-                            // feuille), au-dessus d'elle. Sans cible : l'appui marque lu, sans chevron.
-                            if let target = group.target {
-                                NavigationLink(value: target) {
+                            // Un seul bouton : il marque lu et, s'il y a une cible, l'empile dans la pile qui porte la
+                            // vue (profil, feuille). Sans cible, pas de chevron.
+                            Button {
+                                open(group)
+                            } label: {
+                                HStack(spacing: 8) {
                                     NotificationRow(group: group)
+                                    if group.target != nil {
+                                        Image(systemName: "chevron.right")
+                                            .font(.footnote.weight(.semibold))
+                                            .foregroundStyle(.fadioInk3)
+                                            .accessibilityHidden(true)
+                                    }
                                 }
-                                .simultaneousGesture(TapGesture().onEnded {
-                                    Task { await model.markRead(group, label: YouSyncLabel.notification) }
-                                })
-                            } else {
-                                Button {
-                                    Task { await model.markRead(group, label: YouSyncLabel.notification) }
-                                } label: {
-                                    NotificationRow(group: group)
-                                }
-                                .buttonStyle(.plain)
                             }
+                            .buttonStyle(.plain)
                         }
                         // Fond de ligne explicite : c'est aussi la couleur du liseré des pastilles.
                         .listRowBackground(Color.fadioSurface)

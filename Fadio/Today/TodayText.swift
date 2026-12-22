@@ -94,6 +94,14 @@ enum TodayText {
         return format(day, context: context, .dateTime.weekday(.wide).day().month(.wide))
     }
 
+    /// « 14 déc. – 20 déc. »
+    @MainActor
+    static func weekRange(_ model: WeekModel) -> String {
+        let start = format(model.weekStart, context: model.context, .dateTime.day().month(.abbreviated))
+        let end = format(model.weekEnd, context: model.context, .dateTime.day().month(.abbreviated))
+        return "\(start) – \(end)"
+    }
+
     static func shortDay(_ day: DayKey, context: FadioContext) -> String {
         format(day, context: context, .dateTime.weekday(.abbreviated).day())
     }

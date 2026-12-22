@@ -84,6 +84,49 @@ struct FadioProgressBar: View {
     }
 }
 
+/// Barre centrée sur zéro (balance) : le déficit part vers la gauche, le surplus vers la droite, un trait marque
+/// la cible. Positions de −1 à 1. Décoratif : la valeur est toujours écrite à côté.
+struct FadioCenteredBar: View {
+    var value: Double?
+    var goal: Double?
+    var color: Color
+    var height: CGFloat = 4
+
+    var body: some View {
+        GeometryReader { geometry in
+            let half = geometry.size.width / 2
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color("Track"))
+                    .frame(height: height)
+                if let value {
+                    let length = min(max(abs(value), 0), 1) * half
+                    Capsule()
+                        .fill(color)
+                        .frame(width: length, height: height)
+                        .offset(x: value < 0 ? half - length : half)
+                }
+                // Le zéro, au milieu.
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(Color("Ink3"))
+                    .frame(width: 2, height: height + 4)
+                    .offset(x: half - 1)
+                if let goal {
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(Color("Ink"))
+                        .frame(width: 3, height: height + 8)
+                        .offset(x: min(max(half + min(max(goal, -1), 1) * half - 1.5, 0), geometry.size.width - 3))
+                }
+            }
+            .frame(height: geometry.size.height)
+        }
+        .frame(height: height + 8)
+        // Le déficit reste à gauche, même dans une langue qui s'écrit de droite à gauche.
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Barre empilée des trois macros, proportionnelle aux calories (protéines et glucides × 4, lipides × 9).
 struct FadioMacroStack: View {
     var protein: Double

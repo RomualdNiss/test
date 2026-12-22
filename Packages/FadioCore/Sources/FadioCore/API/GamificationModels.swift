@@ -16,9 +16,37 @@ public struct GamificationSummary: Decodable, Equatable, Sendable {
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: LooseKey.self)
-            key = c.loose(String.self, "key", "type", "kind", "name") ?? ""
-            current = c.looseInt("current", "currentStreak", "count", "days")
-            best = c.looseInt("best", "longest", "bestStreak", "longestStreak")
+            key = c.loose(String.self, "key", "streakType", "type", "kind", "name") ?? ""
+            current = c.looseInt("current", "currentCount", "currentStreak", "count", "days")
+            best = c.looseInt("best", "bestCount", "longest", "bestStreak", "longestStreak")
+        }
+    }
+
+    /// Depuis le tout début, compté par le serveur.
+    public struct Lifetime: Decodable, Equatable, Sendable {
+        public var workoutsCompleted: Int?
+        public var firstWorkoutDate: String?
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: LooseKey.self)
+            workoutsCompleted = c.looseInt("workoutsCompleted")
+            firstWorkoutDate = c.loose(String.self, "firstWorkoutDate")
+        }
+    }
+
+    /// `xp: { total, level, xpIntoLevel, xpForNextLevel, nextLevelXp }`, la forme du serveur.
+    private struct ServerXP: Decodable {
+        let total: Double?
+        let level: Int?
+        let intoLevel: Double?
+        let nextLevelXp: Double?
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: LooseKey.self)
+            total = c.looseDouble("total")
+            level = c.looseInt("level")
+            intoLevel = c.looseDouble("xpIntoLevel")
+            nextLevelXp = c.looseDouble("nextLevelXp")
         }
     }
 
@@ -29,13 +57,22 @@ public struct GamificationSummary: Decodable, Equatable, Sendable {
     /// XP au début du niveau courant, si le serveur le donne.
     public var levelStartXp: Double?
     public var streaks: [Streak]
+    public var lifetime: Lifetime?
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LooseKey.self)
-        level = c.looseInt("level", "currentLevel")
-        xp = c.looseDouble("xp", "totalXp", "xpTotal")
-        nextLevelXp = c.looseDouble("nextLevelXp", "xpForNextLevel", "nextLevelAt", "xpNextLevel")
-        levelStartXp = c.looseDouble("levelStartXp", "currentLevelXp", "xpForCurrentLevel")
+        if let server = c.loose(ServerXP.self, "xp") {
+            level = server.level
+            xp = server.total
+            nextLevelXp = server.nextLevelXp
+            if let total = server.total, let into = server.intoLevel { levelStartXp = total - into }
+        } else {
+            level = c.looseInt("level", "currentLevel")
+            xp = c.looseDouble("xp", "totalXp", "xpTotal")
+            nextLevelXp = c.looseDouble("nextLevelXp", "xpForNextLevel", "nextLevelAt", "xpNextLevel")
+            levelStartXp = c.looseDouble("levelStartXp", "currentLevelXp", "xpForCurrentLevel")
+        }
+        lifetime = c.loose(Lifetime.self, "lifetime")
         // Les séries : liste, ou dictionnaire `{ logging: { current, best } }`, ou `{ logging: 9 }`.
         if let list = c.loose([LossyElement<Streak>].self, "streaks") {
             streaks = list.compactMap(\.value)
@@ -85,6 +122,12 @@ public struct Badge: Decodable, Equatable, Identifiable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LooseKey.self)
+        // Mes badges arrivent emballés : `{ id, earnedAt, context, badge: { …catalogue } }`.
+        if var nested = c.loose(Badge.self, "badge") {
+            nested.unlockedAt = c.loose(String.self, "earnedAt", "unlockedAt", "awardedAt") ?? nested.unlockedAt
+            self = nested
+            return
+        }
         guard let id = c.looseID("id", "key", "badgeKey", "code") else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Badge sans id"))
         }
@@ -101,9 +144,19 @@ public struct Badge: Decodable, Equatable, Identifiable, Sendable {
     public var isUnlocked: Bool { unlockedAt != nil }
 }
 
-/// Un déblocage récent, à célébrer.
+/// Un déblocage récent, à célébrer : un badge, un niveau passé ou un objectif atteint.
 public struct BadgeUnlock: Decodable, Equatable, Identifiable, Sendable {
+    public enum Content: Equatable, Sendable {
+        case badge(name: String?)
+        case levelUp(level: Int?)
+        case objective(title: String?)
+    }
+
     public var id: String
+    /// Le niveau atteint (`kind` = `level_up`).
+    public var level: Int?
+    /// Le titre de l'objectif atteint (`kind` = `objective`).
+    public var title: String?
     public var badge: Badge?
     public var badgeKey: String?
     /// `badge`, `level`… (texte brut).
@@ -120,8 +173,19 @@ public struct BadgeUnlock: Decodable, Equatable, Identifiable, Sendable {
         }
         self.id = id
         kind = c.loose(String.self, "kind", "type")
-        unlockedAt = c.loose(String.self, "unlockedAt", "createdAt", "earnedAt")
+        level = c.looseInt("level")
+        title = c.loose(String.self, "title")
+        unlockedAt = c.loose(String.self, "unlockedAt", "at", "createdAt", "earnedAt")
         xp = c.looseDouble("xp", "xpAwarded")
+    }
+
+    public var content: Content {
+        let kind = (kind ?? "").lowercased()
+        if badge == nil, kind.contains("level") { return .levelUp(level: level.flatMap { $0 > 0 ? $0 : nil }) }
+        if badge == nil, kind.contains("objective") {
+            return .objective(title: title.flatMap { $0.isEmpty ? nil : $0 })
+        }
+        return .badge(name: badge?.name ?? title)
     }
 }
 

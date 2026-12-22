@@ -68,7 +68,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         kcalStatus = summary.status?.kcalIn?.status
         waterLiters = summary.entry?.water
         waterGoalLiters = summary.goals?.hydration
-        waterRemainingLiters = summary.status?.hydration?.remaining
+        waterRemainingLiters = summary.waterRemaining()
         // La base garde 0 pour « rien de mesuré » : ni « 0 pas » ni « 0 kg » sur l'écran d'accueil.
         steps = MeasuredValues.present(summary.entry?.steps)
         stepsGoal = summary.goals?.steps
@@ -177,8 +177,8 @@ public struct RemainingToday: Equatable, Sendable {
 
     public init(summary: DaySummary) {
         kcal = summary.status?.kcalIn?.remaining
-        waterLiters = summary.status?.hydration?.remaining
-        steps = summary.status?.steps?.remaining
+        waterLiters = summary.waterRemaining()
+        steps = summary.stepsRemaining
     }
 
     public init(kcal: Double?, waterLiters: Double?, steps: Double?) {

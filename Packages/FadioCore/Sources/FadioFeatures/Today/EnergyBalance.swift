@@ -126,8 +126,25 @@ public struct DailyGoal: Equatable, Identifiable, Sendable {
     /// 0…1 pour remplir la forme.
     public var progress: Double
     public var isMet: Bool
+    /// La balance se lit de part et d'autre de zéro : déficit à gauche, surplus à droite.
+    public var axis: BalanceAxis?
 
     public var id: DailyGoalKind { kind }
+}
+
+/// Une barre centrée sur 0, avec un repère pour la cible. Positions de −1 (bord gauche) à 1 (bord droit).
+public struct BalanceAxis: Equatable, Sendable {
+    public var value: Double?
+    public var goal: Double?
+
+    /// L'échelle est la même des deux côtés et garde de la marge autour de la plus grande des deux valeurs :
+    /// ni la barre ni le repère ne touchent le bord. Au moins 500 kcal, pour qu'un petit écart reste petit.
+    public init(balance: Double?, goal: Double?) {
+        let scale = max(abs(balance ?? 0), abs(goal ?? 0)) * 1.25
+        let half = max(scale, 500)
+        value = balance.map { $0 / half }
+        self.goal = goal.map { $0 / half }
+    }
 }
 
 public enum DailyGoals {
@@ -163,16 +180,40 @@ public enum DailyGoals {
             let stepsDone = (status?.steps?.isOnTarget ?? false) || progress(steps, goals?.steps) >= 1
             result.append(DailyGoal(kind: .steps, value: steps, goal: goals?.steps, progress: progress(steps, goals?.steps), isMet: stepsDone))
         }
+        // Un surplus ne remplit pas un objectif de déficit (et inversement).
+        let sameDirection = (energy.balance ?? 0) * (energy.balanceGoal ?? 0) > 0
         result.append(DailyGoal(kind: .balance, value: energy.balance, goal: energy.balanceGoal,
-                                progress: energy.balanceOnTarget ? 1 : progress(energy.balance.map(abs), energy.balanceGoal.map(abs)),
-                                isMet: energy.balanceOnTarget))
+                                progress: energy.balanceOnTarget ? 1
+                                    : sameDirection ? progress(energy.balance.map(abs), energy.balanceGoal.map(abs)) : 0,
+                                isMet: energy.balanceOnTarget,
+                                axis: BalanceAxis(balance: energy.balance, goal: energy.balanceGoal)))
         return result
     }
 
-    /// Ce qu'il reste pour boucler l'eau et les pas (le reste du serveur, moins l'eau en attente).
+    /// Ce qu'il reste pour boucler l'eau et les pas (l'eau en attente comptée).
     public static func remaining(summary: DaySummary, extraWater: Double = 0) -> (waterLiters: Double?, steps: Double?) {
-        let water = summary.status?.hydration?.remaining.map { max($0 - extraWater, 0) }
-        let steps = summary.planLevel == "easy" ? nil : summary.status?.steps?.remaining.map { max($0, 0) }
-        return (water.flatMap { $0 > 0.001 ? $0 : nil }, steps.flatMap { $0 > 0 ? $0 : nil })
+        let water = summary.waterRemaining(extra: extraWater)
+        return (water.flatMap { $0 > 0.001 ? $0 : nil }, summary.stepsRemaining.flatMap { $0 > 0 ? $0 : nil })
+    }
+
+    /// La phrase à côté du score : ce qu'il reste, « c'est bon » seulement si l'eau ET les pas sont vraiment
+    /// atteints, et rien du tout quand on ne sait pas (pas d'objectif, pas encore de pas reçus).
+    public enum Message: Equatable, Sendable {
+        case waterAndSteps(liters: Double, steps: Double)
+        case water(liters: Double)
+        case steps(Double)
+        case allDone
+    }
+
+    public static func message(summary: DaySummary, extraWater: Double = 0) -> Message? {
+        let left = remaining(summary: summary, extraWater: extraWater)
+        switch (left.waterLiters, left.steps) {
+        case let (water?, steps?): return .waterAndSteps(liters: water, steps: steps)
+        case let (water?, nil): return .water(liters: water)
+        case let (nil, steps?): return .steps(steps)
+        case (nil, nil):
+            let goals = build(summary: summary, extraWater: extraWater).filter { $0.kind == .water || $0.kind == .steps }
+            return !goals.isEmpty && goals.allSatisfy(\.isMet) ? .allDone : nil
+        }
     }
 }

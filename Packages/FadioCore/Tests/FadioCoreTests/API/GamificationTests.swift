@@ -48,6 +48,28 @@ final class GamificationTests: XCTestCase {
         XCTAssertEqual(try decode(LooseList<BadgeUnlock>.self, #"{"unlocks":[]}"#).items, [])
     }
 
+    /// Les formes exactes du serveur (`getGamificationSummary`, `listUserBadges`, `listRecentUnlocks`).
+    func testServerShapes() throws {
+        let summary = try decode(GamificationSummary.self, #"{"xp":{"total":1450,"level":7,"xpIntoLevel":150,"xpForNextLevel":300,"nextLevelXp":1600,"progress":0.5},"lifetime":{"workoutsCompleted":1178,"firstWorkoutDate":"2024-03-02"},"streaks":[{"streakType":"logging","currentCount":12,"bestCount":21,"lastSuccessDate":"2026-12-20"}],"badges":{"earnedCount":4},"objectives":{"active":[]}}"#)
+        XCTAssertEqual(summary.level, 7)
+        XCTAssertEqual(summary.xp, 1450)
+        XCTAssertEqual(summary.nextLevelXp, 1600)
+        XCTAssertEqual(summary.levelProgress ?? -1, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(summary.lifetime?.workoutsCompleted, 1178)
+        XCTAssertEqual(summary.streaks.first?.key, "logging")
+        XCTAssertEqual(summary.streaks.first?.current, 12)
+        XCTAssertEqual(summary.streaks.first?.best, 21)
+
+        let mine = try decode(LooseList<Badge>.self, #"{"badges":[{"id":"row-1","earnedAt":"2026-12-16T10:00:00Z","context":{},"badge":{"id":"cat-9","key":"streak_7","name":"7 jours","icon":"award"}}]}"#)
+        XCTAssertEqual(mine.items.first?.id, "cat-9", "l'identifiant du catalogue, pas celui de la ligne")
+        XCTAssertEqual(mine.items.first?.name, "7 jours")
+        XCTAssertEqual(mine.items.first?.unlockedAt, "2026-12-16T10:00:00Z")
+
+        let unlocks = try decode(LooseList<BadgeUnlock>.self, #"{"unlocks":[{"kind":"badge","id":"badge:1","at":"2026-12-16T10:00:00Z","badge":{"id":"cat-9","name":"7 jours"}},{"kind":"level_up","id":"event:2","at":"2026-12-15T10:00:00Z","level":12},{"kind":"objective","id":"event:3","at":"2026-12-14T10:00:00Z","title":"12 séances","xp":50}]}"#).items
+        XCTAssertEqual(unlocks.map(\.content), [.badge(name: "7 jours"), .levelUp(level: 12), .objective(title: "12 séances")])
+        XCTAssertEqual(unlocks.map(\.unlockedAt), ["2026-12-16T10:00:00Z", "2026-12-15T10:00:00Z", "2026-12-14T10:00:00Z"])
+    }
+
     func testLeaderboard() throws {
         let board = try decode(LooseList<LeaderboardEntry>.self, #"{"leaderboard":[{"rank":1,"user":{"id":"u1","username":"sam"},"value":12,"isMe":false},{"rank":2,"userId":"me","score":9,"isMe":true}]}"#)
         XCTAssertEqual(board.items.map(\.rank), [1, 2])

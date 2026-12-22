@@ -549,16 +549,17 @@ private struct DailyGoalsWidget: View {
 
     private var remainingMessage: String? {
         guard today.isToday else { return nil }
-        let left = DailyGoals.remaining(summary: summary, extraWater: today.pendingWater[today.day] ?? 0)
-        switch (left.waterLiters, left.steps) {
-        case let (water?, steps?):
+        switch DailyGoals.message(summary: summary, extraWater: today.pendingWater[today.day] ?? 0) {
+        case .waterAndSteps(let water, let steps):
             return String(localized: "today.goals.left.both \(Format.liters(water)) \(Format.whole(steps))")
-        case let (water?, nil):
+        case .water(let water):
             return String(localized: "today.goals.left.water \(Format.liters(water))")
-        case let (nil, steps?):
+        case .steps(let steps):
             return String(localized: "today.goals.left.steps \(Format.whole(steps))")
-        case (nil, nil):
+        case .allDone:
             return String(localized: "today.goals.left.none")
+        case nil:
+            return nil
         }
     }
 
@@ -632,7 +633,11 @@ private struct GoalRow: View {
                             value
                         }
                     }
-                    FadioProgressBar(progress: goal.progress, color: goal.isMet ? Color.fadioSuccess : color, height: 4)
+                    if let axis = goal.axis {
+                        FadioCenteredBar(value: axis.value, goal: axis.goal, color: goal.isMet ? Color.fadioSuccess : color)
+                    } else {
+                        FadioProgressBar(progress: goal.progress, color: goal.isMet ? Color.fadioSuccess : color, height: 4)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

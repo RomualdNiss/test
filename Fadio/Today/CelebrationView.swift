@@ -23,7 +23,7 @@ struct CelebrationView: View {
                         .frame(width: medalSize * 0.45, height: medalSize * 0.45)
                         .overlay(Circle().strokeBorder(Color.fadioSurface, lineWidth: 3))
                         .fadioShadow(1.6)
-                    Image(systemName: "rosette")
+                    Image(systemName: unlock?.symbol ?? "rosette")
                         .font(.system(size: medalSize * 0.22, weight: .bold))
                         .foregroundStyle(Color.black.opacity(0.78))
                 }
@@ -37,11 +37,11 @@ struct CelebrationView: View {
                     .font(.headline)
                     .textCase(.uppercase)
                     .foregroundStyle(.fadioAmberText)
-                Text(verbatim: unlock?.badge?.name ?? String(localized: "today.celebration.fallback"))
+                Text(verbatim: unlock?.displayTitle ?? String(localized: "today.celebration.fallback"))
                     .font(.largeTitle.weight(.heavy))
                     .foregroundStyle(.fadioInk)
                     .multilineTextAlignment(.center)
-                if let description = unlock?.badge?.description {
+                if let description = unlock?.displayDetail {
                     Text(verbatim: description)
                         .font(.body)
                         .foregroundStyle(.fadioInk2)
@@ -89,6 +89,35 @@ struct CelebrationView: View {
             } else {
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { appeared = true }
             }
+        }
+    }
+}
+
+// MARK: - Le nom et le visuel d'un déblocage (célébration, profil)
+
+extension BadgeUnlock {
+    var displayTitle: String {
+        switch content {
+        case .badge(let name): return name ?? String(localized: "today.celebration.fallback")
+        case .levelUp(let level):
+            return level.map { String(localized: "today.celebration.level \($0)") } ?? String(localized: "today.celebration.level.generic")
+        case .objective(let title): return title ?? String(localized: "today.celebration.objective")
+        }
+    }
+
+    var displayDetail: String? {
+        switch content {
+        case .badge: return badge?.description
+        case .levelUp: return String(localized: "today.celebration.level.detail")
+        case .objective(let title): return title == nil ? nil : String(localized: "today.celebration.objective")
+        }
+    }
+
+    var symbol: String {
+        switch content {
+        case .badge: return "rosette"
+        case .levelUp: return "star.fill"
+        case .objective: return "target"
         }
     }
 }

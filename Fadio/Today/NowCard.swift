@@ -31,9 +31,11 @@ struct NowCard: View {
             }
             .accessibilityElement(children: .combine)
 
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: FadioSpacing.xs) { buttons }
-                VStack(alignment: .leading, spacing: FadioSpacing.xs) { buttons }
+            if item != .allDone {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: FadioSpacing.xs) { buttons }
+                    VStack(alignment: .leading, spacing: FadioSpacing.xs) { buttons }
+                }
             }
         }
     }
@@ -62,8 +64,10 @@ struct NowCard: View {
                 today.memory.markInsightSeen(id)
                 router.present(.today(.insight(periodStart: start)))
             }
+        case .logRecovery:
+            primary("today.now.action.recovery") { router.present(.today(.recovery(day: today.day))) }
         case .allDone:
-            secondary("today.now.action.recovery") { router.present(.today(.recovery(day: today.day))) }
+            EmptyView()
         }
     }
 
@@ -93,6 +97,7 @@ struct NowCard: View {
         case .drinkWater: return "drop.fill"
         case .dataIssue: return "exclamationmark.shield"
         case .weeklyInsight: return "text.bubble"
+        case .logRecovery: return "bed.double.fill"
         case .allDone: return "checkmark.seal"
         }
     }
@@ -129,6 +134,7 @@ struct NowCard: View {
         case .drinkWater: return String(localized: "today.now.water")
         case .dataIssue(_, let title): return title ?? String(localized: "today.now.dataIssue")
         case .weeklyInsight: return String(localized: "today.now.insight")
+        case .logRecovery: return String(localized: "today.now.recovery")
         case .allDone: return String(localized: "today.now.allDone")
         }
     }
@@ -140,6 +146,7 @@ struct NowCard: View {
         case .weighIn: return String(localized: "today.now.weighIn.detail")
         case .reviewDraft: return String(localized: "today.now.draft.detail")
         case .dataIssue: return String(localized: "today.now.dataIssue.detail")
+        case .logRecovery: return String(localized: "today.now.recovery.detail")
         case .allDone: return String(localized: "today.now.allDone.detail")
         default: return nil
         }

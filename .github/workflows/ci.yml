@@ -39,6 +39,8 @@ jobs:
     name: App iOS (simulateur)
     # Les minutes macOS coûtent 10 fois plus : on ne lance l'app que si le cœur passe.
     needs: [core, strings]
+    # « [coeur] » dans le message de commit : étape intermédiaire, seuls les tests Linux passent.
+    if: ${{ !contains(github.event.head_commit.message, '[coeur]') }}
     # iOS 26 minimum : il faut le SDK d'Xcode 26 (l'image macOS 15 compile par défaut avec Xcode 16).
     runs-on: ${{ github.event.inputs.runner || 'macos-26' }}
     # 45 min pour la suite, plus le passage petit écran (borné à 20 min).

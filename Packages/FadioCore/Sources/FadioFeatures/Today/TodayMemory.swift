@@ -36,6 +36,10 @@ public final class TodayMemory {
     public var seenInsightIDs: Set<String> { Set(store.strings(for: "seenInsights")) }
     public func markInsightSeen(_ id: String) { append(id, to: "seenInsights") }
 
+    // Récupération : les jours où le check-in a été fait ici (même s'il ne contenait que des heures de sommeil).
+    public func hasLoggedRecovery(on day: DayKey) -> Bool { store.strings(for: "recoveryDays").contains(day.rawValue) }
+    public func markRecoveryLogged(on day: DayKey) { append(day.rawValue, to: "recoveryDays") }
+
     // Brouillons ChatGPT
     public var pendingDraftIDs: [String] { store.strings(for: "pendingDrafts") }
     public func addPendingDraft(_ id: String) { append(id, to: "pendingDrafts") }
