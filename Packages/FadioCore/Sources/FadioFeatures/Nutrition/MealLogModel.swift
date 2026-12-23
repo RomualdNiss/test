@@ -325,7 +325,7 @@ public final class MealLogModel {
         }
     }
 
-    static func apiError(_ error: Error) -> APIError {
+    public static func apiError(_ error: Error) -> APIError {
         (error as? APIError) ?? APIError(kind: .transport, detail: String(describing: error))
     }
 }
