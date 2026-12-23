@@ -59,6 +59,7 @@ struct SurfacesDomain: ViewModifier {
                     SurfaceActions.sendPendingWater()
                     SurfaceActions.sendPendingFoods()
                     FastingCenter.shared.refresh()
+                    WorkoutCenter.shared.refreshActivity()
                     Task {
                         await SurfaceActions.refreshSnapshot(model: app)
                         await SurfaceActions.refreshNextWorkout(model: app)

@@ -164,8 +164,8 @@ struct WorkoutSessionDetailView: View {
                     if let totals = model.totals {
                         TotalsGrid(totals: totals, duration: session.durationSec)
                     }
-                    ForEach(session.sortedExercises) { exercise in
-                        SessionExerciseCard(exercise: exercise)
+                    ForEach(DoneWorkout.blocks(DoneWorkout.exercises(of: session))) { block in
+                        DoneBlockCard(block: block, opensProgress: true)
                     }
                 }
                 .padding(.horizontal)
@@ -198,84 +198,6 @@ struct WorkoutSessionDetailView: View {
     }
 }
 
-/// Un exercice d'une séance passée : son nom, le lien vers sa progression, ses séries.
-private struct SessionExerciseCard: View {
-    let exercise: SessionExercise
-
-    var body: some View {
-        FadioCard(spacing: FadioSpacing.xs) {
-            HStack(spacing: FadioSpacing.s) {
-                FadioIconBadge(systemName: "dumbbell.fill", color: .fadioCoral, size: 32)
-                Text(verbatim: exercise.name ?? "—")
-                    .font(.headline)
-                    .foregroundStyle(Color.fadioInk)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: FadioSpacing.xs)
-                if let exerciseId = exercise.exerciseId {
-                    NavigationLink(value: WorkoutSheet.exercise(exerciseId: exerciseId, name: exercise.name)) {
-                        Image(systemName: "chart.line.uptrend.xyaxis")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Color.fadioVioletText)
-                            .frame(width: 44, height: 44)
-                            .background(Color.fadioViolet.opacity(0.12), in: Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("workout.progress.open"))
-                }
-            }
-            ForEach(Array(exercise.sortedSets.enumerated()), id: \.element.id) { item in
-                HistorySetRow(number: item.offset + 1, set: item.element)
-            }
-        }
-    }
-}
-
-/// Une série passée : rang, type, charge × répétitions, effort et coche.
-private struct HistorySetRow: View {
-    let number: Int
-    let set: WorkoutSet
-
-    private var checkSymbol: String { self.set.isCompleted ? "checkmark.circle.fill" : "circle" }
-
-    var body: some View {
-        HStack(spacing: FadioSpacing.s) {
-            Text(verbatim: String(number))
-                .font(.subheadline.weight(.bold).monospacedDigit())
-                .foregroundStyle(Color.fadioInk2)
-                .frame(width: 28, height: 28)
-                .background(Color.fadioSurface2, in: Circle())
-                .accessibilityHidden(true)
-            Text("workout.set.number \(number)")
-                .font(.subheadline)
-                .foregroundStyle(Color.fadioInk2)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            if set.setTypeValue != .normal {
-                Text(verbatim: WorkoutText.setType(set.setTypeValue))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.fadioSkyText)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color.fadioSky.opacity(0.15), in: Capsule())
-            }
-            Spacer(minLength: FadioSpacing.xs)
-            if let rpe = set.rpe {
-                Text("workout.set.rpe \(Format.whole(rpe))")
-                    .font(.caption.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(Color.fadioCoralText)
-            }
-            Text(verbatim: WorkoutText.setLine(weightKg: set.weightKg, reps: set.reps))
-                .font(.body.weight(.semibold).monospacedDigit())
-                .foregroundStyle(set.isCompleted ? Color.fadioInk : Color.fadioInk3)
-            Image(systemName: checkSymbol)
-                .foregroundStyle(set.isCompleted ? Color.fadioSuccessText : Color.fadioInk3)
-                .accessibilityHidden(true)
-        }
-        .frame(minHeight: 44)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// Totaux d'une séance en tuiles.
 struct TotalsGrid: View {
     let totals: WorkoutTotals
@@ -286,9 +208,30 @@ struct TotalsGrid: View {
             if let duration, duration > 0 {
                 tile("workout.totals.duration", WorkoutText.duration(duration), symbol: "clock.fill", color: .fadioViolet)
             }
-            tile("workout.totals.sets", totals.completedSets.formatted(), symbol: "square.stack.3d.up.fill", color: .fadioCoral)
-            tile("workout.totals.reps", totals.reps.formatted(), symbol: "repeat", color: .fadioSky)
-            tile("workout.totals.volume", WorkoutText.volume(totals.volumeKg), symbol: "scalemass.fill", color: .fadioCoral)
+            if let cardio = totals.cardio {
+                if cardio.distanceKm > 0 {
+                    tile("social.stat.distance", SocialFormat.km(cardio.distanceKm), symbol: "point.topleft.down.to.point.bottomright.curvepath", color: .fadioSky)
+                }
+                if let pace = cardio.paceSecPerKm {
+                    tile("social.stat.pace", WorkoutText.pace(pace), symbol: "speedometer", color: .fadioSky)
+                }
+                if let avgHr = cardio.avgHr {
+                    tile("workout.totals.heart", String(localized: "workout.totals.heart.value \(Format.whole(avgHr))"), symbol: "heart.fill", color: .fadioCoral)
+                }
+            }
+            if !totals.isCardioOnly {
+                tile("workout.totals.sets", totals.completedSets.formatted(), symbol: "square.stack.3d.up.fill", color: .fadioCoral)
+            }
+            if totals.reps > 0 {
+                tile("workout.totals.reps", totals.reps.formatted(), symbol: "repeat", color: .fadioSky)
+            }
+            // Une course ou une séance au poids du corps n'a pas de tonnage : pas de « 0 kg ».
+            if totals.volumeKg > 0 {
+                tile("workout.totals.volume", WorkoutText.volume(totals.volumeKg), symbol: "scalemass.fill", color: .fadioCoral)
+            }
+            if let calories = totals.calories {
+                tile("social.stat.calories", SocialFormat.kcal(calories), symbol: "flame.fill", color: .fadioAmber)
+            }
         }
     }
 

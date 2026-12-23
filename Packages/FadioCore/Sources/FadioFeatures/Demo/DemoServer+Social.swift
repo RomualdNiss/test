@@ -10,7 +10,7 @@ extension DemoData {
         [
             ("GET /social/feed", socialFeedJSON),
             ("GET /social/posts/p1/workout", socialSharedWorkoutJSON),
-            ("GET /gamification/leaderboard", socialLeaderboardJSON),
+            ("GET /gamification/leaderboard", leaderboardJSON(metric: "xp", days: 7)),
         ]
     }
 
@@ -79,8 +79,8 @@ extension DemoData {
         let exercises: [[String: Any]] = [
             ["name": "Squat", "sets": squat],
             ["name": "Presse à cuisses", "sets": press],
-            ["name": "Fentes marchées", "sets": lunges],
-            ["name": "Leg curl", "sets": curl],
+            ["name": "Fentes marchées", "sets": lunges, "supersetGroup": "A", "restSecDefault": 90],
+            ["name": "Leg curl", "sets": curl, "supersetGroup": "A", "restSecDefault": 90],
             ["name": "Mollets debout", "sets": calves],
             ["name": "Gainage", "sets": plank],
         ]
@@ -89,18 +89,37 @@ extension DemoData {
         return Self.json(["postId": "p1", "session": session])
     }
 
-    /// Quatre lignes (les tests de démo comptent quatre personnes), avec les deux formes : `value` et XP / niveau / série.
-    private var socialLeaderboardJSON: String {
-        let entries: [[String: Any]] = [
-            ["rank": 1, "userId": "u-lea", "username": "lea", "displayName": "Léa", "avatarUrl": Self.leaAvatar,
-             "xp": 1_840, "level": 8, "streak": 5, "value": 5, "isSelf": false, "isMe": false],
-            ["rank": 2, "userId": Self.userID, "username": "camille", "displayName": "Camille", "xp": 1_450, "level": 7, "streak": 12,
-             "value": 4, "isSelf": true, "isMe": true],
-            ["rank": 3, "userId": "u-hugo", "username": "hugo", "displayName": "Hugo", "avatarUrl": Self.hugoAvatar,
-             "xp": 1_410, "level": 7, "streak": 0, "value": 3, "isSelf": false],
-            ["rank": 4, "userId": "u-ines", "username": "ines", "displayName": "Inès", "xp": 980, "level": 5, "streak": 3,
-             "value": 2, "isSelf": false],
+    /// Quatre lignes (les tests de démo comptent quatre personnes), avec la valeur de la mesure demandée.
+    func leaderboardJSON(metric: String, days: Int) -> String {
+        struct Line { let id: String, name: String, xp: Int, level: Int, streak: Int, week: [String: Int], month: [String: Int], avatar: String? }
+        let lines = [
+            Line(id: "u-lea", name: "Léa", xp: 1_840, level: 8, streak: 5, week: ["sessions": 4, "steps": 61_200, "volume": 21_400],
+                 month: ["sessions": 15, "steps": 248_000, "volume": 84_600], avatar: Self.leaAvatar),
+            Line(id: Self.userID, name: "Camille", xp: 1_450, level: 7, streak: 12, week: ["sessions": 3, "steps": 58_900, "volume": 9_800],
+                 month: ["sessions": 12, "steps": 232_400, "volume": 41_300], avatar: nil),
+            Line(id: "u-hugo", name: "Hugo", xp: 1_410, level: 7, streak: 0, week: ["sessions": 5, "steps": 43_700, "volume": 28_900],
+                 month: ["sessions": 17, "steps": 187_300, "volume": 112_500], avatar: Self.hugoAvatar),
+            Line(id: "u-ines", name: "Inès", xp: 980, level: 5, streak: 3, week: ["sessions": 2, "steps": 70_100, "volume": 5_200],
+                 month: ["sessions": 9, "steps": 281_600, "volume": 20_700], avatar: nil),
         ]
-        return Self.json(["entries": entries])
+        func value(_ line: Line) -> Int {
+            switch metric {
+            case "streak": return line.streak
+            case "level": return line.level
+            case "sessions", "steps", "volume": return (days > 7 ? line.month : line.week)[metric] ?? 0
+            default: return line.xp
+            }
+        }
+        let sorted = lines.sorted { value($0) > value($1) }
+        var entries: [[String: Any]] = []
+        for (index, line) in sorted.enumerated() {
+            var entry: [String: Any] = ["rank": index + 1, "userId": line.id, "username": line.id.replacingOccurrences(of: "u-", with: ""),
+                                        "displayName": line.name, "xp": line.xp, "level": line.level, "streak": line.streak]
+            entry["value"] = value(line)
+            entry["isSelf"] = line.id == Self.userID
+            if let avatar = line.avatar { entry["avatarUrl"] = avatar }
+            entries.append(entry)
+        }
+        return Self.json(["entries": entries, "metric": metric, "days": days])
     }
 }

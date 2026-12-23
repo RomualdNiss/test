@@ -144,7 +144,16 @@ final class AvatarImageLoader: @unchecked Sendable {
         return image
     }
 
+    /// La photo dans sa taille d'origine, pour la voir en grand (jamais gardée en mémoire).
+    func fullImage(for url: URL) async -> UIImage? {
+        await Self.original(url, session: session)
+    }
+
     private static func fetch(_ url: URL, session: URLSession) async -> UIImage? {
+        await original(url, session: session).map(downsized)
+    }
+
+    private static func original(_ url: URL, session: URLSession) async -> UIImage? {
         let data: Data
         if AvatarLink.isInline(url) {
             guard let inline = AvatarLink.inlineData(url) else { return nil }
@@ -156,8 +165,7 @@ final class AvatarImageLoader: @unchecked Sendable {
         } else {
             return nil
         }
-        guard let image = UIImage(data: data) else { return nil }
-        return downsized(image)
+        return UIImage(data: data)
     }
 
     /// Réduit une grande photo (souvent 1 000 px et plus) à la taille utile, proportions gardées.

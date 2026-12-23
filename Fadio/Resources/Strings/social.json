@@ -144,8 +144,8 @@
     "en": "Personal records"
   },
   "social.privacy.kind.leaderboard": {
-    "fr": "Classement (XP, niveau, série)",
-    "en": "Leaderboard (XP, level, streak)"
+    "fr": "Classement (séances, pas, volume, XP, niveau, série)",
+    "en": "Leaderboard (workouts, steps, volume, XP, level, streak)"
   },
   "social.privacy.kind.runs": {
     "fr": "Courses",
@@ -283,10 +283,6 @@
     "fr": "Voir la séance",
     "en": "See workout"
   },
-  "social.workout.warmup": {
-    "fr": "Échauffement",
-    "en": "Warm-up"
-  },
   "social.workout.empty.title": {
     "fr": "Séance introuvable",
     "en": "Workout not found"
@@ -348,8 +344,8 @@
     "en": "XP"
   },
   "social.leaderboard.metric.streak": {
-    "fr": "Série",
-    "en": "Streak"
+    "fr": "Jours de suite",
+    "en": "Day streak"
   },
   "social.leaderboard.metric.level": {
     "fr": "Niveau",
@@ -528,5 +524,51 @@
   "social.activity.cardio": {
     "fr": "Cardio",
     "en": "Cardio"
+  },
+  "social.leaderboard.metric.sessions": {
+    "fr": "Séances",
+    "en": "Workouts"
+  },
+  "social.leaderboard.metric.steps": {
+    "fr": "Pas",
+    "en": "Steps"
+  },
+  "social.leaderboard.metric.volume": {
+    "fr": "Volume",
+    "en": "Volume"
+  },
+  "social.leaderboard.period": {
+    "fr": "Période",
+    "en": "Period"
+  },
+  "social.leaderboard.period.week": {
+    "fr": "7 jours",
+    "en": "7 days"
+  },
+  "social.leaderboard.period.month": {
+    "fr": "30 jours",
+    "en": "30 days"
+  },
+  "social.leaderboard.steps %@": {
+    "fr": "%@ pas",
+    "en": "%@ steps"
+  },
+  "social.leaderboard.soon.title": {
+    "fr": "Bientôt disponible",
+    "en": "Coming soon"
+  },
+  "social.leaderboard.soon.message": {
+    "fr": "Ce classement arrive avec une prochaine mise à jour.",
+    "en": "This leaderboard arrives in an upcoming update."
+  },
+  "social.leaderboard.sessions %lld": {
+    "fr": {
+      "one": "%lld séance",
+      "other": "%lld séances"
+    },
+    "en": {
+      "one": "%lld workout",
+      "other": "%lld workouts"
+    }
   }
 }

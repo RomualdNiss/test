@@ -34,6 +34,36 @@ public enum BadgeMerge {
     }
 }
 
+/// Un déblocage, et combien de fois il est revenu (« 3 séances cette semaine » × 4).
+public struct UnlockGroup: Equatable, Identifiable, Sendable {
+    /// Le plus récent.
+    public var unlock: BadgeUnlock
+    public var count: Int
+    public var id: String { unlock.id }
+
+    /// Réunit les objectifs et badges de même nom, dans l'ordre du serveur (les plus récents d'abord).
+    /// Les niveaux restent un par un : chacun est différent.
+    public static func grouping(_ unlocks: [BadgeUnlock]) -> [UnlockGroup] {
+        var groups: [UnlockGroup] = []
+        var index: [String: Int] = [:]
+        for unlock in unlocks {
+            let key: String?
+            switch unlock.content {
+            case .objective(let title): key = title.map { "objective-" + $0.lowercased() }
+            case .badge(let name): key = name.map { "badge-" + $0.lowercased() }
+            case .levelUp: key = nil
+            }
+            if let key, let known = index[key] {
+                groups[known].count += 1
+            } else {
+                if let key { index[key] = groups.count }
+                groups.append(UnlockGroup(unlock: unlock, count: 1))
+            }
+        }
+        return groups
+    }
+}
+
 @MainActor
 @Observable
 public final class BadgesModel {
@@ -57,66 +87,6 @@ public final class BadgesModel {
             return
         }
         state = .loaded(BadgeMerge.merge(catalog: c.value?.items ?? [], mine: m.value?.items ?? []), isStale: c.isStale || m.isStale)
-    }
-}
-
-/// Une ligne de classement avec son rang affiché.
-public struct RankedEntry: Equatable, Identifiable, Sendable {
-    public var rank: Int
-    public var entry: LeaderboardEntry
-    public var id: String { entry.id }
-}
-
-public enum LeaderboardOrdering {
-    /// Le rang du serveur quand il le donne ; sinon la valeur décroissante (ex æquo : même rang).
-    public static func ranked(_ entries: [LeaderboardEntry]) -> [RankedEntry] {
-        if !entries.isEmpty, entries.allSatisfy({ $0.rank != nil }) {
-            return entries.sorted { $0.rank! < $1.rank! }.map { RankedEntry(rank: $0.rank!, entry: $0) }
-        }
-        let sorted = entries.enumerated().sorted { lhs, rhs in
-            let a = lhs.element.value ?? -.infinity, b = rhs.element.value ?? -.infinity
-            return a != b ? a > b : lhs.offset < rhs.offset
-        }.map(\.element)
-        var result: [RankedEntry] = []
-        for (index, entry) in sorted.enumerated() {
-            if let previous = result.last, previous.entry.value == entry.value, entry.value != nil {
-                result.append(RankedEntry(rank: previous.rank, entry: entry))
-            } else {
-                result.append(RankedEntry(rank: index + 1, entry: entry))
-            }
-        }
-        return result
-    }
-}
-
-@MainActor
-@Observable
-public final class LeaderboardModel {
-    public private(set) var state: Loadable<[RankedEntry]> = .idle
-    /// La période, en jours (paramètre `days`).
-    public var days: Int = 7
-    public static let periods = [7, 30, 90]
-
-    private let context: FadioContext
-    private let currentUserID: String?
-
-    public init(context: FadioContext, currentUserID: String?) {
-        self.context = context
-        self.currentUserID = currentUserID
-    }
-
-    public func isMe(_ ranked: RankedEntry) -> Bool {
-        ranked.entry.isMe || (currentUserID != nil && ranked.entry.user?.id == currentUserID)
-    }
-
-    public func load() async {
-        state.startLoading()
-        let result: Loadable<LooseList<LeaderboardEntry>> = await context.reader.load(Endpoints.leaderboard(days: days), previous: .idle)
-        switch result {
-        case .loaded(let list, let stale): state = .loaded(LeaderboardOrdering.ranked(list.items), isStale: stale)
-        case .failed(let error, _): state = .failed(error, previous: state.value)
-        default: break
-        }
     }
 }
 

@@ -46,15 +46,25 @@ public enum CoachOrdering {
 // MARK: Journal
 
 public enum JournalColumn: String, CaseIterable, Sendable {
-    case kcal, steps, weight, workout, sleep, water, notes
+    case kcal, burned, balance, steps, weight, workout, minutes, protein, carbs, fat, sleep, water, notes
 
     public static let defaults: [JournalColumn] = [.kcal, .steps, .weight, .workout]
+
+    /// Une colonne de texte libre, plus large que les chiffres.
+    public var isText: Bool { self == .workout || self == .notes }
 }
 
 /// Une journée du journal, telle que le tableau la montre.
 public struct JournalRow: Equatable, Identifiable, Sendable {
     public var day: DayKey
     public var kcalIn: Double?
+    public var kcalOut: Double?
+    /// Mangé moins dépensé (négatif : déficit).
+    public var balance: Double?
+    public var protein: Double?
+    public var carbs: Double?
+    public var fat: Double?
+    public var workoutMinutes: Double?
     public var steps: Double?
     public var weight: Double?
     /// Noms des séances du jour (ou celui noté dans le journal).
@@ -99,7 +109,14 @@ public enum JournalBuilder {
             guard isLogged || !names.isEmpty else { return nil }
             let liquids = (entry?.water ?? 0) + (entry?.otherDrink ?? 0)
             let note = entry?.notes?.trimmingCharacters(in: .whitespacesAndNewlines)
-            return JournalRow(day: day, kcalIn: positive(entry?.kcalIn), steps: positive(entry?.steps), weight: positive(entry?.weight),
+            // La durée vient des séances ; celle notée à la main ne sert que sans séance enregistrée.
+            let recorded = (sessionsByDay[day] ?? []).compactMap(\.durationSec).reduce(0, +) / 60
+            let kcalIn = positive(entry?.kcalIn), kcalOut = positive(entry?.kcalOut)
+            // Sans repas noté, « −2 200 » ne serait pas un déficit mais un oubli.
+            let balance: Double? = kcalIn.flatMap { eaten in entry?.balance ?? kcalOut.map { eaten - $0 } }
+            return JournalRow(day: day, kcalIn: kcalIn, kcalOut: kcalOut, balance: balance, protein: positive(entry?.p),
+                              carbs: positive(entry?.c), fat: positive(entry?.f),
+                              workoutMinutes: positive(recorded) ?? positive(entry?.sessionDurationMin), steps: positive(entry?.steps), weight: positive(entry?.weight),
                               workouts: names, sleepHours: positive(entry?.sleepHours), water: liquids > 0 ? liquids : nil,
                               notes: (note ?? "").isEmpty ? nil : note, isRest: entry?.restDay == true, isLogged: isLogged)
         }
@@ -136,6 +153,12 @@ public enum JournalCSV {
             for column in columns {
                 switch column {
                 case .kcal: fields.append(number(row.kcalIn, places: 0))
+                case .burned: fields.append(number(row.kcalOut, places: 0))
+                case .balance: fields.append(number(row.balance, places: 0))
+                case .minutes: fields.append(number(row.workoutMinutes, places: 0))
+                case .protein: fields.append(number(row.protein, places: 0))
+                case .carbs: fields.append(number(row.carbs, places: 0))
+                case .fat: fields.append(number(row.fat, places: 0))
                 case .steps: fields.append(number(row.steps, places: 0))
                 case .weight: fields.append(number(row.weight, places: 1))
                 case .workout: fields.append(escape(row.workouts.joined(separator: " + ")))
@@ -182,11 +205,21 @@ public final class JournalModel {
     /// Jours lus à chaque page.
     public static let pageDays = 30
     private let context: FadioContext
+    private let store: DeviceProfileStoring?
+    private static let columnsKey = "journalColumns"
     private var entries: [DayKey: DayEntry] = [:]
     private var sessions: [String: WorkoutSession] = [:]
 
-    public init(context: FadioContext) {
+    /// `store` : où les colonnes choisies sont gardées (par compte, sur cet iPhone).
+    public init(context: FadioContext, store: DeviceProfileStoring? = nil) {
         self.context = context
+        self.store = store
+        if let data = store?.data(for: Self.columnsKey), let saved = try? JSONDecoder().decode([String].self, from: data) {
+            // Une colonne inconnue (autre version de l'app) est ignorée, un doublon aussi.
+            var known: [JournalColumn] = []
+            for column in saved.compactMap(JournalColumn.init(rawValue:)) where !known.contains(column) { known.append(column) }
+            if !known.isEmpty { columns = known }
+        }
         let today = context.today
         oldestLoaded = today.adding(days: 1)
         calendarMonth = MonthKey(today)
@@ -196,14 +229,39 @@ public final class JournalModel {
 
     public func isShown(_ column: JournalColumn) -> Bool { columns.contains(column) }
 
-    /// Montre ou cache une colonne (il en reste toujours une), dans l'ordre du tableau.
+    /// Les colonnes qu'on peut ajouter.
+    public var hiddenColumns: [JournalColumn] { JournalColumn.allCases.filter { !columns.contains($0) } }
+
+    /// Montre une colonne (à la fin, où on la voit arriver) ou la cache ; il en reste toujours une.
     public func toggle(_ column: JournalColumn) {
         if columns.contains(column) {
             guard columns.count > 1 else { return }
             columns.removeAll { $0 == column }
         } else {
-            columns = JournalColumn.allCases.filter { columns.contains($0) || $0 == column }
+            columns.append(column)
         }
+        saveColumns()
+    }
+
+    /// Range les colonnes (mêmes indices que `onMove`).
+    public func moveColumns(from source: IndexSet, to destination: Int) {
+        let moving = source.filter { columns.indices.contains($0) }.map { columns[$0] }
+        guard !moving.isEmpty else { return }
+        let target = destination - source.filter { $0 < destination }.count
+        var next = columns
+        next.removeAll { moving.contains($0) }
+        next.insert(contentsOf: moving, at: min(max(target, 0), next.count))
+        columns = next
+        saveColumns()
+    }
+
+    public func resetColumns() {
+        columns = JournalColumn.defaults
+        saveColumns()
+    }
+
+    private func saveColumns() {
+        store?.set(try? JSONEncoder().encode(columns.map(\.rawValue)), for: Self.columnsKey)
     }
 
     public var calendarDays: [JournalCalendarDay?] {

@@ -69,8 +69,9 @@ struct YouRouteContent: View {
         case .friends: YouFriendsView()
         case .badges: YouBadgesView()
         case .objectives: YouObjectivesView()
-        case .leaderboard: YouLeaderboardView()
+        case .leaderboard: SocialLeaderboardScreen()
         case .weightHistory: YouWeightHistoryView()
+        case .recap: YouRecapView()
         case .monthGoals: YouMonthGoalsView()
         case .weeklyCoach: YouWeeklyCoachView()
         case .journal: YouJournalView()
@@ -205,9 +206,22 @@ private struct YouHome: View {
                     } else {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(alignment: .top, spacing: FadioSpacing.s) {
-                                ForEach(unlocks) { unlock in
+                                ForEach(unlocks) { group in
+                                    let unlock = group.unlock
                                     VStack(spacing: FadioSpacing.xxs) {
                                         YouBadgeIcon(icon: unlock.badge?.icon, unlocked: true, symbol: unlock.symbol)
+                                            .overlay(alignment: .topTrailing) {
+                                                if group.count > 1 {
+                                                    Text("you.badges.times \(group.count)")
+                                                        .font(.caption2.weight(.heavy).monospacedDigit())
+                                                        .foregroundStyle(Color.white)
+                                                        .padding(.horizontal, 5)
+                                                        .padding(.vertical, 2)
+                                                        .background(Color.fadioViolet, in: Capsule())
+                                                        .fixedSize()
+                                                        .offset(x: 12, y: -4)
+                                                }
+                                            }
                                         Text(verbatim: unlock.displayTitle)
                                             .font(.caption.weight(.semibold))
                                             .foregroundStyle(Color.fadioInk)
@@ -232,6 +246,10 @@ private struct YouHome: View {
         VStack(alignment: .leading, spacing: FadioSpacing.s) {
             FadioSectionHeader("you.section.month")
             YouRowGroup {
+                NavigationLink(value: YouSheet.recap) {
+                    YouRow(title: "recap.title", subtitle: Text("recap.subtitle"), symbol: "chart.bar.xaxis", color: .fadioViolet)
+                }
+                .accessibilityIdentifier("you.profile.recap")
                 NavigationLink(value: YouSheet.monthGoals) {
                     YouRow(title: "you.month.goals", subtitle: monthSubtitle, symbol: "target", color: .fadioViolet)
                 }

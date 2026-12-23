@@ -18,7 +18,7 @@ public extension Endpoints {
         return .get("/gamification/unlocks/recent", query: query)
     }
 
-    /// `GET /gamification/leaderboard` → `LooseList<LeaderboardEntry>`.
+    /// `GET /gamification/leaderboard` → `SocialLeaderboardResponse`.
     static func leaderboard(metric: String? = nil, days: Int? = nil) -> APIRequest {
         var query: [String: String] = [:]
         if let metric { query["metric"] = metric }

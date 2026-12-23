@@ -77,13 +77,21 @@ public struct WorkoutSession: Decodable, Equatable, Identifiable, Sendable {
         startedAt = try? c.decodeIfPresent(String.self, forKey: .startedAt)
         finishedAt = try? c.decodeIfPresent(String.self, forKey: .finishedAt)
         completedAt = try? c.decodeIfPresent(String.self, forKey: .completedAt)
-        durationSec = try? c.decodeIfPresent(Double.self, forKey: .durationSec)
+        // Le serveur donne la durée et la fin sous d'autres noms (`totals.durationSec`, `endedAt`).
+        let server = try? decoder.container(keyedBy: LooseKey.self)
+        let totals = server?.loose(ServerTotals.self, "totals")
+        durationSec = (try? c.decodeIfPresent(Double.self, forKey: .durationSec)) ?? totals?.durationSec.flatMap { $0 > 0 ? $0 : nil }
+        finishedAt = finishedAt ?? server?.loose(String.self, "endedAt")
         notes = try? c.decodeIfPresent(String.self, forKey: .notes)
         sourceRoutineId = (try? c.decodeIfPresent(FlexibleID.self, forKey: .sourceRoutineId))?.rawValue
         sourceRoutineDayId = (try? c.decodeIfPresent(FlexibleID.self, forKey: .sourceRoutineDayId))?.rawValue
         exerciseCount = try? c.decodeIfPresent(Int.self, forKey: .exerciseCount)
         energy = try? c.decodeIfPresent(WorkoutEnergy.self, forKey: .energy)
         exercises = (try? c.decodeIfPresent([WorkoutLenient<SessionExercise>].self, forKey: .exercises))?.compactMap(\.value)
+    }
+
+    private struct ServerTotals: Decodable {
+        var durationSec: Double?
     }
 
     public var statusValue: WorkoutStatus? { status.flatMap(WorkoutStatus.init(rawValue:)) }
@@ -183,7 +191,9 @@ public struct WorkoutSet: Decodable, Equatable, Identifiable, Sendable {
         setIndex = try? c.decodeIfPresent(Int.self, forKey: .setIndex)
         reps = try? c.decodeIfPresent(Int.self, forKey: .reps)
         weightKg = try? c.decodeIfPresent(Double.self, forKey: .weightKg)
-        rpe = try? c.decodeIfPresent(Double.self, forKey: .rpe)
+        // L'effort s'écrit `rpe` mais se relit `intensityRpe`.
+        rpe = (try? c.decodeIfPresent(Double.self, forKey: .rpe))
+            ?? (try? decoder.container(keyedBy: LooseKey.self))?.looseDouble("intensityRpe")
         rir = try? c.decodeIfPresent(Double.self, forKey: .rir)
         restSec = try? c.decodeIfPresent(Double.self, forKey: .restSec)
         setType = try? c.decodeIfPresent(String.self, forKey: .setType)

@@ -317,20 +317,6 @@ final class YouFriendsTests: XCTestCase {
 }
 
 final class YouAchievementTests: XCTestCase {
-    func testLeaderboardUsesServerRankOrValue() throws {
-        let ranked = try decode([LeaderboardEntry].self, """
-        [{"rank":2,"user":{"id":"b"},"value":10},{"rank":1,"user":{"id":"a"},"value":12}]
-        """)
-        XCTAssertEqual(LeaderboardOrdering.ranked(ranked).map(\.id), ["a", "b"])
-
-        let unranked = try decode([LeaderboardEntry].self, """
-        [{"user":{"id":"a"},"value":5},{"user":{"id":"b"},"value":9},{"user":{"id":"c"},"value":9},{"user":{"id":"d"}}]
-        """)
-        let result = LeaderboardOrdering.ranked(unranked)
-        XCTAssertEqual(result.map(\.id), ["b", "c", "a", "d"])
-        XCTAssertEqual(result.map(\.rank), [1, 1, 3, 4], "ex æquo au même rang")
-    }
-
     func testBadgeMergeOrdersUnlockedThenProgress() throws {
         let catalog = try decode([Badge].self, """
         [{"key":"a","name":"A"},{"key":"b","name":"B","progress":0.5},{"key":"c","name":"C"},{"key":"d","name":"D","progress":0.9}]

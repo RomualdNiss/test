@@ -10,10 +10,13 @@ struct YouIdentityHeader: View {
     let model: YouHomeModel
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AppRouter.self) private var router
+    @State private var showsPhoto = false
 
     var body: some View {
         VStack(spacing: FadioSpacing.m) {
-            VStack(spacing: FadioSpacing.xs) {
+            Button {
+                showsPhoto = true
+            } label: {
                 ZStack {
                     if let progress = model.gamification.value?.levelProgress {
                         FadioRing(progress: progress, color: .fadioViolet, lineWidth: 5)
@@ -22,6 +25,23 @@ struct YouIdentityHeader: View {
                     YouAvatar(person: person, size: 84)
                 }
                 .frame(minWidth: 104, minHeight: 104)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "camera.fill")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 32, height: 32)
+                        .background(Color.fadioVioletFill, in: Circle())
+                        .overlay(Circle().strokeBorder(Color.fadioBackground, lineWidth: 3))
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("you.photo.title"))
+            .accessibilityHint(Text("you.photo.hint"))
+            .accessibilityIdentifier("you.photo")
+            .sheet(isPresented: $showsPhoto) { ProfilePhotoSheet().fontDesign(.rounded) }
+            VStack(spacing: FadioSpacing.xs) {
                 YouPersonName(person: person)
                     .font(.title.weight(.heavy))
                     .foregroundStyle(Color.fadioInk)

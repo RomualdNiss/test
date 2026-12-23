@@ -29,6 +29,8 @@ public enum DeepLink: Hashable, Sendable {
     case insight
     case notifications
     case friends
+    /// Une publication et ses commentaires.
+    case post(id: String)
     case settings
     /// Un écran sans paramètre (`fadiotest://screen/energy`, `…/screen/leaderboard`…).
     case screen(AppScreen)
@@ -90,6 +92,9 @@ public enum DeepLink: Hashable, Sendable {
         case "screen":
             guard path.count == 2, let screen = AppScreen(rawValue: path[1]) else { return nil }
             return .screen(screen)
+        case "post":
+            guard original.count == 2, !original[1].isEmpty else { return nil }
+            return .post(id: original[1])
         case "draft":
             guard original.count == 2, !original[1].isEmpty else { return nil }
             return .draft(id: original[1])
@@ -149,6 +154,9 @@ public enum DeepLink: Hashable, Sendable {
         case .history:
             components.host = "workout"
             components.path = "/history"
+        case .post(let id):
+            components.host = "post"
+            components.path = "/" + id
         case .draft(let id):
             components.host = "draft"
             components.path = "/" + id
@@ -181,6 +189,7 @@ public enum DeepLink: Hashable, Sendable {
         case .history: return .present(.workout(.history), on: .training)
         case .draft(let id): return .present(.today(.draft(id: id)), on: .today)
         case .dataQuality: return .present(.today(.dataQuality), on: .today)
+        case .post(let id): return .present(.you(.comments(postId: id)), on: .social)
         case .insight: return .present(.today(.insight(periodStart: nil)), on: .today)
         case .notifications: return .present(.you(.notifications), on: .social)
         case .friends: return .present(.you(.friends), on: .social)

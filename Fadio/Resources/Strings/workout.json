@@ -188,8 +188,8 @@
     "en": "Use as default for every exercise"
   },
   "workout.rest.notification.title": {
-    "fr": "Repos terminé",
-    "en": "Rest is over"
+    "fr": "Repos terminé, à toi !",
+    "en": "Rest is over, your turn!"
   },
   "workout.next %@ %@": {
     "fr": "Ensuite : %1$@ · %2$@",
@@ -1588,5 +1588,53 @@
   "workout.superset.picker.dissolve": {
     "fr": "Séparer les exercices",
     "en": "Ungroup the exercises"
+  },
+  "workout.rest.notification.body %@": {
+    "fr": "Série suivante : %@",
+    "en": "Next set: %@"
+  },
+  "workout.nextSet.notification.title": {
+    "fr": "Ta série t'attend",
+    "en": "Your next set is waiting"
+  },
+  "workout.idle.notification.title": {
+    "fr": "Ta séance tourne toujours",
+    "en": "Your workout is still running"
+  },
+  "workout.idle.notification.body": {
+    "fr": "Reprends-la, ou termine-la pour l'enregistrer.",
+    "en": "Pick it back up, or finish it to save it."
+  },
+  "workout.set.reps %lld": {
+    "fr": "%lld reps",
+    "en": "%lld reps"
+  },
+  "workout.done.avgHr %@": {
+    "fr": "%@ bpm en moyenne",
+    "en": "%@ bpm average"
+  },
+  "workout.done.maxHr %@": {
+    "fr": "%@ bpm max",
+    "en": "%@ bpm max"
+  },
+  "workout.done.elevation %@": {
+    "fr": "+%@ m de dénivelé",
+    "en": "+%@ m climbed"
+  },
+  "workout.done.incline %@": {
+    "fr": "pente %@ %%",
+    "en": "%@ %% incline"
+  },
+  "workout.done.speed %@": {
+    "fr": "%@ km/h",
+    "en": "%@ km/h"
+  },
+  "workout.totals.heart": {
+    "fr": "Cœur moyen",
+    "en": "Average heart rate"
+  },
+  "workout.totals.heart.value %@": {
+    "fr": "%@ bpm",
+    "en": "%@ bpm"
   }
 }

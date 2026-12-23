@@ -127,17 +127,54 @@ public enum VacationRules {
 // MARK: Rappels
 
 public enum ReminderKind: String, CaseIterable, Codable, Sendable {
-    case water, meals, workout, weighIn, reports, friends
+    case water, meals, workout, weighIn, evening, reports, friends
+
+    /// Les rappels que l'iPhone programme lui-même ; l'activité des amis vient du serveur.
+    public static let local: [ReminderKind] = [.water, .meals, .workout, .weighIn, .evening, .reports]
 }
 
 public struct ReminderSettings: Codable, Equatable, Sendable {
     public var enabled: [ReminderKind]
-    /// Pas de rappel la nuit (22:00 → 07:30) ni pendant une séance.
+    /// Pas de rappel la nuit (22:00 → 08:00).
     public var quietHours: Bool
+    /// Les heures choisies (minutes depuis minuit), par moment ; absent : l'heure par défaut.
+    public var times: [String: Int]
+    /// Les jours de séance (1 = lundi … 7 = dimanche).
+    public var workoutDays: [Int]
 
-    public init(enabled: [ReminderKind] = [.water, .meals, .workout, .reports], quietHours: Bool = true) {
+    public static let defaultWorkoutDays = [1, 2, 3, 4, 5]
+
+    public init(enabled: [ReminderKind] = [.water, .meals, .workout, .reports], quietHours: Bool = true,
+                times: [String: Int] = [:], workoutDays: [Int] = Self.defaultWorkoutDays) {
         self.enabled = enabled
         self.quietHours = quietHours
+        self.times = times
+        self.workoutDays = workoutDays
+    }
+
+    /// Les réglages enregistrés avant l'ajout des heures restent lisibles.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init()
+        if let raw = try c.decodeIfPresent([String].self, forKey: .enabled) { enabled = raw.compactMap(ReminderKind.init(rawValue:)) }
+        quietHours = try c.decodeIfPresent(Bool.self, forKey: .quietHours) ?? true
+        times = try c.decodeIfPresent([String: Int].self, forKey: .times) ?? [:]
+        workoutDays = try c.decodeIfPresent([Int].self, forKey: .workoutDays) ?? Self.defaultWorkoutDays
+    }
+
+    public func minutes(for slot: ReminderSlot) -> Int {
+        guard let minutes = times[slot.rawValue], (0..<24 * 60).contains(minutes) else { return slot.defaultMinutes }
+        return minutes
+    }
+
+    public mutating func set(_ slot: ReminderSlot, minutes: Int) { times[slot.rawValue] = minutes }
+
+    public mutating func toggleWorkoutDay(_ day: Int) {
+        if workoutDays.contains(day) {
+            workoutDays.removeAll { $0 == day }
+        } else {
+            workoutDays = (workoutDays + [day]).sorted()
+        }
     }
 
     public func isOn(_ kind: ReminderKind) -> Bool { enabled.contains(kind) }
@@ -160,6 +197,7 @@ public final class DeviceProfileModel {
     public private(set) var cycle: CycleSettings
     public private(set) var vacation: VacationSettings
     public private(set) var reminders: ReminderSettings
+    public private(set) var workoutAlerts: WorkoutAlertPreferences
     private let store: DeviceProfileStoring
 
     public init(store: DeviceProfileStoring) {
@@ -167,6 +205,7 @@ public final class DeviceProfileModel {
         cycle = Self.read(CycleSettings.self, "cycle", from: store) ?? CycleSettings()
         vacation = Self.read(VacationSettings.self, "vacation", from: store) ?? VacationSettings()
         reminders = Self.read(ReminderSettings.self, "reminders", from: store) ?? ReminderSettings()
+        workoutAlerts = Self.read(WorkoutAlertPreferences.self, "workoutAlerts", from: store) ?? WorkoutAlertPreferences()
     }
 
     public func update(cycle: CycleSettings) {
@@ -187,6 +226,11 @@ public final class DeviceProfileModel {
     public func update(reminders: ReminderSettings) {
         self.reminders = reminders
         write(reminders, "reminders")
+    }
+
+    public func update(workoutAlerts: WorkoutAlertPreferences) {
+        self.workoutAlerts = workoutAlerts
+        write(workoutAlerts, "workoutAlerts")
     }
 
     public func cycleStatus(today: DayKey) -> CycleStatus? { CycleRules.status(cycle, today: today) }

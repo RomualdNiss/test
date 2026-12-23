@@ -398,12 +398,16 @@ public struct SharedWorkoutDetail: Decodable, Equatable, Sendable {
     public struct Exercise: Decodable, Equatable, Sendable {
         public var name: String?
         public var exerciseId: String?
+        public var supersetGroup: String?
+        public var restSecDefault: Double?
         public var sets: [WorkoutSet]
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: LooseKey.self)
             name = c.loose(String.self, "name", "label")
             exerciseId = c.looseID("exerciseId", "id")?.rawValue
+            supersetGroup = c.loose(String.self, "supersetGroup")
+            restSecDefault = c.looseDouble("restSecDefault")
             sets = c.loose([LossyElement<WorkoutSet>].self, "sets")?.compactMap(\.value) ?? []
         }
     }
@@ -414,6 +418,12 @@ public struct SharedWorkoutDetail: Decodable, Equatable, Sendable {
         public var durationSec: Double?
         public var distanceKm: Double?
         public var setType: String?
+        public var restSec: Double?
+        /// Le cœur n'est donné qu'à l'auteur de la séance.
+        public var avgHr: Double?
+        public var maxHr: Double?
+        public var caloriesBurned: Double?
+        public var elevationGainM: Double?
     }
 
     public var id: String?
@@ -441,6 +451,10 @@ public struct SharedWorkoutDetail: Decodable, Equatable, Sendable {
         self.exercises = exercises
     }
 
+    private struct Totals: Decodable {
+        var durationSec: Double?
+    }
+
     private struct Inner: Decodable {
         let detail: SharedWorkoutDetail
 
@@ -457,7 +471,8 @@ public struct SharedWorkoutDetail: Decodable, Equatable, Sendable {
                 id: c.looseID("id", "sessionId")?.rawValue,
                 name: c.loose(String.self, "name", "title"),
                 entryDate: c.loose(String.self, "entryDate", "date"),
-                durationSec: c.looseDouble("durationSec", "duration"),
+                durationSec: c.looseDouble("durationSec", "duration")
+                    ?? c.loose(Totals.self, "totals")?.durationSec.flatMap { $0 > 0 ? $0 : nil },
                 exercises: c.loose([LossyElement<Exercise>].self, "exercises")?.compactMap(\.value) ?? []
             )
         }

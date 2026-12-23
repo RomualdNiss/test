@@ -108,6 +108,7 @@ final class WorkoutCenter {
         // Lancée en arrière-plan par un bouton, l'app peut être suspendue juste après : on redessine tout de suite.
         reloadWidgetNow()
         await activity.settle()
+        await notifier.settle()
     }
 
     struct SpokenProgress {
@@ -155,14 +156,29 @@ final class WorkoutCenter {
         activity.update(sessionName: name, startedAt: state.startedAt, card: card)
         updateWidget(card: card, name: name)
 
-        let round = state.round
-        let current = state.position.map { state.exercises[$0.exerciseIndex] }
         let set = state.position.map { state.exercises[$0.exerciseIndex].sets[$0.setIndex] }
+        let exercise = state.position.map { state.exercises[$0.exerciseIndex] }
         var next: String?
-        if let current, let set { next = Self.nextLine(current, set) }
-        notifier.sync(rest: state.isPaused ? nil : state.rest, next: next,
-                      round: round.map { String(localized: "workout.round.position \($0.number) \($0.total)") },
-                      setID: set?.id)
+        if let exercise, let set { next = Self.nextLine(exercise, set) }
+        let hasReps = set?.reps != nil || set?.weightKg != nil || exercise?.target?.repMin != nil || exercise?.target?.repMax != nil
+        notifier.sync(rest: state.rest, isPaused: state.isPaused,
+                      announcement: .init(next: next,
+                                          round: state.round.map { String(localized: "workout.round.position \($0.number) \($0.total)") },
+                                          setID: set?.id, isTimed: !hasReps),
+                      preferences: alertPreferences)
+    }
+
+    /// Les alertes de séance choisies dans Réglages › Rappels.
+    private var alertPreferences: WorkoutAlertPreferences {
+        DeviceProfileModel(store: UserDefaultsDeviceProfileStore(userID: AppModel.current?.userID)).workoutAlerts
+    }
+
+    /// L'app revient à l'écran : si iOS a arrêté l'activité en direct (au bout de 8 heures), on la relance ;
+    /// les alertes suivent aussi un réglage qui vient de changer.
+    func refreshActivity() {
+        guard let state = engine?.state else { return }
+        activity.allowRestart()
+        stateChanged(state)
     }
 
     private static func nextLine(_ exercise: LiveExercise, _ set: LiveSet) -> String {
@@ -212,7 +228,33 @@ final class WorkoutActivityController {
     /// Attend que la dernière mise à jour soit partie (avant de rendre la main à iOS).
     func settle() async { await sending?.value }
 
+    /// L'utilisateur a balayé l'activité : on ne la lui remet pas sous les yeux à chaque série.
+    private var isHidden = false
+
+    private static let requestedAtKey = "workoutActivityRequestedAt"
+    /// iOS arrête une activité au bout de 8 heures.
+    private static let systemLimit: TimeInterval = 8 * 3600 - 60
+
+    /// L'app est rouverte pendant la séance : l'activité peut revenir, même balayée.
+    func allowRestart() {
+        dropIfOver()
+        isHidden = false
+    }
+
+    /// Une activité arrêtée par iOS garde son objet, mais plus rien de ce qu'on lui envoie ne s'affiche :
+    /// on l'oublie pour en lancer une neuve.
+    private func dropIfOver() {
+        guard let current = activity else { return }
+        let state = current.activityState
+        guard state == .ended || state == .dismissed else { return }
+        let age = Date.now.timeIntervalSince1970 - UserDefaults.standard.double(forKey: Self.requestedAtKey)
+        isHidden = state == .dismissed && age < Self.systemLimit
+        activity = nil
+        last = nil
+    }
+
     func update(sessionName: String, startedAt: Date, card content: LiveSessionCard) {
+        dropIfOver()
         if activity == nil {
             // Reprise après un redémarrage : on retrouve l'activité de CETTE séance ; une autre (séance
             // précédente mal fermée) est terminée pour ne pas afficher deux séances.
@@ -234,9 +276,11 @@ final class WorkoutActivityController {
             sending = Task { await activity.update(ActivityContent(state: content, staleDate: content.restEndsAt)) }
             return
         }
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        guard !isHidden, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let attributes = WorkoutActivityAttributes(sessionName: sessionName, startedAt: startedAt)
         activity = try? ActivityKit.Activity<WorkoutActivityAttributes>.request(attributes: attributes, content: ActivityContent(state: content, staleDate: content.restEndsAt), pushType: nil)
+        guard activity != nil else { return }
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: Self.requestedAtKey)
         last = content
     }
 
@@ -244,6 +288,7 @@ final class WorkoutActivityController {
     func finish(card: LiveSessionCard) {
         guard let finished = activity else { return end() }
         activity = nil
+        isHidden = false
         last = nil
         sending = Task { await finished.end(ActivityContent(state: card, staleDate: nil), dismissalPolicy: .after(.now.addingTimeInterval(15 * 60))) }
     }
@@ -258,6 +303,7 @@ final class WorkoutActivityController {
     func end() {
         let running = ActivityKit.Activity<WorkoutActivityAttributes>.activities
         activity = nil
+        isHidden = false
         last = nil
         for item in running {
             Task { await item.end(nil, dismissalPolicy: .immediate) }

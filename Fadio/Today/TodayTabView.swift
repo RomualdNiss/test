@@ -46,7 +46,12 @@ struct TodayTabView: View {
         .background(.fadioBackground)
         .navigationTitle(Text(verbatim: TodayText.dayTitle(today.day, context: today.context)))
         .toolbar(.hidden, for: .navigationBar)
-        .safeAreaInset(edge: .bottom, spacing: 0) { TodayUndoToast() }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                TodayUndoToast()
+                if range == .day { DashboardDoneBar() }
+            }
+        }
         .task(id: app.syncGeneration) {
             await today.load()
             await history.load()

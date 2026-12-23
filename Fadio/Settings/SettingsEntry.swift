@@ -82,9 +82,16 @@ struct SettingsDomain: ViewModifier {
         content
             .environment(HealthSyncHub.controller)
             .task(id: app.profile?.id) { await syncHealthIfNeeded() }
+            // Les rappels suivent la journée : un repas noté, une pesée ou une séance finie les retire.
+            .task(id: app.syncGeneration) { ReminderCenter.shared.schedule(model: app) }
+            .onChange(of: app.router.liveWorkout) { _, _ in ReminderCenter.shared.schedule(model: app) }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Task { await syncHealthIfNeeded() } }
+                guard phase == .active else { return }
+                Task { await syncHealthIfNeeded() }
+                ReminderCenter.shared.schedule(model: app)
+                RemotePushCenter.shared.refresh(model: app)
             }
+            .onAppear { RemotePushCenter.shared.refresh(model: app) }
             .onChange(of: app.isOnline) { _, online in
                 if online { Task { await syncHealthIfNeeded() } }
             }

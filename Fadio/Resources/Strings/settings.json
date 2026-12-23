@@ -840,8 +840,8 @@
     "en": "Weighing in"
   },
   "settings.reminders.reports": {
-    "fr": "Mes bilans",
-    "en": "My reports"
+    "fr": "Mon bilan de la semaine (lundi)",
+    "en": "My weekly report (Monday)"
   },
   "settings.reminders.friends": {
     "fr": "L'activité de mes amis",
@@ -852,12 +852,8 @@
     "en": "Quiet hours (10 pm – 8 am)"
   },
   "settings.reminders.quietHours.footer": {
-    "fr": "Aucun rappel la nuit.",
-    "en": "No reminders at night."
-  },
-  "settings.reminders.soon": {
-    "fr": "Tes choix sont gardés ; les notifications arriveront dans une prochaine version.",
-    "en": "Your choices are saved; notifications will come in a future version."
+    "fr": "Aucun rappel la nuit : une heure réglée dans ce créneau est ramenée à son bord. Les alertes de séance, elles, passent toujours.",
+    "en": "No reminders at night: a time set inside this window moves to its edge. Workout alerts always come through."
   },
   "settings.cycle.title": {
     "fr": "Suivi du cycle",
@@ -1102,5 +1098,125 @@
   "settings.tour.replay": {
     "fr": "Revoir la visite guidée",
     "en": "Replay the guided tour"
+  },
+  "settings.reminders.evening": {
+    "fr": "Mon bilan du soir",
+    "en": "My evening review"
+  },
+  "settings.reminders.time": {
+    "fr": "Heure",
+    "en": "Time"
+  },
+  "settings.reminders.time.lunch": {
+    "fr": "Déjeuner",
+    "en": "Lunch"
+  },
+  "settings.reminders.time.dinner": {
+    "fr": "Dîner",
+    "en": "Dinner"
+  },
+  "settings.reminders.footer": {
+    "fr": "Un rappel saute si c'est déjà fait : repas noté, eau bue, séance terminée. Rien pendant une séance ni pendant tes vacances.",
+    "en": "A reminder is skipped when it's already done: meal logged, water drunk, workout finished. Nothing during a workout or your holidays."
+  },
+  "settings.reminders.friends.footer": {
+    "fr": "Réactions, commentaires, demandes d'amis et défis.",
+    "en": "Reactions, comments, friend requests and challenges."
+  },
+  "settings.reminders.friends.soon": {
+    "fr": "Bientôt : réactions, commentaires et demandes d'amis arriveront ici quand l'envoi depuis le serveur sera ouvert. Ton choix est gardé.",
+    "en": "Coming soon: reactions, comments and friend requests will arrive once server notifications open. Your choice is saved."
+  },
+  "settings.reminders.permission.ask": {
+    "fr": "Pour te prévenir, FADIO a besoin de ton accord.",
+    "en": "FADIO needs your permission to notify you."
+  },
+  "settings.reminders.permission.allow": {
+    "fr": "Activer les notifications",
+    "en": "Turn on notifications"
+  },
+  "settings.reminders.permission.denied": {
+    "fr": "Les notifications de FADIO sont coupées dans les réglages de l'iPhone : aucun rappel ni fin de repos ne peut sonner.",
+    "en": "FADIO notifications are off in iPhone settings: no reminder or rest alert can ring."
+  },
+  "settings.reminders.permission.open": {
+    "fr": "Ouvrir les réglages",
+    "en": "Open settings"
+  },
+  "settings.alerts.section": {
+    "fr": "Pendant la séance",
+    "en": "During a workout"
+  },
+  "settings.alerts.restEnd": {
+    "fr": "Fin du repos",
+    "en": "Rest is over"
+  },
+  "settings.alerts.nextSet": {
+    "fr": "Série suivante qui attend",
+    "en": "Next set waiting"
+  },
+  "settings.alerts.idle": {
+    "fr": "Séance oubliée",
+    "en": "Forgotten workout"
+  },
+  "settings.alerts.footer": {
+    "fr": "À la fin du repos, FADIO annonce la série suivante. Il te relance 3 minutes plus tard si elle n'est pas faite, et après 45 minutes sans un geste.",
+    "en": "When rest ends, FADIO announces your next set. It nudges you 3 minutes later if it isn't done, and after 45 minutes without activity."
+  },
+  "reminder.water.title": {
+    "fr": "Un verre d'eau ?",
+    "en": "A glass of water?"
+  },
+  "reminder.water.body": {
+    "fr": "Bois un coup et note-le en un geste.",
+    "en": "Have a drink and log it in one tap."
+  },
+  "reminder.lunch.title": {
+    "fr": "Ton déjeuner",
+    "en": "Your lunch"
+  },
+  "reminder.dinner.title": {
+    "fr": "Ton dîner",
+    "en": "Your dinner"
+  },
+  "reminder.meal.body": {
+    "fr": "Note-le maintenant, pendant que tu t'en souviens.",
+    "en": "Log it now, while you still remember."
+  },
+  "reminder.weighIn.title": {
+    "fr": "Pesée du matin",
+    "en": "Morning weigh-in"
+  },
+  "reminder.weighIn.body": {
+    "fr": "À jeun, c'est là que la mesure est la plus juste.",
+    "en": "Before breakfast is when it's most accurate."
+  },
+  "reminder.workout.title": {
+    "fr": "C'est l'heure de ta séance",
+    "en": "Time for your workout"
+  },
+  "reminder.workout.body": {
+    "fr": "Elle t'attend dans l'onglet Sport.",
+    "en": "It's waiting in the Workout tab."
+  },
+  "reminder.workout.body.named %@": {
+    "fr": "Au programme : %@.",
+    "en": "On the plan: %@."
+  },
+  "reminder.evening.title": {
+    "fr": "Ton bilan du soir",
+    "en": "Your evening review"
+  },
+  "reminder.evening.body": {
+    "fr": "Regarde ta journée et complète ce qui manque.",
+    "en": "Look back on your day and fill the gaps."
+  },
+  "reminder.weekly.title": {
+    "fr": "Ton bilan de la semaine",
+    "en": "Your weekly report"
+  },
+  "reminder.weekly.body": {
+    "fr": "Séances, calories, poids : ta semaine en un coup d'œil.",
+    "en": "Workouts, calories, weight: your week at a glance."
   }
 }

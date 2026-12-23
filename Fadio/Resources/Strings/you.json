@@ -701,18 +701,6 @@
     "fr": "Compare-toi à tes amis.",
     "en": "See how you rank among friends."
   },
-  "you.leaderboard.period": {
-    "fr": "Période",
-    "en": "Period"
-  },
-  "you.leaderboard.days %lld": {
-    "fr": "%lld j",
-    "en": "%lld d"
-  },
-  "you.leaderboard.rank %lld": {
-    "fr": "%lldᵉ",
-    "en": "#%lld"
-  },
   "you.leaderboard.empty.title": {
     "fr": "Classement vide",
     "en": "Empty leaderboard"
@@ -1008,8 +996,8 @@
     "en": "Steps per day"
   },
   "you.month.kpi.kcal": {
-    "fr": "kcal par jour",
-    "en": "kcal per day"
+    "fr": "kcal mangées par jour",
+    "en": "kcal eaten per day"
   },
   "you.month.kpi.weight": {
     "fr": "Poids",
@@ -1191,13 +1179,9 @@
     "fr": "Calendrier",
     "en": "Calendar"
   },
-  "you.journal.share": {
-    "fr": "Partager le CSV",
-    "en": "Share CSV"
-  },
   "you.journal.export": {
-    "fr": "Exporter en CSV",
-    "en": "Export as CSV"
+    "fr": "Exporter",
+    "en": "Export"
   },
   "you.journal.empty.title": {
     "fr": "Journal vide",
@@ -1236,8 +1220,8 @@
     "en": "Logged"
   },
   "you.journal.column.kcal": {
-    "fr": "kcal",
-    "en": "kcal"
+    "fr": "Mangé (kcal)",
+    "en": "Eaten (kcal)"
   },
   "you.journal.column.steps": {
     "fr": "Pas",
@@ -1476,5 +1460,101 @@
   "you.reaction.hint": {
     "fr": "Appui long pour choisir une autre réaction",
     "en": "Touch and hold to pick another reaction"
+  },
+  "you.photo.title": {
+    "fr": "Photo de profil",
+    "en": "Profile photo"
+  },
+  "you.photo.hint": {
+    "fr": "Voir en grand, changer ou retirer",
+    "en": "View full size, change or remove"
+  },
+  "you.photo.add": {
+    "fr": "Choisir une photo",
+    "en": "Choose a photo"
+  },
+  "you.photo.change": {
+    "fr": "Changer la photo",
+    "en": "Change photo"
+  },
+  "you.photo.remove": {
+    "fr": "Retirer la photo",
+    "en": "Remove photo"
+  },
+  "you.photo.remove.confirm": {
+    "fr": "Retirer ta photo de profil ?",
+    "en": "Remove your profile photo?"
+  },
+  "you.photo.crop.title": {
+    "fr": "Cadrer la photo",
+    "en": "Crop photo"
+  },
+  "you.photo.crop.hint": {
+    "fr": "Déplace la photo avec un doigt, zoome avec deux.",
+    "en": "Move the photo with one finger, zoom with two."
+  },
+  "you.photo.crop.use": {
+    "fr": "Utiliser cette photo",
+    "en": "Use this photo"
+  },
+  "you.photo.error": {
+    "fr": "Photo non enregistrée",
+    "en": "Photo not saved"
+  },
+  "you.photo.error.unreadable": {
+    "fr": "Cette image est illisible. Choisis-en une autre.",
+    "en": "This image can't be read. Choose another one."
+  },
+  "you.month.kpi.burned": {
+    "fr": "kcal dépensées par jour",
+    "en": "kcal burned per day"
+  },
+  "you.badges.times %lld": {
+    "fr": "× %lld",
+    "en": "× %lld"
+  },
+  "you.journal.columns": {
+    "fr": "Colonnes",
+    "en": "Columns"
+  },
+  "you.journal.columns.shown": {
+    "fr": "Affichées",
+    "en": "Shown"
+  },
+  "you.journal.columns.hidden": {
+    "fr": "À ajouter",
+    "en": "Available"
+  },
+  "you.journal.columns.reset": {
+    "fr": "Remettre les colonnes d’origine",
+    "en": "Restore default columns"
+  },
+  "you.journal.columns.footer": {
+    "fr": "Touche une colonne pour la montrer ou la cacher, glisse-la pour la ranger. La date reste toujours à gauche.",
+    "en": "Tap a column to show or hide it, drag it to reorder. The date always stays on the left."
+  },
+  "you.journal.column.burned": {
+    "fr": "Dépensé (kcal)",
+    "en": "Burned (kcal)"
+  },
+  "you.journal.column.balance": {
+    "fr": "Bilan (kcal)",
+    "en": "Balance (kcal)"
+  },
+  "you.journal.column.minutes": {
+    "fr": "Durée",
+    "en": "Duration"
+  },
+  "you.journal.column.protein": {
+    "fr": "Protéines",
+    "en": "Protein"
+  },
+  "you.journal.column.carbs": {
+    "fr": "Glucides",
+    "en": "Carbs"
+  },
+  "you.journal.column.fat": {
+    "fr": "Lipides",
+    "en": "Fat"
   }
 }

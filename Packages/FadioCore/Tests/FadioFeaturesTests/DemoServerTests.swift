@@ -66,7 +66,7 @@ final class DemoServerTests: XCTestCase {
         await notifications.load(); models["notifications"] = notifications
         let badges = BadgesModel(context: ctx)
         await badges.load(); models["badges"] = badges
-        let leaderboard = LeaderboardModel(context: ctx, currentUserID: DemoData.userID)
+        let leaderboard = SocialLeaderboardModel(context: ctx, currentUserID: DemoData.userID)
         await leaderboard.load(); models["leaderboard"] = leaderboard
         let objectives = ObjectivesModel(context: ctx)
         await objectives.load(); models["objectives"] = objectives
@@ -158,7 +158,7 @@ final class DemoServerTests: XCTestCase {
         XCTAssertNil(you.firstError)
         XCTAssertEqual(you.profile.value?.displayName, "Camille")
         XCTAssertNotNil(you.gamification.value)
-        XCTAssertEqual(you.recentUnlocks.count, 3)
+        XCTAssertEqual(you.recentUnlocks.map(\.count), [1, 1, 1, 2], "l'objectif de la semaine, atteint deux fois, n'est montré qu'une fois")
         XCTAssertEqual(you.totalWorkoutCount, 148)
         XCTAssertEqual(you.mainStreak?.current, 12)
         XCTAssertEqual(you.objectives.value?.count, 2)
@@ -179,7 +179,7 @@ final class DemoServerTests: XCTestCase {
         XCTAssertEqual(badgeGroup?.details.badgeName, "25 séances")
         let badges = try XCTUnwrap(models["badges"] as? BadgesModel)
         XCTAssertGreaterThanOrEqual(badges.state.value?.count ?? 0, 6)
-        let leaderboard = try XCTUnwrap(models["leaderboard"] as? LeaderboardModel)
+        let leaderboard = try XCTUnwrap(models["leaderboard"] as? SocialLeaderboardModel)
         XCTAssertEqual(leaderboard.state.value?.count, 4)
         let objectives = try XCTUnwrap(models["objectives"] as? ObjectivesModel)
         XCTAssertEqual(objectives.state.value?.count, 2)

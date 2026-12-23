@@ -31,11 +31,13 @@ private struct ProfileForm: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var model: ProfileEditorModel
     @State private var saved = false
+    @State private var showsPhoto = false
 
     private typealias Field = ProfileEditorModel.Field
 
     var body: some View {
         Form {
+            photoSection
             identitySection
             bodySection
             Section {
@@ -106,6 +108,30 @@ private struct ProfileForm: View {
     }
 
     // MARK: Sections
+
+    private var photoSection: some View {
+        Section {
+            Button {
+                showsPhoto = true
+            } label: {
+                HStack(spacing: FadioSpacing.s) {
+                    UserAvatar(person: app.youMe, size: 56, style: .brand)
+                    Text("you.photo.title")
+                        .foregroundStyle(Color.fadioInk)
+                    Spacer(minLength: FadioSpacing.xs)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.fadioInk3)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("you.photo.hint"))
+            .sheet(isPresented: $showsPhoto) { ProfilePhotoSheet().fontDesign(.rounded) }
+        }
+        .listRowBackground(Color.fadioSurface)
+    }
 
     private var identitySection: some View {
         Section("settings.profile.section.identity") {

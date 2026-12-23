@@ -209,6 +209,7 @@ enum SurfaceActions {
         let bumped = snapshot.addingPendingWater(liters: liters, at: now)
         guard bumped != snapshot else { return }
         try? store.save(bumped)
+        ReminderCenter.shared.waterChanged(liters: bumped.waterLiters, goal: bumped.waterGoalLiters, day: bumped.day)
         for kind in [FadioShared.WidgetKind.water, FadioShared.WidgetKind.today, FadioShared.WidgetKind.lockScreen] {
             WidgetCenter.shared.reloadTimelines(ofKind: kind)
         }

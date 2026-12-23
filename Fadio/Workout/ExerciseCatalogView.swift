@@ -54,48 +54,53 @@ struct ExerciseCatalogView: View {
         @Bindable var catalog = catalog
         let exercises = catalog.exercises
         return ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                 header
                     .padding(.horizontal)
-                VStack(spacing: FadioSpacing.xs) {
-                    HStack(spacing: FadioSpacing.xs) {
-                        CatalogSearchField(text: $catalog.searchText)
-                        filterMenu(catalog)
-                            .labelStyle(.iconOnly)
-                            .font(.title3)
-                            .frame(minWidth: 44, minHeight: 44)
-                        Button {
-                            showsCreate = true
-                        } label: {
-                            Label("workout.catalog.create", systemImage: "plus")
+                Section {
+                    if catalog.isStale {
+                        Label("workout.catalog.offline", systemImage: "wifi.slash")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color.fadioInk2)
+                            .padding(.horizontal)
+                            .padding(.bottom, FadioSpacing.xs)
+                    }
+                    if exercises.isEmpty {
+                        emptyState(catalog)
+                            .frame(maxWidth: .infinity, minHeight: 320)
+                    } else {
+                        ForEach(exercises) { exercise in
+                            CatalogCardRow(exercise: exercise, isFirst: exercise.id == exercises.first?.id,
+                                           isLast: exercise.id == exercises.last?.id) {
+                                Task { try? await catalog.archive(exercise) }
+                            }
+                            .padding(.horizontal)
+                        }
+                    }
+                } header: {
+                    // Recherche et types restent sous les yeux pendant que la liste défile.
+                    VStack(spacing: FadioSpacing.xs) {
+                        HStack(spacing: FadioSpacing.xs) {
+                            CatalogSearchField(text: $catalog.searchText)
+                            filterMenu(catalog)
                                 .labelStyle(.iconOnly)
                                 .font(.title3)
                                 .frame(minWidth: 44, minHeight: 44)
+                            Button {
+                                showsCreate = true
+                            } label: {
+                                Label("workout.catalog.create", systemImage: "plus")
+                                    .labelStyle(.iconOnly)
+                                    .font(.title3)
+                                    .frame(minWidth: 44, minHeight: 44)
+                            }
                         }
-                    }
-                    .foregroundStyle(Color.fadioVioletText)
-                    .padding(.horizontal)
-                    CategoryChips(selection: $catalog.category)
-                }
-                .padding(.vertical, FadioSpacing.xs)
-                if catalog.isStale {
-                    Label("workout.catalog.offline", systemImage: "wifi.slash")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.fadioInk2)
+                        .foregroundStyle(Color.fadioVioletText)
                         .padding(.horizontal)
-                        .padding(.bottom, FadioSpacing.xs)
-                }
-                if exercises.isEmpty {
-                    emptyState(catalog)
-                        .frame(maxWidth: .infinity, minHeight: 320)
-                } else {
-                    ForEach(exercises) { exercise in
-                        CatalogCardRow(exercise: exercise, isFirst: exercise.id == exercises.first?.id,
-                                       isLast: exercise.id == exercises.last?.id) {
-                            Task { try? await catalog.archive(exercise) }
-                        }
-                        .padding(.horizontal)
+                        CategoryChips(selection: $catalog.category)
                     }
+                    .padding(.vertical, FadioSpacing.xs)
+                    .background(Color.fadioBackground)
                 }
             }
             .padding(.bottom, FadioSpacing.xxl)
@@ -124,8 +129,40 @@ struct ExerciseCatalogView: View {
     @ViewBuilder
     private func content(_ catalog: ExerciseCatalogModel) -> some View {
         @Bindable var catalog = catalog
+        // Les types sont posés au-dessus de la liste, pas dedans : ils ne défilent que de gauche à droite.
+        VStack(spacing: 0) {
+            CatalogSearchField(text: $catalog.searchText)
+                .padding(.horizontal, FadioSpacing.m)
+                .padding(.top, FadioSpacing.xs)
+            CategoryChips(selection: $catalog.category)
+                .padding(.vertical, FadioSpacing.xs)
+            exerciseList(catalog)
+        }
+        .background(Color.fadioBackground.ignoresSafeArea())
+        .task { await catalog.refresh() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { filterMenu(catalog) }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    showsCreate = true
+                } label: {
+                    Label("workout.catalog.create", systemImage: "plus")
+                }
+            }
+        }
+        .sheet(isPresented: $showsCreate) {
+            CustomExerciseForm(catalog: catalog) { created in
+                if case .pick(let onPick) = mode {
+                    onPick(created)
+                    dismiss()
+                }
+            }
+        }
+    }
+
+    private func exerciseList(_ catalog: ExerciseCatalogModel) -> some View {
         let exercises = catalog.exercises
-        List {
+        return List {
             if catalog.isStale {
                 Label("workout.catalog.offline", systemImage: "wifi.slash")
                     .font(.footnote.weight(.semibold))
@@ -148,32 +185,9 @@ struct ExerciseCatalogView: View {
         .overlay {
             if exercises.isEmpty { emptyState(catalog) }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            CategoryChips(selection: $catalog.category)
-                .padding(.vertical, FadioSpacing.xxs)
-                .background(Color.fadioBackground)
-        }
-        .searchable(text: $catalog.searchText, prompt: Text("workout.catalog.search"))
+        .contentMargins(.top, FadioSpacing.xs, for: .scrollContent)
+        .scrollDismissesKeyboard(.immediately)
         .refreshable { await catalog.refresh() }
-        .task { await catalog.refresh() }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { filterMenu(catalog) }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showsCreate = true
-                } label: {
-                    Label("workout.catalog.create", systemImage: "plus")
-                }
-            }
-        }
-        .sheet(isPresented: $showsCreate) {
-            CustomExerciseForm(catalog: catalog) { created in
-                if case .pick(let onPick) = mode {
-                    onPick(created)
-                    dismiss()
-                }
-            }
-        }
     }
 
     @ViewBuilder

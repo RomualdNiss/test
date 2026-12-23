@@ -201,6 +201,8 @@ final class AppModel {
     /// Se déconnecter efface aussi les lectures gardées pour ce compte (rien ne reste lisible sur l'iPhone) ;
     /// la file reste, pour que les gestes non envoyés partent à la prochaine connexion.
     func signOut() async {
+        await RemotePushCenter.shared.unregister(model: self)
+        ReminderCenter.shared.clear()
         cache?.removeAll()
         try? await supabase.auth.signOut()
         didSignOut()
@@ -229,6 +231,7 @@ final class AppModel {
         pendingCount = 0
         failedCount = 0
         failedWrites = []
+        ReminderCenter.shared.clear()
         router.endWorkout()
         router.dismissSheet()
         router.dismissFullScreen()

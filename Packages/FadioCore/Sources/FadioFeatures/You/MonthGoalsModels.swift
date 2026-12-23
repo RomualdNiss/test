@@ -17,7 +17,10 @@ public struct MonthRecap: Equatable, Sendable {
     public var durationMin: Double
     /// Moyenne des jours renseignés (un jour sans pas n'est pas un jour à 0 pas).
     public var stepsAvg: Double?
+    /// Calories mangées, en moyenne.
     public var kcalInAvg: Double?
+    /// Calories dépensées (métabolisme, activité et digestion), en moyenne.
+    public var kcalOutAvg: Double? = nil
     public var weightStart: Double?
     public var weightEnd: Double?
     /// Plus longue suite de jours consécutifs avec une séance.
@@ -59,6 +62,7 @@ public enum MonthRecapBuilder {
                                kcalInAvg: nil, weightStart: nil, weightEnd: nil, longestStreak: 0, loggedDays: 0)
         var steps: [Double] = []
         var kcal: [Double] = []
+        var burned: [Double] = []
         var run = 0
         for day in days {
             let entry = entryByDay[day]
@@ -83,6 +87,7 @@ public enum MonthRecapBuilder {
             guard entry.excludeFromStats != true else { continue }
             if let value = entry.steps, value > 0 { steps.append(value) }
             if let value = entry.kcalIn, value > 0 { kcal.append(value) }
+            if let value = entry.kcalOut, value > 0 { burned.append(value) }
             if let weight = entry.weight, weight > 0 {
                 if recap.weightStart == nil { recap.weightStart = weight }
                 recap.weightEnd = weight
@@ -91,6 +96,7 @@ public enum MonthRecapBuilder {
         recap.durationMin = recap.durationMin.rounded()
         recap.stepsAvg = steps.isEmpty ? nil : (steps.reduce(0, +) / Double(steps.count)).rounded()
         recap.kcalInAvg = kcal.isEmpty ? nil : (kcal.reduce(0, +) / Double(kcal.count)).rounded()
+        recap.kcalOutAvg = burned.isEmpty ? nil : (burned.reduce(0, +) / Double(burned.count)).rounded()
         return recap
     }
 }

@@ -29,10 +29,22 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
     case privacy
     case invite
     // Profil et réglages
+    /// Profil › Mes stats (semaine, mois, année).
+    case recap
+    /// Profil › Mon mois.
+    case month
+    /// Profil › Journal.
+    case journal
+    /// Profil › Badges.
+    case badges
     /// Profil › Connexions et données (feuille, par-dessus Aujourd'hui).
     case connections
     /// Réglages › Connexions : Apple Santé et autres intégrations.
     case integrations
+    /// Réglages › Rappels.
+    case reminders
+    /// Réglages › Objectif et plan.
+    case goalPlan = "goal-plan"
 
     /// La feuille ouverte, et l'onglet derrière elle.
     public func command(today: DayKey) -> SurfaceCommand {
@@ -58,6 +70,12 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
         case .leaderboard: return .present(.social(.leaderboard), on: .social)
         case .privacy: return .present(.social(.privacy), on: .social)
         case .invite: return .present(.social(.invite), on: .social)
+        case .recap: return .present(.you(.recap), on: .today)
+        case .month: return .present(.you(.monthGoals), on: .today)
+        case .journal: return .present(.you(.journal), on: .today)
+        case .badges: return .present(.you(.badges), on: .today)
+        case .reminders: return .present(.settings(.reminders), on: .today)
+        case .goalPlan: return .present(.settings(.goalPlan), on: .today)
         case .connections: return .present(.you(.connections), on: .today)
         case .integrations: return .present(.settings(.integrations), on: .today)
         }

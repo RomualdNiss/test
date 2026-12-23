@@ -360,7 +360,7 @@ private struct ExerciseHistoryTab: View {
                                 .font(.subheadline)
                                 .foregroundStyle(Color.fadioInk2)
                                 Spacer()
-                                Text(verbatim: WorkoutText.setLine(weightKg: item.element.weightKg, reps: item.element.reps))
+                                Text(verbatim: WorkoutText.performance(DoneSet(progression: item.element)))
                                     .font(.subheadline.weight(.semibold).monospacedDigit())
                             }
                             .accessibilityElement(children: .combine)

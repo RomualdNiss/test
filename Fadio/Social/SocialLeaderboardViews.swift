@@ -10,15 +10,18 @@ struct SocialLeaderboardSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: FadioSpacing.s) {
-            Picker("social.leaderboard.metric", selection: $model.metric) {
-                ForEach(SocialLeaderboardMetric.allCases, id: \.self) { metric in
-                    Text(SocialLeaderboardText.metric(metric)).tag(metric)
+            metricChips
+            if model.metric.hasPeriod {
+                Picker("social.leaderboard.period", selection: $model.period) {
+                    Text("social.leaderboard.period.week").tag(SocialLeaderboardPeriod.week)
+                    Text("social.leaderboard.period.month").tag(SocialLeaderboardPeriod.month)
                 }
-            }
-            .pickerStyle(.segmented)
-            .onChange(of: model.metric) {
-                Haptics.selection()
-                Task { await model.load() }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("social.leaderboard.periodPicker")
+                .onChange(of: model.period) {
+                    Haptics.selection()
+                    Task { await model.load() }
+                }
             }
             if model.state.isStale { YouStaleNote() }
             content
@@ -29,6 +32,60 @@ struct SocialLeaderboardSection: View {
             }
             .buttonStyle(.fadioSecondaryWide)
         }
+    }
+
+    /// Ce qu'on compare : une rangée de pastilles, qui ne défile que de gauche à droite.
+    private var metricChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: FadioSpacing.xs) {
+                ForEach(SocialLeaderboardMetric.allCases, id: \.self) { metric in
+                    let isOn = model.metric == metric
+                    Button {
+                        guard !isOn else { return }
+                        Haptics.selection()
+                        model.metric = metric
+                        Task { await model.load() }
+                    } label: {
+                        Label {
+                            Text(SocialLeaderboardText.metric(metric))
+                        } icon: {
+                            Image(systemName: SocialLeaderboardText.symbol(metric))
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(isOn ? Color.white : Color.fadioVioletText)
+                        .padding(.horizontal, FadioSpacing.s)
+                        .frame(minHeight: 44)
+                        .background(isOn ? Color.fadioViolet : Color.fadioViolet.opacity(0.12), in: Capsule())
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                    .accessibilityIdentifier("social.leaderboard.chip-\(metric.rawValue)")
+                }
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+        .scrollClipDisabled()
+        .accessibilityLabel(Text("social.leaderboard.metric"))
+    }
+
+    private var soonCard: some View {
+        FadioCard {
+            VStack(spacing: FadioSpacing.s) {
+                Image(systemName: SocialLeaderboardText.symbol(model.metric))
+                    .font(.largeTitle)
+                    .foregroundStyle(.fadioVioletText)
+                    .accessibilityHidden(true)
+                Text("social.leaderboard.soon.title")
+                    .font(.headline)
+                Text("social.leaderboard.soon.message")
+                    .font(.subheadline)
+                    .foregroundStyle(.fadioInk2)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -47,7 +104,9 @@ struct SocialLeaderboardSection: View {
             }
         default:
             let rows = model.rows
-            if rows.isEmpty {
+            if model.isUnavailable {
+                soonCard
+            } else if rows.isEmpty {
                 FadioCard {
                     VStack(spacing: FadioSpacing.s) {
                         Image(systemName: "trophy")
@@ -201,9 +260,23 @@ struct SocialRankRow: View {
 enum SocialLeaderboardText {
     static func metric(_ metric: SocialLeaderboardMetric) -> LocalizedStringKey {
         switch metric {
+        case .sessions: return "social.leaderboard.metric.sessions"
+        case .steps: return "social.leaderboard.metric.steps"
+        case .volume: return "social.leaderboard.metric.volume"
         case .xp: return "social.leaderboard.metric.xp"
         case .streak: return "social.leaderboard.metric.streak"
         case .level: return "social.leaderboard.metric.level"
+        }
+    }
+
+    static func symbol(_ metric: SocialLeaderboardMetric) -> String {
+        switch metric {
+        case .sessions: return "dumbbell.fill"
+        case .steps: return "figure.walk"
+        case .volume: return "scalemass.fill"
+        case .streak: return "flame.fill"
+        case .xp: return "star.fill"
+        case .level: return "chart.bar.fill"
         }
     }
 
@@ -212,6 +285,9 @@ enum SocialLeaderboardText {
         guard let score else { return "–" }
         let whole = Int(score.rounded())
         switch metric {
+        case .sessions: return String(localized: "social.leaderboard.sessions \(whole)")
+        case .steps: return String(localized: "social.leaderboard.steps \(Format.whole(score))")
+        case .volume: return WorkoutText.volume(score)
         case .xp: return String(localized: "you.xp \(Format.whole(score))")
         case .streak: return String(localized: "you.days \(whole)")
         case .level: return String(localized: "you.level \(whole)")

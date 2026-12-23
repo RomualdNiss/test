@@ -85,15 +85,21 @@ public enum SocialRanking {
     }
 }
 
-/// Le classement détaillé : une mesure (XP, série, niveau), un rang, un podium.
+/// Le classement détaillé : une mesure (séances, pas, volume, série, XP, niveau), une période, un rang, un podium.
 @MainActor
 @Observable
 public final class SocialLeaderboardModel {
     public private(set) var state: Loadable<[SocialRankedRow]> = .idle
     public var metric: SocialLeaderboardMetric = .xp
+    /// Ne compte que pour les séances, les pas et le volume.
+    public var period: SocialLeaderboardPeriod = .week
+    /// Le serveur ne sait pas encore ranger cette mesure.
+    public private(set) var isUnavailable = false
 
     private let context: FadioContext
     private let currentUserID: String?
+    private var loadedMetric: SocialLeaderboardMetric?
+    private var loadedPeriod: SocialLeaderboardPeriod?
 
     public init(context: FadioContext, currentUserID: String?) {
         self.context = context
@@ -103,14 +109,23 @@ public final class SocialLeaderboardModel {
     public var rows: [SocialRankedRow] { state.value ?? [] }
 
     public func load() async {
-        state.startLoading()
         let chosen = metric
-        let result: Loadable<LooseList<SocialLeaderboardRow>> = await context.reader.load(
-            Endpoints.leaderboard(metric: chosen.rawValue), previous: .idle)
+        let days = period
+        // Changer de mesure : les valeurs d'avant ne sont pas celles demandées.
+        if loadedMetric != chosen || loadedPeriod != days { state = .idle }
+        state.startLoading()
+        let result: Loadable<SocialLeaderboardResponse> = await context.reader.load(
+            Endpoints.leaderboard(metric: chosen.rawValue, days: chosen.hasPeriod ? days.rawValue : nil), previous: .idle)
+        // Une réponse arrivée après un autre choix ne remplace pas la bonne.
+        guard chosen == metric, days == period else { return }
         let me = currentUserID
         switch result {
-        case .loaded(let list, let stale):
-            state = .loaded(SocialRanking.ranked(list.items, metric: chosen, currentUserID: me), isStale: stale)
+        case .loaded(let response, let stale):
+            loadedMetric = chosen
+            loadedPeriod = days
+            isUnavailable = !response.supports(chosen)
+            let rows = isUnavailable ? [] : response.rows
+            state = .loaded(SocialRanking.ranked(rows, metric: chosen, currentUserID: me), isStale: stale)
         case .failed(let error, _):
             state = .failed(error, previous: state.value)
         default:

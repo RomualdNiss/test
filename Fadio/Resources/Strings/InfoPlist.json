@@ -15,6 +15,10 @@
   "fr": "Fadio transforme ta voix en texte pour remplir la barre de saisie. Rien n'est gardé.",
   "en": "Fadio turns your voice into text to fill the input bar. Nothing is kept."
  },
+ "NSPhotoLibraryAddUsageDescription": {
+  "fr": "Fadio enregistre dans Photos l'image de tes stats quand tu le demandes. L'app ne lit pas tes photos.",
+  "en": "Fadio saves the image of your stats to Photos when you ask it to. The app does not read your photos."
+ },
  "CFBundleDisplayName": {
   "fr": "Fadio App",
   "en": "Fadio App"

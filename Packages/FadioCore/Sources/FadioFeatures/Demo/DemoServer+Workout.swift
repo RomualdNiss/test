@@ -128,7 +128,7 @@ extension DemoData {
     private func workoutSessionJSON(_ session: Session) -> String {
         let plan = Self.workoutDays[session.name] ?? []
         let done = session.status == "completed"
-        let exercises: [[String: Any]] = plan.enumerated().map { entry in
+        var exercises: [[String: Any]] = plan.enumerated().map { entry in
             let index = entry.offset
             let item = entry.element
             let name = Self.exercises.first { ($0["id"] as? String) == item.id }?["name"] as? String ?? ""
@@ -137,10 +137,20 @@ extension DemoData {
                 ["id": "\(session.id)-\(item.id)-\(setIndex)", "setIndex": setIndex, "reps": item.reps,
                  "weightKg": weight, "setType": "normal", "completed": done]
             }
+            // La séance prévue est un triset : la démo (et les captures) montrent le tour en entier.
+            // Une séance faite finit par un superset (les deux derniers exercices).
+            let isGrouped = !done || index > 0
             return ["id": "\(session.id)-\(item.id)", "exerciseId": item.id, "name": name, "orderIndex": index,
-                    "targetSets": item.sets, "restSecDefault": 120,
-                    // La séance prévue est un triset : la démo (et les captures) montrent le tour en entier.
-                    "supersetGroup": done ? NSNull() as Any : "A" as Any, "sets": sets]
+                    "targetSets": item.sets, "restSecDefault": done && index > 0 ? 90 : 120,
+                    "supersetGroup": isGrouped ? "A" as Any : NSNull() as Any, "sets": sets]
+        }
+        // Le jour « Pull » finit par une course : du cardio dans une séance de musculation.
+        if done, session.name == "Pull" {
+            let run: [String: Any] = ["id": "\(session.id)-run-0", "setIndex": 0, "setType": "normal", "completed": true,
+                                      "reps": 0, "weightKg": 0, "durationSec": 1_110, "distanceKm": 3.4, "avgHr": 148, "maxHr": 171,
+                                      "caloriesBurned": 245, "elevationGainM": 22]
+            exercises.append(["id": "\(session.id)-run", "name": "Course à pied", "orderIndex": plan.count, "targetSets": 1,
+                              "supersetGroup": NSNull(), "sets": [run]])
         }
         var object: [String: Any] = ["id": session.id, "name": session.name, "entryDate": session.day.rawValue,
                                      "status": session.status, "sourceRoutineId": "routine-ppl", "exercises": exercises]

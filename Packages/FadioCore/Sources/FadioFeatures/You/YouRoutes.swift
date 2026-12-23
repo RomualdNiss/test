@@ -21,6 +21,8 @@ public enum YouSheet: Hashable, Sendable {
     /// CONTRAT : poids et mensurations dans le temps.
     case weightHistory
 
+    /// Mes stats : le récap de la semaine, du mois ou de l'année, à partager en image.
+    case recap
     /// Mon mois : récap et objectifs du mois (refonte).
     case monthGoals
     /// Le bilan de la semaine du coach (refonte).

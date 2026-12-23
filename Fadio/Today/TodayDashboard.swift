@@ -31,6 +31,7 @@ struct TodayDashboard: View {
                 }
                 .buttonStyle(.fadioSecondaryWide)
                 .padding(.top, FadioSpacing.xs)
+                .accessibilityIdentifier("today.dashboard.edit")
             }
         }
     }
@@ -129,23 +130,36 @@ struct DashboardWidgetView: View {
 // MARK: - Mode édition
 
 private struct EditBanner: View {
+    var body: some View {
+        Text("today.dashboard.editHint")
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.fadioInk2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(FadioSpacing.s)
+            .background(Color.fadioViolet.opacity(0.10), in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
+    }
+}
+
+/// « Terminé », posé au-dessus de la barre d'onglets pendant toute la personnalisation, où qu'on ait défilé.
+struct DashboardDoneBar: View {
     @Environment(DashboardModel.self) private var dashboard
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: FadioSpacing.s) {
-            Text("today.dashboard.editHint")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.fadioInk2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("today.dashboard.done") {
+        if dashboard.isEditing {
+            Button {
                 Haptics.success()
                 withAnimation(reduceMotion ? nil : FadioMotion.smooth) { dashboard.isEditing = false }
+            } label: {
+                Label("today.dashboard.done", systemImage: "checkmark")
             }
-            .buttonStyle(.fadioSecondary)
+            .buttonStyle(.fadioPrimary)
+            .fadioShadow(1.6)
+            .padding(.horizontal, FadioSpacing.m)
+            .padding(.vertical, FadioSpacing.xs)
+            .accessibilityIdentifier("today.dashboard.done")
+            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
         }
-        .padding(FadioSpacing.s)
-        .background(Color.fadioViolet.opacity(0.10), in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
     }
 }
 

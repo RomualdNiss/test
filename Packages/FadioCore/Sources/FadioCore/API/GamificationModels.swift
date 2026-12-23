@@ -183,27 +183,23 @@ public struct BadgeUnlock: Decodable, Equatable, Identifiable, Sendable {
         let kind = (kind ?? "").lowercased()
         if badge == nil, kind.contains("level") { return .levelUp(level: level.flatMap { $0 > 0 ? $0 : nil }) }
         if badge == nil, kind.contains("objective") {
-            return .objective(title: title.flatMap { $0.isEmpty ? nil : $0 })
+            return .objective(title: title.map(ObjectiveTitle.name).flatMap { $0.isEmpty ? nil : $0 })
         }
         return .badge(name: badge?.name ?? title)
     }
 }
 
-/// Une ligne du classement entre amis.
-public struct LeaderboardEntry: Decodable, Equatable, Identifiable, Sendable {
-    public var rank: Int?
-    public var user: SocialUser?
-    public var value: Double?
-    public var isMe: Bool
-
-    public var id: String { user?.id ?? "rank-\(rank ?? -1)" }
-
-    public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: LooseKey.self)
-        rank = c.looseInt("rank", "position")
-        user = decodeUser(from: decoder, keys: ["user", "profile"])
-        value = c.looseDouble("value", "score", "total")
-        isMe = c.loose(Bool.self, "isMe", "me", "isCurrentUser") ?? false
+/// Le serveur écrit « Objectif accompli: Faire 3 séances » : l'app le dit déjà à côté, seul le nom compte.
+public enum ObjectiveTitle {
+    public static func name(_ title: String) -> String {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        for prefix in ["objectif accompli", "objective complete", "objective completed"] {
+            guard let range = trimmed.range(of: prefix, options: [.caseInsensitive, .anchored]) else { continue }
+            let rest = trimmed[range.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+            guard rest.hasPrefix(":") else { continue }
+            return String(rest.dropFirst()).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return trimmed
     }
 }
 

@@ -62,7 +62,18 @@ private struct GoalPlanForm: View {
             }
             .listRowBackground(Color.fadioSurface)
         }
-        .safeAreaInset(edge: .bottom) { saveBar }
+        .safeAreaInset(edge: .bottom) {
+            // Rien à enregistrer tant que rien n'a changé.
+            if showsSaveBar {
+                saveBar.transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: showsSaveBar)
+        .task(id: savedMessage) {
+            guard savedMessage else { return }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { savedMessage = false }
+        }
         .task(id: model.draft) {
             // Le plan suit chaque réglage ; on attend que la personne s'arrête un instant.
             try? await Task.sleep(for: .milliseconds(400))
@@ -252,6 +263,10 @@ private struct GoalPlanForm: View {
 
     // MARK: Enregistrer
 
+    private var showsSaveBar: Bool {
+        model.hasChanges || model.isSaving || savedMessage || model.saveErrors.error != nil
+    }
+
     private var saveBar: some View {
         VStack(spacing: 8) {
             if let error = model.saveErrors.error {
@@ -263,27 +278,29 @@ private struct GoalPlanForm: View {
                     .font(.footnote)
                     .foregroundStyle(Color.fadioSuccessText)
             }
-            Button {
-                Task {
-                    if await model.save(using: context.reader) {
-                        savedMessage = true
-                        await app.reloadProfile()
-                        await app.flush()
+            if model.hasChanges || model.isSaving {
+                Button {
+                    Task {
+                        if await model.save(using: context.reader) {
+                            savedMessage = true
+                            await app.reloadProfile()
+                            await app.flush()
+                        }
                     }
-                }
-            } label: {
-                Group {
-                    if model.isSaving {
-                        ProgressView()
-                    } else {
-                        Text("settings.goalPlan.save")
+                } label: {
+                    Group {
+                        if model.isSaving {
+                            ProgressView().tint(.white)
+                        } else {
+                            Text("settings.goalPlan.save")
+                        }
                     }
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .buttonStyle(.fadioPrimary)
+                .disabled(!model.canSave)
+                .accessibilityIdentifier("settings.goalPlan.saveButton")
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .disabled(!model.canSave)
         }
         .padding()
         .background(.bar)

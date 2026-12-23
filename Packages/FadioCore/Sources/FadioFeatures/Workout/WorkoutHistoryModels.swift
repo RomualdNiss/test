@@ -73,6 +73,13 @@ public struct WorkoutTotals: Equatable, Sendable {
     public var completedSets: Int
     public var reps: Int
     public var volumeKg: Double
+    /// La partie cardio (course, vélo…), si la séance en a une.
+    public var cardio: CardioTotals?
+    /// La dépense de la séance, si elle est connue.
+    public var calories: Double?
+
+    /// Uniquement du cardio : ni séries ni répétitions à compter.
+    public var isCardioOnly: Bool { cardio != nil && reps == 0 && volumeKg == 0 }
 
     public init(session: WorkoutSession) {
         let list = session.exercises ?? []
@@ -81,6 +88,9 @@ public struct WorkoutTotals: Equatable, Sendable {
         completedSets = sets.count
         reps = sets.compactMap(\.reps).reduce(0, +)
         volumeKg = sets.reduce(0) { $0 + Double($1.reps ?? 0) * ($1.weightKg ?? 0) }
+        cardio = CardioTotals(sets: sets)
+        let burned = sets.compactMap(\.caloriesBurned).reduce(0, +)
+        calories = [session.energy?.activeCalories, burned].compactMap { $0 }.first { $0 > 0 }
     }
 
     public init(state: LiveWorkoutState) {
@@ -89,6 +99,31 @@ public struct WorkoutTotals: Equatable, Sendable {
         completedSets = done.count
         reps = done.compactMap(\.reps).reduce(0, +)
         volumeKg = done.reduce(0) { $0 + Double($1.reps ?? 0) * ($1.weightKg ?? 0) }
+    }
+}
+
+/// Le cardio d'une séance : distance, temps, allure et cœur moyens.
+public struct CardioTotals: Equatable, Sendable {
+    public var distanceKm: Double
+    public var durationSec: Double
+    public var paceSecPerKm: Double?
+    /// Moyenne pondérée par la durée de chaque série.
+    public var avgHr: Double?
+
+    /// Nil sans distance ni cœur : un gainage chronométré n'est pas du cardio.
+    public init?(sets: [WorkoutSet]) {
+        let list = sets.filter { ($0.reps ?? 0) == 0 && (($0.distanceKm ?? 0) > 0 || ($0.avgHr ?? 0) > 0) }
+        guard !list.isEmpty else { return nil }
+        distanceKm = list.compactMap(\.distanceKm).reduce(0, +)
+        durationSec = list.compactMap(\.durationSec).reduce(0, +)
+        // L'allure ne compte que les séries qui ont les deux.
+        let paced = list.filter { ($0.distanceKm ?? 0) > 0 && ($0.durationSec ?? 0) > 0 }
+        let distance = paced.compactMap(\.distanceKm).reduce(0, +)
+        let time = paced.compactMap(\.durationSec).reduce(0, +)
+        paceSecPerKm = distance > 0 ? time / distance : nil
+        let beating = list.filter { ($0.avgHr ?? 0) > 0 }
+        let weights = beating.reduce(0) { $0 + max($1.durationSec ?? 0, 1) }
+        avgHr = beating.isEmpty ? nil : beating.reduce(0) { $0 + ($1.avgHr ?? 0) * max($1.durationSec ?? 0, 1) } / weights
     }
 }
 

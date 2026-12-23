@@ -180,6 +180,82 @@ final class FadioScreenshotTests: XCTestCase {
         }
     }
 
+    /// Le journal en tableau, puis le choix de ses colonnes.
+    func testJournalColumns() {
+        for look in [frLight, frDark] {
+            let app = launch(look, link: "fadiotest://screen/journal")
+            let columns = element(app, "you.journal.columnsButton")
+            XCTAssertTrue(columns.waitForExistence(timeout: 10), "le bouton Colonnes n'apparaît pas")
+            capture("zo-journal-\(look.name)")
+            XCTAssertTrue(element(app, "you.journal.exportButton").exists, "le bouton Exporter n'apparaît pas")
+            XCTAssertTrue(scrollTo(columns, in: app, maxSwipes: 2), "le bouton Colonnes n'est pas atteignable")
+            columns.tap()
+            capture("zo-journal-colonnes-\(look.name)")
+            app.terminate()
+        }
+    }
+
+    /// Une séance passée : le superset regroupé, son repos, et la course avec ses propres chiffres.
+    func testPastWorkout() {
+        for look in [frLight, frDark] {
+            let app = launch(look, link: "fadiotest://workout/history")
+            // La démo termine « Pull » par une course ; ses deux derniers exercices de musculation s'enchaînent.
+            let pull = app.staticTexts["Pull"].firstMatch
+            XCTAssertTrue(pull.waitForExistence(timeout: 10), "l'historique ne se charge pas")
+            pull.tap()
+            let group = element(app, "workout-block-group")
+            XCTAssertTrue(scrollTo(group, in: app), "le superset n'est pas regroupé")
+            capture("zp-seance-superset-\(look.name)")
+            app.swipeUp()
+            app.swipeUp()
+            capture("zp-seance-course-\(look.name)")
+            app.terminate()
+        }
+    }
+
+    /// Le classement : chaque mesure, et la période quand elle compte.
+    func testLeaderboardMetrics() {
+        let app = launch(frLight, link: "fadiotest://screen/leaderboard")
+        for metric in ["sessions", "steps", "volume", "streak"] {
+            let chip = element(app, "social.leaderboard.chip-\(metric)")
+            XCTAssertTrue(chip.waitForExistence(timeout: 10), "la mesure \(metric) n'apparaît pas")
+            chip.tap()
+            capture("zq-classement-\(metric)-\(frLight.name)")
+        }
+        app.terminate()
+    }
+
+    /// Personnaliser l'accueil : « Terminé » reste visible en bas, même après avoir défilé.
+    func testCustomizeHome() {
+        let app = launch(frLight)
+        let edit = element(app, "today.dashboard.edit")
+        XCTAssertTrue(app.buttons["Balance énergétique"].firstMatch.waitForExistence(timeout: 20), "la journée ne se charge pas")
+        XCTAssertTrue(scrollTo(edit, in: app, maxSwipes: 12), "le bouton Personnaliser n'est pas atteignable")
+        // Loin de la barre d'onglets, qui recouvre le bas de l'écran.
+        if edit.frame.maxY > app.frame.height * 0.75 { app.swipeUp() }
+        edit.tap()
+        let done = element(app, "today.dashboard.done")
+        XCTAssertTrue(done.waitForExistence(timeout: 5) && done.isHittable, "« Terminé » n'est pas visible")
+        capture("zr-accueil-modifier-\(frLight.name)")
+        app.swipeUp()
+        XCTAssertTrue(done.isHittable, "« Terminé » disparaît en défilant")
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5), "« Terminé » ne ferme pas la personnalisation")
+        app.terminate()
+    }
+
+    /// Toucher sa photo l'ouvre en grand, avec de quoi la changer.
+    func testProfilePhoto() {
+        for look in [frLight, frDark] {
+            let app = launch(look, link: "fadiotest://profile")
+            let photo = element(app, "you.photo")
+            XCTAssertTrue(photo.waitForExistence(timeout: 10), "la photo de profil n'apparaît pas")
+            photo.tap()
+            capture("zs-photo-\(look.name)")
+            app.terminate()
+        }
+    }
+
     /// Le panneau d'actions, à part de `testKeyScreens` pour que la CI puisse le rejouer seul sur petit écran.
     func testActionsPanel() {
         let app = launch(frLight, link: "fadiotest://screen/actions")
@@ -301,6 +377,10 @@ final class FadioScreenshotTests: XCTestCase {
             ("ze-recuperation", "fadiotest://log/recovery"),
             ("zg-connexions", "fadiotest://screen/connections"),
             ("zh-integrations", "fadiotest://screen/integrations"),
+            ("zk-rappels", "fadiotest://screen/reminders"),
+            ("zl-plan", "fadiotest://screen/goal-plan"),
+            ("zm-badges", "fadiotest://screen/badges"),
+            ("zn-mois", "fadiotest://screen/month"),
         ]
         for (name, link) in screens {
             let app = launch(frLight, link: link)

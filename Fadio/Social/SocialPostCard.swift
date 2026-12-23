@@ -134,7 +134,7 @@ struct SocialPostCard: View {
                 Text(SocialText.event(item.eventType))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.fadioInk2)
-                if let title = item.content, !title.isEmpty {
+                if let title = item.content.map(ObjectiveTitle.name), !title.isEmpty {
                     Text(verbatim: title)
                         .font(.headline)
                         .foregroundStyle(.fadioInk)

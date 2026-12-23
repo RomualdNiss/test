@@ -71,11 +71,17 @@ final class GamificationTests: XCTestCase {
     }
 
     func testLeaderboard() throws {
-        let board = try decode(LooseList<LeaderboardEntry>.self, #"{"leaderboard":[{"rank":1,"user":{"id":"u1","username":"sam"},"value":12,"isMe":false},{"rank":2,"userId":"me","score":9,"isMe":true}]}"#)
-        XCTAssertEqual(board.items.map(\.rank), [1, 2])
-        XCTAssertEqual(board.items.last?.user?.id, "me")
-        XCTAssertEqual(board.items.last?.value, 9)
-        XCTAssertTrue(board.items.last?.isMe ?? false)
+        let board = try decode(SocialLeaderboardResponse.self, #"{"leaderboard":[{"rank":1,"user":{"id":"u1","username":"sam"},"value":12,"isMe":false},{"rank":2,"userId":"me","score":9,"isMe":true}]}"#)
+        XCTAssertEqual(board.rows.map(\.rank), [1, 2])
+        XCTAssertEqual(board.rows.last?.user?.id, "me")
+        XCTAssertEqual(board.rows.last?.value, 9)
+        XCTAssertTrue(board.rows.last?.isMe ?? false)
+        XCTAssertTrue(board.supports(.xp))
+        XCTAssertFalse(board.supports(.sessions), "un serveur qui ne dit pas ce qu'il range ne connaît pas les séances")
+        let sessions = try decode(SocialLeaderboardResponse.self, #"{"metric":"sessions","days":30,"entries":[{"rank":1,"userId":"u1","xp":900,"value":12}]}"#)
+        XCTAssertTrue(sessions.supports(.sessions))
+        XCTAssertFalse(sessions.supports(.steps))
+        XCTAssertEqual(sessions.rows.first?.score(for: .sessions), 12)
     }
 
     func testObjectiveMetricsFromDocumentation() {

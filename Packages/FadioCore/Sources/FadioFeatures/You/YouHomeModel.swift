@@ -65,7 +65,7 @@ public final class YouHomeModel {
                                                                             limit: WorkoutSessionQuery.maximumLimit))
         let loadedProfile: Loadable<UserProfile> = await reader.load(Endpoints.me(), previous: previousProfile)
         let loadedGamification: Loadable<GamificationSummary> = await reader.load(Endpoints.gamificationSummary(), previous: previousGamification)
-        let loadedUnlocks: Loadable<LooseList<BadgeUnlock>> = await reader.load(Endpoints.recentUnlocks(days: 30, limit: Self.unlockLimit), previous: .idle)
+        let loadedUnlocks: Loadable<LooseList<BadgeUnlock>> = await reader.load(Endpoints.recentUnlocks(days: 30, limit: 50), previous: .idle)
         let loadedObjectives: Loadable<LooseList<PerformanceObjective>> = await reader.load(Endpoints.objectives(), previous: .idle)
         let loadedFriends: Loadable<LooseList<Friend>> = await reader.load(Endpoints.friends(), previous: .idle)
         let loadedEntries: Loadable<LenientList<DayEntry>> = await reader.load(entriesRequest, previous: .idle)
@@ -116,8 +116,8 @@ public final class YouHomeModel {
     /// Toutes les séances terminées depuis le début, comptées par le serveur (la liste, elle, s'arrête à 12 semaines).
     public var totalWorkoutCount: Int? { gamification.value?.lifetime?.workoutsCompleted }
 
-    /// Les déblocages du profil : les plus récents seulement (le serveur ignore `limit`).
-    public var recentUnlocks: [BadgeUnlock] { Array((unlocks.value ?? []).prefix(Self.unlockLimit)) }
+    /// Les déblocages du profil : les plus récents, un même objectif atteint plusieurs fois n'étant montré qu'une fois.
+    public var recentUnlocks: [UnlockGroup] { Array(UnlockGroup.grouping(unlocks.value ?? []).prefix(Self.unlockLimit)) }
     static let unlockLimit = 6
 
     /// Les objectifs en cours (non atteints), pour l'aperçu.

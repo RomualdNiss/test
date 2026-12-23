@@ -332,69 +332,30 @@ private struct SocialSharedWorkoutContent: View {
         YouLoadableContent(state: model.state, isEmpty: { $0.exercises.isEmpty }, retry: { await model.load() }) {
             YouEmptyView(title: "social.workout.empty.title", message: "social.workout.empty.message", symbol: "dumbbell")
         } content: { detail, stale in
-            List {
-                if stale { YouStaleNote() }
-                if let duration = detail.durationSec, duration > 0 {
-                    LabeledContent("social.stat.duration") {
-                        Text(verbatim: SocialFormat.duration(duration))
-                    }
-                }
-                ForEach(detail.exercises.indices, id: \.self) { index in
-                    let exercise = detail.exercises[index]
-                    Section {
-                        ForEach(exercise.sets.indices, id: \.self) { setIndex in
-                            setRow(exercise.sets[setIndex], number: setIndex + 1)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: FadioSpacing.m) {
+                    if stale { YouStaleNote() }
+                    if let duration = detail.durationSec, duration > 0 {
+                        Label {
+                            Text(verbatim: SocialFormat.duration(duration))
+                        } icon: {
+                            Image(systemName: "clock.fill")
                         }
-                    } header: {
-                        Text(verbatim: exercise.name ?? "")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.fadioInk2)
+                        .accessibilityLabel(Text("social.stat.duration") + Text(verbatim: ", \(SocialFormat.duration(duration))"))
+                    }
+                    ForEach(DoneWorkout.blocks(DoneWorkout.exercises(of: detail))) { block in
+                        DoneBlockCard(block: block)
                     }
                 }
+                .padding(.horizontal)
+                .padding(.vertical, FadioSpacing.m)
             }
-            .scrollContentBackground(.hidden)
             .background(.fadioBackground)
         }
         .navigationTitle(Text(verbatim: model.state.value?.name ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.load() }
-    }
-
-    private func setRow(_ set: SharedWorkoutDetail.WorkoutSet, number: Int) -> some View {
-        let isWarmup = set.setType?.lowercased() == WorkoutSetType.warmup.rawValue
-        return HStack {
-            Text(verbatim: "\(number)")
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(.fadioInk2)
-                .frame(minWidth: 24, alignment: .leading)
-            if isWarmup {
-                Text("social.workout.warmup")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.fadioInk2)
-            }
-            Spacer()
-            Text(verbatim: SocialSetText.value(set))
-                .font(.body.monospacedDigit())
-                .foregroundStyle(isWarmup ? Color.fadioInk2 : Color.fadioInk)
-        }
-        .frame(minHeight: 44)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-enum SocialSetText {
-    /// « 95 kg × 5 », « 1 min », « 2,5 km » : valeurs seulement.
-    static func value(_ set: SharedWorkoutDetail.WorkoutSet) -> String {
-        var parts: [String] = []
-        if let weight = set.weightKg, weight > 0 {
-            if let reps = set.reps, reps > 0 {
-                parts.append("\(Format.kg(weight)) × \(SocialFormat.number(reps))")
-            } else {
-                parts.append(Format.kg(weight))
-            }
-        } else if let reps = set.reps, reps > 0 {
-            parts.append("× \(SocialFormat.number(reps))")
-        }
-        if let distance = set.distanceKm, distance > 0 { parts.append(SocialFormat.km(distance)) }
-        if let duration = set.durationSec, duration > 0 { parts.append(SocialFormat.duration(duration)) }
-        return parts.isEmpty ? "–" : parts.joined(separator: " · ")
     }
 }

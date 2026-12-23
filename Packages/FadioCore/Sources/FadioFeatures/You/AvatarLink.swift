@@ -6,6 +6,16 @@ import Foundation
 public enum AvatarLink {
     /// Les types d'image acceptés dans une URL `data:`.
     public static let imageTypes: Set<String> = ["png", "jpeg", "jpg", "webp", "heic", "gif"]
+    /// Le plafond du serveur pour une photo envoyée.
+    public static let maxUploadLength = 350_000
+
+    /// La photo telle que le serveur l'enregistre (comme l'app web) ; nil si elle est trop lourde.
+    public static func dataURL(jpeg: Data) -> String? {
+        guard !jpeg.isEmpty else { return nil }
+        let text = "data:image/jpeg;base64," + jpeg.base64EncodedString()
+        return text.count <= maxUploadLength ? text : nil
+    }
+
     /// Au-delà, on n'essaie pas de décoder (le serveur plafonne à 350 000 caractères).
     public static let maxInlineLength = 500_000
 

@@ -135,7 +135,12 @@ private struct MonthGoalsContent: View {
                         kpi(Text(steps, format: .number.precision(.fractionLength(0))), "you.month.kpi.steps", symbol: "figure.walk", color: .fadioSky)
                     }
                     if let kcal = recap.kcalInAvg {
-                        kpi(Text(kcal, format: .number.precision(.fractionLength(0))), "you.month.kpi.kcal", symbol: "flame", color: .fadioViolet)
+                        kpi(Text(kcal, format: .number.precision(.fractionLength(0))), "you.month.kpi.kcal") {
+                            AppleIconBadge(color: .fadioViolet, size: 32)
+                        }
+                    }
+                    if let burned = recap.kcalOutAvg {
+                        kpi(Text(burned, format: .number.precision(.fractionLength(0))), "you.month.kpi.burned", symbol: "bolt.fill", color: .fadioCoral)
                     }
                     if let delta = recap.weightDelta {
                         kpi(Text(verbatim: YouWeightFormat.signed(delta)), "you.month.kpi.weight", symbol: "scalemass", color: .fadioViolet)
@@ -150,8 +155,12 @@ private struct MonthGoalsContent: View {
     }
 
     private func kpi(_ value: Text, _ label: LocalizedStringKey, symbol: String, color: Color) -> some View {
+        kpi(value, label) { FadioIconBadge(systemName: symbol, color: color, size: 32) }
+    }
+
+    private func kpi(_ value: Text, _ label: LocalizedStringKey, @ViewBuilder icon: () -> some View) -> some View {
         HStack(spacing: FadioSpacing.xs) {
-            FadioIconBadge(systemName: symbol, color: color, size: 32)
+            icon()
             VStack(alignment: .leading, spacing: 0) {
                 value
                     .font(.headline.weight(.heavy))
@@ -492,18 +501,18 @@ private struct WeeklyCoachContent: View {
 
 struct YouJournalView: View {
     @Environment(\.fadioContext) private var context
+    @Environment(AppModel.self) private var app
 
     var body: some View {
-        JournalContent(model: JournalModel(context: context), context: context)
+        JournalContent(model: JournalModel(context: context, store: UserDefaultsDeviceProfileStore(userID: app.userID)), context: context)
     }
 }
 
 private struct JournalContent: View {
     @State private var model: JournalModel
     let context: FadioContext
-    @State private var csvFile: URL?
+    @State private var choosingColumns = false
     @Environment(AppModel.self) private var app
-    @ScaledMetric private var columnWidth: CGFloat = 84
     @ScaledMetric private var dayCell: CGFloat = 40
     @Environment(AppRouter.self) private var router
     @Environment(TodayModel.self) private var today
@@ -543,110 +552,59 @@ private struct JournalContent: View {
         .background(Color.fadioBackground.ignoresSafeArea())
         .navigationTitle("you.journal.title")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if let csvFile {
-                    ShareLink(item: csvFile) {
-                        Label("you.journal.share", systemImage: "square.and.arrow.up")
-                    }
-                } else {
-                    Button {
-                        csvFile = writeCSV()
-                    } label: {
-                        Label("you.journal.export", systemImage: "tablecells")
-                    }
-                    .disabled((model.rows.value ?? []).isEmpty)
-                }
-            }
-        }
         .task(id: app.syncGeneration) { await model.load() }
-        .onChange(of: model.columns) { csvFile = nil }
-        .onDisappear {
-            if let csvFile { try? FileManager.default.removeItem(at: csvFile) }
+        .sheet(isPresented: $choosingColumns) { JournalColumnsSheet(model: model) }
+        .onDisappear { JournalExport.removeFiles() }
+    }
+
+    private var export: JournalExport {
+        JournalExport(name: "fadio-journal-\(context.today.rawValue).csv", csv: model.csv)
+    }
+
+    /// Les deux actions du journal, bien visibles au-dessus du tableau.
+    private var actions: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: FadioSpacing.xs) {
+                columnsButton
+                exportButton
+            }
+            VStack(spacing: FadioSpacing.xs) {
+                columnsButton
+                exportButton
+            }
         }
     }
 
-    private func writeCSV() -> URL? {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("fadio-journal", isDirectory: true)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let url = directory.appendingPathComponent("fadio-journal-\(context.today.rawValue).csv")
-        do {
-            try Data(model.csv.utf8).write(to: url, options: .atomic)
-            return url
-        } catch {
-            return nil
+    private var columnsButton: some View {
+        Button {
+            choosingColumns = true
+        } label: {
+            Label("you.journal.columns", systemImage: "slider.horizontal.3")
+                .lineLimit(1)
         }
+        .buttonStyle(.fadioSecondaryWide)
+        .accessibilityIdentifier("you.journal.columnsButton")
+    }
+
+    private var exportButton: some View {
+        ShareLink(item: export, preview: SharePreview(Text("you.journal.title"))) {
+            Label("you.journal.export", systemImage: "square.and.arrow.up")
+                .lineLimit(1)
+        }
+        .buttonStyle(.fadioSecondaryWide)
+        .accessibilityIdentifier("you.journal.exportButton")
     }
 
     // MARK: Tableau
 
     private var table: some View {
         VStack(alignment: .leading, spacing: FadioSpacing.s) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: FadioSpacing.xs) {
-                    ForEach(JournalColumn.allCases, id: \.self) { column in
-                        let shown = model.isShown(column)
-                        Button {
-                            model.toggle(column)
-                        } label: {
-                            Text(YouJournalText.column(column))
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(shown ? Color.white : Color.fadioInk)
-                                .padding(.horizontal, FadioSpacing.s)
-                                .frame(minHeight: 44)
-                                .background(shown ? Color.fadioViolet : Color.fadioSurface, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(shown ? .isSelected : [])
-                    }
-                }
-            }
             let rows = model.rows.value ?? []
             if rows.isEmpty {
                 YouEmptyView(title: "you.journal.empty.title", message: "you.journal.empty.message", symbol: "calendar")
             } else {
-                FadioCard(padding: FadioSpacing.s) {
-                    ScrollView(.horizontal) {
-                        Grid(alignment: .leading, horizontalSpacing: FadioSpacing.s, verticalSpacing: FadioSpacing.xs) {
-                            GridRow {
-                                Text("you.journal.date")
-                                    .frame(width: columnWidth, alignment: .leading)
-                                ForEach(model.columns, id: \.self) { column in
-                                    Text(YouJournalText.column(column))
-                                        .frame(width: columnWidth, alignment: .leading)
-                                }
-                            }
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(Color.fadioInk2)
-                            .accessibilityHidden(true)
-                            ForEach(rows) { row in
-                                Divider().overlay(Color.fadioLine)
-                                GridRow {
-                                    Button {
-                                        open(row.day)
-                                    } label: {
-                                        Text(context.startOfDay(row.day), format: dayStyle)
-                                            .font(.subheadline.weight(.bold))
-                                            .foregroundStyle(Color.fadioVioletText)
-                                            .frame(width: columnWidth, alignment: .leading)
-                                            .frame(minHeight: 44)
-                                            .contentShape(Rectangle())
-                                    }
-                                    .buttonStyle(.plain)
-                                    ForEach(model.columns, id: \.self) { column in
-                                        cell(row, column)
-                                            .frame(width: columnWidth, alignment: .leading)
-                                    }
-                                }
-                                .font(.subheadline)
-                                .monospacedDigit()
-                                .foregroundStyle(Color.fadioInk)
-                                .accessibilityElement(children: .combine)
-                                .accessibilityHint(Text("you.journal.openDay"))
-                            }
-                        }
-                    }
-                }
+                actions
+                JournalTable(rows: rows, columns: model.columns, context: context, open: open)
                 Button {
                     Task { await model.loadMore() }
                 } label: {
@@ -660,38 +618,6 @@ private struct JournalContent: View {
                 .disabled(model.isLoadingMore)
             }
         }
-    }
-
-    private var dayStyle: Date.FormatStyle {
-        var style = Date.FormatStyle.dateTime.weekday(.abbreviated).day()
-        style.timeZone = context.timeZone()
-        return style
-    }
-
-    @ViewBuilder
-    private func cell(_ row: JournalRow, _ column: JournalColumn) -> some View {
-        switch column {
-        case .kcal: value(row.kcalIn.map(Format.whole))
-        case .steps: value(row.steps.map(Format.whole))
-        case .weight: value(row.weight.map(Format.kg))
-        case .workout:
-            if row.hasWorkout {
-                Text(verbatim: row.workouts.map { $0.isEmpty ? "✓" : $0 }.joined(separator: " + "))
-                    .lineLimit(2)
-            } else if row.isRest {
-                Text("you.journal.rest").foregroundStyle(Color.fadioInk2)
-            } else {
-                value(nil)
-            }
-        case .sleep: value(row.sleepHours.map { $0.formatted(.number.precision(.fractionLength(0...1))) + " h" })
-        case .water: value(row.water.map(Format.liters))
-        case .notes: value(row.notes).lineLimit(2)
-        }
-    }
-
-    private func value(_ text: String?) -> Text {
-        if let text { return Text(verbatim: text) }
-        return Text(verbatim: "—").foregroundStyle(Color.fadioInk3)
     }
 
     // MARK: Calendrier
@@ -799,20 +725,6 @@ private struct JournalContent: View {
         }
         .font(.caption.weight(.bold))
         .foregroundStyle(Color.fadioInk2)
-    }
-}
-
-enum YouJournalText {
-    static func column(_ column: JournalColumn) -> LocalizedStringKey {
-        switch column {
-        case .kcal: return "you.journal.column.kcal"
-        case .steps: return "you.journal.column.steps"
-        case .weight: return "you.journal.column.weight"
-        case .workout: return "you.journal.column.workout"
-        case .sleep: return "you.journal.column.sleep"
-        case .water: return "you.journal.column.water"
-        case .notes: return "you.journal.column.notes"
-        }
     }
 }
 

@@ -8,30 +8,49 @@ import FadioFeatures
 
 struct RemindersView: View {
     let model: DeviceProfileModel
+    @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var center = ReminderCenter.shared
 
     var body: some View {
         Form {
+            permissionSection
             Section {
-                ForEach(ReminderKind.allCases, id: \.self) { kind in
-                    Toggle(isOn: binding(kind)) {
-                        SettingsRowLabel(SettingsDeviceText.reminder(kind), symbol: SettingsDeviceText.reminderSymbol(kind),
-                                         color: SettingsDeviceText.reminderColor(kind))
+                alertToggle("settings.alerts.restEnd", symbol: "timer", path: \.restEnd)
+                alertToggle("settings.alerts.nextSet", symbol: "bell.and.waves.left.and.right", path: \.nextSet)
+                alertToggle("settings.alerts.idle", symbol: "hourglass", path: \.idle)
+            } header: {
+                Text("settings.alerts.section")
+            } footer: {
+                Text("settings.alerts.footer")
+            }
+            .listRowBackground(Color.fadioSurface)
+            Section {
+                ForEach(ReminderKind.local, id: \.self) { kind in
+                    kindToggle(kind)
+                    if model.reminders.isOn(kind) {
+                        ForEach(ReminderSlot.allCases.filter { $0.kind == kind }, id: \.self) { slot in
+                            DatePicker(SettingsDeviceText.slot(slot), selection: timeBinding(slot), displayedComponents: .hourAndMinute)
+                                .font(.subheadline)
+                                .foregroundStyle(Color.fadioInk2)
+                                .frame(minHeight: 44)
+                        }
+                        if kind == .workout { workoutDays }
                     }
                 }
             } header: {
                 Text("settings.reminders.section")
             } footer: {
-                YouOnDeviceNote()
+                VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+                    Text("settings.reminders.footer")
+                    YouOnDeviceNote()
+                }
             }
             .listRowBackground(Color.fadioSurface)
             Section {
                 Toggle("settings.reminders.quietHours", isOn: Binding(
                     get: { model.reminders.quietHours },
-                    set: { value in
-                        var reminders = model.reminders
-                        reminders.quietHours = value
-                        model.update(reminders: reminders)
-                    }
+                    set: { value in change { $0.quietHours = value } }
                 ))
                 .frame(minHeight: 44)
             } footer: {
@@ -39,33 +58,124 @@ struct RemindersView: View {
             }
             .listRowBackground(Color.fadioSurface)
             Section {
-                HStack(alignment: .top, spacing: FadioSpacing.s) {
-                    FadioIconBadge(systemName: "bell.slash", color: .fadioAmber)
-                    VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
-                        YouTag(text: "you.tag.soon", color: .fadioAmber, textColor: .fadioAmberText)
-                        Text("settings.reminders.soon")
-                            .font(.subheadline)
-                            .foregroundStyle(Color.fadioInk2)
-                    }
-                }
-                .accessibilityElement(children: .combine)
+                kindToggle(.friends)
+            } footer: {
+                Text(RemotePushCenter.isAvailable ? "settings.reminders.friends.footer" : "settings.reminders.friends.soon")
             }
             .listRowBackground(Color.fadioSurface)
         }
         .settingsFormStyle()
         .navigationTitle(Text("settings.reminders.title"))
         .navigationBarTitleDisplayMode(.inline)
+        .animation(.default, value: model.reminders.enabled)
+        .task { await center.refreshPermission() }
+        // De retour des réglages d'iOS, où l'autorisation a pu changer.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await center.refreshPermission() } }
+        }
     }
 
-    private func binding(_ kind: ReminderKind) -> Binding<Bool> {
-        Binding(
-            get: { model.reminders.isOn(kind) },
+    // MARK: Autorisation
+
+    @ViewBuilder
+    private var permissionSection: some View {
+        switch center.permission {
+        case .notAsked:
+            permission("settings.reminders.permission.ask", action: "settings.reminders.permission.allow") {
+                Task { await center.askPermission(model: app) }
+            }
+        case .denied:
+            permission("settings.reminders.permission.denied", action: "settings.reminders.permission.open") {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+            }
+        case .allowed, .unknown:
+            EmptyView()
+        }
+    }
+
+    private func permission(_ text: LocalizedStringKey, action: LocalizedStringKey, perform: @escaping () -> Void) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: FadioSpacing.s) {
+                HStack(alignment: .top, spacing: FadioSpacing.s) {
+                    FadioIconBadge(systemName: "bell.slash", color: .fadioAmber)
+                    Text(text)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.fadioInk)
+                }
+                Button(action: perform) { Text(action) }
+                    .buttonStyle(.fadioPrimary)
+            }
+            .padding(.vertical, FadioSpacing.xxs)
+        }
+        .listRowBackground(Color.fadioSurface)
+    }
+
+    // MARK: Lignes
+
+    private func kindToggle(_ kind: ReminderKind) -> some View {
+        Toggle(isOn: Binding(get: { model.reminders.isOn(kind) }, set: { value in change { $0.set(kind, on: value) } })) {
+            SettingsRowLabel(SettingsDeviceText.reminder(kind), symbol: SettingsDeviceText.reminderSymbol(kind),
+                             color: SettingsDeviceText.reminderColor(kind))
+        }
+    }
+
+    private func alertToggle(_ title: LocalizedStringKey, symbol: String, path: WritableKeyPath<WorkoutAlertPreferences, Bool>) -> some View {
+        Toggle(isOn: Binding(
+            get: { model.workoutAlerts[keyPath: path] },
             set: { value in
-                var reminders = model.reminders
-                reminders.set(kind, on: value)
-                model.update(reminders: reminders)
+                var alerts = model.workoutAlerts
+                alerts[keyPath: path] = value
+                model.update(workoutAlerts: alerts)
+                WorkoutCenter.shared.refreshActivity()
+            }
+        )) {
+            SettingsRowLabel(title, symbol: symbol, color: .fadioCoral)
+        }
+    }
+
+    private var workoutDays: some View {
+        HStack(spacing: FadioSpacing.xxs) {
+            ForEach(1...7, id: \.self) { day in
+                let isOn = model.reminders.workoutDays.contains(day)
+                Button {
+                    Haptics.selection()
+                    change { $0.toggleWorkoutDay(day) }
+                } label: {
+                    Text(verbatim: SettingsDeviceText.weekdayLetter(day))
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(isOn ? Color.white : Color.fadioInk2)
+                        .frame(width: 34, height: 34)
+                        .background(isOn ? Color.fadioViolet : Color.fadioSurface2, in: Circle())
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: SettingsDeviceText.weekdayName(day)))
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+    }
+
+    private func timeBinding(_ slot: ReminderSlot) -> Binding<Date> {
+        let calendar = Calendar.current
+        return Binding(
+            get: {
+                let minutes = model.reminders.minutes(for: slot)
+                return calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
+            },
+            set: { date in
+                let parts = calendar.dateComponents([.hour, .minute], from: date)
+                change { $0.set(slot, minutes: (parts.hour ?? 0) * 60 + (parts.minute ?? 0)) }
             }
         )
+    }
+
+    private func change(_ edit: (inout ReminderSettings) -> Void) {
+        var reminders = model.reminders
+        edit(&reminders)
+        model.update(reminders: reminders)
+        ReminderCenter.shared.schedule(model: app)
+        RemotePushCenter.shared.refresh(model: app)
     }
 }
 
@@ -220,6 +330,7 @@ struct CycleView: View {
 
 struct VacationView: View {
     let model: DeviceProfileModel
+    @Environment(AppModel.self) private var app
     @Environment(\.fadioContext) private var context
     @State private var start = Date()
     @State private var end = Date()
@@ -280,6 +391,8 @@ struct VacationView: View {
         }
         .settingsFormStyle()
         .navigationTitle(Text("settings.vacation.title"))
+        // Pas de rappels pendant les vacances.
+        .onChange(of: model.vacation) { ReminderCenter.shared.schedule(model: app) }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             guard !didLoad else { return }
@@ -318,6 +431,7 @@ enum SettingsDeviceText {
         case .meals: return "settings.reminders.meals"
         case .workout: return "settings.reminders.workout"
         case .weighIn: return "settings.reminders.weighIn"
+        case .evening: return "settings.reminders.evening"
         case .reports: return "settings.reminders.reports"
         case .friends: return "settings.reminders.friends"
         }
@@ -329,6 +443,7 @@ enum SettingsDeviceText {
         case .meals: return "fork.knife"
         case .workout: return "dumbbell.fill"
         case .weighIn: return "scalemass.fill"
+        case .evening: return "moon.stars.fill"
         case .reports: return "chart.bar.doc.horizontal"
         case .friends: return "person.2.fill"
         }
@@ -340,9 +455,29 @@ enum SettingsDeviceText {
         case .meals: return .fadioViolet
         case .workout: return .fadioCoral
         case .weighIn: return .fadioViolet
+        case .evening: return .fadioSky
         case .reports: return .fadioViolet
         case .friends: return .fadioAmber
         }
+    }
+
+    static func slot(_ slot: ReminderSlot) -> LocalizedStringKey {
+        switch slot {
+        case .lunch: return "settings.reminders.time.lunch"
+        case .dinner: return "settings.reminders.time.dinner"
+        case .water, .workout, .weighIn, .evening: return "settings.reminders.time"
+        }
+    }
+
+    /// `day` : 1 = lundi … 7 = dimanche.
+    static func weekdayLetter(_ day: Int) -> String { calendar.veryShortStandaloneWeekdaySymbols[day % 7].uppercased() }
+    static func weekdayName(_ day: Int) -> String { calendar.standaloneWeekdaySymbols[day % 7] }
+
+    /// Dans la langue de l'app, pas celle de la région de l'iPhone.
+    private static var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "fr")
+        return calendar
     }
 
     static func phase(_ phase: CyclePhase) -> LocalizedStringKey {

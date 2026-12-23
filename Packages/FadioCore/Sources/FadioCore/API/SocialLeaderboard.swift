@@ -1,13 +1,42 @@
 import Foundation
 
-// Le classement entre amis tel que le serveur le rend vraiment (lot Social) :
-// `GET /gamification/leaderboard?metric=xp|streak|level` → `{ entries: [{ rank, userId, username, displayName,
-// avatarUrl, xp, level, streak, isSelf }] }`. La route est déclarée dans `GamificationEndpoints`
-// (`Endpoints.leaderboard(metric:days:)`) ; ce fichier n'ajoute que la lecture complète d'une ligne.
+// Le classement entre amis tel que le serveur le rend (lot Social) :
+// `GET /gamification/leaderboard?metric=…&days=…` → `{ metric, days, entries: [{ rank, userId, username, displayName,
+// avatarUrl, xp, level, streak, value, isSelf }] }`. La route est déclarée dans `GamificationEndpoints`.
 
 /// Ce que le classement range (paramètre `metric`).
 public enum SocialLeaderboardMetric: String, CaseIterable, Sendable {
-    case xp, streak, level
+    case sessions, steps, volume, streak, xp, level
+
+    /// Compté sur une période (semaine ou mois) ; les autres sont des totaux ou une série en cours.
+    public var hasPeriod: Bool {
+        switch self {
+        case .sessions, .steps, .volume: return true
+        case .streak, .xp, .level: return false
+        }
+    }
+}
+
+/// La période du classement : les 7 ou 30 derniers jours.
+public enum SocialLeaderboardPeriod: Int, CaseIterable, Sendable {
+    case week = 7
+    case month = 30
+}
+
+/// La réponse entière. `metric` dit ce que le serveur a vraiment rangé : un serveur qui ne connaît pas encore
+/// la mesure demandée répond avec l'XP (ou sans `metric`), et ces valeurs ne doivent pas passer pour des séances.
+public struct SocialLeaderboardResponse: Decodable, Equatable, Sendable {
+    public var metric: String?
+    public var rows: [SocialLeaderboardRow]
+
+    public init(from decoder: Decoder) throws {
+        rows = try LooseList<SocialLeaderboardRow>(from: decoder).items
+        metric = (try? decoder.container(keyedBy: LooseKey.self))?.loose(String.self, "metric")
+    }
+
+    public func supports(_ asked: SocialLeaderboardMetric) -> Bool {
+        !asked.hasPeriod || metric == asked.rawValue
+    }
 }
 
 /// Une ligne du classement, avec toutes les valeurs que le serveur donne.
@@ -49,6 +78,7 @@ public struct SocialLeaderboardRow: Decodable, Equatable, Identifiable, Sendable
     /// La valeur rangée pour une mesure (la valeur générique sert de repli).
     public func score(for metric: SocialLeaderboardMetric) -> Double? {
         switch metric {
+        case .sessions, .steps, .volume: return value
         case .xp: return xp ?? value
         case .streak: return streak.map { Double($0) } ?? value
         case .level: return level.map { Double($0) } ?? value

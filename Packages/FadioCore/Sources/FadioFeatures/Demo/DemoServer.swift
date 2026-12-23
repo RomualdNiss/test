@@ -57,9 +57,23 @@ final class DemoSender: APISending, @unchecked Sendable {
 
     func send(_ request: APIRequest) async throws -> HTTPResponse {
         if request.method == .get, request.path == "/workouts/sessions" {
+            // « Mes stats » : une période entière, avec un historique plus long (`DemoServer+Recap.swift`).
+            if let json = data.recapSessionsJSON(matching: request.query) {
+                return HTTPResponse(status: 200, headers: [:], body: Data(json.utf8))
+            }
             return HTTPResponse(status: 200, headers: [:], body: Data(data.sessionsJSON(data.sessions(matching: request.query)).utf8))
         }
-        return try await base.send(request)
+        // Le classement dépend de la mesure et de la période demandées.
+        if request.method == .get, request.path == "/gamification/leaderboard" {
+            let json = data.leaderboardJSON(metric: request.query["metric"] ?? "xp", days: request.query["days"].flatMap(Int.init) ?? 7)
+            return HTTPResponse(status: 200, headers: [:], body: Data(json.utf8))
+        }
+        let response = try await base.send(request)
+        if request.method == .get, request.path == "/entries",
+           let json = data.recapEntriesJSON(matching: request.query, base: response.body) {
+            return HTTPResponse(status: 200, headers: [:], body: Data(json.utf8))
+        }
+        return response
     }
 }
 
@@ -140,6 +154,7 @@ struct DemoData {
             object["finishedAt"] = "\(s.day.rawValue)T18:30:00.000Z"
             object["energy"] = ["activeCalories": 380 + duration / 60]
         }
+        object.merge(recapTotals(for: s)) { _, new in new }
         return object
     }
 
@@ -188,12 +203,6 @@ struct DemoData {
             ("GET /gamification/badges/catalog", Self.badgeCatalogJSON),
             ("GET /gamification/badges/me", badgesMeJSON),
             ("GET /gamification/unlocks/recent", recentUnlocksJSON),
-            ("GET /gamification/leaderboard", Self.json(["leaderboard": [
-                ["rank": 1, "user": ["id": "u-lea", "username": "lea", "displayName": "Léa"], "value": 5, "isMe": false],
-                ["rank": 2, "user": ["id": Self.userID, "username": "camille", "displayName": "Camille"], "value": 4, "isMe": true],
-                ["rank": 3, "user": ["id": "u-hugo", "username": "hugo", "displayName": "Hugo"], "value": 3, "isMe": false],
-                ["rank": 4, "user": ["id": "u-ines", "username": "ines", "displayName": "Inès"], "value": 2, "isMe": false],
-            ]])),
             ("GET /gamification/objectives", Self.json(["objectives": [
                 ["id": "o1", "title": "Squat à 80 kg", "metric": "e1rm_best_in_period", "metricRef": "ex-squat",
                  "period": "monthly", "target": 80, "current": 72.5],
@@ -408,7 +417,11 @@ struct DemoData {
              "badge": ["key": "workouts_25", "name": "25 séances", "tier": "silver"] as [String: Any]] as [String: Any],
             ["kind": "level_up", "id": "event:lvl-7", "at": stamp(today.adding(days: -5), "19:10"), "level": 7] as [String: Any],
             ["kind": "objective", "id": "event:obj-1", "at": stamp(today.adding(days: -9), "20:00"),
-             "title": "12 séances ce mois-ci", "xp": 50] as [String: Any],
+             "title": "Objectif accompli: 12 séances ce mois-ci", "xp": 50] as [String: Any],
+            ["kind": "objective", "id": "event:obj-2", "at": stamp(today.adding(days: -14), "20:00"),
+             "title": "Objectif accompli: 3 séances cette semaine", "xp": 20] as [String: Any],
+            ["kind": "objective", "id": "event:obj-3", "at": stamp(today.adding(days: -21), "20:00"),
+             "title": "Objectif accompli: 3 séances cette semaine", "xp": 20] as [String: Any],
         ]])
     }
 

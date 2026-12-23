@@ -228,9 +228,12 @@ final class ProfileJournalCoachTests: XCTestCase {
         let model = JournalModel(context: context())
         model.toggle(.sleep)
         XCTAssertEqual(model.columns, [.kcal, .steps, .weight, .workout, .sleep])
-        for column in JournalColumn.allCases { model.toggle(column) }
-        XCTAssertEqual(model.columns, [.sleep, .water, .notes], "la dernière colonne reste, les autres se rajoutent dans l'ordre")
-        XCTAssertFalse(model.columns.isEmpty)
+        for column in [JournalColumn.kcal, .steps, .weight, .workout] { model.toggle(column) }
+        XCTAssertEqual(model.columns, [.sleep])
+        model.toggle(.sleep)
+        XCTAssertEqual(model.columns, [.sleep], "il reste toujours une colonne")
+        model.toggle(.kcal)
+        XCTAssertEqual(model.columns, [.sleep, .kcal], "une colonne ajoutée arrive à la fin")
     }
 
     @MainActor

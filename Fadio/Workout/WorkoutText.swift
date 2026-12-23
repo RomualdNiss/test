@@ -3,15 +3,52 @@ import FadioFeatures
 
 /// Textes du domaine Séance composés à partir des valeurs (poids, répétitions, cibles, muscles).
 enum WorkoutText {
-    /// « 80 kg × 8 », « — × 8 », « 80 kg × — ».
+    /// « 80 kg × 8 », « 8 reps » (poids du corps), « 80 kg », ou « — » quand rien n'est renseigné.
     static func setLine(_ set: LiveSet) -> String {
         setLine(weightKg: set.weightKg, reps: set.reps)
     }
 
     static func setLine(weightKg: Double?, reps: Int?) -> String {
-        let weight = weightKg.map(Format.kg) ?? "—"
-        let count = reps.map { String($0) } ?? "—"
-        return String(localized: "workout.set.line \(weight) \(count)")
+        let weight = weightKg.flatMap { $0 > 0 ? Format.kg($0) : nil }
+        let count = reps.flatMap { $0 > 0 ? $0 : nil }
+        switch (weight, count) {
+        case let (weight?, count?): return String(localized: "workout.set.line \(weight) \(String(count))")
+        case let (weight?, nil): return weight
+        case let (nil, count?): return String(localized: "workout.set.reps \(count)")
+        case (nil, nil): return "—"
+        }
+    }
+
+    /// Ce qu'on a fait dans une série : « 80 kg × 8 », « 5,20 km · 28:14 », « 1:00 ».
+    static func performance(_ set: DoneSet) -> String {
+        var parts: [String] = []
+        if set.weightKg != nil || set.reps != nil { parts.append(setLine(weightKg: set.weightKg, reps: set.reps)) }
+        if let distance = set.distanceKm { parts.append(SocialFormat.km(distance)) }
+        if let duration = set.durationSec { parts.append(clock(duration)) }
+        return parts.isEmpty ? "—" : parts.joined(separator: " · ")
+    }
+
+    /// Ce qui l'accompagne, quand c'est renseigné : allure, cœur, calories, dénivelé, pente.
+    static func performanceDetails(_ set: DoneSet) -> [String] {
+        var parts: [String] = []
+        if let pace = set.paceSecPerKm { parts.append(Self.pace(pace)) }
+        if let avgHr = set.avgHr { parts.append(String(localized: "workout.done.avgHr \(Format.whole(avgHr))")) }
+        if let maxHr = set.maxHr { parts.append(String(localized: "workout.done.maxHr \(Format.whole(maxHr))")) }
+        if let calories = set.caloriesBurned { parts.append(SocialFormat.kcal(calories)) }
+        if let climb = set.elevationGainM { parts.append(String(localized: "workout.done.elevation \(Format.whole(climb))")) }
+        if let incline = set.inclinePct {
+            parts.append(String(localized: "workout.done.incline \(incline.formatted(.number.precision(.fractionLength(0...1))))"))
+        }
+        return parts
+    }
+
+    /// « 5′26″ /km » ; à vélo (plus de 24 km/h) la vitesse parle mieux : « 28,4 km/h ».
+    static func pace(_ secondsPerKm: Double) -> String {
+        if secondsPerKm < 150 {
+            let speed = 3_600 / secondsPerKm
+            return String(localized: "workout.done.speed \(speed.formatted(.number.precision(.fractionLength(0...1))))")
+        }
+        return String(localized: "social.stat.pace.value \(SocialFormat.pace(secondsPerKm))")
     }
 
     /// « 3 × 6–10 », « 4 × 8 », « 3 × 12+ », « 6–10 reps ».
