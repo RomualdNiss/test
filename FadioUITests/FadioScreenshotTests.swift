@@ -91,6 +91,12 @@ final class FadioScreenshotTests: XCTestCase {
         // Glissé lent et tenu, sans élan : `swipeUp()` dépassait la cible sur un petit écran.
         // Dans la marge : sur une carte, un Mac lent y voit un appui long et ouvre son menu.
         while !(target.exists && target.isHittable) && swipes < maxSwipes * 2 {
+            // Sur un Mac très lent, le glissé dans la marge peut n'avoir aucun effet : un balayage lent prend le relais.
+            if swipes >= 4 && swipes % 2 == 1 {
+                app.swipeUp(velocity: .slow)
+                swipes += 1
+                continue
+            }
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.65))
             let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.3))
             from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
