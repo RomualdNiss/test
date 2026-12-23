@@ -61,10 +61,19 @@ final class WidgetRenderTests: XCTestCase {
 
     // MARK: Séance
 
+    /// Un tapis lancé depuis 12 min 34, avec ou sans objectif de 20 minutes.
+    private func cardioCard(goal: Bool = false) -> LiveSessionCard {
+        let start = Date.now.addingTimeInterval(-754)
+        return LiveSessionCard(title: "Tapis de course", detail: goal ? "Objectif 20:00" : "Temps libre", next: "Dips · 12 reps",
+                               completedSets: 10, totalSets: 13, clockStart: start,
+                               cardio: .init(goalStartedAt: goal ? start : nil, goalEndsAt: goal ? start.addingTimeInterval(1_200) : nil))
+    }
+
     func testLockScreenActivityFitsAndRenders() {
         let states: [(String, LiveSessionCard)] = [
             ("travail", card()), ("repos", card(rest: 75)), ("pause", card(paused: true)),
             ("simple", card(triset: false)), ("bilan", card(summary: true)),
+            ("cardio", cardioCard()), ("cardio-objectif", cardioCard(goal: true)),
         ]
         for (name, card) in states {
             let view = WorkoutLockScreenView(sessionName: "Push · Pectoraux et épaules", card: card)
@@ -82,6 +91,9 @@ final class WidgetRenderTests: XCTestCase {
         render("seance-petit-repos", size: small) { LiveSmall(card: card(rest: 75), date: .now) }
         render("seance-moyen-travail", size: medium) { LiveMedium(sessionName: "Push", card: card(), date: .now) }
         render("seance-moyen-repos", size: medium) { LiveMedium(sessionName: "Push", card: card(rest: 75), date: .now) }
+        render("seance-petit-cardio", size: small) { LiveSmall(card: cardioCard(goal: true), date: .now) }
+        render("seance-moyen-cardio", size: medium) { LiveMedium(sessionName: "Push", card: cardioCard(goal: true), date: .now) }
+        lock("seance-verrouille-cardio") { WorkoutLock(entry: WorkoutEntry(date: .now, sessionName: "Push", live: cardioCard()), family: .accessoryRectangular) }
         let next = NextWorkout(name: "Pull", exerciseCount: 6, setCount: 20)
         render("seance-petit-prochaine", size: small) { NextWorkoutView(next: next, hasData: true, isWide: false) }
         render("seance-moyen-prochaine", size: medium) { NextWorkoutView(next: next, hasData: true, isWide: true) }
