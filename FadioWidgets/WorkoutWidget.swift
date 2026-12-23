@@ -163,7 +163,10 @@ struct WorkoutLock: View {
             }
             WorkoutCardDetail(card: card)
                 .font(.caption)
-            if let end = card.restEndsAt, card.isResting(at: entry.date) {
+            if card.cardio != nil {
+                WorkoutClock(card: card)
+                    .font(.headline.weight(.heavy).monospacedDigit())
+            } else if let end = card.restEndsAt, card.isResting(at: entry.date) {
                 HStack(spacing: 4) {
                     Image(systemName: "timer")
                     Text("surfaces.activity.rest")
@@ -232,12 +235,18 @@ struct LiveSmall: View {
                     }
                 }
             } else {
-                WidgetHeader(titleKey: "surfaces.widget.workout.title", systemImage: "dumbbell.fill", color: WidgetPalette.violetText)
+                WidgetHeader(titleKey: "surfaces.widget.workout.title", systemImage: card.activitySymbol, color: WidgetPalette.violetText)
             }
             Spacer(minLength: 0)
             if let end = card.restEndsAt, card.isResting(at: date) {
                 RestCountdown(end: end, from: date)
                     .font(.system(.title, design: .rounded).weight(.black))
+            } else if card.cardio != nil {
+                WorkoutClock(card: card)
+                    .font(.system(.title, design: .rounded).weight(.black).monospacedDigit())
+                    .foregroundStyle(WidgetPalette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
             Text(verbatim: card.title)
                 .font(.subheadline.weight(.heavy))
@@ -285,7 +294,7 @@ struct LiveMedium: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Image(systemName: "dumbbell.fill")
+                Image(systemName: card.activitySymbol)
                     .foregroundStyle(WidgetPalette.violet)
                     .accessibilityHidden(true)
                 Text(verbatim: sessionName)
@@ -328,7 +337,11 @@ struct LiveMedium: View {
             }
             Spacer(minLength: 0)
             WorkoutActivityButtons(card: card, date: date, neutral: WidgetPalette.violet.opacity(0.16), ink: WidgetPalette.ink)
-            WorkoutSetsBar(fraction: card.fraction, track: WidgetPalette.track)
+            if let start = card.cardio?.goalStartedAt, let end = card.cardio?.goalEndsAt {
+                WorkoutGoalBar(start: start, end: end)
+            } else {
+                WorkoutSetsBar(fraction: card.fraction, track: WidgetPalette.track)
+            }
         }
     }
 }

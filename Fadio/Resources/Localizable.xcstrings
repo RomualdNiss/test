@@ -10565,6 +10565,23 @@
         }
       }
     },
+    "settings.credits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credits"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crédits"
+          }
+        }
+      }
+    },
     "settings.cycle.clear": {
       "extractionState": "manual",
       "localizations": {
@@ -22897,13 +22914,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free workout"
+            "value": "New workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Séance libre"
+            "value": "Nouvelle séance"
           }
         }
       }
@@ -30770,13 +30787,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free workout"
+            "value": "New workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Séance libre"
+            "value": "Nouvelle séance"
           }
         }
       }
@@ -30804,13 +30821,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start a free workout or pick a program."
+            "value": "Start a workout or pick a program."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lance une séance libre ou choisis un programme."
+            "value": "Lance une séance ou choisis un programme."
           }
         }
       }
@@ -30889,13 +30906,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finish the workout, or add an exercise."
+            "value": "Tap Finish to save."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Termine la séance, ou ajoute un exercice."
+            "value": "Appuie sur Terminer pour enregistrer."
           }
         }
       }
@@ -30906,13 +30923,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every set is done"
+            "value": "All done"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toutes les séries sont faites"
+            "value": "Tout est fait"
           }
         }
       }
@@ -30930,6 +30947,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mode banc"
+          }
+        }
+      }
+    },
+    "workout.benchMode.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Big numbers, only the set to do."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De gros chiffres, seulement la série à faire."
           }
         }
       }
@@ -30981,6 +31015,465 @@
           "stringUnit": {
             "state": "translated",
             "value": "repos : encore %@"
+          }
+        }
+      }
+    },
+    "workout.cardio.addLap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a lap"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un tour"
+          }
+        }
+      }
+    },
+    "workout.cardio.avgHr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average heart rate"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cœur moyen"
+          }
+        }
+      }
+    },
+    "workout.cardio.bpm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bpm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bpm"
+          }
+        }
+      }
+    },
+    "workout.cardio.climb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elevation (m)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dénivelé (m)"
+          }
+        }
+      }
+    },
+    "workout.cardio.distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance (km)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance (km)"
+          }
+        }
+      }
+    },
+    "workout.cardio.duration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée"
+          }
+        }
+      }
+    },
+    "workout.cardio.edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier"
+          }
+        }
+      }
+    },
+    "workout.cardio.finished": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
+          }
+        }
+      }
+    },
+    "workout.cardio.flat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À plat"
+          }
+        }
+      }
+    },
+    "workout.cardio.goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time goal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif de temps"
+          }
+        }
+      }
+    },
+    "workout.cardio.goal.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No goal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans objectif"
+          }
+        }
+      }
+    },
+    "workout.cardio.lap %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lap %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour %lld"
+          }
+        }
+      }
+    },
+    "workout.cardio.maxHr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max heart rate"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cœur max"
+          }
+        }
+      }
+    },
+    "workout.cardio.noMore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No more laps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas d'autre tour"
+          }
+        }
+      }
+    },
+    "workout.cardio.pace %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ /km, %2$@ km/h"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ /km, %2$@ km/h"
+          }
+        }
+      }
+    },
+    "workout.cardio.pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        }
+      }
+    },
+    "workout.cardio.previous %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as last time: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre la dernière fois : %@"
+          }
+        }
+      }
+    },
+    "workout.cardio.resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprendre"
+          }
+        }
+      }
+    },
+    "workout.cardio.resumeTimer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep timing"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer le chrono"
+          }
+        }
+      }
+    },
+    "workout.cardio.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valider"
+          }
+        }
+      }
+    },
+    "workout.cardio.slope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incline (%)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pente (%)"
+          }
+        }
+      }
+    },
+    "workout.cardio.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer"
+          }
+        }
+      }
+    },
+    "workout.cardio.status.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open time"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temps libre"
+          }
+        }
+      }
+    },
+    "workout.cardio.status.goal %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif %@"
+          }
+        }
+      }
+    },
+    "workout.cardio.status.paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause"
+          }
+        }
+      }
+    },
+    "workout.cardio.status.reached %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal reached, +%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif atteint, +%@"
+          }
+        }
+      }
+    },
+    "workout.cardio.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
           }
         }
       }
@@ -31512,19 +32005,36 @@
         }
       }
     },
-    "workout.done": {
+    "workout.details.hide": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DONE"
+            "value": "Hide details"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "FAIT"
+            "value": "Masquer les détails"
+          }
+        }
+      }
+    },
+    "workout.details.show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détails"
           }
         }
       }
@@ -31818,23 +32328,6 @@
         }
       }
     },
-    "workout.editValue": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Type the value"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saisir la valeur"
-          }
-        }
-      }
-    },
     "workout.elapsed %@": {
       "extractionState": "manual",
       "localizations": {
@@ -31920,6 +32413,23 @@
         }
       }
     },
+    "workout.end.abandon.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this workout?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abandonner cette séance ?"
+          }
+        }
+      }
+    },
     "workout.end.abandon.keepPlan": {
       "extractionState": "manual",
       "localizations": {
@@ -31937,77 +32447,359 @@
         }
       }
     },
-    "workout.end.finish": {
+    "workout.end.abandon.short": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finish and see summary"
+            "value": "Discard workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminer et voir le bilan"
+            "value": "Abandonner la séance"
           }
         }
       }
     },
-    "workout.end.message %lld": {
+    "workout.end.continue": {
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld set done."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld sets done."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep going"
           }
         },
         "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld série faite."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld séries faites."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer la séance"
           }
         }
       }
     },
-    "workout.end.title": {
+    "workout.end.empty.message": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finish the workout?"
+            "value": "There is nothing to save yet."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminer la séance ?"
+            "value": "Il n'y a rien à enregistrer pour l'instant."
+          }
+        }
+      }
+    },
+    "workout.end.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sets done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune série validée"
+          }
+        }
+      }
+    },
+    "workout.end.lap.discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish without it"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer sans lui"
+          }
+        }
+      }
+    },
+    "workout.end.lap.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its time is noted but not counted in the workout yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son temps est noté, mais pas encore compté dans la séance."
+          }
+        }
+      }
+    },
+    "workout.end.lap.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm it and finish"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le valider et terminer"
+          }
+        }
+      }
+    },
+    "workout.end.lap.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your cardio isn't confirmed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton cardio n'est pas validé"
+          }
+        }
+      }
+    },
+    "workout.energy.automatic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatique"
+          }
+        }
+      }
+    },
+    "workout.energy.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is this?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est quoi ?"
+          }
+        }
+      }
+    },
+    "workout.energy.help.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide help"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer l'aide"
+          }
+        }
+      }
+    },
+    "workout.energy.intensity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout intensity"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intensité de la séance"
+          }
+        }
+      }
+    },
+    "workout.energy.items": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the breakdown"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir le détail"
+          }
+        }
+      }
+    },
+    "workout.energy.items.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide the breakdown"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer le détail"
+          }
+        }
+      }
+    },
+    "workout.energy.items.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle time doesn't count."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les temps morts ne comptent pas."
+          }
+        }
+      }
+    },
+    "workout.energy.manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuel"
+          }
+        }
+      }
+    },
+    "workout.energy.manual.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout calories"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories de la séance"
+          }
+        }
+      }
+    },
+    "workout.energy.manual.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From your watch, for example"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celles de ta montre, par exemple"
+          }
+        }
+      }
+    },
+    "workout.energy.range %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Between %1$@ and %2$@ kcal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre %1$@ et %2$@ kcal"
+          }
+        }
+      }
+    },
+    "workout.energy.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories burned"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories dépensées"
+          }
+        }
+      }
+    },
+    "workout.energy.unit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kcal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kcal"
           }
         }
       }
@@ -32671,6 +33463,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repos entre les séries"
+          }
+        }
+      }
+    },
+    "workout.exercise.rest.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repos"
           }
         }
       }
@@ -33406,19 +34215,832 @@
         }
       }
     },
-    "workout.goal %@": {
+    "workout.field.optional": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Target: %@"
+            "value": "Optional"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Objectif : %@"
+            "value": "Facultatif"
+          }
+        }
+      }
+    },
+    "workout.finish.duration": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout length"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée de séance"
+          }
+        }
+      }
+    },
+    "workout.finish.editTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit workout"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier la séance"
+          }
+        }
+      }
+    },
+    "workout.finish.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        }
+      }
+    },
+    "workout.finish.name.pair %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ and %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ et %2$@"
+          }
+        }
+      }
+    },
+    "workout.finish.name.suggested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested from the muscles worked. Change it if you like."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposé d'après les muscles travaillés. Change-le si tu veux."
+          }
+        }
+      }
+    },
+    "workout.finish.notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes, just for you"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes, pour toi seulement"
+          }
+        }
+      }
+    },
+    "workout.finish.notes.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How it felt, aches, equipment"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensations, douleurs, matériel"
+          }
+        }
+      }
+    },
+    "workout.finish.problem.calories": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the calories, or switch to automatic."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indique les calories, ou passe en automatique."
+          }
+        }
+      }
+    },
+    "workout.finish.problem.estimate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough information to estimate: switch to manual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas assez d'infos pour calculer : passe en manuel."
+          }
+        }
+      }
+    },
+    "workout.finish.problem.future": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It would end in the future: start earlier or shorten it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fin tombe dans le futur : avance le début ou réduis la durée."
+          }
+        }
+      }
+    },
+    "workout.finish.problem.laps %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The length must cover your cardio: at least %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La durée doit couvrir ton cardio : au moins %@."
+          }
+        }
+      }
+    },
+    "workout.finish.problem.weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your weight in your profile for the automatic estimate, or switch to manual."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute ton poids dans ton profil pour le calcul automatique, ou passe en manuel."
+          }
+        }
+      }
+    },
+    "workout.finish.records %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld record broken"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld records broken"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld record battu"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld records battus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "workout.finish.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        }
+      }
+    },
+    "workout.finish.saveFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving didn't work. Try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'enregistrement n'a pas marché. Réessaie."
+          }
+        }
+      }
+    },
+    "workout.finish.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share with my friends"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager à mes amis"
+          }
+        }
+      }
+    },
+    "workout.finish.share.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A word for your friends"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mot pour tes amis"
+          }
+        }
+      }
+    },
+    "workout.finish.share.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It stays in your history."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle reste dans ton historique."
+          }
+        }
+      }
+    },
+    "workout.finish.share.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posted to the feed when you save."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publiée dans le fil à l'enregistrement."
+          }
+        }
+      }
+    },
+    "workout.finish.skipped %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld planned set wasn't done and won't be kept."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld planned sets weren't done and won't be kept."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld série prévue n'a pas été faite : elle ne sera pas gardée."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld séries prévues n'ont pas été faites : elles ne seront pas gardées."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "workout.finish.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Début"
+          }
+        }
+      }
+    },
+    "workout.finish.steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps during the workout"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas pendant la séance"
+          }
+        }
+      }
+    },
+    "workout.finish.steps.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If your daily step count includes this cardio, enter them here so its calories aren't counted twice."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si ton total de pas du jour inclut ce cardio, indique-les ici : ses calories ne seront pas comptées deux fois."
+          }
+        }
+      }
+    },
+    "workout.finish.tile.distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of cardio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "de cardio"
+          }
+        }
+      }
+    },
+    "workout.finish.tile.sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "séries"
+          }
+        }
+      }
+    },
+    "workout.finish.tile.volume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lifted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "soulevés"
+          }
+        }
+      }
+    },
+    "workout.finish.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish workout"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer la séance"
+          }
+        }
+      }
+    },
+    "workout.flow.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set done"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Série faite"
+          }
+        }
+      }
+    },
+    "workout.flow.doneThen %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done, on to %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fait, enchaîne sur %@"
+          }
+        }
+      }
+    },
+    "workout.flow.effort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effort out of 10"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effort sur 10"
+          }
+        }
+      }
+    },
+    "workout.flow.go": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Y aller"
+          }
+        }
+      }
+    },
+    "workout.flow.last": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To finish"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour finir"
+          }
+        }
+      }
+    },
+    "workout.flow.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up next"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ensuite"
+          }
+        }
+      }
+    },
+    "workout.flow.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note on this exercise"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note sur cet exercice"
+          }
+        }
+      }
+    },
+    "workout.flow.note.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup, how it felt, aches"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglage, sensation, douleur"
+          }
+        }
+      }
+    },
+    "workout.flow.reps.less": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One rep less"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une répétition de moins"
+          }
+        }
+      }
+    },
+    "workout.flow.reps.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One rep more"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une répétition de plus"
+          }
+        }
+      }
+    },
+    "workout.flow.round %@ %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, round %2$lld of %3$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, tour %2$lld sur %3$lld"
+          }
+        }
+      }
+    },
+    "workout.flow.set %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set %1$lld of %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Série %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "workout.flow.weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weight (kg)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poids (kg)"
+          }
+        }
+      }
+    },
+    "workout.flow.weight.less": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moins lourd"
+          }
+        }
+      }
+    },
+    "workout.flow.weight.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavier"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus lourd"
+          }
+        }
+      }
+    },
+    "workout.goal.notification.body %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@: %1$@. The clock keeps running, tap Done when you stop."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ : %1$@. Le temps continue, appuie sur Terminé quand tu t'arrêtes."
+          }
+        }
+      }
+    },
+    "workout.goal.notification.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal reached"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif atteint"
+          }
+        }
+      }
+    },
+    "workout.header.sets %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld sets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld séries sur %2$lld"
           }
         }
       }
@@ -33573,6 +35195,176 @@
         }
       }
     },
+    "workout.info.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the name and notes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre le nom et les notes"
+          }
+        }
+      }
+    },
+    "workout.info.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This workout"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La séance"
+          }
+        }
+      }
+    },
+    "workout.intensity.high": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Very hard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élevée"
+          }
+        }
+      }
+    },
+    "workout.intensity.high.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exceptional workout: everything to failure, short rests. Save it for the big days."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séance exceptionnelle : tout à l'échec, repos courts. À garder pour les grands jours."
+          }
+        }
+      }
+    },
+    "workout.intensity.low": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faible"
+          }
+        }
+      }
+    },
+    "workout.intensity.low.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy effort, far from failure, long rests."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effort facile, loin de l'échec, repos confortables."
+          }
+        }
+      }
+    },
+    "workout.intensity.moderate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderate"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modérée"
+          }
+        }
+      }
+    },
+    "workout.intensity.moderate.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your usual effort, a few reps in reserve."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effort habituel, quelques répétitions en réserve."
+          }
+        }
+      }
+    },
+    "workout.intensity.sustained": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hard"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soutenue"
+          }
+        }
+      }
+    },
+    "workout.intensity.sustained.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serious training, close to failure on many sets."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entraînement sérieux, proche de l'échec sur une bonne partie des séries."
+          }
+        }
+      }
+    },
     "workout.lastTime %@": {
       "extractionState": "manual",
       "localizations": {
@@ -33607,23 +35399,6 @@
         }
       }
     },
-    "workout.list.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workout"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La séance"
-          }
-        }
-      }
-    },
     "workout.live.applyPrevious": {
       "extractionState": "manual",
       "localizations": {
@@ -33637,57 +35412,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reprendre la dernière fois"
-          }
-        }
-      }
-    },
-    "workout.live.exerciseProgress %lld %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld exercises done"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld exercices finis sur %2$lld"
-          }
-        }
-      }
-    },
-    "workout.live.rpe": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Effort (RPE)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Effort ressenti (RPE)"
-          }
-        }
-      }
-    },
-    "workout.live.rpe.a11y %lld %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RPE %1$lld, %2$lld reps left in the tank"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RPE %1$lld, encore %2$lld répétitions possibles"
           }
         }
       }
@@ -34209,19 +35933,53 @@
         }
       }
     },
-    "workout.more": {
+    "workout.mode.flow": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "More options"
+            "value": "Flow"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plus d'options"
+            "value": "Fil"
+          }
+        }
+      }
+    },
+    "workout.mode.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout view"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affichage de la séance"
+          }
+        }
+      }
+    },
+    "workout.mode.table": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sheet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feuille"
           }
         }
       }
@@ -34617,19 +36375,128 @@
         }
       }
     },
-    "workout.next %@ %@": {
+    "workout.muscles.empty": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next: %1$@ · %2$@"
+            "value": "Finish a set to see the muscles worked."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ensuite : %1$@ · %2$@"
+            "value": "Valide une série pour voir les muscles travaillés."
+          }
+        }
+      }
+    },
+    "workout.muscles.half": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A supporting muscle counts as half a set."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un muscle qui aide compte pour une demi-série."
+          }
+        }
+      }
+    },
+    "workout.muscles.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the breakdown by muscle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre le détail par muscle"
+          }
+        }
+      }
+    },
+    "workout.muscles.sets %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld set done"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sets done"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld série validée"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld séries validées"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "workout.muscles.share %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sets"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ séries"
+          }
+        }
+      }
+    },
+    "workout.muscles.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscles worked"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscles travaillés"
           }
         }
       }
@@ -34668,19 +36535,19 @@
         }
       }
     },
-    "workout.pause": {
+    "workout.pause.session": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pause"
+            "value": "Pause the workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pause"
+            "value": "Mettre la séance en pause"
           }
         }
       }
@@ -34834,6 +36701,156 @@
           "stringUnit": {
             "state": "translated",
             "value": "Disques"
+          }
+        }
+      }
+    },
+    "workout.preview.edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier"
+          }
+        }
+      }
+    },
+    "workout.preview.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
+          }
+        }
+      }
+    },
+    "workout.preview.summary %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld exercise, about %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld exercises, about %2$@"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld exercice, environ %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld exercices, environ %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "workout.preview.warmup %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld light set: %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld light sets: %2$@"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld série légère : %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld séries légères : %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "workout.preview.warmup.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        }
+      }
+    },
+    "workout.preview.warmup.added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouté"
           }
         }
       }
@@ -35430,23 +37447,6 @@
         }
       }
     },
-    "workout.reps.placeholder": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reps"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Répétitions"
-          }
-        }
-      }
-    },
     "workout.rest": {
       "extractionState": "manual",
       "localizations": {
@@ -35460,6 +37460,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Repos"
+          }
+        }
+      }
+    },
+    "workout.rest.back %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here we go: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est reparti : %@"
+          }
+        }
+      }
+    },
+    "workout.rest.collapse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimize"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire"
+          }
+        }
+      }
+    },
+    "workout.rest.expand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the rest full size"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche le repos en grand"
+          }
+        }
+      }
+    },
+    "workout.rest.go": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go"
+          }
+        }
+      }
+    },
+    "workout.rest.less": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 seconds less"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 secondes de moins"
           }
         }
       }
@@ -35494,6 +37579,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "−15 s"
+          }
+        }
+      }
+    },
+    "workout.rest.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 seconds more"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 secondes de plus"
+          }
+        }
+      }
+    },
+    "workout.rest.next %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next. %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ensuite. %@"
           }
         }
       }
@@ -35549,19 +37668,36 @@
         }
       }
     },
-    "workout.rest.plus30": {
+    "workout.rest.of %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "+30 s"
+            "value": "Rest of %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "+30 s"
+            "value": "Repos sur %@"
+          }
+        }
+      }
+    },
+    "workout.rest.plus15": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+15 s"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+15 s"
           }
         }
       }
@@ -35583,6 +37719,23 @@
         }
       }
     },
+    "workout.rest.restart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer"
+          }
+        }
+      }
+    },
     "workout.rest.skip": {
       "extractionState": "manual",
       "localizations": {
@@ -35596,6 +37749,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Passer"
+          }
+        }
+      }
+    },
+    "workout.rest.then %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next, %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ensuite, %@"
           }
         }
       }
@@ -35736,57 +37906,6 @@
         }
       }
     },
-    "workout.round.doneThen %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done, on to %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fait, passer à %@"
-          }
-        }
-      }
-    },
-    "workout.round.finish": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done, round over"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fait, fin du tour"
-          }
-        }
-      }
-    },
-    "workout.round.next %lld %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next round: %1$lld of %2$lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prochain tour : %1$lld sur %2$lld"
-          }
-        }
-      }
-    },
     "workout.round.noRest.hint": {
       "extractionState": "manual",
       "localizations": {
@@ -35851,40 +37970,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faire cet exercice maintenant"
-          }
-        }
-      }
-    },
-    "workout.round.state.done": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fait"
-          }
-        }
-      }
-    },
-    "workout.round.state.upcoming": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Still to do in this round"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À faire dans ce tour"
           }
         }
       }
@@ -36270,40 +38355,6 @@
         }
       }
     },
-    "workout.set.edit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edit set"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modifier la série"
-          }
-        }
-      }
-    },
-    "workout.set.editHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edit weight, reps or type"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modifier le poids, les répétitions ou le type"
-          }
-        }
-      }
-    },
     "workout.set.line %@ %@": {
       "extractionState": "manual",
       "localizations": {
@@ -36351,6 +38402,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annuler la validation de la série"
+          }
+        }
+      }
+    },
+    "workout.set.menuHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes the set type or deletes it"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change le type de la série ou la supprime"
           }
         }
       }
@@ -36423,23 +38491,6 @@
         }
       }
     },
-    "workout.setOf %lld %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld / %2$lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld / %2$lld"
-          }
-        }
-      }
-    },
     "workout.setType.amrap": {
       "extractionState": "manual",
       "localizations": {
@@ -36474,6 +38525,23 @@
         }
       }
     },
+    "workout.setType.drop.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop"
+          }
+        }
+      }
+    },
     "workout.setType.failure": {
       "extractionState": "manual",
       "localizations": {
@@ -36487,6 +38555,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jusqu'à l'échec"
+          }
+        }
+      }
+    },
+    "workout.setType.failure.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failure"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec"
           }
         }
       }
@@ -36525,19 +38610,53 @@
         }
       }
     },
-    "workout.showSession %lld %lld": {
+    "workout.summary.edit": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Whole workout · %1$lld/%2$lld sets"
+            "value": "Edit workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toute la séance · %1$lld/%2$lld séries"
+            "value": "Modifier la séance"
+          }
+        }
+      }
+    },
+    "workout.summary.image": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an image to share"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer une image à partager"
+          }
+        }
+      }
+    },
+    "workout.summary.nextTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next time"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prochaine fois"
           }
         }
       }
@@ -36576,19 +38695,36 @@
         }
       }
     },
-    "workout.summary.share": {
+    "workout.summary.shared": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share with friends"
+            "value": "Shared with your friends"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partager avec mes amis"
+            "value": "Partagée avec tes amis"
+          }
+        }
+      }
+    },
+    "workout.summary.sharedLater": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will be shared once you're online"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partagée dès que tu auras du réseau"
           }
         }
       }
@@ -36599,13 +38735,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Workout done"
+            "value": "Great workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Séance terminée"
+            "value": "Belle séance"
           }
         }
       }
@@ -36844,6 +38980,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remplacer l'exercice"
+          }
+        }
+      }
+    },
+    "workout.table.before": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant"
+          }
+        }
+      }
+    },
+    "workout.table.kg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        }
+      }
+    },
+    "workout.table.reps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rép."
+          }
+        }
+      }
+    },
+    "workout.table.rounds %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld rounds"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$lld tours"
           }
         }
       }
@@ -37259,13 +39463,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free workout"
+            "value": "New workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Séance libre"
+            "value": "Nouvelle séance"
           }
         }
       }
@@ -37276,13 +39480,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start a free workout or pick a program."
+            "value": "Start a workout or pick a program."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Démarre une séance libre ou choisis un programme."
+            "value": "Démarre une séance ou choisis un programme."
           }
         }
       }
@@ -37344,13 +39548,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your program suggests what's next, or start a free workout."
+            "value": "Your program suggests what's next, or start another one."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ton programme propose la suite, ou lance une séance libre."
+            "value": "Ton programme propose la suite, ou lance-en une autre."
           }
         }
       }
@@ -37627,6 +39831,23 @@
         }
       }
     },
+    "workout.warmup.addToSession": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to the workout"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter à la séance"
+          }
+        }
+      }
+    },
     "workout.warmup.dumbbells": {
       "extractionState": "manual",
       "localizations": {
@@ -37763,19 +39984,104 @@
         }
       }
     },
-    "workout.weight.placeholder": {
+    "workout.wheel.hint": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weight (kg)"
+            "value": "Swipe to adjust, tap a number to type it."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poids (kg)"
+            "value": "Glisse pour ajuster, touche un chiffre pour l'écrire."
+          }
+        }
+      }
+    },
+    "workout.wheel.hours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hours"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heures"
+          }
+        }
+      }
+    },
+    "workout.wheel.minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutes"
+          }
+        }
+      }
+    },
+    "workout.wheel.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun"
+          }
+        }
+      }
+    },
+    "workout.wheel.save %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valider %@"
+          }
+        }
+      }
+    },
+    "workout.wheel.seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seconds"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondes"
           }
         }
       }

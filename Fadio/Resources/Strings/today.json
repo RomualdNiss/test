@@ -1408,12 +1408,12 @@
     "en": "No workout today"
   },
   "today.workout.none.detail": {
-    "fr": "Lance une séance libre ou choisis un programme.",
-    "en": "Start a free workout or pick a program."
+    "fr": "Lance une séance ou choisis un programme.",
+    "en": "Start a workout or pick a program."
   },
   "today.workout.free": {
-    "fr": "Séance libre",
-    "en": "Free workout"
+    "fr": "Nouvelle séance",
+    "en": "New workout"
   },
   "today.sleep.ofSleep": {
     "fr": "de sommeil",

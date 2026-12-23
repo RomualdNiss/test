@@ -5,7 +5,81 @@ import FadioFeatures
 enum WorkoutText {
     /// « 80 kg × 8 », « 8 reps » (poids du corps), « 80 kg », ou « — » quand rien n'est renseigné.
     static func setLine(_ set: LiveSet) -> String {
-        setLine(weightKg: set.weightKg, reps: set.reps)
+        let isTimed = set.weightKg == nil && set.reps == nil && (set.durationSec ?? 0) > 0
+        return isTimed ? lap(set) : setLine(weightKg: set.weightKg, reps: set.reps)
+    }
+
+    /// Ce qu'il y a à faire : « 22 kg × 10 », « Objectif 20:00 » pour un cardio, « 1:00 » pour un gainage.
+    static func plan(_ exercise: LiveExercise, _ set: LiveSet) -> String {
+        guard exercise.isCardio else { return setLine(set) }
+        if let duration = set.durationSec, duration > 0 { return lap(set) }
+        if let goal = set.goalSec { return String(localized: "workout.cardio.status.goal \(clock(goal))") }
+        return String(localized: "workout.category.cardio")
+    }
+
+    /// Un tour de cardio : « 20:00, 3,2 km ».
+    static func lap(_ set: LiveSet) -> String { lap(durationSec: set.durationSec, distanceKm: set.distanceKm) }
+    static func lap(_ set: LivePreviousSet) -> String { lap(durationSec: set.durationSec, distanceKm: set.distanceKm) }
+
+    private static func lap(durationSec: Double?, distanceKm: Double?) -> String {
+        var parts: [String] = []
+        if let durationSec, durationSec > 0 { parts.append(clock(durationSec)) }
+        if let distanceKm, distanceKm > 0 { parts.append(SocialFormat.km(distanceKm)) }
+        return parts.isEmpty ? "—" : parts.joined(separator: ", ")
+    }
+
+    /// Ce qu'on avait fait à cette série la dernière fois.
+    static func previousSet(_ set: LivePreviousSet) -> String {
+        set.weightKg == nil && set.reps == nil ? lap(set) : setLine(weightKg: set.weightKg, reps: set.reps)
+    }
+
+    /// « Superset, tour 2 sur 3 », « Série 2 sur 4 », « Tour 1 ».
+    static func place(of exercise: LiveExercise, setIndex: Int, in state: LiveWorkoutState) -> String {
+        if exercise.isCardio { return String(localized: "workout.cardio.lap \(setIndex + 1)") }
+        if let index = state.index(ofExercise: exercise.id) {
+            let members = state.supersetMembers(of: index)
+            if members.count > 1 {
+                let total = members.map { state.exercises[$0].sets.count }.max() ?? exercise.sets.count
+                return String(localized: "workout.flow.round \(groupName(memberCount: members.count)) \(setIndex + 1) \(total)")
+            }
+        }
+        return String(localized: "workout.flow.set \(setIndex + 1) \(exercise.sets.count)")
+    }
+
+    /// « 5 % ».
+    static func percent(_ value: Double) -> String {
+        (value / 100).formatted(.percent.precision(.fractionLength(0...1)))
+    }
+
+    /// Sous le chrono du cardio : « Temps libre », « En pause », « Objectif 12:00 », « Objectif atteint, +2:14 ».
+    static func cardioStatus(_ timer: CardioTimer, now: Date) -> String {
+        if timer.isPaused { return String(localized: "workout.cardio.status.paused") }
+        guard let goal = timer.goalSec, goal > 0 else { return String(localized: "workout.cardio.status.free") }
+        guard timer.goalReached(at: now) else { return String(localized: "workout.cardio.status.goal \(clock(goal))") }
+        return String(localized: "workout.cardio.status.reached \(clock((timer.elapsed(at: now) - goal).rounded(.down)))")
+    }
+
+    /// Le nom d'un groupe musculaire du mannequin.
+    static func muscleGroup(_ group: MuscleGroup) -> String {
+        group == .other ? String(localized: "workout.category.other") : muscle(group.rawValue)
+    }
+
+    /// « 1,5 série ».
+    static func halfSets(_ sets: Double) -> String {
+        String(localized: "workout.muscles.share \(sets.formatted(.number.precision(.fractionLength(0...1))))")
+    }
+
+    /// Le nom proposé pour une séance libre : « Pectoraux et épaules », ou l'activité du cardio.
+    static func suggestedName(_ suggestion: WorkoutNameSuggestion?) -> String {
+        switch suggestion {
+        case .activity(let name)?: return name
+        case .muscles(let groups)?:
+            guard let first = groups.first else { break }
+            guard groups.count > 1 else { return muscleGroup(first) }
+            return String(localized: "workout.finish.name.pair \(muscleGroup(first)) \(muscleGroup(groups[1]).lowercased())")
+        case nil: break
+        }
+        return String(localized: "workout.defaultName")
     }
 
     static func setLine(weightKg: Double?, reps: Int?) -> String {
@@ -98,6 +172,22 @@ enum WorkoutText {
         case .failure: return String(localized: "workout.setType.failure")
         case .amrap: return String(localized: "workout.setType.amrap")
         }
+    }
+
+    /// Le type de série, en un mot court pour les puces.
+    static func setTypeShort(_ type: WorkoutSetType) -> String {
+        switch type {
+        case .drop: return String(localized: "workout.setType.drop.short")
+        case .failure: return String(localized: "workout.setType.failure.short")
+        case .normal, .warmup, .amrap: return setType(type)
+        }
+    }
+
+    /// « 22 × 9 », sans l'unité : la colonne « Avant » de la feuille.
+    static func previousShort(_ set: LivePreviousSet) -> String {
+        guard let weight = set.weightKg, weight > 0 else { return set.reps.map { String($0) } ?? lap(set) }
+        let number = weight.formatted(.number.grouping(.never).precision(.fractionLength(0...2)))
+        return set.reps.map { "\(number) × \($0)" } ?? number
     }
 
     static func category(_ category: ExerciseCategory) -> String {

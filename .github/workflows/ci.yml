@@ -209,6 +209,7 @@ jobs:
             -only-testing:FadioUITests/FadioScreenshotTests/testActionsPanel \
             -only-testing:FadioUITests/FadioScreenshotTests/testWaterFrenchDark \
             -only-testing:FadioUITests/FadioScreenshotTests/testZLiveTriset \
+            -only-testing:FadioUITests/FadioScreenshotTests/testYLiveCardioAndFinish \
             -only-testing:FadioUITests/FadioScreenshotTests/testYScannedFood \
             -only-testing:FadioUITests/FadioScreenshotTests/testProfileOpensConnections \
             -only-testing:FadioUITests/FadioScreenshotTests/testJournalColumns \

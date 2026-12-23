@@ -1218,5 +1218,9 @@
   "reminder.weekly.body": {
     "fr": "Séances, calories, poids : ta semaine en un coup d'œil.",
     "en": "Workouts, calories, weight: your week at a glance."
+  },
+  "settings.credits": {
+    "fr": "Crédits",
+    "en": "Credits"
   }
 }

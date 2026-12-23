@@ -129,6 +129,7 @@ struct WorkoutSessionDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model: WorkoutSessionDetailModel?
     @State private var confirmDelete = false
+    @State private var edited: FinishWorkoutModel?
 
     var body: some View {
         Group {
@@ -161,8 +162,15 @@ struct WorkoutSessionDetailView: View {
                             .foregroundStyle(Color.fadioInk2)
                     }
                     if let totals = model.totals {
-                        TotalsGrid(totals: totals, duration: session.durationSec)
+                        TotalsGrid(totals: totals, duration: session.draftState?["manualDurationSec"]?.numberValue ?? session.durationSec)
                     }
+                    if let notes = session.notes, !notes.isEmpty {
+                        FadioCard {
+                            Text("workout.finish.notes").font(.headline.weight(.heavy))
+                            Text(verbatim: notes).font(.body)
+                        }
+                    }
+                    if !MuscleFocus.shares(session).isEmpty { MusclesCard(shares: MuscleFocus.shares(session)) }
                     ForEach(DoneWorkout.blocks(DoneWorkout.exercises(of: session))) { block in
                         DoneBlockCard(block: block, opensProgress: true)
                     }
@@ -174,6 +182,9 @@ struct WorkoutSessionDetailView: View {
             .navigationTitle(Text(verbatim: session.name ?? String(localized: "workout.defaultName")))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button("workout.preview.edit") { edited = FinishWorkoutModel(context: context, session: session) }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .destructive) {
                         confirmDelete = true
                     } label: {
@@ -181,6 +192,7 @@ struct WorkoutSessionDetailView: View {
                     }
                 }
             }
+            .sheet(item: $edited) { draft in EditWorkoutSheet(model: draft) { _ in await model.load() } }
             .confirmationDialog("workout.session.delete.confirm", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("workout.session.delete", role: .destructive) {
                     Task {

@@ -25,7 +25,7 @@ struct WorkoutLiveActivity: Widget {
                         RoundPills(pills: pills, size: 22)
                             .islandColors()
                     } else {
-                        Image(systemName: "dumbbell.fill")
+                        Image(systemName: card.activitySymbol)
                             .font(.headline)
                             .foregroundStyle(LivePalette.violet)
                             .islandColors()
@@ -88,7 +88,25 @@ extension WorkoutLiveActivity {
     /// Symbole de la Dynamic Island minimale : minuteur pendant le repos.
     static func minimalSymbolName(_ card: LiveSessionCard) -> String {
         if card.summary != nil { return "checkmark" }
-        return card.isResting(at: .now) ? "timer" : "dumbbell.fill"
+        return card.isResting(at: .now) ? "timer" : card.activitySymbol
+    }
+}
+
+extension LiveSessionCard {
+    /// Un coureur pendant un cardio, un haltère sinon.
+    var activitySymbol: String { cardio == nil ? "dumbbell.fill" : "figure.run" }
+}
+
+/// L'avancement vers l'objectif de temps, tenu par iOS sans réveiller l'app.
+struct WorkoutGoalBar: View {
+    let start: Date
+    let end: Date
+
+    var body: some View {
+        ProgressView(timerInterval: start...max(start, end), countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+            .progressViewStyle(.linear)
+            .tint(LivePalette.violet)
+            .accessibilityHidden(true)
     }
 }
 
@@ -205,7 +223,7 @@ struct WorkoutLockScreenView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Image(systemName: "dumbbell.fill")
+                Image(systemName: card.activitySymbol)
                     .foregroundStyle(LivePalette.violet)
                     .accessibilityHidden(true)
                 Text(verbatim: sessionName)
@@ -223,11 +241,14 @@ struct WorkoutLockScreenView: View {
                         .foregroundStyle(LivePalette.coral)
                         .accessibilityLabel(Text("surfaces.activity.paused"))
                 }
-                WorkoutClock(card: card)
-                    .monospacedDigit()
-                    .foregroundStyle(LivePalette.secondary)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 70, alignment: .trailing)
+                // Pendant un cardio, le chrono est affiché en grand dessous.
+                if card.cardio == nil {
+                    WorkoutClock(card: card)
+                        .monospacedDigit()
+                        .foregroundStyle(LivePalette.secondary)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 70, alignment: .trailing)
+                }
             }
             .font(.caption.weight(.heavy))
 
@@ -267,9 +288,16 @@ struct WorkoutLockScreenView: View {
                             .frame(maxWidth: 80, alignment: .trailing)
                     }
                     .accessibilityElement(children: .combine)
+                } else if card.cardio != nil {
+                    WorkoutClock(card: card)
+                        .font(.title.monospacedDigit().weight(.black))
+                        .foregroundStyle(LivePalette.ink)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 120, alignment: .trailing)
                 }
             }
 
+            if let start = card.cardio?.goalStartedAt, let end = card.cardio?.goalEndsAt { WorkoutGoalBar(start: start, end: end) }
             if card.summary == nil {
                 WorkoutActivityButtons(card: card)
                 HStack(spacing: 8) {

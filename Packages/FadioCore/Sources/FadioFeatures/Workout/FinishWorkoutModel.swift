@@ -55,7 +55,7 @@ public struct WorkoutNewRecord: Equatable, Identifiable, Sendable {
 /// L'écran de fin de séance : le même sert à terminer la séance en cours et à corriger une séance passée.
 @MainActor
 @Observable
-public final class FinishWorkoutModel {
+public final class FinishWorkoutModel: Identifiable {
     public enum EnergyMode: Equatable, Sendable { case automatic, manual }
 
     public enum Problem: Equatable, Sendable {
@@ -105,6 +105,8 @@ public final class FinishWorkoutModel {
     private var hasEditedStart = false
     private var hasChosenMode = false
     private let original: (startedAt: Date, durationSec: TimeInterval)
+    /// Les calories telles qu'elles étaient à l'ouverture (séance passée).
+    private let originalEnergy: (mode: EnergyMode, intensity: WorkoutIntensity, calories: Double?, steps: Double?)?
 
     /// Terminer la séance en cours. La durée se fige à l'ouverture de l'écran.
     public init(context: FadioContext, live: LiveWorkoutState) {
@@ -127,6 +129,7 @@ public final class FinishWorkoutModel {
         durationSec = duration
         startedAt = now.addingTimeInterval(-duration)
         original = (now.addingTimeInterval(-duration), duration)
+        originalEnergy = nil
         mode = .automatic
         intensity = WorkoutCalories.suggestedIntensity(exercises)
     }
@@ -162,7 +165,9 @@ public final class FinishWorkoutModel {
         let calories = MeasuredValues.present(session.energy?.activeCalories)
         let isManual = calories != nil && session.energy?.sourceValue != .automatic
         mode = isManual ? .manual : .automatic
-        intensity = session.energy?.intensityValue ?? WorkoutCalories.suggestedIntensity(exercises)
+        let level = session.energy?.intensityValue ?? WorkoutCalories.suggestedIntensity(exercises)
+        intensity = level
+        originalEnergy = (isManual ? .manual : .automatic, level, calories, MeasuredValues.present(session.energy?.sessionSteps))
         hasChosenMode = isManual
         manualCalories = isManual ? calories : nil
         steps = MeasuredValues.present(session.energy?.sessionSteps)
@@ -279,8 +284,11 @@ public final class FinishWorkoutModel {
         if patch != WorkoutSessionPatch() {
             try await context.writer.enqueue(Endpoints.updateWorkoutSession(session.id, patch), label: done.name)
         }
-        if let energy = done.energy, energy.activeCalories != session.energy?.activeCalories || energy.source != session.energy?.source
-            || energy.intensityValue != session.energy?.intensityValue || energy.sessionSteps != MeasuredValues.present(session.energy?.sessionSteps) {
+        // Comparé à ce que l'écran montrait en s'ouvrant : le serveur ne connaît pas toujours l'intensité.
+        let isSameEnergy = originalEnergy.map {
+            $0.mode == mode && $0.intensity == intensity && $0.calories == done.energy?.activeCalories && $0.steps == done.energy?.sessionSteps
+        } ?? false
+        if let energy = done.energy, !isSameEnergy {
             try await context.writer.enqueue(Endpoints.updateWorkoutEnergy(session.id, energy), label: done.name)
         }
     }

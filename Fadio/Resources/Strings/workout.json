@@ -42,12 +42,12 @@
     "en": "Add exercise"
   },
   "workout.allDone.title": {
-    "fr": "Toutes les séries sont faites",
-    "en": "Every set is done"
+    "fr": "Tout est fait",
+    "en": "All done"
   },
   "workout.allDone.message": {
-    "fr": "Termine la séance, ou ajoute un exercice.",
-    "en": "Finish the workout, or add an exercise."
+    "fr": "Appuie sur Terminer pour enregistrer.",
+    "en": "Tap Finish to save."
   },
   "workout.empty.title": {
     "fr": "Séance vide",
@@ -65,14 +65,6 @@
     "fr": "Réduire la séance",
     "en": "Minimize workout"
   },
-  "workout.more": {
-    "fr": "Plus d'options",
-    "en": "More options"
-  },
-  "workout.pause": {
-    "fr": "Pause",
-    "en": "Pause"
-  },
   "workout.paused": {
     "fr": "Séance en pause",
     "en": "Workout paused"
@@ -89,51 +81,17 @@
     "fr": "Fermer",
     "en": "Close"
   },
-  "workout.end.title": {
-    "fr": "Terminer la séance ?",
-    "en": "Finish the workout?"
-  },
-  "workout.end.message %lld": {
-    "fr": {
-      "one": "%lld série faite.",
-      "other": "%lld séries faites."
-    },
-    "en": {
-      "one": "%lld set done.",
-      "other": "%lld sets done."
-    }
-  },
-  "workout.end.finish": {
-    "fr": "Terminer et voir le bilan",
-    "en": "Finish and see summary"
-  },
   "workout.end.abandon": {
     "fr": "Abandonner (supprimer la séance)",
     "en": "Discard (delete the workout)"
-  },
-  "workout.showSession %lld %lld": {
-    "fr": "Toute la séance · %1$lld/%2$lld séries",
-    "en": "Whole workout · %1$lld/%2$lld sets"
-  },
-  "workout.setOf %lld %lld": {
-    "fr": "%1$lld / %2$lld",
-    "en": "%1$lld / %2$lld"
   },
   "workout.superset": {
     "fr": "Superset",
     "en": "Superset"
   },
-  "workout.goal %@": {
-    "fr": "Objectif : %@",
-    "en": "Target: %@"
-  },
   "workout.lastTime %@": {
     "fr": "La dernière fois : %@",
     "en": "Last time: %@"
-  },
-  "workout.done": {
-    "fr": "FAIT",
-    "en": "DONE"
   },
   "workout.done.hint": {
     "fr": "Valide la série et lance le repos",
@@ -147,18 +105,6 @@
     "fr": "Répétitions",
     "en": "Reps"
   },
-  "workout.weight.placeholder": {
-    "fr": "Poids (kg)",
-    "en": "Weight (kg)"
-  },
-  "workout.reps.placeholder": {
-    "fr": "Répétitions",
-    "en": "Reps"
-  },
-  "workout.editValue": {
-    "fr": "Saisir la valeur",
-    "en": "Type the value"
-  },
   "workout.rest": {
     "fr": "Repos",
     "en": "Rest"
@@ -170,10 +116,6 @@
   "workout.rest.minus15": {
     "fr": "−15 s",
     "en": "−15 s"
-  },
-  "workout.rest.plus30": {
-    "fr": "+30 s",
-    "en": "+30 s"
   },
   "workout.rest.skip": {
     "fr": "Passer",
@@ -191,17 +133,9 @@
     "fr": "Repos terminé, à toi !",
     "en": "Rest is over, your turn!"
   },
-  "workout.next %@ %@": {
-    "fr": "Ensuite : %1$@ · %2$@",
-    "en": "Next: %1$@ · %2$@"
-  },
   "workout.restShort %@": {
     "fr": "Repos %@",
     "en": "Rest %@"
-  },
-  "workout.list.title": {
-    "fr": "La séance",
-    "en": "Workout"
   },
   "workout.set.number %lld": {
     "fr": "Série %lld",
@@ -214,14 +148,6 @@
   "workout.set.delete": {
     "fr": "Supprimer",
     "en": "Delete"
-  },
-  "workout.set.edit": {
-    "fr": "Modifier la série",
-    "en": "Edit set"
-  },
-  "workout.set.editHint": {
-    "fr": "Modifier le poids, les répétitions ou le type",
-    "en": "Edit weight, reps or type"
   },
   "workout.set.markDone": {
     "fr": "Marquer la série comme faite",
@@ -714,8 +640,8 @@
     "en": "Record"
   },
   "workout.summary.title": {
-    "fr": "Séance terminée",
-    "en": "Workout done"
+    "fr": "Belle séance",
+    "en": "Great workout"
   },
   "workout.summary.records": {
     "fr": "Records de la séance",
@@ -728,10 +654,6 @@
   "workout.summary.noRecords": {
     "fr": "Pas de nouveau record cette fois.",
     "en": "No new record this time."
-  },
-  "workout.summary.share": {
-    "fr": "Partager avec mes amis",
-    "en": "Share with friends"
   },
   "workout.end.abandon.keepPlan": {
     "fr": "Abandonner (la séance reste prévue)",
@@ -766,16 +688,16 @@
     "en": "Next in your program"
   },
   "workout.training.free": {
-    "fr": "Séance libre",
-    "en": "Free workout"
+    "fr": "Nouvelle séance",
+    "en": "New workout"
   },
   "workout.training.freeTitle": {
     "fr": "Rien de prévu aujourd'hui",
     "en": "Nothing planned today"
   },
   "workout.training.freeDetail": {
-    "fr": "Démarre une séance libre ou choisis un programme.",
-    "en": "Start a free workout or pick a program."
+    "fr": "Démarre une séance ou choisis un programme.",
+    "en": "Start a workout or pick a program."
   },
   "workout.training.dayDetail %@ %lld %lld": {
     "fr": "%1$@ · %2$lld exercices · environ %3$lld min",
@@ -998,14 +920,6 @@
   "workout.live.suggestion.repeat": {
     "fr": "La même chose que la dernière fois.",
     "en": "Same as last time."
-  },
-  "workout.live.rpe": {
-    "fr": "Effort ressenti (RPE)",
-    "en": "Effort (RPE)"
-  },
-  "workout.live.rpe.a11y %lld %lld": {
-    "fr": "RPE %1$lld, encore %2$lld répétitions possibles",
-    "en": "RPE %1$lld, %2$lld reps left in the tank"
   },
   "workout.live.swap": {
     "fr": "Remplacer",
@@ -1333,10 +1247,6 @@
     "fr": "%1$lld/%2$lld séries",
     "en": "%1$lld/%2$lld sets"
   },
-  "workout.live.exerciseProgress %lld %lld": {
-    "fr": "%1$lld exercices finis sur %2$lld",
-    "en": "%1$lld of %2$lld exercises done"
-  },
   "workout.training.section": {
     "fr": "Partie de l'entraînement",
     "en": "Training section"
@@ -1490,8 +1400,8 @@
     "en": "Nice, today's workout is in the bag."
   },
   "workout.training.nextDetail": {
-    "fr": "Ton programme propose la suite, ou lance une séance libre.",
-    "en": "Your program suggests what's next, or start a free workout."
+    "fr": "Ton programme propose la suite, ou lance-en une autre.",
+    "en": "Your program suggests what's next, or start another one."
   },
   "workout.training.chooseProgram": {
     "fr": "Choisir un programme",
@@ -1513,21 +1423,9 @@
     "fr": "Tour %1$lld sur %2$lld",
     "en": "Round %1$lld of %2$lld"
   },
-  "workout.round.next %lld %lld": {
-    "fr": "Prochain tour : %1$lld sur %2$lld",
-    "en": "Next round: %1$lld of %2$lld"
-  },
   "workout.round.rest %@": {
     "fr": "Repos après le tour : %@",
     "en": "Rest after round: %@"
-  },
-  "workout.round.doneThen %@": {
-    "fr": "Fait, passer à %@",
-    "en": "Done, on to %@"
-  },
-  "workout.round.finish": {
-    "fr": "Fait, fin du tour",
-    "en": "Done, round over"
   },
   "workout.round.completeAll": {
     "fr": "Valider tout le tour",
@@ -1544,14 +1442,6 @@
   "workout.round.select.hint": {
     "fr": "Faire cet exercice maintenant",
     "en": "Do this exercise now"
-  },
-  "workout.round.state.done": {
-    "fr": "Fait",
-    "en": "Done"
-  },
-  "workout.round.state.upcoming": {
-    "fr": "À faire dans ce tour",
-    "en": "Still to do in this round"
   },
   "workout.superset.create": {
     "fr": "Créer un superset ou un triset",
@@ -1636,5 +1526,655 @@
   "workout.totals.heart.value %@": {
     "fr": "%@ bpm",
     "en": "%@ bpm"
+  },
+  "workout.mode.flow": {
+    "fr": "Fil",
+    "en": "Flow"
+  },
+  "workout.mode.table": {
+    "fr": "Feuille",
+    "en": "Sheet"
+  },
+  "workout.mode.label": {
+    "fr": "Affichage de la séance",
+    "en": "Workout view"
+  },
+  "workout.info.title": {
+    "fr": "La séance",
+    "en": "This workout"
+  },
+  "workout.info.hint": {
+    "fr": "Ouvre le nom et les notes",
+    "en": "Opens the name and notes"
+  },
+  "workout.header.sets %lld %lld": {
+    "fr": "%1$lld séries sur %2$lld",
+    "en": "%1$lld of %2$lld sets"
+  },
+  "workout.muscles.title": {
+    "fr": "Muscles travaillés",
+    "en": "Muscles worked"
+  },
+  "workout.muscles.hint": {
+    "fr": "Ouvre le détail par muscle",
+    "en": "Opens the breakdown by muscle"
+  },
+  "workout.muscles.sets %lld": {
+    "fr": {
+      "one": "%lld série validée",
+      "other": "%lld séries validées"
+    },
+    "en": {
+      "one": "%lld set done",
+      "other": "%lld sets done"
+    }
+  },
+  "workout.muscles.empty": {
+    "fr": "Valide une série pour voir les muscles travaillés.",
+    "en": "Finish a set to see the muscles worked."
+  },
+  "workout.muscles.half": {
+    "fr": "Un muscle qui aide compte pour une demi-série.",
+    "en": "A supporting muscle counts as half a set."
+  },
+  "workout.muscles.share %@": {
+    "fr": "%@ séries",
+    "en": "%@ sets"
+  },
+  "workout.finish.name": {
+    "fr": "Nom",
+    "en": "Name"
+  },
+  "workout.finish.notes": {
+    "fr": "Notes, pour toi seulement",
+    "en": "Notes, just for you"
+  },
+  "workout.finish.notes.placeholder": {
+    "fr": "Sensations, douleurs, matériel",
+    "en": "How it felt, aches, equipment"
+  },
+  "workout.field.optional": {
+    "fr": "Facultatif",
+    "en": "Optional"
+  },
+  "workout.pause.session": {
+    "fr": "Mettre la séance en pause",
+    "en": "Pause the workout"
+  },
+  "workout.benchMode.detail": {
+    "fr": "De gros chiffres, seulement la série à faire.",
+    "en": "Big numbers, only the set to do."
+  },
+  "workout.end.abandon.short": {
+    "fr": "Abandonner la séance",
+    "en": "Discard workout"
+  },
+  "workout.end.abandon.confirm": {
+    "fr": "Abandonner cette séance ?",
+    "en": "Discard this workout?"
+  },
+  "workout.end.empty.title": {
+    "fr": "Aucune série validée",
+    "en": "No sets done"
+  },
+  "workout.end.empty.message": {
+    "fr": "Il n'y a rien à enregistrer pour l'instant.",
+    "en": "There is nothing to save yet."
+  },
+  "workout.end.continue": {
+    "fr": "Continuer la séance",
+    "en": "Keep going"
+  },
+  "workout.end.lap.title": {
+    "fr": "Ton cardio n'est pas validé",
+    "en": "Your cardio isn't confirmed"
+  },
+  "workout.end.lap.message": {
+    "fr": "Son temps est noté, mais pas encore compté dans la séance.",
+    "en": "Its time is noted but not counted in the workout yet."
+  },
+  "workout.end.lap.save": {
+    "fr": "Le valider et terminer",
+    "en": "Confirm it and finish"
+  },
+  "workout.end.lap.discard": {
+    "fr": "Terminer sans lui",
+    "en": "Finish without it"
+  },
+  "workout.rest.expand": {
+    "fr": "Affiche le repos en grand",
+    "en": "Shows the rest full size"
+  },
+  "workout.rest.collapse": {
+    "fr": "Réduire",
+    "en": "Minimize"
+  },
+  "workout.rest.then %@": {
+    "fr": "Ensuite, %@",
+    "en": "Next, %@"
+  },
+  "workout.rest.back %@": {
+    "fr": "C'est reparti : %@",
+    "en": "Here we go: %@"
+  },
+  "workout.rest.next %@": {
+    "fr": "Ensuite. %@",
+    "en": "Next. %@"
+  },
+  "workout.rest.less": {
+    "fr": "15 secondes de moins",
+    "en": "15 seconds less"
+  },
+  "workout.rest.more": {
+    "fr": "15 secondes de plus",
+    "en": "15 seconds more"
+  },
+  "workout.rest.go": {
+    "fr": "Go",
+    "en": "Go"
+  },
+  "workout.rest.of %@": {
+    "fr": "Repos sur %@",
+    "en": "Rest of %@"
+  },
+  "workout.rest.plus15": {
+    "fr": "+15 s",
+    "en": "+15 s"
+  },
+  "workout.rest.restart": {
+    "fr": "Relancer",
+    "en": "Restart"
+  },
+  "workout.wheel.hours": {
+    "fr": "Heures",
+    "en": "Hours"
+  },
+  "workout.wheel.minutes": {
+    "fr": "Minutes",
+    "en": "Minutes"
+  },
+  "workout.wheel.seconds": {
+    "fr": "Secondes",
+    "en": "Seconds"
+  },
+  "workout.wheel.hint": {
+    "fr": "Glisse pour ajuster, touche un chiffre pour l'écrire.",
+    "en": "Swipe to adjust, tap a number to type it."
+  },
+  "workout.wheel.save %@": {
+    "fr": "Valider %@",
+    "en": "Set %@"
+  },
+  "workout.wheel.none": {
+    "fr": "Aucun",
+    "en": "None"
+  },
+  "workout.cardio.finished": {
+    "fr": "Terminé",
+    "en": "Done"
+  },
+  "workout.cardio.lap %lld": {
+    "fr": "Tour %lld",
+    "en": "Lap %lld"
+  },
+  "workout.cardio.edit": {
+    "fr": "Modifier",
+    "en": "Edit"
+  },
+  "workout.cardio.addLap": {
+    "fr": "Ajouter un tour",
+    "en": "Add a lap"
+  },
+  "workout.cardio.duration": {
+    "fr": "Durée",
+    "en": "Duration"
+  },
+  "workout.cardio.distance": {
+    "fr": "Distance (km)",
+    "en": "Distance (km)"
+  },
+  "workout.cardio.flat": {
+    "fr": "À plat",
+    "en": "Flat"
+  },
+  "workout.cardio.pace %@ %@": {
+    "fr": "%1$@ /km, %2$@ km/h",
+    "en": "%1$@ /km, %2$@ km/h"
+  },
+  "workout.details.show": {
+    "fr": "Détails",
+    "en": "Details"
+  },
+  "workout.details.hide": {
+    "fr": "Masquer les détails",
+    "en": "Hide details"
+  },
+  "workout.cardio.save": {
+    "fr": "Valider",
+    "en": "Confirm"
+  },
+  "workout.cardio.resumeTimer": {
+    "fr": "Continuer le chrono",
+    "en": "Keep timing"
+  },
+  "workout.cardio.previous %@": {
+    "fr": "Reprendre la dernière fois : %@",
+    "en": "Same as last time: %@"
+  },
+  "workout.cardio.goal": {
+    "fr": "Objectif de temps",
+    "en": "Time goal"
+  },
+  "workout.cardio.goal.none": {
+    "fr": "Sans objectif",
+    "en": "No goal"
+  },
+  "workout.cardio.start": {
+    "fr": "Démarrer",
+    "en": "Start"
+  },
+  "workout.cardio.noMore": {
+    "fr": "Pas d'autre tour",
+    "en": "No more laps"
+  },
+  "workout.cardio.slope": {
+    "fr": "Pente (%)",
+    "en": "Incline (%)"
+  },
+  "workout.cardio.climb": {
+    "fr": "Dénivelé (m)",
+    "en": "Elevation (m)"
+  },
+  "workout.cardio.avgHr": {
+    "fr": "Cœur moyen",
+    "en": "Average heart rate"
+  },
+  "workout.cardio.maxHr": {
+    "fr": "Cœur max",
+    "en": "Max heart rate"
+  },
+  "workout.cardio.bpm": {
+    "fr": "bpm",
+    "en": "bpm"
+  },
+  "workout.cardio.resume": {
+    "fr": "Reprendre",
+    "en": "Resume"
+  },
+  "workout.cardio.pause": {
+    "fr": "Pause",
+    "en": "Pause"
+  },
+  "workout.cardio.stop": {
+    "fr": "Terminé",
+    "en": "Done"
+  },
+  "workout.cardio.status.paused": {
+    "fr": "En pause",
+    "en": "Paused"
+  },
+  "workout.cardio.status.free": {
+    "fr": "Temps libre",
+    "en": "Open time"
+  },
+  "workout.cardio.status.goal %@": {
+    "fr": "Objectif %@",
+    "en": "Goal %@"
+  },
+  "workout.cardio.status.reached %@": {
+    "fr": "Objectif atteint, +%@",
+    "en": "Goal reached, +%@"
+  },
+  "workout.flow.effort": {
+    "fr": "Effort sur 10",
+    "en": "Effort out of 10"
+  },
+  "workout.flow.note": {
+    "fr": "Note sur cet exercice",
+    "en": "Note on this exercise"
+  },
+  "workout.flow.note.placeholder": {
+    "fr": "Réglage, sensation, douleur",
+    "en": "Setup, how it felt, aches"
+  },
+  "workout.flow.next": {
+    "fr": "Ensuite",
+    "en": "Up next"
+  },
+  "workout.flow.last": {
+    "fr": "Pour finir",
+    "en": "To finish"
+  },
+  "workout.flow.go": {
+    "fr": "Y aller",
+    "en": "Go"
+  },
+  "workout.flow.done": {
+    "fr": "Série faite",
+    "en": "Set done"
+  },
+  "workout.flow.doneThen %@": {
+    "fr": "Fait, enchaîne sur %@",
+    "en": "Done, on to %@"
+  },
+  "workout.flow.weight": {
+    "fr": "Poids (kg)",
+    "en": "Weight (kg)"
+  },
+  "workout.flow.weight.less": {
+    "fr": "Moins lourd",
+    "en": "Lighter"
+  },
+  "workout.flow.weight.more": {
+    "fr": "Plus lourd",
+    "en": "Heavier"
+  },
+  "workout.flow.reps.less": {
+    "fr": "Une répétition de moins",
+    "en": "One rep less"
+  },
+  "workout.flow.reps.more": {
+    "fr": "Une répétition de plus",
+    "en": "One rep more"
+  },
+  "workout.flow.round %@ %lld %lld": {
+    "fr": "%1$@, tour %2$lld sur %3$lld",
+    "en": "%1$@, round %2$lld of %3$lld"
+  },
+  "workout.exercise.rest.short": {
+    "fr": "Repos",
+    "en": "Rest"
+  },
+  "workout.table.rounds %@ %lld": {
+    "fr": "%1$@, %2$lld tours",
+    "en": "%1$@, %2$lld rounds"
+  },
+  "workout.table.before": {
+    "fr": "Avant",
+    "en": "Last"
+  },
+  "workout.table.kg": {
+    "fr": "kg",
+    "en": "kg"
+  },
+  "workout.table.reps": {
+    "fr": "rép.",
+    "en": "reps"
+  },
+  "workout.set.menuHint": {
+    "fr": "Change le type de la série ou la supprime",
+    "en": "Changes the set type or deletes it"
+  },
+  "workout.setType.drop.short": {
+    "fr": "Drop",
+    "en": "Drop"
+  },
+  "workout.setType.failure.short": {
+    "fr": "Échec",
+    "en": "Failure"
+  },
+  "workout.goal.notification.title": {
+    "fr": "Objectif atteint",
+    "en": "Goal reached"
+  },
+  "workout.goal.notification.body %@ %@": {
+    "fr": "%2$@ : %1$@. Le temps continue, appuie sur Terminé quand tu t'arrêtes.",
+    "en": "%2$@: %1$@. The clock keeps running, tap Done when you stop."
+  },
+  "workout.warmup.addToSession": {
+    "fr": "Ajouter à la séance",
+    "en": "Add to the workout"
+  },
+  "workout.preview.edit": {
+    "fr": "Modifier",
+    "en": "Edit"
+  },
+  "workout.preview.summary %lld %@": {
+    "fr": {
+      "one": "%1$lld exercice, environ %2$@",
+      "other": "%1$lld exercices, environ %2$@"
+    },
+    "en": {
+      "one": "%1$lld exercise, about %2$@",
+      "other": "%1$lld exercises, about %2$@"
+    }
+  },
+  "workout.preview.warmup %lld %@": {
+    "fr": {
+      "one": "%1$lld série légère : %2$@",
+      "other": "%1$lld séries légères : %2$@"
+    },
+    "en": {
+      "one": "%1$lld light set: %2$@",
+      "other": "%1$lld light sets: %2$@"
+    }
+  },
+  "workout.preview.warmup.add": {
+    "fr": "Ajouter",
+    "en": "Add"
+  },
+  "workout.preview.warmup.added": {
+    "fr": "Ajouté",
+    "en": "Added"
+  },
+  "workout.preview.start": {
+    "fr": "Commencer",
+    "en": "Start"
+  },
+  "workout.finish.title": {
+    "fr": "Terminer la séance",
+    "en": "Finish workout"
+  },
+  "workout.finish.editTitle": {
+    "fr": "Modifier la séance",
+    "en": "Edit workout"
+  },
+  "workout.finish.duration": {
+    "fr": "Durée de séance",
+    "en": "Workout length"
+  },
+  "workout.finish.start": {
+    "fr": "Début",
+    "en": "Start"
+  },
+  "workout.finish.records %lld": {
+    "fr": {
+      "one": "%lld record battu",
+      "other": "%lld records battus"
+    },
+    "en": {
+      "one": "%lld record broken",
+      "other": "%lld records broken"
+    }
+  },
+  "workout.finish.name.suggested": {
+    "fr": "Proposé d'après les muscles travaillés. Change-le si tu veux.",
+    "en": "Suggested from the muscles worked. Change it if you like."
+  },
+  "workout.finish.name.pair %@ %@": {
+    "fr": "%1$@ et %2$@",
+    "en": "%1$@ and %2$@"
+  },
+  "workout.finish.tile.sets": {
+    "fr": "séries",
+    "en": "sets"
+  },
+  "workout.finish.tile.volume": {
+    "fr": "soulevés",
+    "en": "lifted"
+  },
+  "workout.finish.tile.distance": {
+    "fr": "de cardio",
+    "en": "of cardio"
+  },
+  "workout.finish.skipped %lld": {
+    "fr": {
+      "one": "%lld série prévue n'a pas été faite : elle ne sera pas gardée.",
+      "other": "%lld séries prévues n'ont pas été faites : elles ne seront pas gardées."
+    },
+    "en": {
+      "one": "%lld planned set wasn't done and won't be kept.",
+      "other": "%lld planned sets weren't done and won't be kept."
+    }
+  },
+  "workout.energy.title": {
+    "fr": "Calories dépensées",
+    "en": "Calories burned"
+  },
+  "workout.energy.help": {
+    "fr": "C'est quoi ?",
+    "en": "What is this?"
+  },
+  "workout.energy.help.hide": {
+    "fr": "Masquer l'aide",
+    "en": "Hide help"
+  },
+  "workout.energy.automatic": {
+    "fr": "Automatique",
+    "en": "Automatic"
+  },
+  "workout.energy.manual": {
+    "fr": "Manuel",
+    "en": "Manual"
+  },
+  "workout.energy.unit": {
+    "fr": "kcal",
+    "en": "kcal"
+  },
+  "workout.energy.range %@ %@": {
+    "fr": "Entre %1$@ et %2$@ kcal",
+    "en": "Between %1$@ and %2$@ kcal"
+  },
+  "workout.energy.manual.label": {
+    "fr": "Calories de la séance",
+    "en": "Workout calories"
+  },
+  "workout.energy.manual.placeholder": {
+    "fr": "Celles de ta montre, par exemple",
+    "en": "From your watch, for example"
+  },
+  "workout.energy.intensity": {
+    "fr": "Intensité de la séance",
+    "en": "Workout intensity"
+  },
+  "workout.energy.items": {
+    "fr": "Voir le détail",
+    "en": "See the breakdown"
+  },
+  "workout.energy.items.hide": {
+    "fr": "Masquer le détail",
+    "en": "Hide the breakdown"
+  },
+  "workout.energy.items.note": {
+    "fr": "Les temps morts ne comptent pas.",
+    "en": "Idle time doesn't count."
+  },
+  "workout.intensity.low": {
+    "fr": "Faible",
+    "en": "Low"
+  },
+  "workout.intensity.moderate": {
+    "fr": "Modérée",
+    "en": "Moderate"
+  },
+  "workout.intensity.sustained": {
+    "fr": "Soutenue",
+    "en": "Hard"
+  },
+  "workout.intensity.high": {
+    "fr": "Élevée",
+    "en": "Very hard"
+  },
+  "workout.intensity.low.help": {
+    "fr": "Effort facile, loin de l'échec, repos confortables.",
+    "en": "Easy effort, far from failure, long rests."
+  },
+  "workout.intensity.moderate.help": {
+    "fr": "Effort habituel, quelques répétitions en réserve.",
+    "en": "Your usual effort, a few reps in reserve."
+  },
+  "workout.intensity.sustained.help": {
+    "fr": "Entraînement sérieux, proche de l'échec sur une bonne partie des séries.",
+    "en": "Serious training, close to failure on many sets."
+  },
+  "workout.intensity.high.help": {
+    "fr": "Séance exceptionnelle : tout à l'échec, repos courts. À garder pour les grands jours.",
+    "en": "Exceptional workout: everything to failure, short rests. Save it for the big days."
+  },
+  "workout.finish.steps": {
+    "fr": "Pas pendant la séance",
+    "en": "Steps during the workout"
+  },
+  "workout.finish.steps.help": {
+    "fr": "Si ton total de pas du jour inclut ce cardio, indique-les ici : ses calories ne seront pas comptées deux fois.",
+    "en": "If your daily step count includes this cardio, enter them here so its calories aren't counted twice."
+  },
+  "workout.finish.share": {
+    "fr": "Partager à mes amis",
+    "en": "Share with my friends"
+  },
+  "workout.finish.share.on": {
+    "fr": "Publiée dans le fil à l'enregistrement.",
+    "en": "Posted to the feed when you save."
+  },
+  "workout.finish.share.off": {
+    "fr": "Elle reste dans ton historique.",
+    "en": "It stays in your history."
+  },
+  "workout.finish.share.note": {
+    "fr": "Un mot pour tes amis",
+    "en": "A word for your friends"
+  },
+  "workout.finish.save": {
+    "fr": "Enregistrer",
+    "en": "Save"
+  },
+  "workout.finish.saveFailed": {
+    "fr": "L'enregistrement n'a pas marché. Réessaie.",
+    "en": "Saving didn't work. Try again."
+  },
+  "workout.finish.problem.future": {
+    "fr": "La fin tombe dans le futur : avance le début ou réduis la durée.",
+    "en": "It would end in the future: start earlier or shorten it."
+  },
+  "workout.finish.problem.laps %@": {
+    "fr": "La durée doit couvrir ton cardio : au moins %@.",
+    "en": "The length must cover your cardio: at least %@."
+  },
+  "workout.finish.problem.calories": {
+    "fr": "Indique les calories, ou passe en automatique.",
+    "en": "Enter the calories, or switch to automatic."
+  },
+  "workout.finish.problem.weight": {
+    "fr": "Ajoute ton poids dans ton profil pour le calcul automatique, ou passe en manuel.",
+    "en": "Add your weight in your profile for the automatic estimate, or switch to manual."
+  },
+  "workout.finish.problem.estimate": {
+    "fr": "Pas assez d'infos pour calculer : passe en manuel.",
+    "en": "Not enough information to estimate: switch to manual."
+  },
+  "workout.summary.shared": {
+    "fr": "Partagée avec tes amis",
+    "en": "Shared with your friends"
+  },
+  "workout.summary.sharedLater": {
+    "fr": "Partagée dès que tu auras du réseau",
+    "en": "Will be shared once you're online"
+  },
+  "workout.summary.image": {
+    "fr": "Créer une image à partager",
+    "en": "Create an image to share"
+  },
+  "workout.summary.edit": {
+    "fr": "Modifier la séance",
+    "en": "Edit workout"
+  },
+  "workout.summary.nextTime": {
+    "fr": "La prochaine fois",
+    "en": "Next time"
+  },
+  "workout.flow.set %lld %lld": {
+    "fr": "Série %1$lld sur %2$lld",
+    "en": "Set %1$lld of %2$lld"
   }
 }

@@ -187,6 +187,8 @@ struct WeightStepper: View {
 /// L'échauffement d'une charge de travail : 40 % × 10, 60 % × 6, 80 % × 3.
 struct WarmupView: View {
     let initialWeightKg: Double?
+    /// Pendant une séance : ajoute ces paliers à l'exercice.
+    var add: (([WarmupStep]) -> Void)?
 
     @State private var workingKg: Double = 60
     @State private var usesDumbbells = false
@@ -235,6 +237,10 @@ struct WarmupView: View {
                     }
                     .frame(minHeight: 44)
                     .accessibilityElement(children: .combine)
+                }
+                if let add, !steps.isEmpty {
+                    Button("workout.warmup.addToSession") { add(steps) }
+                        .buttonStyle(.fadioPrimary)
                 }
                 NavigationLink(value: WorkoutSheet.plates(weightKg: workingKg)) {
                     Label("workout.plates.title", systemImage: "circle.grid.2x1")

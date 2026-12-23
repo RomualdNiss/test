@@ -128,7 +128,7 @@ public final class LiveWorkoutModel {
                                  needsRoutineReconcile: false)
         await write(try Endpoints.startWorkoutSession(local.rawValue, WorkoutDeviceInput(deviceId: deviceId)), label: name)
         // Un exercice retiré avant de commencer peut laisser son partenaire de superset seul.
-        _ = dissolveLoneGroups()
+        if preparation != nil { _ = dissolveLoneGroups() }
         for (index, exercise) in (state?.exercises ?? []).enumerated() {
             await enqueueAddExercise(exercise, orderIndex: index)
         }

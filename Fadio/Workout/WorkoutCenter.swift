@@ -66,6 +66,8 @@ final class WorkoutCenter {
         engine.onChange = { [weak self] state in self?.stateChanged(state) }
         catalog = ExerciseCatalogModel(context: context,
                                        persistence: FileExerciseCatalogPersistence(url: folder.appending(path: "exercises-\(id).json")))
+        // Les muscles, les calories et le type d'exercice se lisent dans le catalogue de l'iPhone.
+        engine.catalogLookup = { [weak self] id in self?.catalog?.exercise(id: id) }
         self.engine = engine
         WorkoutActivityBridge.handler = { [weak self] action in await self?.perform(action) }
         if engine.restore() {
@@ -75,6 +77,11 @@ final class WorkoutCenter {
             updateWidget(card: nil, name: nil)
             activity.endOrphans()
         }
+    }
+
+    /// L'exercice du catalogue (animation, consignes) ; à défaut, ce que la séance en sait.
+    func exercise(for item: LiveExercise) -> Exercise? {
+        catalog?.exercise(id: item.exerciseId) ?? Exercise(id: item.exerciseId, name: item.name)
     }
 
     func setDefaultRest(_ seconds: Double) {
@@ -98,10 +105,19 @@ final class WorkoutCenter {
     func perform(_ action: WorkoutActivityAction) async {
         guard let engine else { return }
         switch action {
-        case .completeSet: await engine.completeCurrentSet()
+        case .completeSet:
+            // Un cardio se valide dans l'app, avec sa durée et sa distance.
+            guard engine.current?.exercise.isCardio != true else { return }
+            await engine.completeCurrentSet()
         case .addRest: engine.addRest(30)
         case .skipRest: engine.skipRest()
-        case .togglePause: await engine.togglePause()
+        case .togglePause:
+            // Pendant un cardio, le bouton arrête son chrono ; la séance, elle, continue.
+            if engine.state?.cardio != nil, engine.state?.isPaused != true {
+                await engine.toggleCardioPause()
+            } else {
+                await engine.togglePause()
+            }
         case .fewerReps: engine.adjustCurrentReps(by: -1)
         case .moreReps: engine.adjustCurrentReps(by: 1)
         }
@@ -120,7 +136,7 @@ final class WorkoutCenter {
     /// « Série faite », dit à Siri : valide la série en cours (et reprend la séance si elle était en pause).
     /// Nil sans séance en cours, ou sans série à faire.
     func completeSetAloud() async -> SpokenProgress? {
-        guard let engine, engine.current != nil else { return nil }
+        guard let engine, let current = engine.current, !current.exercise.isCardio else { return nil }
         if engine.state?.isPaused == true { await perform(WorkoutActivityAction.togglePause) }
         await perform(WorkoutActivityAction.completeSet)
         let rest = engine.state?.rest.map { Int($0.endsAt.timeIntervalSinceNow.rounded()) }
@@ -164,7 +180,9 @@ final class WorkoutCenter {
         notifier.sync(rest: state.rest, isPaused: state.isPaused,
                       announcement: .init(next: next,
                                           round: state.round.map { String(localized: "workout.round.position \($0.number) \($0.total)") },
-                                          setID: set?.id, isTimed: !hasReps),
+                                          setID: set?.id, isTimed: !hasReps || exercise?.kind != .strength,
+                                          activity: exercise?.name),
+                      cardio: state.cardio,
                       preferences: alertPreferences)
     }
 
@@ -182,7 +200,7 @@ final class WorkoutCenter {
     }
 
     private static func nextLine(_ exercise: LiveExercise, _ set: LiveSet) -> String {
-        "\(exercise.name) · \(WorkoutText.setLine(set))"
+        "\(exercise.name) · \(WorkoutText.plan(exercise, set))"
     }
 
     private static var cardTexts: LiveSessionCard.Texts {
@@ -190,7 +208,10 @@ final class WorkoutCenter {
             detail: { set, number, count in String(localized: "workout.activity.detail \(number) \(count) \(WorkoutText.setLine(set))") },
             next: { exercise, set in nextLine(exercise, set) },
             allDone: String(localized: "workout.activity.allDone"),
-            defaultName: String(localized: "workout.defaultName"))
+            defaultName: String(localized: "workout.defaultName"),
+            cardio: { timer in
+                timer.goalSec.map { String(localized: "workout.cardio.status.goal \(WorkoutText.clock($0))") } ?? String(localized: "workout.cardio.status.free")
+            })
     }
 
     private func updateWidget(card: LiveSessionCard?, name: String?) {

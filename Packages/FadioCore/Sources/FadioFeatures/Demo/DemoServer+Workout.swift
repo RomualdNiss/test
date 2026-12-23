@@ -27,7 +27,7 @@ extension DemoData {
 
     // MARK: Catalogue
 
-    /// Le catalogue commun (mêmes 10 exercices) enrichi des champs de la fiche.
+    /// Le catalogue commun (mêmes 11 exercices) enrichi des champs de la fiche.
     /// « Remplacer » y trouve Rowing ↔ Tractions (dos) et Squat ↔ Fentes (quadriceps).
     static var workoutCatalog: [[String: Any]] {
         let extra: [String: (en: String, secondary: [String])] = [
@@ -41,6 +41,7 @@ extension DemoData {
             "ex-rdl": ("barbell romanian deadlift", ["glutes", "back"]),
             "ex-lunge": ("dumbbell lunge", ["glutes", "hamstrings"]),
             "ex-plank": ("front plank", ["shoulders"]),
+            "ex-run": ("treadmill run", []),
         ]
         let list: [[String: Any]] = exercises.map { base in
             var item = base
@@ -151,6 +152,12 @@ extension DemoData {
                                       "caloriesBurned": 245, "elevationGainM": 22]
             exercises.append(["id": "\(session.id)-run", "name": "Course à pied", "orderIndex": plan.count, "targetSets": 1,
                               "supersetGroup": NSNull(), "sets": [run]])
+        }
+        // La séance prévue finit par un tapis, pour montrer le chrono et la fin de séance avec du cardio.
+        if !done {
+            let lap: [String: Any] = ["id": "\(session.id)-run-0", "setIndex": 0, "setType": "normal", "completed": false]
+            exercises.append(["id": "\(session.id)-run", "exerciseId": "ex-run", "name": "Tapis de course", "category": "cardio",
+                              "orderIndex": plan.count, "targetSets": 1, "supersetGroup": NSNull(), "sets": [lap]])
         }
         var object: [String: Any] = ["id": session.id, "name": session.name, "entryDate": session.day.rawValue,
                                      "status": session.status, "sourceRoutineId": "routine-ppl", "exercises": exercises]

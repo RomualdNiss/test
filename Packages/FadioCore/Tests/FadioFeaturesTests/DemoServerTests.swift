@@ -201,7 +201,7 @@ final class DemoServerTests: XCTestCase {
         XCTAssertTrue(history.sessions.allSatisfy { $0.status == "completed" })
         let catalog = try XCTUnwrap(models["catalog"] as? ExerciseCatalogModel)
         XCTAssertNil(catalog.error)
-        XCTAssertEqual(catalog.all.count, 10)
+        XCTAssertEqual(catalog.all.count, 11)
 
         let mealLog = try XCTUnwrap(models["mealLog"] as? MealLogModel)
         XCTAssertEqual(mealLog.slots.map(\.key), ["breakfast", "lunch", "snack", "dinner"])

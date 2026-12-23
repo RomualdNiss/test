@@ -111,6 +111,14 @@ struct LiveWorkoutCapsule: View {
                                 }
                                 .font(.subheadline.weight(.bold))
                                 .foregroundStyle(Color("Sky"))
+                            } else if let cardio = state.cardio {
+                                Label {
+                                    Text(verbatim: WorkoutText.clock(cardio.elapsed(at: context.date).rounded(.down))).monospacedDigit()
+                                } icon: {
+                                    Image(systemName: "figure.run")
+                                }
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(Color.fadioVioletText)
                             }
                         }
                     }

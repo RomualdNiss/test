@@ -327,11 +327,7 @@ final class FadioScreenshotTests: XCTestCase {
     /// En dernier dans la classe (ordre alphabétique) : il verrouille l'écran du simulateur.
     func testZLiveTriset() {
         let look = frDark
-        let app = launch(look, link: "fadiotest://training")
-        let start = element(app, "training.start")
-        XCTAssertTrue(start.waitForExistence(timeout: 10), "le bouton de la séance du jour n'apparaît pas")
-        XCTAssertTrue(scrollTo(start, in: app, maxSwipes: 3), "le bouton de la séance du jour n'est pas atteignable")
-        start.tap()
+        let app = startPlannedWorkout(look, prefix: "s0")
 
         let done = element(app, "workout.round.done")
         XCTAssertTrue(done.waitForExistence(timeout: 15), "le tour du triset n'apparaît pas")
@@ -339,6 +335,11 @@ final class FadioScreenshotTests: XCTestCase {
         done.tap()
         capture("s2-\(look.name)-triset-deuxieme")
 
+        // Effort, type de série, note et outils sont derrière « Détails ».
+        let details = element(app, "workout.details")
+        XCTAssertTrue(scrollTo(details, in: app, maxSwipes: 2), "« Détails » n'est pas atteignable")
+        details.tap()
+        capture("s2b-\(look.name)-triset-details")
         let tool = element(app, "workout.tool.superset")
         if scrollTo(tool, in: app, maxSwipes: 2) {
             tool.tap()
@@ -348,12 +349,18 @@ final class FadioScreenshotTests: XCTestCase {
 
         let whole = element(app, "workout.round.completeAll")
         XCTAssertTrue(whole.waitForExistence(timeout: 10), "« Valider tout le tour » n'apparaît pas")
+        XCTAssertTrue(scrollTo(whole, in: app, maxSwipes: 4), "« Valider tout le tour » n'est pas atteignable")
         whole.tap()
         // Le premier repos demande l'autorisation des notifications.
         dismissSystemAlert(timeout: 5)
         let skip = element(app, "workout.rest.skip")
         XCTAssertTrue(skip.waitForExistence(timeout: 10), "le repos ne se lance pas à la fin du tour")
         capture("s4-\(look.name)-triset-repos")
+        element(app, "workout.rest.ring").tap()
+        let collapse = element(app, "workout.rest.collapse")
+        XCTAssertTrue(collapse.waitForExistence(timeout: 5), "le repos ne s'agrandit pas")
+        capture("s4b-\(look.name)-triset-repos-grand")
+        collapse.tap()
 
         XCUIDevice.shared.press(.home)
         capture("s5-\(look.name)-triset-ilot")
@@ -368,6 +375,93 @@ final class FadioScreenshotTests: XCTestCase {
             let bottom = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99))
             bottom.press(forDuration: 0.05, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
         }
+        app.terminate()
+    }
+
+    /// Ouvre la séance prévue, passe par « Avant de commencer » et la démarre.
+    private func startPlannedWorkout(_ look: Look, prefix: String) -> XCUIApplication {
+        let app = launch(look, link: "fadiotest://training")
+        let start = element(app, "training.start")
+        XCTAssertTrue(start.waitForExistence(timeout: 10), "le bouton de la séance du jour n'apparaît pas")
+        XCTAssertTrue(scrollTo(start, in: app, maxSwipes: 3), "le bouton de la séance du jour n'est pas atteignable")
+        start.tap()
+        let begin = element(app, "workout.preview.start")
+        XCTAssertTrue(begin.waitForExistence(timeout: 15), "« Avant de commencer » n'apparaît pas")
+        capture("\(prefix)-\(look.name)-avant")
+        begin.tap()
+        return app
+    }
+
+    /// Le parcours entier : fil, feuille, muscles, cardio avec objectif dépassé, fin de séance, bilan.
+    func testYLiveCardioAndFinish() {
+        let look = frLight
+        let app = startPlannedWorkout(look, prefix: "t0")
+        let done = element(app, "workout.round.done")
+        XCTAssertTrue(done.waitForExistence(timeout: 15), "la séance ne démarre pas")
+        capture("t1-\(look.name)-fil")
+        done.tap()
+
+        element(app, "workout.mode.table").tap()
+        capture("t2-\(look.name)-feuille")
+        app.swipeUp()
+        capture("t2b-\(look.name)-feuille-suite")
+        app.swipeDown()
+        app.swipeDown()
+        element(app, "workout.mode.flow").tap()
+
+        element(app, "workout.muscles").tap()
+        capture("t3-\(look.name)-muscles")
+        app.swipeDown(velocity: .fast)
+        let info = element(app, "workout.info")
+        XCTAssertTrue(info.waitForExistence(timeout: 5))
+        info.tap()
+        capture("t4-\(look.name)-la-seance")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        // Le tapis, plus bas dans « Ensuite ».
+        let go = element(app, "workout.flow.go")
+        XCTAssertTrue(scrollTo(go, in: app), "le cardio n'est pas proposé dans le fil")
+        go.tap()
+        let goal = element(app, "workout.cardio.goal")
+        XCTAssertTrue(goal.waitForExistence(timeout: 5), "la carte cardio ne s'ouvre pas")
+        capture("t5-\(look.name)-cardio")
+        goal.tap()
+        for (wheel, digits) in [("workout.wheel.minutes", "00"), ("workout.wheel.seconds", "15")] {
+            let column = element(app, wheel)
+            XCTAssertTrue(column.waitForExistence(timeout: 5), "la roulette n'apparaît pas")
+            column.tap()
+            app.typeText(digits)
+        }
+        capture("t6-\(look.name)-roulette")
+        element(app, "workout.wheel.save").tap()
+        element(app, "workout.cardio.start").tap()
+        dismissSystemAlert(timeout: 3)
+        capture("t7-\(look.name)-cardio-chrono")
+        Thread.sleep(forTimeInterval: 13)
+        capture("t8-\(look.name)-cardio-objectif")
+        let stop = element(app, "workout.cardio.stop")
+        XCTAssertTrue(stop.waitForExistence(timeout: 5))
+        stop.tap()
+        let save = element(app, "workout.cardio.save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "le tour ne se valide pas")
+        capture("t9-\(look.name)-cardio-a-valider")
+        XCTAssertTrue(scrollTo(save, in: app, maxSwipes: 3))
+        save.tap()
+
+        element(app, "workout.end").tap()
+        XCTAssertTrue(element(app, "workout.finish.save").waitForExistence(timeout: 5), "« Terminer la séance » n'apparaît pas")
+        capture("u1-\(look.name)-fin")
+        app.swipeUp()
+        capture("u2-\(look.name)-fin-calories")
+        app.swipeUp()
+        capture("u3-\(look.name)-fin-partage")
+        let finish = element(app, "workout.finish.save")
+        XCTAssertTrue(finish.isEnabled, "« Enregistrer » reste grisé")
+        finish.tap()
+        XCTAssertTrue(element(app, "workout.summary.close").waitForExistence(timeout: 15), "le bilan n'apparaît pas")
+        capture("v1-\(look.name)-bilan")
+        app.swipeUp()
+        capture("v2-\(look.name)-bilan-suite")
         app.terminate()
     }
 

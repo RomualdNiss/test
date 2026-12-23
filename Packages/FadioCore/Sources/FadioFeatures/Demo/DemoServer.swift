@@ -497,6 +497,7 @@ struct DemoData {
         ["id": "ex-rdl", "key": "romanian_deadlift", "name": "Soulevé de terre roumain", "category": "strength", "primaryMuscle": "hamstrings", "equipment": "barbell", "defaultUnit": "kg"],
         ["id": "ex-lunge", "key": "lunge", "name": "Fentes", "category": "strength", "primaryMuscle": "quads", "equipment": "dumbbell", "defaultUnit": "kg"],
         ["id": "ex-plank", "key": "plank", "name": "Gainage", "category": "core", "primaryMuscle": "abs", "equipment": "bodyweight", "defaultUnit": "sec"],
+        ["id": "ex-run", "key": "treadmill_run", "name": "Tapis de course", "category": "cardio", "primaryMuscle": "cardio", "equipment": "machine", "defaultUnit": "km"],
     ]
 
     static let exercisesJSON = json(["exercises": exercises])

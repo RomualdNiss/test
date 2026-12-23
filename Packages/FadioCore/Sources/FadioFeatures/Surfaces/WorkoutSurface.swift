@@ -125,6 +125,8 @@ public struct LiveSessionCard: Codable, Hashable, Sendable {
         detail = texts.detail(set, position.setIndex + 1, exercise.sets.count)
         // Une course ou un gainage se règle dans l'app : pas de répétitions à changer sur l'écran verrouillé.
         reps = exercise.kind == .strength ? set.reps ?? 0 : nil
+        // Un cardio pas encore lancé annonce son objectif, pas « Série 1 sur 1 ».
+        if exercise.isCardio { detail = texts.cardio(CardioTimer(exerciseID: exercise.id, setID: set.id, startedAt: now, goalSec: set.goalSec)) }
         if let timer = state.cardio, timer.setID == set.id {
             detail = texts.cardio(timer)
             isPaused = state.isPaused || timer.isPaused

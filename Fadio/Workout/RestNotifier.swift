@@ -6,6 +6,7 @@ import FadioFeatures
 /// Les notifications d'une séance en cours, programmées par l'iPhone lui-même (elles arrivent sans réseau) :
 /// - fin du repos, avec la série suivante et deux boutons (« Série faite », « +30 s ») ;
 /// - série suivante toujours pas faite, trois minutes plus tard ;
+/// - objectif de temps d'un cardio atteint (retirée si on termine avant) ;
 /// - séance qui tourne depuis longtemps sans un geste.
 /// L'autorisation est demandée au premier repos, jamais au lancement.
 @MainActor
@@ -15,13 +16,15 @@ final class RestNotifier {
     /// Série qui attend : « Série faite » seulement.
     nonisolated static let nextSetCategory = "workout-next-set"
     nonisolated static let idleCategory = "workout-idle"
-    nonisolated static let categories: Set<String> = [category, nextSetCategory, idleCategory]
+    nonisolated static let goalCategory = "workout-goal"
+    nonisolated static let categories: Set<String> = [category, nextSetCategory, idleCategory, goalCategory]
     nonisolated static let setIDKey = "setID"
 
     private static let prefix = Bundle.main.bundleIdentifier ?? "fadio"
     private static let restID = prefix + "-rest"
     private static let nextSetID = prefix + "-next-set"
     private static let idleID = prefix + "-idle"
+    private static let goalID = prefix + "-goal"
 
     private var announced: AnnouncedRest?
     /// Le dernier état demandé : une programmation plus ancienne, encore en attente, s'arrête d'elle-même.
@@ -56,12 +59,14 @@ final class RestNotifier {
         var setID: String?
         /// Une série sans charge ni répétitions (course, gainage) : elle peut durer, on ne la relance pas.
         var isTimed: Bool
+        /// Le nom de l'exercice, pour l'objectif d'un cardio.
+        var activity: String?
     }
 
-    func sync(rest: RestTimer?, isPaused: Bool, announcement: Announcement, preferences: WorkoutAlertPreferences) {
+    func sync(rest: RestTimer?, isPaused: Bool, announcement: Announcement, cardio: CardioTimer?, preferences: WorkoutAlertPreferences) {
         let now = Date.now
         let plan = WorkoutAlertPlan(rest: rest, setID: announcement.setID, isTimed: announcement.isTimed, isPaused: isPaused,
-                                    previous: announced, preferences: preferences, now: now)
+                                    previous: announced, cardio: cardio, preferences: preferences, now: now)
         // Le repos vient de finir tout seul : sa notification est en train de sonner, on ne la retire pas.
         let isRinging = announced.map { abs($0.endsAt.timeIntervalSince(now)) <= 0.5 } ?? false
         let isResting = rest.map { $0.endsAt > now } == true && !isPaused
@@ -86,14 +91,22 @@ final class RestNotifier {
             drafts.append(Draft(id: Self.idleID, date: date, title: String(localized: "workout.idle.notification.title"), subtitle: nil,
                                 body: String(localized: "workout.idle.notification.body"), category: Self.idleCategory, setID: nil))
         }
+        if let date = plan.goal, let goal = cardio?.goalSec {
+            let line = String(localized: "workout.goal.notification.body \(WorkoutText.clock(goal)) \(announcement.activity ?? String(localized: "workout.category.cardio"))")
+            drafts.append(Draft(id: Self.goalID, date: date, title: String(localized: "workout.goal.notification.title"), subtitle: nil,
+                                body: line, category: Self.goalCategory, setID: nil))
+        }
+        // L'objectif vient de sonner : on ne retire pas sa notification.
+        let goalIsRinging = cardio?.goalDate.map { abs($0.timeIntervalSince(now)) <= 0.5 } ?? false
         let kept = Set(drafts.map(\.id))
         var stale = Self.identifiers.filter { !kept.contains($0) }
         if isRinging { stale.removeAll { $0 == Self.restID } }
+        if goalIsRinging { stale.removeAll { $0 == Self.goalID } }
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: stale)
         // Un nouveau repos commence : les annonces du précédent n'ont plus rien à dire.
         if isResting { center.removeDeliveredNotifications(withIdentifiers: Self.identifiers) }
-        schedule(drafts, mayAsk: isResting)
+        schedule(drafts, mayAsk: isResting || plan.goal != nil)
     }
 
     /// Attend que les notifications soient bien confiées à iOS : réveillée par un bouton de l'écran verrouillé,
@@ -111,7 +124,7 @@ final class RestNotifier {
 
     // MARK: Programmation
 
-    private static let identifiers = [restID, nextSetID, idleID]
+    private static let identifiers = [restID, nextSetID, idleID, goalID]
 
     private struct Draft {
         let id: String

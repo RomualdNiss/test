@@ -71,6 +71,15 @@ struct SettingsView: View {
                     .foregroundStyle(Color.fadioVioletText)
                 }
                 .listRowBackground(Color.fadioSurface)
+                Section {
+                    NavigationLink {
+                        CreditsView()
+                    } label: {
+                        SettingsRowLabel("settings.credits", symbol: "text.book.closed", color: .fadioViolet)
+                    }
+                    .frame(minHeight: 44)
+                }
+                .listRowBackground(Color.fadioSurface)
                 DeleteAccountSection()
             }
             .settingsFormStyle()
@@ -163,6 +172,23 @@ struct SettingsView: View {
 }
 
 /// Unités, format de date, objectif d'eau : des gestes, enregistrés même hors ligne.
+/// Les œuvres d'autres auteurs utilisées dans l'app, avec leur licence.
+private struct CreditsView: View {
+    var body: some View {
+        ScrollView {
+            Text(verbatim: BodyMapPaths.licence)
+                .font(.footnote)
+                .foregroundStyle(Color.fadioInk2)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+        }
+        .background(Color.fadioBackground)
+        .navigationTitle("settings.credits")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 private struct PreferencesSection: View {
     @Environment(\.fadioContext) private var context
     let model: PreferencesModel

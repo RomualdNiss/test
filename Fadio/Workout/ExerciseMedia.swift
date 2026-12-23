@@ -96,6 +96,7 @@ private struct AnimatedImageView: UIViewRepresentable {
 struct ExerciseGIFView: View {
     let exercise: Exercise?
     var cornerRadius: CGFloat = FadioRadius.card
+    var symbolSize: CGFloat = 40
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var image: UIImage?
@@ -109,10 +110,10 @@ struct ExerciseGIFView: View {
                 .fill(Color.white)
             if let image {
                 AnimatedImageView(image: image)
-                    .padding(FadioSpacing.xs)
+                    .padding(symbolSize < 40 ? 2 : FadioSpacing.xs)
             } else if failed || !ExerciseMedia.hasMedia(exercise) {
                 Image(systemName: Self.placeholderSymbol)
-                    .font(.system(size: 40, weight: .semibold))
+                    .font(.system(size: symbolSize, weight: .semibold))
                     .foregroundStyle(Color.fadioViolet)
             } else {
                 ProgressView()
