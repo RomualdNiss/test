@@ -334,7 +334,9 @@ final class LeaderboardMetricTests: XCTestCase {
     @MainActor
     func testPeriodMetricsFromDemo() async {
         let sender = DemoServer.querySender(now: noon, timeZone: paris)
-        let model = SocialLeaderboardModel(context: FadioContext.stub(sender, now: { noon }, timeZone: paris), currentUserID: DemoData.userID)
+        let context = FadioContext(reader: CachingReader(sender: sender, cache: MemoryResponseCache(), now: { noon }),
+                                   writer: RecordingWriter(), now: { noon }, timeZone: { paris })
+        let model = SocialLeaderboardModel(context: context, currentUserID: DemoData.userID)
         model.metric = .sessions
         await model.load()
         XCTAssertFalse(model.isUnavailable)
