@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Parcours de séance FADIO</title>
+<meta name="claude:search" content="Maquettes interactives du parcours de séance de l'app FADIO : préparation, trois façons de suivre une séance avec supersets, repos, cardio et bilan. On valide des séries, on ajuste les charges et le repos démarre, dans des téléphones clairs ou sombres. Prototype d'app de musculation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#fff,#0d0d15);--bg:light-dark(#f6f5fb,#12121c);--card:light-dark(#fff,#1c1c2b);--ink:light-dark(#17162b,#f4f3fa);--ink2:light-dark(#5c5a73,#adabc3);--line:light-dark(#e6e3f2,#2c2b40);--v:#7c5cfc;--vt:light-dark(#5b3fd9,#b9a8ff);--vs:light-dark(#ede8ff,#2b2745);--co:light-dark(#bf3f35,#ff9f95);--ok:light-dark(#0b7650,#55dba9);--oks:light-dark(#dff5ec,#173a30);--am:light-dark(#fff1d9,#3d301a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "SF Pro Rounded",ui-rounded,Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px 16px 64px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800}h2{font-size:28px;line-height:1.1;margin:56px 0 8px;font-weight:800}
+h3{margin:0 0 4px;font-size:20px;font-weight:800}p{margin:0 0 12px;max-width:68ch}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}button:focus-visible{outline:3px solid var(--v);outline-offset:2px}
+.top{display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.sw{border-radius:99px;background:var(--vs);color:var(--vt);font-weight:700;padding:0 18px;min-height:44px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 28px;margin-top:22px}
+.g>section{display:flex;flex-direction:column}.g>section>p{min-height:4.5em}
+.ph{color-scheme:inherit;background:var(--bg);color:var(--ink);width:100%;max-width:372px;height:740px;margin-inline:auto;border:9px solid #1a1922;border-radius:50px;overflow:hidden;display:flex;flex-direction:column;position:relative;font-size:15px;line-height:1.35}
+.dk .ph{color-scheme:dark}.lt .ph{color-scheme:light}
+.st{display:flex;justify-content:space-between;padding:12px 24px 4px;font-weight:700;font-size:14px}
+.hd{display:flex;align-items:center;gap:8px;padding:6px 14px 10px}.hd b{display:block;font-size:16px}.hd small{color:var(--ink2);font-variant-numeric:tabular-nums}.hd>div{flex:1}
+.pill{min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);font-weight:700;color:var(--vt)}
+.ro{width:44px;height:44px;border-radius:50%;background:var(--card);font-weight:700;color:var(--vt);flex:none}
+.sc{flex:1;overflow-y:auto;padding:4px 14px 16px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}.sc>*{flex:none}
+.c{background:var(--card);border-radius:22px;padding:14px}.c.on{outline:2px solid var(--v)}
+.r{display:flex;align-items:center;gap:10px}.r>.f{flex:1}.m{color:var(--ink2);font-size:13px}.n{font-variant-numeric:tabular-nums}
+.th{width:52px;height:52px;border-radius:14px;background:#fff;object-fit:contain;flex:none}.th.s{width:38px;height:38px;border-radius:10px}
+.b{background:var(--v);color:#fff;font-weight:800;border-radius:99px;min-height:54px;width:100%;font-size:17px}.b2{background:var(--vs);color:var(--vt);font-weight:700;border-radius:99px;min-height:44px;width:100%}
+.l{width:26px;height:26px;border-radius:50%;background:var(--vs);color:var(--vt);display:inline-grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.v2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.v2>div{background:var(--bg);border-radius:16px;padding:8px;text-align:center}
+.v2 strong{display:block;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}.v2 .r{justify-content:space-between}.v2 button{width:46px;height:44px;border-radius:14px;background:var(--card);font-size:22px;font-weight:700}
+.big strong{font-size:52px}.big>div{padding:16px 8px}
+.t{display:grid;grid-template-columns:28px 1fr 64px 52px 46px;gap:4px 6px;align-items:center;margin-top:10px;font-variant-numeric:tabular-nums}.t .m{text-align:center}.t .m:nth-child(2){text-align:left}
+.in{background:var(--bg);border-radius:10px;min-height:44px;font-weight:700;text-align:center;width:100%}.ck{width:46px;height:44px;border-radius:12px;background:var(--vs);color:var(--vt);font-weight:800;font-size:18px}.ck.d{background:var(--oks);color:var(--ok)}
+.rail{border-radius:24px;background:var(--vs);padding:10px 8px 8px}.rail>.r{padding:0 8px 8px;color:var(--vt);font-weight:800}.rail .c+.c{margin-top:6px}
+.rest{margin:0 10px 10px;border-radius:24px;background:var(--card);overflow:hidden;position:relative;box-shadow:0 6px 24px #2e207822}.rest i{position:absolute;inset:0 auto 0 0;background:var(--vs);transition:width 1s linear}.rest .r{position:relative;padding:9px 12px}.rest strong{font-size:24px;font-variant-numeric:tabular-nums}
+.rest button{min-height:44px;padding:0 10px;font-weight:700;color:var(--vt)}.rest .go{background:var(--v);color:#fff;border-radius:99px;padding:0 16px}
+.ft{padding:8px 14px 18px}.q .r{min-height:52px;border-top:1px solid var(--line)}.q .r:first-of-type{border:0}
+.dn{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.dn span{flex:none;background:var(--oks);color:var(--ok);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:700}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 16px 8px}.bar i{display:block;height:100%;background:var(--v);border-radius:9px}
+.ring{width:210px;height:210px;border-radius:50%;margin:20px auto 10px;display:grid;place-items:center;position:relative}.ring svg{position:absolute;inset:0}.ring strong{font-size:56px;font-variant-numeric:tabular-nums}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.k b{display:block;font-size:20px}
+.fe{display:flex;gap:6px}.fe button{flex:1;min-height:46px;border-radius:14px;background:var(--bg);font-weight:700;font-size:13px}.fe .y{background:var(--v);color:#fff}
+.rec{background:var(--vs);border-radius:24px;padding:20px;margin-top:20px}.rec li{margin:6px 0}
+@media(max-width:700px){.g>section>p{min-height:0}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main id="m">
+<div class="top"><div><h1>La séance, du départ au bilan</h1><p>Les téléphones fonctionnent : valide une série, change une charge, laisse tourner le repos. Séance d'exemple avec un superset et du cardio.</p></div><button class="sw" id="sw">Téléphones en sombre</button></div>
+<h2>Pendant la séance : trois directions</h2>
+<div class="g">
+<section><h3>A. Le fil</h3><p>La série en cours en grand, la suite juste dessous, comme une file de lecture. Un superset y alterne tout seul. <b>Ma recommandation.</b></p><div class="ph" id="A"></div></section>
+<section><h3>B. La feuille</h3><p>Tout l'entraînement en tableau, avec la dernière fois à côté. On coche dans l'ordre qu'on veut, un appui sur une valeur l'augmente.</p><div class="ph" id="B"></div></section>
+<section><h3>C. Une série à la fois</h3><p>L'écran d'aujourd'hui, simplifié : très lisible de loin, mais on ne voit pas la suite.</p><div class="ph" id="C"></div></section>
+</div>
+<h2>Avant, pendant le repos, après</h2>
+<div class="g">
+<section><h3>Avant de commencer</h3><p>On voit la séance, sa durée et ce qui change depuis la dernière fois. On réordonne ou remplace ici, pas en plein effort.</p><div class="ph" id="P"></div></section>
+<section><h3>Repos en grand</h3><p>Un appui sur la barre de repos l'agrandit. On y règle déjà la série suivante et on note l'effort de la précédente.</p><div class="ph" id="R"></div></section>
+<section><h3>Cardio</h3><p>Durée, distance et inclinaison à la place du poids et des répétitions. Aujourd'hui, ces champs manquent en séance.</p><div class="ph" id="K"></div></section>
+<section><h3>Bilan</h3><p>Les records d'abord, puis le ressenti en un geste et les charges proposées pour la prochaine fois.</p><div class="ph" id="F"></div></section>
+</div>
+<div class="rec"><h3>Ce que je te propose</h3><ul><li><b>Le fil</b> comme écran principal, et <b>la feuille</b> derrière le bouton « Tout voir » : le même contenu, deux lectures.</li><li>Le repos ne prend plus tout l'écran : une barre en bas, agrandie d'un appui.</li><li>L'effort ressenti se note pendant le repos, plus avant de valider.</li><li>Le halo violet et corail du fond disparaît, comme les boutons en dégradé.</li></ul></div>
+</main><script>{
+const $=i=>document.getElementById(i),f=n=>String(n).replace('.',','),mm=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const im=(n,s='')=>`<img class="th ${s}" src="img/${n}" alt="">`;
+const X=[{n:'Développé couché',g:'0025.gif',s:4,k:47.5,r:8,p:'45 × 8',e:2.5},{n:'Développé incliné haltères',g:'0321.gif',s:3,k:22,r:10,p:'22 × 9',e:2,l:'A'},{n:'Élévations latérales',g:'0396.gif',s:3,k:8,r:15,p:'8 × 14',e:1,l:'B'},{n:'Dips',g:'0814.gif',s:3,k:0,r:12,p:'0 × 11',e:2.5}];
+const kg=x=>x.k?f(x.k)+' kg':'Poids du corps';
+const mk=()=>{const q=[];const add=(x,i)=>q.push({x,i,k:X[x].k,r:X[x].r,d:0});for(let i=0;i<4;i++)add(0,i);for(let i=0;i<3;i++){add(1,i);add(2,i)}for(let i=0;i<3;i++)add(3,i);for(let i=0;i<4;i++)q[i].d=1;return{q,rest:0,max:1,t:1124}};
+const S={A:mk(),B:mk(),C:mk()};
+const st='<div class="st"><span>18:42</span><span>87 %</span></div>';
+const hd=(s,r)=>`${st}<div class="hd"><button class="ro" aria-label="Réduire">⌄</button><div><b>Push</b><small data-c>${mm(s.t)}</small></div>${r||''}<button class="pill">Terminer</button></div><div class="bar"><i style="width:${s.q.filter(o=>o.d).length/s.q.length*100}%"></i></div>`;
+const rest=s=>s.rest>0?`<div class="rest"><i style="width:${s.rest/s.max*100}%"></i><div class="r"><div class="f"><span class="m">Repos</span><br><strong data-r>${mm(s.rest)}</strong></div><button data-a="less">−15 s</button><button data-a="more">+15 s</button><button class="go" data-a="skip">Passer</button></div></div>`:'';
+const vals=(o,c='')=>`<div class="v2 ${c}"><div><span class="m">Poids (kg)</span><strong>${f(o.k)}</strong><div class="r"><button data-a="k-" aria-label="Moins de poids">−</button><button data-a="k+" aria-label="Plus de poids">+</button></div></div><div><span class="m">Répétitions</span><strong>${o.r}</strong><div class="r"><button data-a="r-" aria-label="Moins de répétitions">−</button><button data-a="r+" aria-label="Plus de répétitions">+</button></div></div></div>`;
+const cur=s=>s.q.findIndex(o=>!o.d);
+const tag=o=>X[o.x].l?`Superset, tour ${o.i+1} sur ${X[o.x].s}`:`Série ${o.i+1} sur ${X[o.x].s}`;
+const end='<div class="c" style="text-align:center"><img src="img/celebrate.webp" alt="" width="130"><h3>Tout est fait</h3><p class="m">Termine pour voir ton bilan.</p></div>';
+const V={
+A(s){const c=cur(s),o=s.q[c],d=s.q.filter(o=>o.d);const nx=s.q.slice(c+1);
+return hd(s,'<button class="pill">Tout voir</button>')+`<div class="sc"><div class="dn">${d.slice(-5).map(o=>`<span>✓ ${X[o.x].n.split(' ')[0]} ${f(o.k)} × ${o.r}</span>`).join('')}</div>${o?`<div class="c on"><div class="r">${im(X[o.x].g)}<div class="f"><b>${X[o.x].n}</b><br><span class="m">${tag(o)}. Dernière fois : ${X[o.x].p}</span></div>${X[o.x].l?`<span class="l">${X[o.x].l}</span>`:''}</div>${vals(o)}<button class="b" data-a="ok">${X[o.x].l=='A'?'Fait, enchaîne sur B':'Série faite'}</button></div>`:end}
+${nx.length?`<div class="c q"><b>Ensuite</b>${nx.slice(0,6).map(o=>`<div class="r">${im(X[o.x].g,'s')}<div class="f">${X[o.x].n}<br><span class="m">${tag(o)}</span></div>${X[o.x].l?`<span class="l">${X[o.x].l}</span>`:''}<b class="n">${X[o.x].k?f(o.k)+' × ':''}${o.r}</b></div>`).join('')}</div>`:''}<button class="b2">Ajouter un exercice</button></div>`+rest(s)},
+B(s){const c=cur(s);const tb=x=>`<div class="c"><div class="r">${im(X[x].g,'s')}<b class="f">${X[x].n}</b>${X[x].l?`<span class="l">${X[x].l}</span>`:''}</div><div class="t"><span class="m"></span><span class="m">Avant</span><span class="m">kg</span><span class="m">rép.</span><span></span>${s.q.map((o,i)=>o.x!=x?'':`<b style="text-align:center">${o.i+1}</b><span style="color:var(--ink2);font-size:13px">${X[x].p}</span><button class="in" data-a="k+" data-i="${i}" ${i==c?'style="outline:2px solid var(--v)"':''}>${f(o.k)}</button><button class="in" data-a="r+" data-i="${i}">${o.r}</button><button class="ck ${o.d?'d':''}" data-a="tg" data-i="${i}" aria-label="Valider la série">✓</button>`).join('')}</div></div>`;
+return hd(s)+`<div class="sc">${tb(0)}<div class="rail"><div class="r"><span class="f">Superset</span><span>3 tours</span></div>${tb(1)}${tb(2)}</div>${tb(3)}<button class="b2">Ajouter un exercice</button></div>`+rest(s)},
+C(s){const o=s.q[cur(s)];return hd(s)+`<div class="sc">${o?`<div style="text-align:center">${im(X[o.x].g).replace('class="th "','class="th" style="width:150px;height:150px"')}</div><div style="text-align:center"><h3>${X[o.x].n}</h3><span class="m">${tag(o)}. Dernière fois : ${X[o.x].p}</span></div>${vals(o,'big')}`:end}</div>${rest(s)}${o?'<div class="ft"><button class="b" data-a="ok">Série faite</button></div>':''}`}};
+const draw=k=>{const e=$(k),y=e.querySelector('.sc')?.scrollTop||0;e.innerHTML=V[k](S[k]);if(k=='B')e.querySelector('.sc').scrollTop=y};
+for(const k in S){draw(k);$(k).addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const s=S[k],a=b.dataset.a,o=s.q[b.dataset.i??cur(s)];
+const go=o=>{if(X[o.x].l=='A')return;s.rest=s.max=X[o.x].l?90:120};
+if(a=='ok'){o.d=1;go(o)}else if(a=='tg'){o.d=o.d?0:1;if(o.d)go(o)}else if(a=='k+')o.k+=X[o.x].e;else if(a=='k-')o.k=Math.max(0,o.k-X[o.x].e);else if(a=='r+')o.r++;else if(a=='r-')o.r=Math.max(1,o.r-1);else if(a=='skip')s.rest=0;else if(a=='more'){s.rest+=15;s.max=Math.max(s.max,s.rest)}else s.rest=Math.max(0,s.rest-15);draw(k)})}
+setInterval(()=>{for(const k in S){const s=S[k];s.t++;$(k).querySelector('[data-c]').textContent=mm(s.t);if(s.rest>0){s.rest--;if(!s.rest)draw(k);else{$(k).querySelector('[data-r]').textContent=mm(s.rest);$(k).querySelector('.rest i').style.width=s.rest/s.max*100+'%'}}}},1000);
+S.A.rest=74;S.A.max=120;draw('A');
+$('P').innerHTML=st+`<div class="hd"><button class="ro" aria-label="Fermer">⌄</button><div></div><button class="pill">Modifier</button></div><div class="sc"><div class="r"><div class="f"><h1 style="font-size:32px;margin:0">Push</h1><span class="m">5 exercices, environ 58 min</span></div><img src="img/letsgo.webp" alt="" width="92"></div><div class="c q">${X.map(x=>`<div class="r">${im(x.g,'s')}<div class="f"><b>${x.n}</b><br><span class="m">${x.s} × ${x.r}, ${kg(x)}</span></div>${x.l?`<span class="l">${x.l}</span>`:''}${x==X[0]?'<b style="color:var(--ok)">+2,5 kg</b>':''}</div>`).join('')}<div class="r"><span class="l" style="width:38px;height:38px">↗</span><div class="f"><b>Tapis de course</b><br><span class="m">12 min, inclinaison 6 %</span></div></div></div><div class="c r"><div class="f"><b>Échauffement</b><br><span class="m">3 séries légères au développé couché</span></div><button class="pill" style="background:var(--vs)">Ajouter</button></div></div><div class="ft"><button class="b">Commencer</button></div>`;
+$('R').innerHTML=hd(S.A)+`<div class="sc"><div class="ring"><svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="95" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="105" cy="105" r="95" fill="none" stroke="var(--v)" stroke-width="12" stroke-linecap="round" stroke-dasharray="597" stroke-dashoffset="228" transform="rotate(-90 105 105)"/></svg><strong>1:14</strong></div><div class="r"><button class="b2">−15 s</button><button class="b2">+15 s</button><button class="b2" style="background:var(--v);color:#fff">Passer</button></div><div class="c"><b>Ta série de développé couché</b><p class="m" style="margin:2px 0 10px">47,5 kg × 8. C'était comment ?</p><div class="fe"><button>Facile</button><button class="y">Juste bien</button><button>Dur</button><button>Échec</button></div></div><div class="c"><div class="r">${im('0321.gif','s')}<div class="f"><b>Développé incliné haltères</b><br><span class="m">Ensuite. Superset, tour 1 sur 3</span></div><b class="n">22 × 10</b></div></div></div>`;
+$('R').addEventListener('click',e=>{const b=e.target.closest('.fe button');if(b){$('R').querySelector('.fe .y').className='';b.className='y'}});
+$('K').innerHTML=hd(S.A,'<button class="pill">Tout voir</button>')+`<div class="sc"><div class="c on"><b style="font-size:18px">Tapis de course</b><br><span class="m">Dernière fois : 12 min, 1,9 km</span><div class="ring" style="margin-top:14px"><svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="95" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="105" cy="105" r="95" fill="none" stroke="var(--v)" stroke-width="12" stroke-linecap="round" stroke-dasharray="597" stroke-dashoffset="378" transform="rotate(-90 105 105)"/></svg><div style="text-align:center"><strong style="font-size:48px">4:24</strong><br><span class="m">sur 12:00</span></div></div><div class="v2"><div><span class="m">Distance</span><strong>0,72</strong><span class="m">km</span></div><div><span class="m">Inclinaison</span><strong>6</strong><span class="m">%</span></div></div><div class="r"><button class="b2">Pause</button><button class="b2" style="background:var(--v);color:#fff">Terminé</button></div></div><p class="m">Dernier exercice de la séance.</p></div>`;
+$('F').innerHTML=st+`<div class="sc" style="padding-top:10px"><div style="text-align:center"><img src="img/celebrate.webp" alt="" width="140"><h1 style="font-size:30px;margin:4px 0">Belle séance</h1><span class="m">Push, 56 min</span></div><div class="c r" style="background:var(--am)"><div class="f"><b>Nouveau record</b><br><span class="m">Développé couché, meilleure charge sur 8 répétitions</span></div><b style="font-size:22px">47,5 kg</b></div><div class="c k"><div><b>13</b><span class="m">séries</span></div><div><b>${f((47.5*8*4+22*10*3+8*15*3)/1000)}&nbsp;t</b><span class="m">soulevées</span></div><div><b>12 min</b><span class="m">de cardio</span></div></div><div class="c"><b>Tu te sens comment ?</b><div class="fe" style="margin-top:10px"><button>Frais</button><button class="y">Bien</button><button>Fatigué</button><button>Vidé</button></div></div><div class="c"><b>La prochaine fois</b><div class="r" style="margin-top:8px"><span class="f">Développé couché</span><b class="n">50 kg × 6</b></div><div class="r" style="margin-top:8px"><span class="f">Élévations latérales</span><b class="n">9 kg × 12</b></div></div></div><div class="ft r"><button class="b2" style="min-height:54px">Partager</button><button class="b">Terminer</button></div>`;
+$('F').addEventListener('click',e=>{const b=e.target.closest('.fe button');if(b){$('F').querySelector('.fe .y').className='';b.className='y'}});
+const dark=()=>+getComputedStyle(document.body).backgroundColor.match(/\d+/)[0]<128;
+let d=dark();$('sw').onclick=()=>{d=!d;$('m').className=d?'dk':'lt';lab()};const lab=()=>$('sw').textContent='Téléphones en '+(d?'clair':'sombre');lab();
+}</script></body></html>
