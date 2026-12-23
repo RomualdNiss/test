@@ -31,6 +31,8 @@ public final class LiveWorkoutModel {
     /// Les exercices d'une séance construite sur l'iPhone (séance express, séance à deux), pris par
     /// le prochain démarrage `.empty` puis oubliés. Évite d'ajouter un cas au contrat `WorkoutStart`.
     public var pendingPlan: [LivePlanItem]?
+    /// Ce qu'on a choisi dans « Avant de commencer » (ordre, remplacements, charges), pris par le prochain démarrage.
+    public var pendingPreparation: WorkoutPreparation?
     /// La fiche d'un exercice dans le catalogue gardé sur l'iPhone : elle complète ceux que le serveur rend sans muscles.
     @ObservationIgnored public var catalogLookup: ((String) -> Exercise?)?
     /// Ce qu'on a enregistré avec la dernière séance terminée (pour le bilan).
@@ -71,19 +73,21 @@ public final class LiveWorkoutModel {
             return
         }
         phase = .starting
+        let preparation = pendingPreparation
+        pendingPreparation = nil
         do {
             switch start {
             case .empty(let name):
                 let plan = pendingPlan
                 pendingPlan = nil
-                try await createSession(name: name, routine: nil, routineDay: nil, plan: plan ?? [])
+                try await createSession(name: name, routine: nil, routineDay: nil, plan: plan ?? [], preparation: nil)
             case .routineDay(let routineId, let dayId, let name):
                 let day = await loadRoutineDay(routineId: routineId, dayId: dayId)
-                try await createSession(name: name, routine: routineId, routineDay: day ?? RoutineDay(id: dayId, name: name))
+                try await createSession(name: name, routine: routineId, routineDay: day ?? RoutineDay(id: dayId, name: name), preparation: preparation)
             case .planned(let sessionId):
-                try await adoptServerSession(sessionId, startIt: true)
+                try await adoptServerSession(sessionId, startIt: true, preparation: preparation)
             case .resume(let sessionId):
-                try await adoptServerSession(sessionId, startIt: false)
+                try await adoptServerSession(sessionId, startIt: false, preparation: nil)
             }
             phase = .active
             fillInfo()
@@ -96,7 +100,8 @@ public final class LiveWorkoutModel {
         }
     }
 
-    private func createSession(name: String?, routine: String?, routineDay: RoutineDay?, plan: [LivePlanItem] = []) async throws {
+    private func createSession(name: String?, routine: String?, routineDay: RoutineDay?, plan: [LivePlanItem] = [],
+                               preparation: WorkoutPreparation?) async throws {
         let now = context.now()
         let local = LocalID()
         // Le serveur copie les exercices si on envoie le jour. On les écrit ici un par un
@@ -105,15 +110,7 @@ public final class LiveWorkoutModel {
                                         sourceRoutineId: routine, sourceRoutineDayId: nil)
         try await context.writer.enqueue(try Endpoints.createWorkoutSession(input), label: name,
                                          produces: .init(localID: local, jsonPointer: WorkoutResponsePointers.session))
-        var exercises: [LiveExercise] = (routineDay?.sortedExercises ?? []).compactMap { item in
-            guard let exerciseId = item.exerciseId else { return nil }
-            let info = (item.exercise ?? catalogLookup?(exerciseId)).map(LiveExerciseInfo.init)
-            return LiveExercise(
-                id: LocalID().rawValue, exerciseId: exerciseId, name: item.displayName ?? "",
-                restSec: item.restSecDefault, supersetGroup: item.supersetGroup,
-                target: LiveTarget(sets: item.targetSets, repMin: item.repRangeMin, repMax: item.repRangeMax), notes: item.notes,
-                sets: Self.plannedSets(for: LiveExerciseKind(info: info), count: item.targetSets, reps: item.target.minimumReps), info: info)
-        }
+        var exercises = Self.exercises(of: routineDay, lookup: catalogLookup)
         if routineDay == nil {
             exercises = plan.map { item in
                 let info = catalogLookup?(item.exerciseId).map(LiveExerciseInfo.init)
@@ -124,17 +121,20 @@ public final class LiveWorkoutModel {
                                     info: info)
             }
         }
+        if let preparation { exercises = preparation.applied(to: exercises).exercises }
         state = LiveWorkoutState(sessionId: local.rawValue, name: name, day: context.today, startedAt: now,
                                  sourceRoutineId: routine, sourceRoutineDayId: routineDay?.id, exercises: exercises,
                                  currentExerciseID: exercises.first?.id,
                                  needsRoutineReconcile: false)
         await write(try Endpoints.startWorkoutSession(local.rawValue, WorkoutDeviceInput(deviceId: deviceId)), label: name)
-        for (index, exercise) in exercises.enumerated() {
+        // Un exercice retiré avant de commencer peut laisser son partenaire de superset seul.
+        _ = dissolveLoneGroups()
+        for (index, exercise) in (state?.exercises ?? []).enumerated() {
             await enqueueAddExercise(exercise, orderIndex: index)
         }
     }
 
-    private func adoptServerSession(_ sessionId: String, startIt: Bool) async throws {
+    private func adoptServerSession(_ sessionId: String, startIt: Bool, preparation: WorkoutPreparation?) async throws {
         let fresh: Fresh<WorkoutSessionEnvelope> = try await context.reader.fetch(Endpoints.workoutSession(sessionId))
         guard let session = fresh.value.session else { throw APIError(kind: .notFound, status: 404) }
         var startedAt = WorkoutDates.parse(session.startedAt) ?? context.now()
@@ -143,8 +143,47 @@ public final class LiveWorkoutModel {
             startedAt = context.now().addingTimeInterval(-elapsed)
         }
         if startIt { startedAt = context.now() }
-        let exercises = session.sortedExercises.map { item -> LiveExercise in
-            let info = (item.exercise ?? item.exerciseId.flatMap { catalogLookup?($0) }).map(LiveExerciseInfo.init)
+        let known = Self.exercises(of: session, lookup: catalogLookup)
+        let prepared = preparation?.applied(to: known) ?? WorkoutPreparation.Result(exercises: known)
+        let exercises = prepared.exercises
+        var newState = LiveWorkoutState(sessionId: session.id, name: session.name, day: session.entryDay ?? context.today,
+                                        startedAt: startedAt, sourceRoutineId: session.sourceRoutineId,
+                                        sourceRoutineDayId: session.sourceRoutineDayId, exercises: exercises,
+                                        wasPlanned: startIt && session.statusValue == .planned, notes: session.notes,
+                                        draftState: session.draftState)
+        newState.currentExerciseID = newState.position.map { exercises[$0.exerciseIndex].id } ?? exercises.first?.id
+        state = newState
+        if startIt {
+            await write(try Endpoints.startWorkoutSession(session.id, WorkoutDeviceInput(deviceId: deviceId)), label: session.name)
+        }
+        guard prepared.exercises.map(\.id) != known.map(\.id) else { return }
+        // Ce qu'on a changé avant de commencer part maintenant.
+        let alone = dissolveLoneGroups()
+        for id in prepared.removed { await write(Endpoints.deleteSessionExercise(sessionId: session.id, id), label: nil) }
+        for (index, exercise) in (state?.exercises ?? []).enumerated() where prepared.added.contains(exercise.id) {
+            await enqueueAddExercise(exercise, orderIndex: index)
+        }
+        await sendUngrouped(alone.filter { !prepared.added.contains($0) })
+        await sendOrder()
+    }
+
+    /// Les exercices d'un jour de programme, prêts à être faits.
+    static func exercises(of day: RoutineDay?, lookup: ((String) -> Exercise?)?) -> [LiveExercise] {
+        (day?.sortedExercises ?? []).compactMap { item in
+            guard let exerciseId = item.exerciseId else { return nil }
+            let info = (item.exercise ?? lookup?(exerciseId)).map(LiveExerciseInfo.init)
+            return LiveExercise(
+                id: LocalID().rawValue, exerciseId: exerciseId, name: item.displayName ?? "",
+                restSec: item.restSecDefault, supersetGroup: item.supersetGroup,
+                target: LiveTarget(sets: item.targetSets, repMin: item.repRangeMin, repMax: item.repRangeMax), notes: item.notes,
+                sets: plannedSets(for: LiveExerciseKind(info: info), count: item.targetSets, reps: item.target.minimumReps), info: info)
+        }
+    }
+
+    /// Les exercices d'une séance du serveur, séries prévues comprises.
+    static func exercises(of session: WorkoutSession, lookup: ((String) -> Exercise?)?) -> [LiveExercise] {
+        session.sortedExercises.map { item -> LiveExercise in
+            let info = (item.exercise ?? item.exerciseId.flatMap { lookup?($0) }).map(LiveExerciseInfo.init)
             let kind = LiveExerciseKind(info: info)
             // La base garde 0 pour « non renseigné » dans les champs du cardio.
             func present(_ value: Double?) -> Double? { value.flatMap { $0 > 0 ? $0 : nil } }
@@ -162,21 +201,11 @@ public final class LiveWorkoutModel {
             }
             if planned > 0 {
                 let last = sets.last
-                sets += Self.plannedSets(count: planned, reps: last?.reps, weight: last?.weightKg)
+                sets += plannedSets(count: planned, reps: last?.reps, weight: last?.weightKg)
             }
             return LiveExercise(id: item.id, exerciseId: item.exerciseId ?? "", name: item.name ?? "", restSec: item.restSecDefault,
                                 supersetGroup: item.supersetGroup, target: item.targetSets.map { LiveTarget(sets: $0) },
                                 notes: item.notes, sets: sets, info: info)
-        }
-        var newState = LiveWorkoutState(sessionId: session.id, name: session.name, day: session.entryDay ?? context.today,
-                                        startedAt: startedAt, sourceRoutineId: session.sourceRoutineId,
-                                        sourceRoutineDayId: session.sourceRoutineDayId, exercises: exercises,
-                                        wasPlanned: startIt && session.statusValue == .planned, notes: session.notes,
-                                        draftState: session.draftState)
-        newState.currentExerciseID = newState.position.map { exercises[$0.exerciseIndex].id } ?? exercises.first?.id
-        state = newState
-        if startIt {
-            await write(try Endpoints.startWorkoutSession(session.id, WorkoutDeviceInput(deviceId: deviceId)), label: session.name)
         }
     }
 
@@ -223,13 +252,8 @@ public final class LiveWorkoutModel {
             guard let fresh: Fresh<ExerciseProgression> = try? await context.reader.fetch(
                 Endpoints.exerciseProgression(exercise.exerciseId, limit: 5)) else { continue }
             if let found = fresh.value.exercise { apply(LiveExerciseInfo(found), to: exercise.id) }
-            let points = fresh.value.points.filter { $0.sessionId == nil || $0.sessionId != state?.sessionId }
-            guard let last = points.max(by: { ($0.day ?? DayKey("1970-01-01")!) < ($1.day ?? DayKey("1970-01-01")!) }) ?? points.last
-            else { continue }
-            let sets = (last.sets ?? []).filter { $0.isWarmup != true }.map {
-                LivePreviousSet(weightKg: $0.weightKg, reps: $0.reps, durationSec: $0.durationSec, distanceKm: $0.distanceKm)
-            }
-            applyPrevious(LivePrevious(weightKg: last.bestWeightKg, reps: last.bestReps, day: last.day, sets: sets.isEmpty ? nil : sets), to: exercise.id)
+            guard let previous = LivePrevious(fresh.value, excluding: state?.sessionId) else { continue }
+            applyPrevious(previous, to: exercise.id)
         }
         persist()
     }

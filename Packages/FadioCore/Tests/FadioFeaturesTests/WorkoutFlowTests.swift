@@ -120,7 +120,7 @@ final class WorkoutFlowTests: XCTestCase {
         XCTAssertEqual(json(t.writer.writes.last?.request)["durationSec"] as? Double, 600)
     }
 
-    func testPlankKeepsSetsAndRest() {
+    func testPlankKeepsSetsAndRest() async {
         XCTAssertEqual(LiveExerciseKind(info: LiveExerciseInfo(category: "strength", defaultUnit: "duration")), .hold)
         XCTAssertEqual(LiveExerciseKind(info: LiveExerciseInfo(category: "sport")), .cardio)
         XCTAssertEqual(LiveExerciseKind(info: LiveExerciseInfo(category: "strength", defaultUnit: "kg")), .strength)
@@ -385,7 +385,7 @@ final class WorkoutFlowTests: XCTestCase {
         XCTAssertEqual(WorkoutNameSuggestion.make(try XCTUnwrap(t.engine.state)), .activity("Tapis de course"))
     }
 
-    func testOldSavedSessionStillDecodes() throws {
+    func testOldSavedSessionStillDecodes() async throws {
         let old = #"{"exercises":[{"exerciseId":"b","id":"e","name":"Couché","sets":[{"completed":false,"id":"s","isPersisted":false,"setType":"normal"}]}],"pausedTotal":0,"sessionId":"x","startedAt":0,"day":"2026-12-20","needsRoutineReconcile":false}"#
         let state = try JSONDecoder().decode(LiveWorkoutState.self, from: Data(old.utf8))
         XCTAssertNil(state.cardio)

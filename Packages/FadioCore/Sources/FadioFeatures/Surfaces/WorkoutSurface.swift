@@ -30,6 +30,18 @@ public struct LiveSessionCard: Codable, Hashable, Sendable {
         }
     }
 
+    /// Un tour de cardio chronométré : le chrono de la carte est alors le sien.
+    public struct Cardio: Codable, Hashable, Sendable {
+        /// L'objectif, pour une barre tenue par iOS (nil sans objectif, ou en pause).
+        public var goalStartedAt: Date?
+        public var goalEndsAt: Date?
+
+        public init(goalStartedAt: Date? = nil, goalEndsAt: Date? = nil) {
+            self.goalStartedAt = goalStartedAt
+            self.goalEndsAt = goalEndsAt
+        }
+    }
+
     /// L'exercice en cours (« Développé couché »).
     public var title: String
     /// La série visée, déjà formatée (« Série 2 sur 4 · 80 kg × 8 »).
@@ -53,10 +65,11 @@ public struct LiveSessionCard: Codable, Hashable, Sendable {
     /// Les répétitions visées, réglables sans déverrouiller ; nil s'il n'y a plus de série à faire.
     public var reps: Int?
     public var summary: Summary?
+    public var cardio: Cardio?
 
     public init(title: String, detail: String, next: String? = nil, restStartedAt: Date? = nil, restEndsAt: Date? = nil,
                 completedSets: Int, totalSets: Int, isPaused: Bool = false, clockStart: Date? = nil, pausedElapsed: TimeInterval? = nil,
-                pills: [Pill]? = nil, roundNumber: Int? = nil, roundTotal: Int? = nil, reps: Int? = nil, summary: Summary? = nil) {
+                pills: [Pill]? = nil, roundNumber: Int? = nil, roundTotal: Int? = nil, reps: Int? = nil, summary: Summary? = nil, cardio: Cardio? = nil) {
         self.title = title
         self.detail = detail
         self.next = next
@@ -72,6 +85,7 @@ public struct LiveSessionCard: Codable, Hashable, Sendable {
         self.roundTotal = roundTotal
         self.reps = reps
         self.summary = summary
+        self.cardio = cardio
     }
 
     /// Les phrases que l'app formate dans la langue et les unités de l'utilisateur.
@@ -81,14 +95,17 @@ public struct LiveSessionCard: Codable, Hashable, Sendable {
         /// « Dips · 20 kg × 12 ».
         public var next: (_ exercise: LiveExercise, _ set: LiveSet) -> String
         public var allDone: String
+        /// « Objectif 12:00 », « Temps libre ».
+        public var cardio: (_ timer: CardioTimer) -> String
         public var defaultName: String
 
         public init(detail: @escaping (LiveSet, Int, Int) -> String, next: @escaping (LiveExercise, LiveSet) -> String,
-                    allDone: String, defaultName: String) {
+                    allDone: String, defaultName: String, cardio: @escaping (CardioTimer) -> String = { _ in "" }) {
             self.detail = detail
             self.next = next
             self.allDone = allDone
             self.defaultName = defaultName
+            self.cardio = cardio
         }
     }
 
@@ -106,7 +123,15 @@ public struct LiveSessionCard: Codable, Hashable, Sendable {
         let set = exercise.sets[position.setIndex]
         title = exercise.name
         detail = texts.detail(set, position.setIndex + 1, exercise.sets.count)
-        reps = set.reps ?? 0
+        // Une course ou un gainage se règle dans l'app : pas de répétitions à changer sur l'écran verrouillé.
+        reps = exercise.kind == .strength ? set.reps ?? 0 : nil
+        if let timer = state.cardio, timer.setID == set.id {
+            detail = texts.cardio(timer)
+            isPaused = state.isPaused || timer.isPaused
+            clockStart = isPaused ? nil : timer.clockStart
+            pausedElapsed = isPaused ? timer.elapsed(at: now) : nil
+            cardio = Cardio(goalStartedAt: isPaused || timer.goalDate == nil ? nil : timer.clockStart, goalEndsAt: isPaused ? nil : timer.goalDate)
+        }
         if let upcoming = state.upcoming { next = texts.next(upcoming.exercise, upcoming.set) }
         if let round = state.round {
             pills = round.rows.map { Pill(letter: $0.letter, isDone: $0.progress == .done, isCurrent: $0.progress == .current) }
