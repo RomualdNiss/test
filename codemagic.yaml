@@ -11,8 +11,12 @@ workflows:
       groups:
         - fadio_ios
       ios_signing:
-        distribution_type: app_store
-        bundle_identifier: fr.pixelprestige.fadio.test
+        # Profils désignés par leur nom : `fadio_app_testflight` (sans les notifications) est périmé chez Apple.
+        provisioning_profiles:
+          - fadio_app_testflight_push
+          - fadio_app_widgets_testflight
+        certificates:
+          - Next Viewer Apple Distribution
     scripts:
       - name: Préparer la configuration iOS
         script: |

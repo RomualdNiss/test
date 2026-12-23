@@ -47,6 +47,8 @@ targets:
       path: Fadio/Fadio.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
+        # Notifications du serveur (APNs) : TestFlight et App Store passent par la production.
+        aps-environment: production
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
         # Santé réveille l'app pour livrer pas et pesées (HKObserverQuery + enableBackgroundDelivery).
@@ -77,8 +79,8 @@ targets:
         NSHealthShareUsageDescription: "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie."
         NSPhotoLibraryAddUsageDescription: "Fadio enregistre dans Photos l'image de tes stats quand tu le demandes. L'app ne lit pas tes photos."
         NSSupportsLiveActivities: true
-        # Notifications du serveur : à passer à true une fois « Push Notifications » activé chez Apple (docs/notifications.md).
-        FadioRemotePush: false
+        # Notifications du serveur : demande « Push Notifications » chez Apple et `aps-environment` (docs/notifications.md).
+        FadioRemotePush: true
         CFBundleURLTypes:
           - CFBundleURLName: fr.pixelprestige.fadio.test
             CFBundleURLSchemes: [fadiotest]

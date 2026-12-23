@@ -17,9 +17,10 @@ Code : `WorkoutAlertPlan` et `RestNotifier` pour la séance, `ReminderPlanner` e
 ## Ce qui demande le serveur
 
 Réactions, commentaires et demandes d'amis partent du serveur FitTrack, par le service d'Apple (APNs).
-Le code est prêt des deux côtés, mais éteint : `FadioRemotePush` vaut `false` dans `project.yml`.
+L'app s'inscrit depuis la version qui porte `FadioRemotePush: true` dans `project.yml` ; rien n'arrive tant que
+le serveur n'a pas sa clé APNs.
 
-Pour l'allumer, dans l'ordre :
+Pour refaire l'installation (nouvel identifiant d'app, nouvelle clé), dans l'ordre :
 
 1. Suivre `docs/notifications-ios.md` du dépôt du serveur : clé APNs, migration v73, variables Vercel, déploiement.
 2. Sur <https://developer.apple.com/account>, cocher **Push Notifications** sur l'identifiant de l'app.
