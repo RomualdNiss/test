@@ -381,6 +381,23 @@ final class WorkoutLiveTests: XCTestCase {
         XCTAssertEqual(summary.duration(now: clock.now), 1800)
     }
 
+    /// La fin attend dans la file d'envoi : le serveur rend encore la séance prévue, sans ses séries faites.
+    @MainActor
+    func testSummaryIgnoresTheServerSessionUntilItIsFinished() async {
+        let local = LiveWorkoutState(sessionId: "s1", name: "Push", day: DayKey("2026-12-23")!, startedAt: Date(timeIntervalSince1970: 0),
+                                     exercises: [LiveExercise(id: "e1", exerciseId: "ex1", name: "Dips",
+                                                              sets: [LiveSet(weightKg: 10, reps: 8, completed: true)])])
+        for (status, waits) in [("in_progress", true), ("planned", true), ("completed", false)] {
+            let sender = StubSender()
+            sender.respond("GET /workouts/sessions/s1", json: #"{"session":{"id":"s1","name":"Push","status":"\#(status)","exercises":[]}}"#)
+            let summary = WorkoutSummaryModel(context: .stub(sender), sessionId: "s1", local: local)
+            await summary.load()
+            XCTAssertEqual(summary.isWaitingForSync, waits, status)
+            XCTAssertEqual(summary.session == nil, waits, status)
+            if waits { XCTAssertEqual(summary.totals?.completedSets, 1, status) }
+        }
+    }
+
     @MainActor
     func testAbandonDeletesTheSession() async throws {
         let writer = RecordingWriter()

@@ -240,8 +240,10 @@ public final class WorkoutSummaryModel {
         isLoading = true
         defer { isLoading = false }
         if let fresh: Fresh<WorkoutSessionEnvelope> = try? await context.reader.fetch(Endpoints.workoutSession(readable)) {
-            session = fresh.value.session
-            isWaitingForSync = false
+            // La fin attend encore dans la file d'envoi : le serveur montrerait une séance sans ses séries.
+            let isStale = local != nil && ["planned", "in_progress"].contains(fresh.value.session.status ?? "")
+            if !isStale { session = fresh.value.session }
+            isWaitingForSync = isStale
         }
         if let list: Fresh<PersonalRecordList> = try? await context.reader.fetch(Endpoints.personalRecords(limit: 50)) {
             records = list.value.records.filter { $0.sessionId == readable }
