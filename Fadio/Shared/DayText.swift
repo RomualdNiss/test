@@ -7,6 +7,8 @@ extension FadioContext {
     func dayText(_ date: Date, _ format: Date.FormatStyle) -> Text {
         var style = format
         style.timeZone = timeZone()
-        return Text(verbatim: date.formatted(style))
+        // Toujours seule sur sa ligne : « Décembre 2026 », avec sa majuscule.
+        let text = date.formatted(style)
+        return Text(verbatim: text.prefix(1).uppercased() + text.dropFirst())
     }
 }
