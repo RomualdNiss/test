@@ -300,6 +300,15 @@ struct DurationWheel: View {
     }
 }
 
+/// La roulette s'arrête toujours pile sur un chiffre.
+private struct WheelSnap: ScrollTargetBehavior {
+    let rowHeight: CGFloat
+
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        target.rect.origin.y = (target.rect.origin.y / rowHeight).rounded() * rowHeight
+    }
+}
+
 private struct WheelColumn: View {
     static let rowHeight: CGFloat = 48
 
@@ -307,7 +316,12 @@ private struct WheelColumn: View {
     let count: Int
     @Binding var value: Int
 
-    @State private var position: Int?
+    /// Défilement en points : la ligne `n` est au milieu quand on a défilé de `n` hauteurs de ligne.
+    @State private var position: ScrollPosition
+    /// La ligne au milieu, d'après le défilement réel.
+    @State private var row: Int
+    /// Seul le doigt change la valeur ; la mise en place à l'ouverture ne doit jamais la remettre à zéro.
+    @State private var isUserScrolling = false
     @State private var isTyping = false
     @State private var text = ""
     @FocusState private var isFocused: Bool
@@ -316,7 +330,8 @@ private struct WheelColumn: View {
         self.label = label
         self.count = count
         _value = value
-        _position = State(initialValue: value.wrappedValue)
+        _position = State(initialValue: ScrollPosition(y: CGFloat(value.wrappedValue) * Self.rowHeight))
+        _row = State(initialValue: value.wrappedValue)
     }
 
     var body: some View {
@@ -334,25 +349,36 @@ private struct WheelColumn: View {
                             .opacity(isTyping && number == value ? 0 : 1)
                     }
                     .buttonStyle(.plain)
-                    .id(number)
                 }
             }
-            .scrollTargetLayout()
+            .padding(.vertical, Self.rowHeight)
         }
         .scrollIndicators(.hidden)
-        .contentMargins(.vertical, Self.rowHeight, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned)
-        .scrollPosition(id: $position, anchor: .center)
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.rowHeight * 3)
-        .overlay { if isTyping { field } }
-        .onChange(of: position) { _, new in
-            guard let new, new != value else { return }
+        .scrollTargetBehavior(WheelSnap(rowHeight: Self.rowHeight))
+        .scrollPosition($position)
+        .onScrollPhaseChange { _, phase in
+            // Le geste se termine : le chiffre arrêté au milieu est le bon.
+            if phase == .idle, isUserScrolling, row != value { value = row }
+            isUserScrolling = phase == .tracking || phase == .interacting || phase == .decelerating
+        }
+        .onScrollGeometryChange(for: Int.self) { [count] geometry in
+            min(count - 1, max(0, Int((geometry.contentOffset.y / Self.rowHeight).rounded())))
+        } action: { _, new in
+            row = new
+            guard isUserScrolling, new != value else { return }
             value = new
             Haptics.selection()
         }
-        .onChange(of: value) { _, new in if position != new { position = new } }
-        .accessibilityElement(children: .ignore)
+        .onAppear { position.scrollTo(y: CGFloat(value) * Self.rowHeight) }
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.rowHeight * 3)
+        .overlay { if isTyping { field } }
+        .onChange(of: value) { _, new in
+            guard row != new else { return }
+            withAnimation(FadioMotion.snappy) { position.scrollTo(y: CGFloat(new) * Self.rowHeight) }
+        }
+        .contentShape(.accessibility, Rectangle())
+        .accessibilityElement(children: isTyping ? .contain : .ignore)
         .accessibilityLabel(Text(label))
         .accessibilityValue(Text(verbatim: String(value)))
         .accessibilityAdjustableAction { direction in
@@ -386,7 +412,8 @@ private struct WheelColumn: View {
 
     private func tap(_ number: Int) {
         guard number == value else {
-            withAnimation(FadioMotion.snappy) { position = number }
+            value = number
+            Haptics.selection()
             return
         }
         text = ""

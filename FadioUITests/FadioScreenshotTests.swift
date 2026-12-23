@@ -426,10 +426,15 @@ final class FadioScreenshotTests: XCTestCase {
         XCTAssertTrue(goal.waitForExistence(timeout: 5), "la carte cardio ne s'ouvre pas")
         capture("t5-\(look.name)-cardio")
         goal.tap()
+        // L'objectif proposé (20 min) doit être au milieu : toucher le milieu écrit, il ne change pas la valeur.
+        XCTAssertTrue(element(app, "workout.wheel.minutes").waitForExistence(timeout: 5), "la roulette n'apparaît pas")
+        Thread.sleep(forTimeInterval: 1)
+        capture("t5b-\(look.name)-roulette-ouverte")
         for (wheel, digits) in [("workout.wheel.minutes", "00"), ("workout.wheel.seconds", "15")] {
             let column = element(app, wheel)
             XCTAssertTrue(column.waitForExistence(timeout: 5), "la roulette n'apparaît pas")
             column.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "\(wheel) : toucher le chiffre du milieu n'ouvre pas le clavier")
             app.typeText(digits)
             // Le clavier se referme et la feuille redescend : attendre avant de viser la colonne suivante.
             Thread.sleep(forTimeInterval: 1.5)
