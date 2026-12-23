@@ -89,9 +89,10 @@ final class FadioScreenshotTests: XCTestCase {
     private func scrollTo(_ target: XCUIElement, in app: XCUIApplication, maxSwipes: Int = 8) -> Bool {
         var swipes = 0
         // Glissé lent et tenu, sans élan : `swipeUp()` dépassait la cible sur un petit écran.
+        // Dans la marge : sur une carte, un Mac lent y voit un appui long et ouvre son menu.
         while !(target.exists && target.isHittable) && swipes < maxSwipes * 2 {
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
-            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.65))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.3))
             from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
             swipes += 1
         }
@@ -205,9 +206,12 @@ final class FadioScreenshotTests: XCTestCase {
             pull.tap()
             let group = element(app, "workout-block-group")
             XCTAssertTrue(scrollTo(group, in: app), "le superset n'est pas regroupé")
+            if group.frame.minY > app.frame.height * 0.5 { app.swipeUp() }
             capture("zp-seance-superset-\(look.name)")
             app.swipeUp()
             app.swipeUp()
+            // L'app figeait ici : la course du bas doit répondre après le défilement.
+            XCTAssertTrue(app.staticTexts["Course à pied"].firstMatch.waitForExistence(timeout: 5), "le bas de la séance ne s'affiche pas")
             capture("zp-seance-course-\(look.name)")
             app.terminate()
         }

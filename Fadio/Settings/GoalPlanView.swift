@@ -111,7 +111,7 @@ private struct GoalPlanForm: View {
                 switch model.form.paceMode {
                 case .weekly:
                     Picker("onboarding.goal.pace", selection: $model.form.weeklyKg) {
-                        ForEach(GoalPlanEditorModel.paceOptions, id: \.self) { kg in
+                        ForEach(GoalPlanEditorModel.paceOptions(including: model.form.weeklyKg), id: \.self) { kg in
                             Text("settings.goalPlan.perWeek \(Format.kg(kg))").tag(kg)
                         }
                     }
@@ -208,7 +208,7 @@ private struct GoalPlanForm: View {
                         .frame(minHeight: 44)
                 }
             case .loaded(let preview):
-                PlanFigures(preview: preview, timeZone: timeZone)
+                PlanFigures(preview: preview, context: context)
             }
         } header: {
             Text("onboarding.plan.title")
@@ -319,7 +319,7 @@ private struct GoalPlanForm: View {
 /// Les chiffres du plan, tels que le serveur les donne.
 private struct PlanFigures: View {
     let preview: GoalPlanPreview
-    let timeZone: TimeZone
+    let context: FadioContext
 
     var body: some View {
         if let kcal = preview.plan?.settingsPatch?.kcalInGoal ?? preview.plan?.kcalInGoal {
@@ -338,7 +338,7 @@ private struct PlanFigures: View {
         }
         if let eta = preview.pace?.etaDay {
             LabeledContent("plan.eta") {
-                Text(eta.settingsDate(in: timeZone), format: .dateTime.day().month(.wide).year())
+                context.dayText(eta.settingsDate(in: context.timeZone()), .dateTime.day().month(.wide).year())
             }
         }
         ForEach(Array(preview.issueMessages().enumerated()), id: \.offset) { item in

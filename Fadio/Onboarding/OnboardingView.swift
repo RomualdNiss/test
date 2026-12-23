@@ -1,5 +1,6 @@
 import SwiftUI
 import FadioCore
+import FadioFeatures
 
 /// L'onboarding (prototype : `obHTML`) : trois écrans d'accueil avec la mascotte, le corps, le cap, puis
 /// « Ton plan est prêt ». Les champs envoyés à l'API sont ceux d'`OnboardingModel` (profil, puis plan).
@@ -364,7 +365,7 @@ private struct GoalStep: View {
                         Divider().overlay(Color.fadioLine)
                         SettingRow(titleKey: "onboarding.goal.pace") {
                             Picker("onboarding.goal.pace", selection: $model.weeklyKg) {
-                                ForEach(OnboardingModel.paceOptions, id: \.self) { kg in
+                                ForEach(GoalPlanEditorModel.paceOptions(including: model.weeklyKg), id: \.self) { kg in
                                     Text("onboarding.goal.pace.perWeek \(Format.kg(kg))").tag(kg)
                                 }
                             }

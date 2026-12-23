@@ -48,7 +48,7 @@ struct JournalTable: View {
                 Button {
                     open(row.day)
                 } label: {
-                    Text(context.startOfDay(row.day), format: dayStyle)
+                    context.dayText(context.startOfDay(row.day), dayStyle)
                         .font(.subheadline.weight(.bold))
                         .monospacedDigit()
                         .foregroundStyle(Color.fadioVioletText)

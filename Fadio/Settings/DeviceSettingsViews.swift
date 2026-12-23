@@ -285,7 +285,7 @@ struct CycleView: View {
             Text(SettingsDeviceText.phase(status.phase))
         }
         LabeledContent("settings.cycle.next") {
-            Text(context.startOfDay(status.nextPeriod), format: dayStyle)
+            context.dayText(context.startOfDay(status.nextPeriod), dayStyle)
         }
     }
 

@@ -269,13 +269,13 @@ struct YouStreakCard: View {
                 }
             }
             .frame(width: cell, height: cell)
-            Text(date, format: weekdayStyle)
+            context.dayText(date, weekdayStyle)
                 .font(.caption2.weight(day.isToday ? .heavy : .semibold))
                 .foregroundStyle(day.isToday ? Color.fadioInk : Color.fadioInk2)
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(date, format: accessibleStyle))
+        .accessibilityLabel(context.dayText(date, accessibleStyle))
         .accessibilityValue(Text(stateKey(day.state)))
         .accessibilityAddTraits(day.isToday ? .isSelected : [])
     }

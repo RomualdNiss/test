@@ -52,6 +52,12 @@ public final class GoalPlanEditorModel {
     }
 
     public static let paceOptions: [Double] = [0.25, 0.5, 0.75, 1.0]
+
+    /// Les rythmes proposés, avec celui déjà choisi ailleurs (0,3 kg sur le site) : sans lui, la ligne restait vide.
+    public static func paceOptions(including current: Double) -> [Double] {
+        paceOptions.contains(current) ? paceOptions : (paceOptions + [current]).sorted()
+    }
+
     public static let weightRange: ClosedRange<Double> = 30...300
     public static let stepRange: ClosedRange<Int> = 0...50_000
     public static let kcalRange: ClosedRange<Double> = 1000...6000

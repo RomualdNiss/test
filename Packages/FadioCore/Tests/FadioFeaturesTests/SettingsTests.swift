@@ -101,6 +101,13 @@ final class ProfileEditorTests: XCTestCase {
 final class GoalPlanEditorTests: XCTestCase {
     private let today = DayKey("2026-12-17")!
 
+    /// Un rythme choisi sur le site (0,3 kg) garde sa ligne ; un rythme de la liste ne la double pas.
+    @MainActor
+    func testPaceOptionsKeepTheCurrentPace() async {
+        XCTAssertEqual(GoalPlanEditorModel.paceOptions(including: 0.3), [0.25, 0.3, 0.5, 0.75, 1.0])
+        XCTAssertEqual(GoalPlanEditorModel.paceOptions(including: 0.5), [0.25, 0.5, 0.75, 1.0])
+    }
+
     @MainActor
     func testPrefillFromProfileAndDraft() async throws {
         let model = GoalPlanEditorModel(profile: sampleProfile, today: today)

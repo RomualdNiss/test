@@ -346,7 +346,7 @@ private struct LogMealContent: View {
                         Text(verbatim: slotName)
                             .font(.headline)
                         if model.day != context.today {
-                            Text(context.startOfDay(model.day), format: .dateTime.weekday(.wide).day().month())
+                            context.dayText(context.startOfDay(model.day), .dateTime.weekday(.wide).day().month())
                                 .font(.caption)
                                 .foregroundStyle(.fadioInk2)
                         }

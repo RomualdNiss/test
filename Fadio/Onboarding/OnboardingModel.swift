@@ -66,7 +66,6 @@ final class OnboardingModel {
     private(set) var isSaving = false
     var saveError: String?
 
-    static let paceOptions: [Double] = [0.25, 0.5, 0.75, 1.0]
     static let heightRange: ClosedRange<Double> = 120...230
     static let weightRange: ClosedRange<Double> = 30...300
 

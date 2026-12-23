@@ -36,6 +36,16 @@ struct SocialLeaderboardSection: View {
 
     /// Ce qu'on compare : une rangée de pastilles, qui ne défile que de gauche à droite.
     private var metricChips: some View {
+        ScrollViewReader { proxy in
+            chipRow
+                // La pastille choisie revient en entier à l'écran.
+                .onChange(of: model.metric) { _, metric in
+                    withAnimation(FadioMotion.snappy) { proxy.scrollTo(metric, anchor: .center) }
+                }
+        }
+    }
+
+    private var chipRow: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: FadioSpacing.xs) {
                 ForEach(SocialLeaderboardMetric.allCases, id: \.self) { metric in

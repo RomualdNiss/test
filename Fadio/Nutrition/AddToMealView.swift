@@ -192,7 +192,7 @@ struct AddToMealView: View {
                 }
             }
         } header: {
-            Text(context.startOfDay(source), format: .dateTime.weekday(.wide).day().month(.wide))
+            context.dayText(context.startOfDay(source), .dateTime.weekday(.wide).day().month(.wide))
         } footer: {
             Text("nutrition.add.copy.footer \(NutritionText.slotNameInSentence(slotKey, slots: today.mealSlots))")
         }
@@ -210,9 +210,9 @@ struct AddToMealView: View {
                         Haptics.selection()
                     } label: {
                         VStack(spacing: 2) {
-                            Text(date, format: .dateTime.weekday(.abbreviated))
+                            context.dayText(date, .dateTime.weekday(.abbreviated))
                                 .font(.caption.weight(.semibold))
-                            Text(date, format: .dateTime.day())
+                            context.dayText(date, .dateTime.day())
                                 .font(.headline.monospacedDigit())
                         }
                         .foregroundStyle(selected ? Color.fadioVioletText : Color.fadioInk)
@@ -221,7 +221,7 @@ struct AddToMealView: View {
                                     in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide).day().month(.wide)))
+                    .accessibilityLabel(context.dayText(date, .dateTime.weekday(.wide).day().month(.wide)))
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }

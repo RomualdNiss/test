@@ -904,13 +904,13 @@ struct WeekMacrosCard: View {
                     .foregroundStyle(foreground(day.status))
             }
             .frame(width: 32, height: 32)
-            Text(date, format: .dateTime.weekday(.narrow))
+            context.dayText(date, .dateTime.weekday(.narrow))
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.fadioInk2)
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(date, format: .dateTime.weekday(.wide)))
+        .accessibilityLabel(context.dayText(date, .dateTime.weekday(.wide)))
         .accessibilityValue(Text(status(day)))
     }
 

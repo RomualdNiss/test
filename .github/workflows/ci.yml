@@ -11,6 +11,10 @@ on:
         description: "Image macOS du job iOS (si macos-26 manque de machines, essayer macos-15 : Xcode 26 y est aussi)"
         required: false
         default: macos-26
+      only:
+        description: "Un seul test à rejouer (FadioUITests/Classe/test) ; vide : tout"
+        required: false
+        default: ""
 
 concurrency:
   # Une file par type de machine : un lancement sur Intel ne coupe pas celui des Mac Apple Silicon.
@@ -61,9 +65,13 @@ jobs:
       - name: Générer le projet
         run: xcodegen generate
       - name: Compiler et tester
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           mkdir -p build
           DESTINATION="$(scripts/ci-simulator.sh)"
+          FILTER=()
+          for TEST in $ONLY; do FILTER+=("-only-testing:$TEST"); done
           set +e
           # DerivedData dans build/ : l'étape « petit écran » relance les captures sans recompiler.
           xcodebuild test \
@@ -72,6 +80,7 @@ jobs:
             -destination "$DESTINATION" \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/Tests.xcresult \
+            ${FILTER[@]+"${FILTER[@]}"} \
             CODE_SIGNING_ALLOWED=NO \
             > build/xcodebuild.log 2>&1
           STATUS=$?
@@ -102,7 +111,7 @@ jobs:
       # Petit écran : seulement quelques captures clés, sur le build déjà fait (pas de recompilation).
       # Facultatif : un appareil absent ou un écran raté ici ne fait pas échouer la CI.
       - name: Choisir un petit iPhone
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.only }}
         continue-on-error: true
         shell: python3 {0}
         run: |

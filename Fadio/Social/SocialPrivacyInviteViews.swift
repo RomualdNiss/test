@@ -333,7 +333,7 @@ private struct SocialSharedWorkoutContent: View {
             YouEmptyView(title: "social.workout.empty.title", message: "social.workout.empty.message", symbol: "dumbbell")
         } content: { detail, stale in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: FadioSpacing.m) {
+                VStack(alignment: .leading, spacing: FadioSpacing.m) {
                     if stale { YouStaleNote() }
                     if let duration = detail.durationSec, duration > 0 {
                         Label {

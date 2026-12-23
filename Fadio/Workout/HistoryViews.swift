@@ -100,27 +100,24 @@ private struct SessionRow: View {
                 Text(verbatim: session.name ?? String(localized: "workout.defaultName"))
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.fadioInk)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: FadioSpacing.xs) { details }
-                    VStack(alignment: .leading, spacing: 2) { details }
-                }
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(Color.fadioInk2)
+                Text(verbatim: details)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(Color.fadioInk2)
             }
         }
         .frame(minHeight: 52, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
-    private var details: some View {
-        if let day = session.entryDay { Text(verbatim: WorkoutText.day(day)) }
+    private var details: String {
+        var parts: [String] = []
+        if let day = session.entryDay { parts.append(WorkoutText.day(day)) }
         if let count = session.exerciseCount ?? session.exercises?.count {
-            Text("workout.history.exercises \(count)")
+            parts.append(String(localized: "workout.history.exercises \(count)"))
         }
-        if let duration = session.durationSec, duration > 0 {
-            Text(verbatim: WorkoutText.duration(duration))
-        }
+        if let duration = session.durationSec, duration > 0 { parts.append(WorkoutText.duration(duration)) }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -152,7 +149,9 @@ struct WorkoutSessionDetailView: View {
     private func content(_ model: WorkoutSessionDetailModel) -> some View {
         if let session = model.session.value {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: FadioSpacing.m) {
+                // D'un seul tenant : quelques blocs seulement, et une grille paresseuse (les totaux) dans une pile
+                // paresseuse faisait boucler la mise en page au défilement.
+                VStack(alignment: .leading, spacing: FadioSpacing.m) {
                     if model.session.isStale {
                         WorkoutStaleNotice()
                     }

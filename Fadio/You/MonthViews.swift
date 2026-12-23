@@ -38,7 +38,7 @@ private struct MonthGoalsContent: View {
             }
         }
         .background(Color.fadioBackground.ignoresSafeArea())
-        .navigationTitle(Text(monthDate, format: monthStyle))
+        .navigationTitle(context.dayText(monthDate, monthStyle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -632,7 +632,7 @@ private struct JournalContent: View {
                 }
                 .accessibilityLabel(Text("you.journal.previousMonth"))
                 Spacer()
-                Text(context.startOfDay(DayMath.firstDay(of: model.calendarMonth)), format: monthStyle)
+                context.dayText(context.startOfDay(DayMath.firstDay(of: model.calendarMonth)), monthStyle)
                     .font(.headline)
                     .foregroundStyle(Color.fadioInk)
                     .accessibilityAddTraits(.isHeader)
@@ -706,7 +706,7 @@ private struct JournalContent: View {
         .frame(maxWidth: .infinity, minHeight: dayCell)
         .background(day.isToday ? Color.fadioViolet : Color.clear, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(date, format: Date.FormatStyle.dateTime.day().month(.wide)))
+        .accessibilityLabel(context.dayText(date, .dateTime.day().month(.wide)))
         .accessibilityValue(calendarValue(day))
     }
 

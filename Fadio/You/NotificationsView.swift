@@ -277,7 +277,7 @@ struct YouDayHeader: View {
             switch DayMoment.of(day, in: context) {
             case .today: Text("you.day.today")
             case .yesterday: Text("you.day.yesterday")
-            case .day: Text(context.startOfDay(day), format: style)
+            case .day: context.dayText(context.startOfDay(day), style)
             }
         } else {
             Text("you.day.earlier")

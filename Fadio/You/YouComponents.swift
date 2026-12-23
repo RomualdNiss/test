@@ -134,7 +134,7 @@ struct YouRelativeTime: View {
             case .yesterday:
                 Text("you.day.yesterday")
             case .day:
-                Text(date, format: dayStyle)
+                context.dayText(date, dayStyle)
             }
         }
     }

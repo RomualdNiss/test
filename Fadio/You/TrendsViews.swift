@@ -56,7 +56,7 @@ private struct WeightHistoryContent: View {
                     Section("you.weight.entries") {
                         ForEach(points.reversed()) { point in
                             HStack {
-                                Text(context.startOfDay(point.day), format: dayStyle)
+                                context.dayText(context.startOfDay(point.day), dayStyle)
                                 Spacer()
                                 VStack(alignment: .trailing, spacing: 2) {
                                     Text(verbatim: Format.kg(point.kg))
