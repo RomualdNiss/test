@@ -13,7 +13,8 @@ on:
         default: macos-26
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Une file par type de machine : un lancement sur Intel ne coupe pas celui des Mac Apple Silicon.
+  group: ci-${{ github.ref }}-${{ inputs.runner || 'macos-26' }}
   cancel-in-progress: true
 
 jobs:
