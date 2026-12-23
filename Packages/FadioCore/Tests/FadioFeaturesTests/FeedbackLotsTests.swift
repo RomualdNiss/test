@@ -275,7 +275,7 @@ final class JournalColumnsTests: XCTestCase {
     }
 
     @MainActor
-    func testOrderIsKeptBetweenVisits() {
+    func testOrderIsKeptBetweenVisits() async {
         let store = InMemoryDeviceProfileStore()
         let first = model(store)
         first.moveColumns(from: IndexSet(integer: 3), to: 0)
@@ -291,7 +291,7 @@ final class JournalColumnsTests: XCTestCase {
     }
 
     @MainActor
-    func testUnreadableChoiceFallsBack() {
+    func testUnreadableChoiceFallsBack() async {
         let store = InMemoryDeviceProfileStore()
         store.set(Data(#"["nimporte","steps","steps"]"#.utf8), for: "journalColumns")
         XCTAssertEqual(model(store).columns, [.steps])
