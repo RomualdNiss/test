@@ -97,7 +97,7 @@ public extension Endpoints {
         try .write(.post, sessionPath(sessionId, "finish"), json: input)
     }
 
-    /// Corrige la dépense d'une séance : corps `{activeCalories, intensity}`.
+    /// Corrige la dépense d'une séance : corps `{activeCalories, intensity, source, sessionSteps, details}`.
     static func updateWorkoutEnergy(_ sessionId: String, _ energy: WorkoutEnergy) throws -> APIRequest {
         try .write(.patch, sessionPath(sessionId, "energy"), json: energy)
     }
@@ -133,6 +133,11 @@ public extension Endpoints {
         try .write(.patch, workoutPath("workouts", "exercises", sessionExerciseId, "sets", setId), json: input)
     }
 
+    /// Corrige une série et efface (`null`) les champs nommés dans `clearing`.
+    static func updateWorkoutSet(sessionExerciseId: String, _ setId: String, _ input: SetInput, clearing: [String]) throws -> APIRequest {
+        try .write(.patch, workoutPath("workouts", "exercises", sessionExerciseId, "sets", setId), json: SetCorrection(input: input, clearing: clearing))
+    }
+
     static func deleteWorkoutSet(sessionExerciseId: String, _ setId: String) -> APIRequest {
         .write(.delete, workoutPath("workouts", "exercises", sessionExerciseId, "sets", setId))
     }
@@ -151,5 +156,25 @@ public extension Endpoints {
 
     private static func sessionPath(_ sessionId: String, _ rest: String...) -> String {
         "/" + (["workouts", "sessions", sessionId] + rest).joined(separator: "/")
+    }
+}
+
+/// Une série corrigée, avec les champs vidés envoyés en `null` (un champ absent garderait l'ancienne valeur).
+private struct SetCorrection: Encodable {
+    let input: SetInput
+    let clearing: [String]
+
+    private struct Key: CodingKey {
+        let stringValue: String
+        var intValue: Int? { nil }
+        init(_ name: String) { stringValue = name }
+        init?(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        try input.encode(to: encoder)
+        var c = encoder.container(keyedBy: Key.self)
+        for name in clearing { try c.encodeNil(forKey: Key(name)) }
     }
 }

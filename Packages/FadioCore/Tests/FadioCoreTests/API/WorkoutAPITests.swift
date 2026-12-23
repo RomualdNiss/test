@@ -186,10 +186,10 @@ final class WorkoutAPITests: XCTestCase {
         XCTAssertEqual(finish.path, "/workouts/sessions/s1/finish")
         XCTAssertEqual(body(finish), #"{"deviceId":"iphone-1","energy":{"activeCalories":380,"intensity":"moderate"}}"#)
 
-        let energy = try Endpoints.updateWorkoutEnergy("s1", WorkoutEnergy(activeCalories: 420, intensity: .hard))
+        let energy = try Endpoints.updateWorkoutEnergy("s1", WorkoutEnergy(activeCalories: 420, intensity: .high, source: .manual, sessionSteps: 1200))
         XCTAssertEqual(energy.method, .patch)
         XCTAssertEqual(energy.path, "/workouts/sessions/s1/energy")
-        XCTAssertEqual(body(energy), #"{"activeCalories":420,"intensity":"hard"}"#)
+        XCTAssertEqual(body(energy), #"{"activeCalories":420,"intensity":"high","sessionSteps":1200,"source":"manual"}"#)
     }
 
     func testSessionExerciseRoutes() throws {
@@ -238,6 +238,26 @@ final class WorkoutAPITests: XCTestCase {
                        #"{"avgHr":150,"avgInclinePct":4,"caloriesBurned":90,"distanceKm":2.5,"durationSec":600,"elevationGainM":20,"steps":3000}"#)
     }
 
+    func testClearingASetFieldSendsNull() throws {
+        let request = try Endpoints.updateWorkoutSet(sessionExerciseId: "x1", "s1", SetInput(durationSec: 600), clearing: ["distanceKm", "rpe"])
+        XCTAssertEqual(request.path, "/workouts/exercises/x1/sets/s1")
+        XCTAssertEqual(body(request), #"{"distanceKm":null,"durationSec":600,"rpe":null}"#)
+    }
+
+    func testSessionPatchSendsTimesAndClearsNotes() throws {
+        let patch = WorkoutSessionPatch(notes: .some(nil), startedAt: "a", endedAt: "b", draftState: .object(["manualDurationSec": .number(60)]))
+        XCTAssertEqual(body(try Endpoints.updateWorkoutSession("s1", patch)),
+                       #"{"draftState":{"manualDurationSec":60},"endedAt":"b","notes":null,"startedAt":"a"}"#)
+    }
+
+    func testEnergyReadsIntensityFromDetails() throws {
+        let energy = try JSONCoding.decoder.decode(WorkoutEnergy.self, from: Data(#"{"activeCalories":300,"source":"automatic","sessionSteps":null,"details":{"intensity":"sustained","met":6}}"#.utf8))
+        XCTAssertEqual(energy.intensityValue, .sustained)
+        XCTAssertEqual(energy.sourceValue, .automatic)
+        XCTAssertEqual(energy.details?["met"]?.numberValue, 6)
+        XCTAssertEqual(WorkoutIntensity(server: "hard"), .high)
+    }
+
     func testCommitFromDocumentation() throws {
         let input = WorkoutCommitInput(localSessionId: "local-123", exercises: [
             .init(exerciseId: "uuid", sets: [SetInput(reps: 10, weightKg: 60, completed: true)])
@@ -251,13 +271,14 @@ final class WorkoutAPITests: XCTestCase {
 
     func testCommitWithEverything() throws {
         let input = WorkoutCommitInput(localSessionId: "l", sessionId: "s9", name: "Pull", entryDate: try day("2026-12-16"),
-                                       startedAt: "2026-12-16T17:00:00Z", finishedAt: "2026-12-16T18:00:00Z", durationSec: 3600,
+                                       startedAt: "2026-12-16T17:00:00Z", endedAt: "2026-12-16T18:00:00Z", completedAt: "2026-12-16T18:00:00Z",
+                                       draftState: .object(["manualDurationSec": .number(3600)]),
                                        notes: "ok", sourceRoutineId: "r", sourceRoutineDayId: "d",
                                        energy: WorkoutEnergy(activeCalories: 300),
                                        exercises: [.init(exerciseId: "e", orderIndex: 0, restSecDefault: 60, supersetGroup: "A", notes: "n", sets: [])],
                                        clientMutationId: "m")
         XCTAssertEqual(String(decoding: try JSONCoding.encoder.encode(input), as: UTF8.self),
-                       #"{"clientMutationId":"m","durationSec":3600,"energy":{"activeCalories":300},"entryDate":"2026-12-16","exercises":[{"exerciseId":"e","notes":"n","orderIndex":0,"restSecDefault":60,"sets":[],"supersetGroup":"A"}],"finishedAt":"2026-12-16T18:00:00Z","localSessionId":"l","name":"Pull","notes":"ok","sessionId":"s9","sourceRoutineDayId":"d","sourceRoutineId":"r","startedAt":"2026-12-16T17:00:00Z"}"#)
+                       #"{"clientMutationId":"m","completedAt":"2026-12-16T18:00:00Z","draftState":{"manualDurationSec":3600},"endedAt":"2026-12-16T18:00:00Z","energy":{"activeCalories":300},"entryDate":"2026-12-16","exercises":[{"exerciseId":"e","notes":"n","orderIndex":0,"restSecDefault":60,"sets":[],"supersetGroup":"A"}],"localSessionId":"l","name":"Pull","notes":"ok","sessionId":"s9","sourceRoutineDayId":"d","sourceRoutineId":"r","startedAt":"2026-12-16T17:00:00Z"}"#)
     }
 
     func testImportSendsFileAsIs() {

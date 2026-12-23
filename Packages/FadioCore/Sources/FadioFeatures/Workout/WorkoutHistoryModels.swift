@@ -99,6 +99,9 @@ public struct WorkoutTotals: Equatable, Sendable {
         completedSets = done.count
         reps = done.compactMap(\.reps).reduce(0, +)
         volumeKg = done.reduce(0) { $0 + Double($1.reps ?? 0) * ($1.weightKg ?? 0) }
+        cardio = CardioTotals(sets: done.map {
+            WorkoutSet(id: $0.id, reps: $0.reps, durationSec: $0.durationSec, distanceKm: $0.distanceKm, avgHr: $0.avgHr)
+        })
     }
 }
 
@@ -212,12 +215,16 @@ public final class WorkoutSummaryModel {
     public let sessionId: String
     /// Ce que l'iPhone sait déjà (séance faite sur cet iPhone).
     public let local: LiveWorkoutState?
+    /// Ce qu'on vient d'enregistrer depuis l'écran de fin.
+    public let completion: WorkoutCompletion?
 
     private let context: FadioContext
     private let resolver: LocalIDResolving?
 
-    public init(context: FadioContext, sessionId: String, local: LiveWorkoutState?, resolver: LocalIDResolving? = nil) {
+    public init(context: FadioContext, sessionId: String, local: LiveWorkoutState?, completion: WorkoutCompletion? = nil,
+                resolver: LocalIDResolving? = nil) {
         self.context = context
+        self.completion = completion
         self.sessionId = sessionId
         self.local = local
         self.resolver = resolver
@@ -241,7 +248,16 @@ public final class WorkoutSummaryModel {
         }
     }
 
-    public var name: String? { session?.name ?? local?.name }
+    public var name: String? { completion?.name ?? session?.name ?? local?.name }
+
+    /// Les calories : celles qu'on vient d'enregistrer, sinon celles du serveur.
+    public var calories: Double? { completion?.energy?.activeCalories ?? totals?.calories }
+
+    /// Les muscles travaillés.
+    public var muscles: [MuscleShare] {
+        if let local { return MuscleFocus.shares(local) }
+        return session.map(MuscleFocus.shares) ?? []
+    }
 
     public var totals: WorkoutTotals? {
         if let session, session.exercises != nil { return WorkoutTotals(session: session) }
@@ -250,7 +266,8 @@ public final class WorkoutSummaryModel {
 
     /// Durée : celle du serveur, sinon celle mesurée sur l'iPhone.
     public func duration(now: Date) -> TimeInterval? {
-        if let seconds = session?.durationSec { return seconds }
+        if let completion { return completion.durationSec }
+        if let seconds = session?.draftState?["manualDurationSec"]?.numberValue ?? session?.durationSec { return seconds }
         if let started = WorkoutDates.parse(session?.startedAt), let finished = WorkoutDates.parse(session?.finishedAt ?? session?.completedAt) {
             return finished.timeIntervalSince(started)
         }

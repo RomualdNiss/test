@@ -31,6 +31,10 @@ public final class LiveWorkoutModel {
     /// Les exercices d'une séance construite sur l'iPhone (séance express, séance à deux), pris par
     /// le prochain démarrage `.empty` puis oubliés. Évite d'ajouter un cas au contrat `WorkoutStart`.
     public var pendingPlan: [LivePlanItem]?
+    /// La fiche d'un exercice dans le catalogue gardé sur l'iPhone : elle complète ceux que le serveur rend sans muscles.
+    @ObservationIgnored public var catalogLookup: ((String) -> Exercise?)?
+    /// Ce qu'on a enregistré avec la dernière séance terminée (pour le bilan).
+    public private(set) var lastCompletion: WorkoutCompletion?
 
     private let context: FadioContext
     private let store: LiveWorkoutStoring
@@ -52,6 +56,7 @@ public final class LiveWorkoutModel {
         guard state == nil, let saved = store.load() else { return state != nil }
         state = saved
         phase = .active
+        fillInfo()
         notify()
         return true
     }
@@ -81,6 +86,7 @@ public final class LiveWorkoutModel {
                 try await adoptServerSession(sessionId, startIt: false)
             }
             phase = .active
+            fillInfo()
             persist()
             await loadPrevious()
         } catch let error as APIError {
@@ -101,18 +107,21 @@ public final class LiveWorkoutModel {
                                          produces: .init(localID: local, jsonPointer: WorkoutResponsePointers.session))
         var exercises: [LiveExercise] = (routineDay?.sortedExercises ?? []).compactMap { item in
             guard let exerciseId = item.exerciseId else { return nil }
+            let info = (item.exercise ?? catalogLookup?(exerciseId)).map(LiveExerciseInfo.init)
             return LiveExercise(
                 id: LocalID().rawValue, exerciseId: exerciseId, name: item.displayName ?? "",
                 restSec: item.restSecDefault, supersetGroup: item.supersetGroup,
                 target: LiveTarget(sets: item.targetSets, repMin: item.repRangeMin, repMax: item.repRangeMax), notes: item.notes,
-                sets: Self.plannedSets(count: item.targetSets, reps: item.target.minimumReps, weight: nil))
+                sets: Self.plannedSets(for: LiveExerciseKind(info: info), count: item.targetSets, reps: item.target.minimumReps), info: info)
         }
         if routineDay == nil {
             exercises = plan.map { item in
-                LiveExercise(id: LocalID().rawValue, exerciseId: item.exerciseId, name: item.name, restSec: item.restSec,
-                             supersetGroup: item.supersetGroup,
-                             target: LiveTarget(sets: item.sets, repMin: item.repMin, repMax: item.repMax),
-                             sets: Self.plannedSets(count: item.sets, reps: item.target.minimumReps, weight: nil))
+                let info = catalogLookup?(item.exerciseId).map(LiveExerciseInfo.init)
+                return LiveExercise(id: LocalID().rawValue, exerciseId: item.exerciseId, name: item.name, restSec: item.restSec,
+                                    supersetGroup: item.supersetGroup,
+                                    target: LiveTarget(sets: item.sets, repMin: item.repMin, repMax: item.repMax),
+                                    sets: Self.plannedSets(for: LiveExerciseKind(info: info), count: item.sets, reps: item.target.minimumReps),
+                                    info: info)
             }
         }
         state = LiveWorkoutState(sessionId: local.rawValue, name: name, day: context.today, startedAt: now,
@@ -135,23 +144,35 @@ public final class LiveWorkoutModel {
         }
         if startIt { startedAt = context.now() }
         let exercises = session.sortedExercises.map { item -> LiveExercise in
+            let info = (item.exercise ?? item.exerciseId.flatMap { catalogLookup?($0) }).map(LiveExerciseInfo.init)
+            let kind = LiveExerciseKind(info: info)
+            // La base garde 0 pour « non renseigné » dans les champs du cardio.
+            func present(_ value: Double?) -> Double? { value.flatMap { $0 > 0 ? $0 : nil } }
             var sets = item.sortedSets.map {
                 LiveSet(id: $0.id, weightKg: $0.weightKg, reps: $0.reps, setType: $0.setTypeValue, completed: $0.isCompleted,
-                        completedAt: $0.isCompleted ? WorkoutDates.parse($0.loggedAt) : nil, isPersisted: true)
+                        completedAt: $0.isCompleted ? WorkoutDates.parse($0.loggedAt) : nil, isPersisted: true, rpe: present($0.rpe),
+                        durationSec: present($0.durationSec), distanceKm: present($0.distanceKm), inclinePct: present($0.avgInclinePct),
+                        elevationGainM: present($0.elevationGainM), avgHr: present($0.avgHr), maxHr: present($0.maxHr))
             }
-            let planned = max(item.targetSets ?? 0, sets.isEmpty ? LiveWorkoutAssumptions.defaultPlannedSets : 0) - sets.count
+            let planned: Int
+            if kind == .cardio {
+                planned = sets.isEmpty ? LiveWorkoutAssumptions.cardioPlannedSets : 0
+            } else {
+                planned = max(item.targetSets ?? 0, sets.isEmpty ? LiveWorkoutAssumptions.defaultPlannedSets : 0) - sets.count
+            }
             if planned > 0 {
                 let last = sets.last
                 sets += Self.plannedSets(count: planned, reps: last?.reps, weight: last?.weightKg)
             }
             return LiveExercise(id: item.id, exerciseId: item.exerciseId ?? "", name: item.name ?? "", restSec: item.restSecDefault,
                                 supersetGroup: item.supersetGroup, target: item.targetSets.map { LiveTarget(sets: $0) },
-                                notes: item.notes, sets: sets)
+                                notes: item.notes, sets: sets, info: info)
         }
         var newState = LiveWorkoutState(sessionId: session.id, name: session.name, day: session.entryDay ?? context.today,
                                         startedAt: startedAt, sourceRoutineId: session.sourceRoutineId,
                                         sourceRoutineDayId: session.sourceRoutineDayId, exercises: exercises,
-                                        wasPlanned: startIt && session.statusValue == .planned)
+                                        wasPlanned: startIt && session.statusValue == .planned, notes: session.notes,
+                                        draftState: session.draftState)
         newState.currentExerciseID = newState.position.map { exercises[$0.exerciseIndex].id } ?? exercises.first?.id
         state = newState
         if startIt {
@@ -169,16 +190,46 @@ public final class LiveWorkoutModel {
         return (0..<n).map { _ in LiveSet(weightKg: weight, reps: reps) }
     }
 
+    static func plannedSets(for kind: LiveExerciseKind, count: Int?, reps: Int?) -> [LiveSet] {
+        switch kind {
+        case .strength: return plannedSets(count: count, reps: reps, weight: nil)
+        case .hold: return plannedSets(count: count, reps: nil, weight: nil)
+        case .cardio: return plannedSets(count: LiveWorkoutAssumptions.cardioPlannedSets, reps: nil, weight: nil)
+        }
+    }
+
+    /// Complète les exercices sans fiche avec le catalogue de l'iPhone (séance gardée par une ancienne version, réseau absent au départ).
+    public func fillInfo() {
+        guard let exercises = state?.exercises, let catalogLookup else { return }
+        for exercise in exercises where exercise.info == nil {
+            if let found = catalogLookup(exercise.exerciseId) { apply(LiveExerciseInfo(found), to: exercise.id) }
+        }
+    }
+
+    private func apply(_ info: LiveExerciseInfo, to exerciseID: String) {
+        guard let e = state?.index(ofExercise: exerciseID), state?.exercises[e].info == nil else { return }
+        state?.exercises[e].info = info
+        // On découvre que c'est du cardio : un tour prévu suffit, si rien n'est encore commencé.
+        if LiveExerciseKind(info: info) == .cardio, let sets = state?.exercises[e].sets, sets.count > 1,
+           sets.allSatisfy({ !$0.completed && !$0.isPersisted }) {
+            state?.exercises[e].sets = Self.plannedSets(for: .cardio, count: nil, reps: nil)
+        }
+    }
+
     /// Remplit les séries prévues vides avec ce qu'on a fait la dernière fois (meilleure série).
     public func loadPrevious() async {
         guard let exercises = state?.exercises else { return }
         for exercise in exercises where exercise.previous == nil && !exercise.exerciseId.isEmpty {
             guard let fresh: Fresh<ExerciseProgression> = try? await context.reader.fetch(
                 Endpoints.exerciseProgression(exercise.exerciseId, limit: 5)) else { continue }
+            if let found = fresh.value.exercise { apply(LiveExerciseInfo(found), to: exercise.id) }
             let points = fresh.value.points.filter { $0.sessionId == nil || $0.sessionId != state?.sessionId }
             guard let last = points.max(by: { ($0.day ?? DayKey("1970-01-01")!) < ($1.day ?? DayKey("1970-01-01")!) }) ?? points.last
             else { continue }
-            applyPrevious(LivePrevious(weightKg: last.bestWeightKg, reps: last.bestReps, day: last.day), to: exercise.id)
+            let sets = (last.sets ?? []).filter { $0.isWarmup != true }.map {
+                LivePreviousSet(weightKg: $0.weightKg, reps: $0.reps, durationSec: $0.durationSec, distanceKm: $0.distanceKm)
+            }
+            applyPrevious(LivePrevious(weightKg: last.bestWeightKg, reps: last.bestReps, day: last.day, sets: sets.isEmpty ? nil : sets), to: exercise.id)
         }
         persist()
     }
@@ -187,6 +238,8 @@ public final class LiveWorkoutModel {
     public func applyPrevious(_ previous: LivePrevious, to exerciseID: String) {
         guard let e = state?.index(ofExercise: exerciseID) else { return }
         state?.exercises[e].previous = previous
+        // Ni poids ni répétitions sur une course : sa dernière fois se reprend d'un appui.
+        guard state?.exercises[e].kind == .strength else { return notify() }
         let targetReps = state?.exercises[e].target?.setTarget.minimumReps
         for s in state?.exercises[e].sets.indices ?? 0..<0 {
             guard let set = state?.exercises[e].sets[s], !set.completed, !set.isPersisted else { continue }
@@ -237,6 +290,41 @@ public final class LiveWorkoutModel {
                     label: label(e, set))
     }
 
+    /// Change une série librement (effort, type, champs du cardio). Une série déjà validée est corrigée sur le serveur ;
+    /// les autres partent quand on les valide.
+    public func edit(exerciseID: String, setID: String, _ change: (inout LiveSet) -> Void) async {
+        guard let (e, s) = locate(exerciseID, setID), var set = state?.exercises[e].sets[s] else { return }
+        let before = set
+        change(&set)
+        guard set != before else { return }
+        state?.exercises[e].sets[s] = set
+        persist()
+        guard set.isPersisted, set.completed else { return }
+        await write(try? Endpoints.updateWorkoutSet(sessionExerciseId: exerciseID, set.id, input(for: set), clearing: Self.cleared(before, set)),
+                    label: label(e, set))
+    }
+
+    private func input(for set: LiveSet) -> SetInput {
+        SetInput(reps: set.reps, weightKg: set.weightKg, rpe: set.rpe, setType: set.setType, durationSec: set.durationSec?.rounded(),
+                 distanceKm: set.distanceKm, avgHr: set.avgHr?.rounded(), maxHr: set.maxHr?.rounded(), elevationGainM: set.elevationGainM,
+                 avgInclinePct: set.inclinePct)
+    }
+
+    /// Les champs qu'on vient de vider : un champ absent garderait l'ancienne valeur sur le serveur.
+    private static func cleared(_ before: LiveSet, _ after: LiveSet) -> [String] {
+        let known = emptyFields(before)
+        return emptyFields(after).filter { !known.contains($0) }
+    }
+
+    private static func emptyFields(_ set: LiveSet) -> [String] {
+        let fields: [(String, Bool)] = [
+            ("rpe", set.rpe == nil), ("durationSec", set.durationSec == nil), ("distanceKm", set.distanceKm == nil),
+            ("avgInclinePct", set.inclinePct == nil), ("elevationGainM", set.elevationGainM == nil),
+            ("avgHr", set.avgHr == nil), ("maxHr", set.maxHr == nil),
+        ]
+        return fields.filter(\.1).map(\.0)
+    }
+
     /// « Série faite » : valide la série en cours et lance le repos.
     public func completeCurrentSet() async {
         guard let position = state?.position, let exerciseID = state?.exercises[position.exerciseIndex].id,
@@ -261,10 +349,19 @@ public final class LiveWorkoutModel {
         state?.exercises[e].sets[s].completed = true
         state?.exercises[e].sets[s].completedAt = now
         guard var set = state?.exercises[e].sets[s] else { return }
-        let input = SetInput(setIndex: s + 1, reps: set.reps, weightKg: set.weightKg, rpe: set.rpe, setType: set.setType, completed: true,
-                             loggedAt: WorkoutDates.string(now))
+        if state?.cardio?.setID == setID {
+            // Valider pendant que le chrono tourne l'arrête sur sa valeur.
+            if let elapsed = state?.cardio?.elapsed(at: now), elapsed >= 1 { set.durationSec = elapsed.rounded() }
+            state?.cardio = nil
+            state?.exercises[e].sets[s] = set
+        }
+        var input = self.input(for: set)
+        input.setIndex = s + 1
+        input.completed = true
+        input.loggedAt = WorkoutDates.string(now)
         if set.isPersisted {
-            await write(try? Endpoints.updateWorkoutSet(sessionExerciseId: exerciseID, set.id, input), label: label(e, set))
+            // Rouverte puis revalidée : ce qu'on a vidé entre-temps doit l'être aussi sur le serveur.
+            await write(try? Endpoints.updateWorkoutSet(sessionExerciseId: exerciseID, set.id, input, clearing: Self.emptyFields(set)), label: label(e, set))
         } else {
             let local = LocalID()
             set.id = local.rawValue
@@ -273,17 +370,20 @@ public final class LiveWorkoutModel {
             await write(try? Endpoints.addWorkoutSet(sessionExerciseId: exerciseID, input), label: label(e, set),
                         produces: .init(localID: local, jsonPointer: WorkoutResponsePointers.set))
         }
-        // Préremplit la série suivante du même exercice avec ce qu'on vient de faire.
-        if let nextIndex = state?.exercises[e].firstIncompleteIndex, let next = state?.exercises[e].sets[nextIndex], !next.isPersisted {
+        // Préremplit la série suivante du même exercice avec ce qu'on vient de faire (un nouveau tour de cardio part vide).
+        if state?.exercises[e].isCardio != true, let nextIndex = state?.exercises[e].firstIncompleteIndex, let next = state?.exercises[e].sets[nextIndex], !next.isPersisted {
             if next.weightKg == nil { state?.exercises[e].sets[nextIndex].weightKg = set.weightKg }
             if next.reps == nil { state?.exercises[e].sets[nextIndex].reps = set.reps }
+            if next.durationSec == nil { state?.exercises[e].sets[nextIndex].durationSec = set.durationSec }
         }
         guard let current = state else { return }
         let next = current.next(afterCompletingIn: e, setIndex: s)
         state?.currentExerciseID = next.exerciseID ?? exerciseID
-        if next.rest, next.exerciseID != nil {
+        // Un tour de cardio ne lance pas de repos, sauf au bout d'un circuit.
+        let skipsRest = current.exercises[e].isCardio && current.supersetMembers(of: e).count == 1
+        if next.rest, next.exerciseID != nil, !skipsRest {
             let seconds = current.restSec(after: e) ?? defaultRestSec
-            state?.rest = seconds > 0 ? RestTimer(startedAt: now, endsAt: now.addingTimeInterval(seconds)) : nil
+            state?.rest = seconds > 0 ? RestTimer(startedAt: now, endsAt: now.addingTimeInterval(seconds), totalSec: seconds) : nil
         } else {
             state?.rest = nil
         }
@@ -304,13 +404,16 @@ public final class LiveWorkoutModel {
     public func addSet(to exerciseID: String) {
         guard let e = state?.index(ofExercise: exerciseID) else { return }
         let last = state?.exercises[e].sets.last
-        state?.exercises[e].sets.append(LiveSet(weightKg: last?.weightKg, reps: last?.reps, setType: .normal))
+        let isCardio = state?.exercises[e].isCardio == true
+        state?.exercises[e].sets.append(LiveSet(weightKg: last?.weightKg, reps: last?.reps, setType: .normal,
+                                                durationSec: isCardio ? nil : last?.durationSec))
         persist()
     }
 
     public func deleteSet(exerciseID: String, setID: String) async {
         guard let (e, s) = locate(exerciseID, setID), let set = state?.exercises[e].sets[s] else { return }
         state?.exercises[e].sets.remove(at: s)
+        dropOrphanCardio()
         persist()
         if set.isPersisted {
             await write(Endpoints.deleteWorkoutSet(sessionExerciseId: exerciseID, set.id), label: label(e, set))
@@ -363,7 +466,9 @@ public final class LiveWorkoutModel {
         let remaining = old.sets.filter { !$0.completed }.count
         let replacement = LiveExercise(id: LocalID().rawValue, exerciseId: exercise.id, name: exercise.displayName ?? "",
                                        restSec: old.restSec, supersetGroup: old.supersetGroup, target: old.target, notes: nil,
-                                       sets: Self.plannedSets(count: max(remaining, 1), reps: old.target?.setTarget.minimumReps, weight: nil))
+                                       sets: Self.plannedSets(for: LiveExerciseKind(info: LiveExerciseInfo(exercise)), count: max(remaining, 1),
+                                                              reps: old.target?.setTarget.minimumReps),
+                                       info: LiveExerciseInfo(exercise))
         let keepsOld = old.completedSets > 0
         if keepsOld {
             // Les séries prévues (non envoyées) de l'ancien exercice disparaissent.
@@ -372,6 +477,7 @@ public final class LiveWorkoutModel {
             state?.exercises.insert(replacement, at: e + 1)
             state?.currentExerciseID = replacement.id
             state?.rest = nil
+            dropOrphanCardio()
             persist()
             for set in persistedPending {
                 await write(Endpoints.deleteWorkoutSet(sessionExerciseId: exerciseID, set.id), label: nil)
@@ -381,6 +487,7 @@ public final class LiveWorkoutModel {
             state?.exercises[e] = replacement
             state?.currentExerciseID = replacement.id
             state?.rest = nil
+            dropOrphanCardio()
             persist()
             await write(Endpoints.deleteSessionExercise(sessionId: sessionID, exerciseID), label: old.name)
             await enqueueAddExercise(replacement, orderIndex: e)
@@ -395,7 +502,8 @@ public final class LiveWorkoutModel {
     public func addExercise(_ exercise: Exercise, afterCurrent: Bool = false) async {
         guard state != nil else { return }
         let live = LiveExercise(id: LocalID().rawValue, exerciseId: exercise.id, name: exercise.displayName ?? "",
-                                sets: Self.plannedSets(count: nil, reps: nil, weight: nil))
+                                sets: Self.plannedSets(for: LiveExerciseKind(info: LiveExerciseInfo(exercise)), count: nil, reps: nil),
+                                info: LiveExerciseInfo(exercise))
         var index = state?.exercises.count ?? 0
         if afterCurrent, let current = state?.currentExerciseID, let i = state?.index(ofExercise: current) { index = i + 1 }
         state?.exercises.insert(live, at: index)
@@ -409,6 +517,7 @@ public final class LiveWorkoutModel {
     public func removeExercise(_ exerciseID: String) async {
         guard let e = state?.index(ofExercise: exerciseID) else { return }
         state?.exercises.remove(at: e)
+        dropOrphanCardio()
         let alone = dissolveLoneGroups()
         if state?.currentExerciseID == exerciseID, let current = state {
             state?.currentExerciseID = current.position.map { current.exercises[$0.exerciseIndex].id } ?? current.exercises.first?.id
@@ -547,9 +656,17 @@ public final class LiveWorkoutModel {
         if let rest = state?.rest, !rest.isOver(at: now) {
             state?.rest = rest.adjusted(by: seconds, now: now)
         } else if seconds > 0 {
-            state?.rest = RestTimer(startedAt: now, endsAt: now.addingTimeInterval(seconds))
+            state?.rest = RestTimer(startedAt: now, endsAt: now.addingTimeInterval(seconds), totalSec: seconds)
         }
         if let rest = state?.rest, rest.isOver(at: now) { state?.rest = nil }
+        persist()
+    }
+
+    /// « Relancer » : le même repos repart de sa durée de départ.
+    public func restartRest() {
+        guard let rest = state?.rest else { return }
+        let now = context.now()
+        state?.rest = RestTimer(startedAt: now, endsAt: now.addingTimeInterval(rest.total), totalSec: rest.total)
         persist()
     }
 
@@ -573,10 +690,13 @@ public final class LiveWorkoutModel {
             state?.pausedTotal += now.timeIntervalSince(pausedAt)
             state?.pausedAt = nil
             if let rest = current.rest { state?.rest = rest.adjusted(by: now.timeIntervalSince(pausedAt), now: now) }
+            // La séance reprend : le chrono du cardio aussi, sauf s'il était déjà arrêté avant elle.
+            if let cardio = current.cardio, let stopped = cardio.pausedAt, stopped >= pausedAt { resumeCardio(at: now) }
             persist()
             await write(try? Endpoints.resumeWorkoutSession(current.sessionId, WorkoutDeviceInput(deviceId: deviceId)), label: current.name)
         } else {
             state?.pausedAt = now
+            if current.cardio?.isPaused == false { state?.cardio?.pausedAt = now }
             persist()
             await write(try? Endpoints.pauseWorkoutSession(current.sessionId, WorkoutDeviceInput(deviceId: deviceId)), label: current.name)
         }
@@ -590,7 +710,162 @@ public final class LiveWorkoutModel {
         await write(try? Endpoints.updateWorkoutSession(sessionID, WorkoutSessionPatch(name: trimmed)), label: trimmed)
     }
 
+    // MARK: Cardio
+
+    /// « Démarrer » (ou « Continuer le chrono ») sur un tour : le temps déjà noté est repris.
+    public func startCardio(exerciseID: String, setID: String) async {
+        guard let (e, s) = locate(exerciseID, setID), let set = state?.exercises[e].sets[s], !set.completed else { return }
+        if state?.isPaused == true { await togglePause() }
+        // Un seul chrono à la fois : l'autre tour garde son temps.
+        if state?.cardio != nil, state?.cardio?.setID != setID { stopCardio() }
+        let now = context.now()
+        state?.cardio = CardioTimer(exerciseID: exerciseID, setID: setID, startedAt: now.addingTimeInterval(-(set.durationSec ?? 0)), goalSec: set.goalSec)
+        state?.currentExerciseID = exerciseID
+        state?.rest = nil
+        persist()
+    }
+
+    public func toggleCardioPause() async {
+        guard let cardio = state?.cardio else { return }
+        if cardio.isPaused {
+            // Toute la séance était en pause : elle reprend avec lui.
+            if state?.isPaused == true { await togglePause() }
+            if state?.cardio?.isPaused == true { resumeCardio(at: context.now()) }
+        } else {
+            state?.cardio?.pausedAt = context.now()
+        }
+        persist()
+    }
+
+    private func resumeCardio(at now: Date) {
+        guard let pausedAt = state?.cardio?.pausedAt else { return }
+        state?.cardio?.pausedTotal += now.timeIntervalSince(pausedAt)
+        state?.cardio?.pausedAt = nil
+    }
+
+    /// « Terminé » : le temps du chrono remplit la durée du tour, à compléter puis valider.
+    public func stopCardio() {
+        guard let cardio = state?.cardio else { return }
+        if let (e, s) = locate(cardio.exerciseID, cardio.setID) {
+            state?.exercises[e].sets[s].durationSec = max(1, cardio.elapsed(at: context.now()).rounded())
+        }
+        state?.cardio = nil
+        persist()
+    }
+
+    public func setCardioGoal(_ seconds: Double?, exerciseID: String, setID: String) {
+        guard let (e, s) = locate(exerciseID, setID) else { return }
+        let goal = seconds.flatMap { $0 > 0 ? $0 : nil }
+        state?.exercises[e].sets[s].goalSec = goal
+        if state?.cardio?.setID == setID { state?.cardio?.goalSec = goal }
+        persist()
+    }
+
+    /// « Reprendre la dernière fois » : durée et distance de la dernière séance.
+    public func applyPreviousCardio(exerciseID: String, setID: String) {
+        guard let (e, s) = locate(exerciseID, setID), let previous = state?.exercises[e].previous?.cardio else { return }
+        state?.exercises[e].sets[s].durationSec = previous.durationSec
+        state?.exercises[e].sets[s].distanceKm = previous.distanceKm
+        persist()
+    }
+
+    /// Un chrono dont le tour n'existe plus n'a rien à remplir.
+    private func dropOrphanCardio() {
+        guard let cardio = state?.cardio, locate(cardio.exerciseID, cardio.setID) == nil else { return }
+        state?.cardio = nil
+    }
+
+    // MARK: Nom et notes
+
+    /// Le nom et les notes de la séance, envoyés s'ils ont changé.
+    public func saveInfo(name: String, notes: String) async {
+        guard let current = state else { return }
+        let newName = Self.trimmed(name, limit: 140), newNotes = Self.trimmed(notes, limit: 2_000)
+        var patch = WorkoutSessionPatch()
+        // Le serveur veut toujours un nom : un champ vidé garde l'ancien chez lui et redevient « à proposer » ici.
+        if newName != current.name, let newName { patch.name = newName }
+        if newNotes != current.notes { patch.notes = .some(newNotes) }
+        state?.name = newName
+        state?.notes = newNotes
+        persist()
+        guard patch != WorkoutSessionPatch() else { return }
+        await write(try? Endpoints.updateWorkoutSession(sessionID, patch), label: newName ?? current.name)
+    }
+
+    /// La note d'un exercice (réglage, sensation, douleur).
+    public func saveNotes(_ notes: String, for exerciseID: String) async {
+        guard let e = state?.index(ofExercise: exerciseID) else { return }
+        let text = Self.trimmed(notes, limit: 2_000)
+        guard text != state?.exercises[e].notes else { return }
+        state?.exercises[e].notes = text
+        persist()
+        await write(try? Endpoints.updateSessionExercise(sessionId: sessionID, exerciseID, SessionExercisePatch(notes: .some(text))), label: state?.exercises[e].name)
+    }
+
+    private static func trimmed(_ text: String, limit: Int) -> String? {
+        let clean = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(limit))
+        return clean.isEmpty ? nil : clean
+    }
+
+    // MARK: Échauffement
+
+    /// Ajoute les séries d'échauffement devant celles de l'exercice.
+    public func addWarmup(_ steps: [WarmupStep], to exerciseID: String) {
+        guard let e = state?.index(ofExercise: exerciseID), !steps.isEmpty,
+              state?.exercises[e].sets.contains(where: { $0.setType == .warmup }) == false else { return }
+        let sets = steps.map { LiveSet(weightKg: $0.weightKg, reps: $0.reps, setType: .warmup) }
+        let place = state?.exercises[e].firstIncompleteIndex ?? 0
+        state?.exercises[e].sets.insert(contentsOf: sets, at: place)
+        persist()
+    }
+
     // MARK: Fin
+
+    /// Termine la séance avec tout ce que l'écran de fin a recueilli.
+    ///
+    /// L'ordre compte : `finish` remet la fin à « maintenant », les horaires partent donc après lui ; le partage en
+    /// dernier, une fois la séance complète. Tout passe par la file : hors ligne, l'ensemble partira au retour du réseau.
+    @discardableResult
+    public func finish(_ completion: WorkoutCompletion) async -> String? {
+        guard let current = state, current.completedSets > 0 else { return nil }
+        let id = current.sessionId
+        // Les séries jamais validées, et les exercices où rien n'a été fait, ne restent pas dans l'historique.
+        for exercise in current.exercises {
+            if exercise.completedSets == 0 {
+                await write(Endpoints.deleteSessionExercise(sessionId: id, exercise.id), label: nil)
+            } else {
+                for set in exercise.sets where !set.completed && set.isPersisted {
+                    await write(Endpoints.deleteWorkoutSet(sessionExerciseId: exercise.id, set.id), label: nil)
+                }
+            }
+        }
+        var info = WorkoutSessionPatch(name: completion.name)
+        if completion.notes != current.notes { info.notes = .some(completion.notes) }
+        if info != WorkoutSessionPatch() { await write(try? Endpoints.updateWorkoutSession(id, info), label: completion.name) }
+
+        var done = current
+        done.exercises = current.exercises.compactMap { exercise in
+            var kept = exercise
+            kept.sets.removeAll { !$0.completed }
+            return kept.sets.isEmpty ? nil : kept
+        }
+        done.name = completion.name ?? current.name
+        done.notes = completion.notes
+        done.cardio = nil
+        done.day = completion.day
+        done.startedAt = completion.startedAt
+        // Le bilan de l'écran verrouillé doit dire la durée enregistrée, pauses et corrections comprises.
+        done.pausedAt = nil
+        done.pausedTotal = max(0, context.now().timeIntervalSince(completion.startedAt) - completion.durationSec)
+        state = done
+        lastCompletion = completion
+        let result = await finish(energy: completion.energy)
+        await write(try? Endpoints.updateWorkoutSession(id, completion.timesPatch(draft: current.draftState, now: context.now())), label: completion.name)
+        if completion.shares {
+            await write(try? Endpoints.shareWorkout(sessionId: id, ShareWorkoutBody(visibility: .friends, note: completion.shareNote)), label: completion.name)
+        }
+        return result
+    }
 
     /// Termine la séance. Rend l'identifiant (serveur ou local) pour le bilan.
     @discardableResult
@@ -601,6 +876,7 @@ public final class LiveWorkoutModel {
             current.pausedAt = nil
         }
         current.rest = nil
+        current.cardio = nil
         await write(try? Endpoints.finishWorkoutSession(current.sessionId, WorkoutFinishInput(deviceId: deviceId, energy: energy)),
                     label: current.name)
         lastFinished = current

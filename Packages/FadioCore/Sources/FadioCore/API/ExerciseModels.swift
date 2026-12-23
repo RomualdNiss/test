@@ -52,7 +52,11 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
     public init(id: String, key: String? = nil, name: String? = nil, category: String? = nil, primaryMuscle: String? = nil,
                 secondaryMuscles: [String]? = nil, equipment: String? = nil, defaultUnit: String? = nil,
                 isCustom: Bool? = nil, archived: Bool? = nil, archivedAt: String? = nil, label: String? = nil,
-                gifUrl: String? = nil, instructions: [String: String]? = nil, instructionSteps: [String: [String]]? = nil) {
+                gifUrl: String? = nil, instructions: [String: String]? = nil, instructionSteps: [String: [String]]? = nil,
+                primaryMuscles: [String]? = nil, target: String? = nil, isCompound: Bool? = nil) {
+        self.primaryMuscles = primaryMuscles
+        self.target = target
+        self.isCompound = isCompound
         self.id = id
         self.key = key
         self.name = name

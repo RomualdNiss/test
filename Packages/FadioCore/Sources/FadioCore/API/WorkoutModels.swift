@@ -11,30 +11,59 @@ public enum WorkoutSetType: String, Codable, CaseIterable, Sendable {
     case normal, warmup, drop, failure, amrap
 }
 
-/// Intensité d'une séance (la doc montre `moderate` et `hard`).
+/// L'intensité déclarée d'une séance : les quatre crans de la webapp.
 public enum WorkoutIntensity: String, Codable, CaseIterable, Sendable {
-    case light, moderate, hard
+    case low, moderate, sustained, high
+
+    /// Les anciens noms (`light`, `hard`) restent lisibles.
+    public init?(server raw: String) {
+        switch raw {
+        case "light": self = .low
+        case "hard": self = .high
+        default: self.init(rawValue: raw)
+        }
+    }
+}
+
+/// D'où viennent les calories d'une séance (le serveur en connaît d'autres : `ai`, `import`, `device`…).
+public enum WorkoutEnergySource: String, Codable, Sendable {
+    case manual, automatic
 }
 
 /// La dépense d'une séance. Sert aussi de corps pour `finish` et `PATCH …/energy`.
 public struct WorkoutEnergy: Codable, Equatable, Sendable {
     public var activeCalories: Double?
     public var intensity: String?
+    public var source: String?
+    /// Les pas faits pendant la séance, pour ne pas compter deux fois la dépense d'une course.
+    public var sessionSteps: Double?
+    /// Le détail du calcul (la webapp l'affiche tel quel).
+    public var details: JSONValue?
 
-    public init(activeCalories: Double? = nil, intensity: WorkoutIntensity? = nil) {
+    public init(activeCalories: Double? = nil, intensity: WorkoutIntensity? = nil, source: WorkoutEnergySource? = nil,
+                sessionSteps: Double? = nil, details: JSONValue? = nil) {
         self.activeCalories = activeCalories
         self.intensity = intensity?.rawValue
+        self.source = source?.rawValue
+        self.sessionSteps = sessionSteps
+        self.details = details
     }
 
-    private enum CodingKeys: String, CodingKey { case activeCalories, intensity }
+    private enum CodingKeys: String, CodingKey { case activeCalories, intensity, source, sessionSteps, details }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         activeCalories = try? c.decodeIfPresent(Double.self, forKey: .activeCalories)
         intensity = try? c.decodeIfPresent(String.self, forKey: .intensity)
+        source = try? c.decodeIfPresent(String.self, forKey: .source)
+        sessionSteps = try? c.decodeIfPresent(Double.self, forKey: .sessionSteps)
+        details = try? c.decodeIfPresent(JSONValue.self, forKey: .details)
+        // Le serveur range l'intensité dans le détail.
+        intensity = intensity ?? details?["intensity"]?.stringValue
     }
 
-    public var intensityValue: WorkoutIntensity? { intensity.flatMap(WorkoutIntensity.init(rawValue:)) }
+    public var intensityValue: WorkoutIntensity? { intensity.flatMap(WorkoutIntensity.init(server:)) }
+    public var sourceValue: WorkoutEnergySource? { source.flatMap(WorkoutEnergySource.init(rawValue:)) }
 }
 
 /// Une séance : `planned` → `in_progress` → `completed` (ou `cancelled`).
@@ -53,10 +82,12 @@ public struct WorkoutSession: Decodable, Equatable, Identifiable, Sendable {
     public var exerciseCount: Int?
     public var energy: WorkoutEnergy?
     public var exercises: [SessionExercise]?
+    /// Le brouillon libre du serveur (`manualDurationSec`…) : un PATCH le remplace en entier, donc on le garde pour le fusionner.
+    public var draftState: JSONValue?
 
     private enum CodingKeys: String, CodingKey {
         case id, name, entryDate, status, startedAt, finishedAt, completedAt, durationSec, notes,
-             sourceRoutineId, sourceRoutineDayId, exerciseCount, energy, exercises
+             sourceRoutineId, sourceRoutineDayId, exerciseCount, energy, exercises, draftState
     }
 
     public init(id: String, name: String? = nil, entryDate: String? = nil, status: WorkoutStatus? = nil,
@@ -87,6 +118,7 @@ public struct WorkoutSession: Decodable, Equatable, Identifiable, Sendable {
         sourceRoutineDayId = (try? c.decodeIfPresent(FlexibleID.self, forKey: .sourceRoutineDayId))?.rawValue
         exerciseCount = try? c.decodeIfPresent(Int.self, forKey: .exerciseCount)
         energy = try? c.decodeIfPresent(WorkoutEnergy.self, forKey: .energy)
+        draftState = try? c.decodeIfPresent(JSONValue.self, forKey: .draftState)
         exercises = (try? c.decodeIfPresent([WorkoutLenient<SessionExercise>].self, forKey: .exercises))?.compactMap(\.value)
     }
 
@@ -110,6 +142,8 @@ public struct SessionExercise: Decodable, Equatable, Identifiable, Sendable {
     public var supersetGroup: String?
     public var notes: String?
     public var sets: [WorkoutSet]?
+    /// La fiche du catalogue, imbriquée par le serveur (catégorie, muscles, matériel).
+    public var exercise: Exercise?
 
     private enum CodingKeys: String, CodingKey {
         case id, exerciseId, name, customName, exercise, orderIndex, targetSets, restSecDefault, supersetGroup, notes, sets
@@ -133,7 +167,8 @@ public struct SessionExercise: Decodable, Equatable, Identifiable, Sendable {
         id = try c.decode(FlexibleID.self, forKey: .id).rawValue
         exerciseId = (try? c.decodeIfPresent(FlexibleID.self, forKey: .exerciseId))?.rawValue
         name = (try? c.decode(String.self, forKey: .customName)) ?? (try? c.decode(String.self, forKey: .name))
-        if name == nil { name = (try? c.decode(Exercise.self, forKey: .exercise))?.displayName }
+        exercise = try? c.decodeIfPresent(Exercise.self, forKey: .exercise)
+        if name == nil { name = exercise?.displayName }
         orderIndex = try? c.decodeIfPresent(Int.self, forKey: .orderIndex)
         targetSets = try? c.decodeIfPresent(Int.self, forKey: .targetSets)
         restSecDefault = try? c.decodeIfPresent(Double.self, forKey: .restSecDefault)
@@ -176,7 +211,11 @@ public struct WorkoutSet: Decodable, Equatable, Identifiable, Sendable {
              isWarmup, isDropSet, isFailure, avgHr, maxHr, caloriesBurned, steps, elevationGainM, avgInclinePct, loggedAt
     }
 
-    public init(id: String, setIndex: Int? = nil, reps: Int? = nil, weightKg: Double? = nil, setType: WorkoutSetType? = nil, completed: Bool? = nil) {
+    public init(id: String, setIndex: Int? = nil, reps: Int? = nil, weightKg: Double? = nil, setType: WorkoutSetType? = nil, completed: Bool? = nil,
+                durationSec: Double? = nil, distanceKm: Double? = nil, avgHr: Double? = nil) {
+        self.durationSec = durationSec
+        self.distanceKm = distanceKm
+        self.avgHr = avgHr
         self.id = id
         self.setIndex = setIndex
         self.reps = reps

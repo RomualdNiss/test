@@ -36,7 +36,7 @@ public struct APIErrorPayload: Decodable, Equatable, Sendable {
 }
 
 /// Une valeur JSON quelconque (la `value` d'une erreur de champ peut être de n'importe quel type).
-public enum JSONValue: Decodable, Equatable, Sendable {
+public enum JSONValue: Codable, Equatable, Sendable {
     case string(String)
     case number(Double)
     case bool(Bool)
@@ -59,5 +59,38 @@ public enum JSONValue: Decodable, Equatable, Sendable {
         } else {
             self = .object(try c.decode([String: JSONValue].self))
         }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .string(let value): try c.encode(value)
+        case .number(let value): try c.encode(value)
+        case .bool(let value): try c.encode(value)
+        case .array(let value): try c.encode(value)
+        case .object(let value): try c.encode(value)
+        case .null: try c.encodeNil()
+        }
+    }
+
+    /// N'importe quelle valeur encodable, en JSON libre.
+    public static func from<T: Encodable>(_ value: T) -> JSONValue? {
+        guard let data = try? JSONCoding.encoder.encode(value) else { return nil }
+        return try? JSONCoding.decoder.decode(JSONValue.self, from: data)
+    }
+
+    public subscript(key: String) -> JSONValue? {
+        if case .object(let map) = self { return map[key] }
+        return nil
+    }
+
+    public var numberValue: Double? {
+        if case .number(let value) = self { return value }
+        return nil
+    }
+
+    public var stringValue: String? {
+        if case .string(let value) = self { return value }
+        return nil
     }
 }

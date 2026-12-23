@@ -27,21 +27,32 @@ public struct WorkoutSessionInput: Encodable, Equatable, Sendable {
     }
 }
 
-/// `PATCH /workouts/sessions/:id` : nom, notes, date, état.
+/// `PATCH /workouts/sessions/:id` : nom, notes, date, horaires, état.
 public struct WorkoutSessionPatch: Encodable, Equatable, Sendable {
     public var name: String?
-    public var notes: String?
+    /// `.some(nil)` efface la note.
+    public var notes: String??
     public var entryDate: DayKey?
     public var status: WorkoutStatus?
+    public var startedAt: String?
+    public var endedAt: String?
+    public var completedAt: String?
+    /// Remplace le brouillon du serveur en entier : partir de celui qu'on a lu.
+    public var draftState: JSONValue?
     public var clientMutationId: String?
     public var clientUpdatedAt: String?
 
-    public init(name: String? = nil, notes: String? = nil, entryDate: DayKey? = nil, status: WorkoutStatus? = nil,
+    public init(name: String? = nil, notes: String?? = nil, entryDate: DayKey? = nil, status: WorkoutStatus? = nil,
+                startedAt: String? = nil, endedAt: String? = nil, completedAt: String? = nil, draftState: JSONValue? = nil,
                 clientMutationId: String? = nil, clientUpdatedAt: String? = nil) {
         self.name = name
         self.notes = notes
         self.entryDate = entryDate
         self.status = status
+        self.startedAt = startedAt
+        self.endedAt = endedAt
+        self.completedAt = completedAt
+        self.draftState = draftState
         self.clientMutationId = clientMutationId
         self.clientUpdatedAt = clientUpdatedAt
     }
@@ -97,7 +108,8 @@ public struct SessionExerciseInput: Encodable, Equatable, Sendable {
 /// `PATCH /workouts/sessions/:id/exercises/:sessionExerciseId` : notes, repos, superset.
 /// Deux exercices du même `supersetGroup` forment un superset ; `.some(nil)` l'en retire.
 public struct SessionExercisePatch: Encodable, Equatable, Sendable {
-    public var notes: String?
+    /// `.some(nil)` efface la note.
+    public var notes: String??
     public var restSecDefault: Double?
     public var supersetGroup: String??
     public var targetSets: Int?
@@ -105,7 +117,7 @@ public struct SessionExercisePatch: Encodable, Equatable, Sendable {
     public var clientMutationId: String?
     public var clientUpdatedAt: String?
 
-    public init(notes: String? = nil, restSecDefault: Double? = nil, supersetGroup: String?? = nil, targetSets: Int? = nil,
+    public init(notes: String?? = nil, restSecDefault: Double? = nil, supersetGroup: String?? = nil, targetSets: Int? = nil,
                 orderIndex: Int? = nil, clientMutationId: String? = nil, clientUpdatedAt: String? = nil) {
         self.notes = notes
         self.restSecDefault = restSecDefault
@@ -204,8 +216,10 @@ public struct WorkoutCommitInput: Encodable, Equatable, Sendable {
     public var name: String?
     public var entryDate: DayKey?
     public var startedAt: String?
-    public var finishedAt: String?
-    public var durationSec: Double?
+    public var endedAt: String?
+    public var completedAt: String?
+    /// La durée corrigée à la main (`manualDurationSec`) voyage dans le brouillon.
+    public var draftState: JSONValue?
     public var notes: String?
     public var sourceRoutineId: String?
     public var sourceRoutineDayId: String?
@@ -214,7 +228,8 @@ public struct WorkoutCommitInput: Encodable, Equatable, Sendable {
     public var clientMutationId: String?
 
     public init(localSessionId: String, sessionId: String? = nil, name: String? = nil, entryDate: DayKey? = nil,
-                startedAt: String? = nil, finishedAt: String? = nil, durationSec: Double? = nil, notes: String? = nil,
+                startedAt: String? = nil, endedAt: String? = nil, completedAt: String? = nil,
+                draftState: JSONValue? = nil, notes: String? = nil,
                 sourceRoutineId: String? = nil, sourceRoutineDayId: String? = nil, energy: WorkoutEnergy? = nil,
                 exercises: [Exercise], clientMutationId: String? = nil) {
         self.localSessionId = localSessionId
@@ -222,8 +237,9 @@ public struct WorkoutCommitInput: Encodable, Equatable, Sendable {
         self.name = name
         self.entryDate = entryDate
         self.startedAt = startedAt
-        self.finishedAt = finishedAt
-        self.durationSec = durationSec
+        self.endedAt = endedAt
+        self.completedAt = completedAt
+        self.draftState = draftState
         self.notes = notes
         self.sourceRoutineId = sourceRoutineId
         self.sourceRoutineDayId = sourceRoutineDayId
@@ -233,7 +249,7 @@ public struct WorkoutCommitInput: Encodable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case localSessionId, sessionId, name, entryDate, startedAt, finishedAt, durationSec, notes,
+        case localSessionId, sessionId, name, entryDate, startedAt, endedAt, completedAt, draftState, notes,
              sourceRoutineId, sourceRoutineDayId, energy, exercises, clientMutationId
     }
 
@@ -244,8 +260,9 @@ public struct WorkoutCommitInput: Encodable, Equatable, Sendable {
         try c.encodeIfPresent(name, forKey: .name)
         try c.encodeIfPresent(entryDate, forKey: .entryDate)
         try c.encodeIfPresent(startedAt, forKey: .startedAt)
-        try c.encodeIfPresent(finishedAt, forKey: .finishedAt)
-        try c.encodeIfPresent(durationSec, forKey: .durationSec)
+        try c.encodeIfPresent(endedAt, forKey: .endedAt)
+        try c.encodeIfPresent(completedAt, forKey: .completedAt)
+        try c.encodeIfPresent(draftState, forKey: .draftState)
         try c.encodeIfPresent(notes, forKey: .notes)
         try c.encodeIfPresent(sourceRoutineId, forKey: .sourceRoutineId)
         try c.encodeIfPresent(sourceRoutineDayId, forKey: .sourceRoutineDayId)
