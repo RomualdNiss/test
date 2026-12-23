@@ -16,19 +16,27 @@ struct SocialReactionBar: View {
         let mine = reactions.myReaction
         HStack(spacing: FadioSpacing.xs) {
             Menu {
-                ControlGroup {
-                    ForEach(ReactionType.allCases, id: \.self) { type in
-                        Button {
-                            choose(type == mine ? nil : type)
-                        } label: {
-                            Label(YouReactionStyle.name(type), systemImage: SocialReactionSymbol.icon(type, filled: type == mine))
+                ForEach(reactions.choices, id: \.self) { type in
+                    Button {
+                        choose(type == mine ? nil : type)
+                    } label: {
+                        Label {
+                            Text(YouReactionStyle.name(type))
+                        } icon: {
+                            Image(uiImage: SocialReactionSymbol.image(type))
                         }
                     }
                 }
             } label: {
                 HStack(spacing: FadioSpacing.xxs) {
-                    Image(systemName: SocialReactionSymbol.icon(mine ?? .like, filled: mine != nil))
-                        .accessibilityHidden(true)
+                    Group {
+                        if let mine {
+                            Text(verbatim: SocialReactionSymbol.emoji(mine))
+                        } else {
+                            Image(systemName: "hands.clap")
+                        }
+                    }
+                    .accessibilityHidden(true)
                     Text(YouReactionStyle.name(mine ?? .like))
                         .lineLimit(1)
                 }
@@ -48,9 +56,8 @@ struct SocialReactionBar: View {
             if reactions.total > 0 {
                 HStack(spacing: 2) {
                     ForEach(ReactionType.allCases.filter { reactions.count(for: $0) > 0 }, id: \.self) { type in
-                        Image(systemName: SocialReactionSymbol.icon(type, filled: true))
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(SocialReactionSymbol.color(type))
+                        Text(verbatim: SocialReactionSymbol.emoji(type))
+                            .font(.footnote)
                     }
                     Text(reactions.total, format: .number)
                         .font(.subheadline.weight(.bold).monospacedDigit())
@@ -69,21 +76,30 @@ struct SocialReactionBar: View {
     }
 }
 
+/// Les quatre réactions : applaudir, en feu, costaud, rapide.
+@MainActor
 enum SocialReactionSymbol {
-    static func icon(_ type: ReactionType, filled: Bool) -> String {
+    static func emoji(_ type: ReactionType) -> String {
         switch type {
-        case .like: return filled ? "hands.clap.fill" : "hands.clap"
-        case .fire: return filled ? "flame.fill" : "flame"
-        case .strong: return filled ? "bolt.fill" : "bolt"
+        case .like: return "👏"
+        case .fire: return "🔥"
+        case .strong: return "💪"
+        case .fast: return "⚡️"
         }
     }
 
-    static func color(_ type: ReactionType) -> Color {
-        switch type {
-        case .like: return .fadioViolet
-        case .fire: return .fadioCoral
-        case .strong: return .fadioAmber
-        }
+    private static var images: [ReactionType: UIImage] = [:]
+
+    /// L'emoji en image : un menu n'affiche pas de texte à la place d'une icône.
+    static func image(_ type: ReactionType) -> UIImage {
+        if let image = images[type] { return image }
+        let text = emoji(type) as NSString
+        let attributes: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 22)]
+        let image = UIGraphicsImageRenderer(size: text.size(withAttributes: attributes)).image { _ in
+            text.draw(at: .zero, withAttributes: attributes)
+        }.withRenderingMode(.alwaysOriginal)
+        images[type] = image
+        return image
     }
 }
 

@@ -108,10 +108,11 @@ public final class FadioBarModel {
         choices = []
     }
 
-    /// Annule l'action en attente : rien ne part.
+    /// Annule l'action en attente (tous les taps cumulés) : rien ne part.
     public func undo() {
         commitTask?.cancel()
         commitTask = nil
+        if let pending { today.releaseWater(pending.id) }
         pending = nil
     }
 
@@ -124,13 +125,31 @@ public final class FadioBarModel {
         await send(action)
     }
 
+    /// Ajoute un verre annulable au jour courant ; plusieurs taps de suite se cumulent (+0,25 → +0,5 → +0,75 l).
+    public func addWater(liters: Double) {
+        error = nil
+        schedule(.water(liters: liters))
+    }
+
+    /// Au-delà, on envoie et on repart de zéro : le serveur refuse plus de 20 l d'un coup.
+    private static let maxWaterStack = 10.0
+
     private func schedule(_ intent: BarIntent) {
-        // Une nouvelle action envoie d'abord la précédente.
+        commitTask?.cancel()
+        var intent = intent
+        let day = today.context.today
         if let previous = pending {
-            commitTask?.cancel()
-            Task { await self.send(previous) }
+            if case .water(let before) = previous.intent, case .water(let liters) = intent, previous.day == day,
+               before + liters <= Self.maxWaterStack {
+                intent = .water(liters: ((before + liters) * 1000).rounded() / 1000)
+                today.releaseWater(previous.id)
+            } else {
+                // Une nouvelle action envoie d'abord la précédente.
+                Task { await self.send(previous) }
+            }
         }
-        let action = BarPendingAction(intent: intent, day: today.context.today)
+        let action = BarPendingAction(intent: intent, day: day)
+        if case .water(let liters) = intent { today.holdWater(action.id, liters: liters, on: day) }
         pending = action
         let delay = undoWindow
         commitTask = Task { [weak self] in
@@ -152,7 +171,7 @@ public final class FadioBarModel {
     private func send(_ action: BarPendingAction) async {
         let ok: Bool
         switch action.intent {
-        case .water(let liters): ok = await today.logWater(liters: liters, on: action.day)
+        case .water(let liters): ok = await today.logWater(liters: liters, on: action.day, held: action.id)
         case .weight(let kg): ok = await today.logWeight(kg: kg, on: action.day)
         case .steps(let steps): ok = await today.logSteps(steps, on: action.day)
         default: ok = false

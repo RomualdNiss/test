@@ -187,7 +187,7 @@ public struct Food: Decodable, Equatable, Sendable {
         source = s("source")
         forkedFromFoodId = c.lenient(FlexibleID.self, LenientKey("forkedFromFoodId"))
         imageUrl = s("imageUrl")
-        userId = s("userId")
+        userId = s("userId") ?? s("createdBy")
     }
 }
 
@@ -515,7 +515,8 @@ public struct Meal: Decodable, Equatable, Identifiable, Sendable {
         self.id = id
         date = c.lenientString(LenientKey("date")) ?? c.lenientString(LenientKey("entryDate"))
         mealSlotKey = c.lenientString(LenientKey("mealSlotKey"))
-        name = c.lenientString(LenientKey("name"))
+        // « Meal » est le nom que le serveur donne à un repas créé sans nom : ce n'en est pas un.
+        name = c.lenientString(LenientKey("name")).flatMap { $0 == "Meal" ? nil : $0 }
         notes = c.lenientString(LenientKey("notes"))
         items = c.lenient(LenientList<MealItem>.self, LenientKey("items"))?.items ?? []
         serverTotals = c.lenient(NutritionValues.self, LenientKey("totals"))

@@ -66,13 +66,17 @@ public final class MealEditModel {
     public var slotKey: String? { meal.value?.mealSlotKey }
 
     /// Change le poids (et éventuellement la portion saisie) d'un élément.
-    public func setGrams(_ grams: Double, quantity: Double? = nil, unit: String? = nil, for item: MealItem) async {
+    public func setGrams(_ grams: Double, quantity: Double? = nil, unit: String? = nil, food: Food? = nil, for item: MealItem) async {
         guard grams > 0, grams <= 10_000, var current = meal.value,
               let index = current.items.firstIndex(where: { $0.id == item.id }) else { return }
-        let patch = MealItemPatch(grams: grams, quantity: quantity, quantityUnit: unit)
+        let patch = MealItemPatch(foodItemId: food?.id, grams: grams, quantity: quantity, quantityUnit: unit)
         do {
             let request = try Endpoints.updateMealItem(mealID: mealID, itemID: item.id.rawValue, patch)
             try await context.writer.enqueue(request, label: labels.updateItem(item.name ?? ""), produces: nil)
+            if let food {
+                current.items[index].foodItem = food
+                current.items[index].foodItemId = food.id
+            }
             current.items[index].grams = grams
             current.items[index].quantity = quantity
             current.items[index].quantityUnit = unit

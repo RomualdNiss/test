@@ -127,7 +127,8 @@ private struct MyFoodsContent: View {
     }
 }
 
-/// Créer ou modifier un aliment perso (valeurs pour 100 g).
+/// Créer ou modifier un aliment perso (pour 100 g ou par portion). Une recette ouvre son propre éditeur :
+/// ses valeurs viennent de ses ingrédients.
 struct FoodEditorView: View {
     let food: Food?
     let barcode: String?
@@ -136,19 +137,40 @@ struct FoodEditorView: View {
 
     @Environment(\.fadioContext) private var context
     @State private var model: FoodEditorModel?
+    @State private var recipeID: FlexibleID?
 
     var body: some View {
-        NavigationStack {
-            if let model {
-                FoodEditorContent(model: model, onSaved: onSaved)
-            } else {
-                LoadingStateView()
+        if let recipeID {
+            RecipeEditorView(recipe: nil, recipeID: recipeID)
+        } else {
+            NavigationStack {
+                if let model {
+                    FoodEditorContent(model: model, onSaved: onSaved)
+                } else {
+                    LoadingStateView()
+                }
+            }
+            .task { await prepare() }
+        }
+    }
+
+    /// On relit la fiche : une ligne du journal ne dit pas toujours à qui est l'aliment, ni toutes ses valeurs.
+    private func prepare() async {
+        guard model == nil, recipeID == nil else { return }
+        if food?.sourceValue == .recipe, let id = food?.id {
+            recipeID = id
+            return
+        }
+        var current = food
+        if let id = food?.id, food?.userId == nil {
+            let fresh: Fresh<LenientObject<Food>>? = try? await context.reader.fetch(Endpoints.food(id: id))
+            if let found = fresh?.value.value { current = found }
+            if current?.sourceValue == .recipe {
+                recipeID = id
+                return
             }
         }
-        .task {
-            guard model == nil else { return }
-            model = FoodEditorModel(context: context, food: food, barcode: barcode)
-        }
+        model = FoodEditorModel(context: context, food: current, barcode: barcode)
     }
 }
 
@@ -172,18 +194,37 @@ private struct FoodEditorContent: View {
             }
             .listRowBackground(Color.fadioSurface)
             Section {
-                NumberField(titleKey: "nutrition.freeform.kcal", value: $model.kcalPer100g, unit: String(localized: "nutrition.unit.kcal"))
-                NumberField(titleKey: "nutrition.freeform.protein", value: $model.proteinPer100g, unit: String(localized: "nutrition.unit.g"))
-                NumberField(titleKey: "nutrition.freeform.carbs", value: $model.carbsPer100g, unit: String(localized: "nutrition.unit.g"))
-                NumberField(titleKey: "nutrition.food.sugar", value: $model.sugarPer100g, unit: String(localized: "nutrition.unit.g"))
-                NumberField(titleKey: "nutrition.freeform.fat", value: $model.fatPer100g, unit: String(localized: "nutrition.unit.g"))
-                NumberField(titleKey: "nutrition.food.fiber", value: $model.fiberPer100g, unit: String(localized: "nutrition.unit.g"))
+                NumberField(titleKey: "nutrition.food.serving", value: $model.servingSizeG, unit: String(localized: "nutrition.unit.g"))
+                Picker("nutrition.food.basis", selection: basisBinding) {
+                    Text("nutrition.food.per100g").tag(FoodEditorModel.Basis.per100)
+                    Text("nutrition.food.perPortion").tag(FoodEditorModel.Basis.portion)
+                }
+                .pickerStyle(.segmented)
+                .disabled(!model.canUsePortion)
+                ForEach(FoodNutrient.allCases, id: \.self) { nutrient in
+                    NumberField(titleKey: nutrient.name, value: valueBinding(nutrient),
+                                unit: String(localized: nutrient == .kcal ? "nutrition.unit.kcal" : "nutrition.unit.g"))
+                        .padding(.leading, nutrient.isDetail ? FadioSpacing.m : 0)
+                }
+                // Changer de base remplace le contenu des champs, même celui en cours de saisie.
+                .id(model.basis)
             } header: {
-                Text("nutrition.food.per100g")
+                Text("nutrition.food.values")
+            } footer: {
+                VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
+                    if let kcal = model.kcalPer100g, let portion = model.kcalPerPortion {
+                        Text("nutrition.food.preview \(NutritionText.kcal(kcal)) \(NutritionText.kcal(portion))")
+                            .monospacedDigit()
+                    } else if !model.canUsePortion {
+                        Text("nutrition.food.basis.hint")
+                    }
+                    if model.forkedFrom != nil {
+                        Text("nutrition.food.fork")
+                    }
+                }
             }
             .listRowBackground(Color.fadioSurface)
             Section {
-                NumberField(titleKey: "nutrition.food.serving", value: $model.servingSizeG, unit: String(localized: "nutrition.unit.g"))
                 ForEach(model.portions.indices, id: \.self) { index in
                     HStack {
                         TextField("nutrition.food.portion.label", text: portionLabel(index))
@@ -248,6 +289,14 @@ private struct FoodEditorContent: View {
         } message: {
             Text(verbatim: model.writeError?.userMessage ?? "")
         }
+    }
+
+    private var basisBinding: Binding<FoodEditorModel.Basis> {
+        Binding(get: { model.basis }, set: { model.switchBasis(to: $0) })
+    }
+
+    private func valueBinding(_ nutrient: FoodNutrient) -> Binding<Double?> {
+        Binding(get: { model.value(nutrient) }, set: { model.set($0, for: nutrient) })
     }
 
     private func portionLabel(_ index: Int) -> Binding<String> {

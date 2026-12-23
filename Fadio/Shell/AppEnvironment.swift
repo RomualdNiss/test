@@ -22,6 +22,8 @@ struct AppWriter: WriteQueueing {
     func enqueue(_ request: APIRequest, label: String?, produces: PendingWrite.Produces?) async throws -> PendingWrite {
         try await model.enqueue(request, label: label, produces: produces)
     }
+
+    func pendingIDs() async -> Set<UUID> { await model.pendingWriteIDs() }
 }
 
 /// Le fuseau du profil, lisible hors du fil principal (il définit « aujourd'hui »).

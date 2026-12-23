@@ -41,6 +41,7 @@ enum YouReactionStyle {
         case .like: return "you.reaction.like"
         case .fire: return "you.reaction.fire"
         case .strong: return "you.reaction.strong"
+        case .fast: return "you.reaction.fast"
         }
     }
 }

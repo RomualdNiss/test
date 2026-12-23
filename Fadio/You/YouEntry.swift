@@ -407,8 +407,11 @@ enum YouStreakText {
         switch key.lowercased() {
         case "logging", "log", "journal": return "you.streak.logging"
         case "workouts", "workout", "training": return "you.streak.workouts"
-        case "hydration", "water": return "you.streak.hydration"
-        case "steps": return "you.streak.steps"
+        case "hydration", "hydration_goal", "water": return "you.streak.hydration"
+        case "steps", "steps_goal": return "you.streak.steps"
+        case "protein": return "today.streaks.protein"
+        case "nutrition_goal": return "today.streaks.nutrition"
+        case "weight_log", "weight": return "today.streaks.weight"
         default: return "you.streak.other"
         }
     }

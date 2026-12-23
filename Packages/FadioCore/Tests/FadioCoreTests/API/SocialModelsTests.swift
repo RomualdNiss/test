@@ -94,7 +94,11 @@ final class SocialModelsTests: XCTestCase {
         XCTAssertEqual(rows.mine, ["strong"])
     }
 
-    func testReactionToggleIsOptimisticAndReversible() {
+    func testReactionToggleIsOptimisticAndReversible() throws {
+        XCTAssertEqual(ReactionSummary().choices, [.like, .fire, .strong], "Un ancien serveur refuse « rapide »")
+        let recent = try decode(ReactionSummary.self, #"{"byType":{"fast":2},"mine":["fast"],"types":["like","fire","strong","fast"]}"#)
+        XCTAssertEqual(recent.choices, [.like, .fire, .strong, .fast])
+        XCTAssertEqual(recent.myReaction, .fast)
         let start = ReactionSummary(counts: ["fire": 1], mine: [])
         let on = start.toggling(.fire)
         XCTAssertEqual(on.count(for: .fire), 2)

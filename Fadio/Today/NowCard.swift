@@ -6,6 +6,7 @@ import FadioFeatures
 struct NowCard: View {
     let item: NowItem
     @Environment(TodayModel.self) private var today
+    @Environment(FadioBarModel.self) private var bar
     @Environment(AppRouter.self) private var router
 
     var body: some View {
@@ -55,7 +56,7 @@ struct NowCard: View {
         case .plannedWorkout(let session):
             primary("today.now.action.start") { router.startWorkout(.planned(sessionId: session.id)) }
         case .drinkWater:
-            primary("today.now.action.glass") { Task { await today.logWater(liters: BarParser.glassLiters) } }
+            primary("today.now.action.glass") { bar.addWater(liters: BarParser.glassLiters) }
             secondary("today.now.action.otherAmount") { router.present(.today(.water(day: today.day))) }
         case .dataIssue:
             primary("today.now.action.check") { router.present(.today(.dataQuality)) }

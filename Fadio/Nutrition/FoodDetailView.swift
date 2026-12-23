@@ -8,22 +8,28 @@ struct FoodDetailView: View {
     let selection: FoodSelection
     /// Le moment visé, affiché sur le bouton (« Ajouter au déjeuner »).
     let slotName: String
-    let onAdd: (PortionChoice) async -> Bool
+    /// L'aliment ajouté : celui de la sélection, ou sa version corrigée ici.
+    let onAdd: (Food, PortionChoice) async -> Bool
 
+    @Environment(AppModel.self) private var app
+    @Environment(\.fadioContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var choice: PortionChoice
     @State private var isAdding = false
     @State private var addedCount = 0
+    @State private var food: Food
+    @State private var isEditing = false
+    /// Change quand la fiche est corrigée : les portions proposées sont relues.
+    @State private var revision = 0
 
-    init(selection: FoodSelection, slotName: String, onAdd: @escaping (PortionChoice) async -> Bool) {
+    init(selection: FoodSelection, slotName: String, onAdd: @escaping (Food, PortionChoice) async -> Bool) {
         self.selection = selection
         self.slotName = slotName
         self.onAdd = onAdd
         _choice = State(initialValue: PortionChoice.initial(for: selection.food, lastGrams: selection.lastGrams))
+        _food = State(initialValue: selection.food)
     }
-
-    private var food: Food { selection.food }
 
     var body: some View {
         NavigationStack {
@@ -32,13 +38,13 @@ struct FoodDetailView: View {
                     header
                     previewCard
                     PortionQuantityCard(choice: $choice, units: PortionChoice.units(for: food))
+                        .id(revision)
                     Text("nutrition.detail.preview.footer")
                         .font(.footnote)
                         .foregroundStyle(.fadioInk2)
                         .padding(.horizontal, FadioSpacing.xxs)
                     FoodRatingCard(food: food)
-                    MicrosCard(values: choice.preview(of: food))
-                    Per100Card(food: food)
+                    Per100Card(food: food) { isEditing = true }
                 }
                 .padding(FadioSpacing.m)
             }
@@ -72,6 +78,20 @@ struct FoodDetailView: View {
                 .background(.bar)
             }
             .sensoryFeedback(.success, trigger: addedCount)
+            .sheet(isPresented: $isEditing) {
+                FoodEditorView(food: food, barcode: nil) { saved in
+                    food = saved
+                    // La portion choisie a pu disparaître avec la correction.
+                    if !PortionChoice.units(for: saved).contains(choice.unit) { choice = PortionChoice.initial(for: saved, lastGrams: choice.grams) }
+                    revision += 1
+                }
+            }
+            .task(id: app.syncGeneration) {
+                // Une recette modifiée d'ici : ses valeurs sont recalculées par le serveur, on les relit.
+                guard app.syncGeneration > 0, food.sourceValue == .recipe, let id = food.id else { return }
+                let fresh: Fresh<LenientObject<Food>>? = try? await context.reader.fetch(Endpoints.food(id: id))
+                if let recipe = fresh?.value.value { food = recipe }
+            }
         }
         .presentationDetents([.large])
     }
@@ -171,7 +191,7 @@ struct FoodDetailView: View {
     private func add() async {
         isAdding = true
         defer { isAdding = false }
-        if await onAdd(choice) {
+        if await onAdd(food, choice) {
             addedCount += 1
             dismiss()
         }

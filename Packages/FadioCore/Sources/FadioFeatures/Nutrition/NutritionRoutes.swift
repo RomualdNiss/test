@@ -10,8 +10,6 @@ public enum NutritionSheet: Hashable, Sendable {
     case recipes
     /// CONTRAT : mes aliments perso.
     case myFoods
-    /// Le « + » d'un repas : favoris, hier, autre jour, et les raccourcis (chercher, scanner, photo).
-    case addToMeal(day: DayKey, slotKey: String)
     /// Le jeûne (gardé sur cet iPhone).
     case fasting
     /// La liste de courses (gardée sur cet iPhone).

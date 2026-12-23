@@ -109,12 +109,12 @@ private struct CameraContent: View {
             if access == .undetermined { access = await CameraAccess.request() }
         }
         .sheet(item: $selection, onDismiss: { filter.finish(at: .now) }) { selected in
-            FoodDetailView(selection: selected, slotName: slotName) { choice in
-                let ok = await model.add(selected.food, choice: choice)
+            FoodDetailView(selection: selected, slotName: slotName) { food, choice in
+                let ok = await model.add(food, choice: choice)
                 if ok {
                     // Avec la dose : on voit tout de suite ce qui a été compté.
-                    var parts = [String(localized: "nutrition.camera.added \(selected.food.name)"), Format.grams(choice.grams)]
-                    if let kcal = choice.preview(of: selected.food).kcal { parts.append(NutritionText.kcal(kcal)) }
+                    var parts = [String(localized: "nutrition.camera.added \(food.name)"), Format.grams(choice.grams)]
+                    if let kcal = choice.preview(of: food).kcal { parts.append(NutritionText.kcal(kcal)) }
                     show(parts.joined(separator: " · "))
                 }
                 return ok

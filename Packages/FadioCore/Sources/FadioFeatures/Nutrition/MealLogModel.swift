@@ -90,6 +90,10 @@ public final class MealLogModel {
         let meals: Fresh<LenientList<Meal>>? = try? await context.reader.fetch(Endpoints.meals(on: day))
         if let meals { dayMeals = meals.value.items }
         await loadHistory()
+        await loadRecipes()
+    }
+
+    public func loadRecipes() async {
         recipes.startLoading()
         let loaded: Loadable<LenientList<Recipe>> = await context.reader.load(Endpoints.recipes(), previous: .idle)
         recipes = loaded.map(\.items)
@@ -215,6 +219,13 @@ public final class MealLogModel {
         let estimate = recipe.kcalPer100g.map { $0 * grams / 100 }
         return await add([.draft(.food(id: recipe.id, grams: grams, quantity: quantity, quantityUnit: unit), name: recipe.name)],
                          display: [(recipe.name, grams, estimate)])
+    }
+
+    /// Des éléments prêts en un geste : habitude, repas favori, repas recopié.
+    @discardableResult
+    public func add(_ items: [ReadyItem]) async -> Bool {
+        guard !items.isEmpty else { return false }
+        return await add(items.map(\.source), display: items.map { ($0.name, $0.draft.grams, $0.nutrition.kcal) })
     }
 
     /// Une saisie libre (nom, poids, valeurs connues).

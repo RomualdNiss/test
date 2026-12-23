@@ -180,28 +180,50 @@ private struct RecipesContent: View {
 /// Créer ou modifier une recette.
 struct RecipeEditorView: View {
     let recipe: Recipe?
+    /// Une recette connue seulement comme aliment : elle est relue avant l'édition.
+    var recipeID: FlexibleID?
 
     @Environment(\.fadioContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var model: RecipeEditorModel?
+    @State private var loadError: APIError?
 
     var body: some View {
         NavigationStack {
             if let model {
                 RecipeEditorContent(model: model)
+            } else if let loadError {
+                ErrorStateView(message: loadError.userMessage) { await prepare() }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("action.cancel") { dismiss() }
+                        }
+                    }
             } else {
                 LoadingStateView()
             }
         }
-        .task {
-            guard model == nil else { return }
-            // La liste peut ne pas donner les ingrédients : on relit la recette complète.
-            var full = recipe
-            if let recipe {
-                let fresh: Fresh<LenientObject<Recipe>>? = try? await context.reader.fetch(Endpoints.recipe(id: recipe.id))
-                if let fresh { full = fresh.value.value }
+        .task { await prepare() }
+    }
+
+    private func prepare() async {
+        guard model == nil else { return }
+        loadError = nil
+        // La liste peut ne pas donner les ingrédients : on relit la recette complète.
+        var full = recipe
+        if let id = recipe?.id ?? recipeID {
+            do {
+                let fresh: Fresh<LenientObject<Recipe>> = try await context.reader.fetch(Endpoints.recipe(id: id))
+                full = fresh.value.value
+            } catch {
+                // Sans la recette, l'éditeur s'ouvrirait vide et en créerait une deuxième.
+                if full == nil {
+                    loadError = MealLogModel.apiError(error)
+                    return
+                }
             }
-            model = RecipeEditorModel(context: context, recipe: full)
         }
+        model = RecipeEditorModel(context: context, recipe: full)
     }
 }
 

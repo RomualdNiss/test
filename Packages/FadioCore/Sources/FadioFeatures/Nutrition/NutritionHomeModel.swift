@@ -156,6 +156,13 @@ public final class NutritionHomeModel {
     /// Les aliments fréquents, prêts en un geste (« En un tap »).
     public var habits: [ReadyItem] { frequent.compactMap { NutritionCopy.ready($0) } }
 
+    /// Mes habituels à ce moment-là : ce que j'y ai mangé au moins deux fois ces deux dernières semaines, à la
+    /// dernière dose. Rien de tel : mes aliments fréquents.
+    public func usuals(slotKey: String) -> [ReadyItem] {
+        let here = NutritionJournal.usuals(in: history.value ?? [], slotKey: slotKey)
+        return here.isEmpty ? habits : here
+    }
+
     // MARK: Écritures
 
     /// Le repas visé pour un moment : déjà créé ici, déjà présent ce jour-là, ou à créer.
@@ -233,11 +240,12 @@ public final class NutritionHomeModel {
     }
 
     /// Change le poids d'un aliment du journal (les valeurs sont recalculées par le serveur).
+    /// `food` : la fiche corrigée à laquelle rattacher la ligne.
     @discardableResult
-    public func setGrams(_ grams: Double, quantity: Double? = nil, unit: String? = nil, for item: JournalItem) async -> Bool {
+    public func setGrams(_ grams: Double, quantity: Double? = nil, unit: String? = nil, food: Food? = nil, for item: JournalItem) async -> Bool {
         guard grams > 0, grams <= 10_000 else { return false }
         do {
-            let request = try Endpoints.updateMealItem(mealID: item.mealID, itemID: item.item.id.rawValue, MealItemPatch(grams: grams, quantity: quantity, quantityUnit: unit))
+            let request = try Endpoints.updateMealItem(mealID: item.mealID, itemID: item.item.id.rawValue, MealItemPatch(foodItemId: food?.id, grams: grams, quantity: quantity, quantityUnit: unit))
             try await context.writer.enqueue(request, label: labels.updateItem(item.item.name ?? ""), produces: nil)
             feedback = .itemUpdated(name: item.item.name ?? "")
             writeError = nil

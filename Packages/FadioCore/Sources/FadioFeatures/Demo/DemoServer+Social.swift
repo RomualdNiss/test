@@ -21,7 +21,7 @@ extension DemoData {
         let posts: [[String: Any]] = [
             ["id": "p1", "actor": Self.friends[0], "content": "Premier 95 kg au squat 🎉", "visibility": "friends",
              "postType": "workout", "mediaUrls": [], "commentsCount": 3, "createdAt": socialStamp(today, "07:10"),
-             "reactions": ["total": 6, "byType": ["fire": 4, "strong": 2], "mine": ["fire"]],
+             "reactions": ["total": 6, "byType": ["fire": 4, "strong": 2], "mine": ["fire"], "types": ["like", "fire", "strong", "fast"]],
              "payload": [
                 "id": "lea-s1", "name": "Jambes", "entryDate": today.rawValue,
                 "startedAt": socialStamp(today, "06:05"), "completedAt": socialStamp(today, "07:03"),
@@ -42,7 +42,7 @@ extension DemoData {
             // La démo les montre pour la capture de la carte course, qui ne s'affiche que s'ils existent.
             ["id": "p2", "actor": Self.friends[1], "content": "10 km ce matin, sous la pluie mais content.", "visibility": "friends",
              "postType": "workout", "mediaUrls": [], "commentsCount": 1, "createdAt": socialStamp(yesterday, "19:45"),
-             "reactions": ["total": 3, "byType": ["like": 3], "mine": []],
+             "reactions": ["total": 3, "byType": ["fast": 2, "like": 1], "mine": [], "types": ["like", "fire", "strong", "fast"]],
              "payload": [
                 "id": "hugo-run", "name": "Course du matin", "entryDate": yesterday.rawValue,
                 "durationMin": 52, "calories": 640, "distanceKm": 10.02,
@@ -50,7 +50,7 @@ extension DemoData {
              ] as [String: Any]],
             ["id": "p3", "actor": Self.friends[2], "content": "Semaine complète : 4 séances sur 4 ✅", "visibility": "friends",
              "postType": "text", "mediaUrls": [], "commentsCount": 0, "createdAt": socialStamp(yesterday, "12:30"),
-             "reactions": ["total": 6, "byType": ["strong": 5, "fire": 1], "mine": ["strong"]], "payload": [:] as [String: Any]],
+             "reactions": ["total": 6, "byType": ["strong": 5, "fire": 1], "mine": ["strong"], "types": ["like", "fire", "strong", "fast"]], "payload": [:] as [String: Any]],
         ]
         return Self.json(["items": posts.map { post -> [String: Any] in
             ["id": "post:\(post["id"] ?? "")", "type": "post", "createdAt": post["createdAt"] ?? "", "actor": post["actor"] ?? [:],

@@ -268,3 +268,30 @@ public struct MicroGoalRow: Identifiable, Equatable, Sendable {
         return MicroGoalRow(nutrient: nutrient, grams: value, goal: goal, fraction: fraction, reached: reached, exceeded: exceeded)
     }
 }
+
+public extension NutritionJournal {
+    /// Les aliments mangés au moins `minimum` fois à un moment, du plus fréquent au moins fréquent (à égalité, le
+    /// plus récent d'abord), chacun à sa dernière dose.
+    static func usuals(in meals: [Meal], slotKey: String, minimum: Int = 2) -> [ReadyItem] {
+        struct Entry { var count: Int, last: ReadyItem, order: Int }
+        var found: [String: Entry] = [:]
+        let recentFirst = meals.filter { $0.mealSlotKey == slotKey }
+            .sorted { ($0.day?.rawValue ?? "") > ($1.day?.rawValue ?? "") }
+        var order = 0
+        for meal in recentFirst {
+            for item in meal.items {
+                guard let ready = NutritionCopy.ready(item), !ready.name.isEmpty else { continue }
+                let key = item.foodItemId?.rawValue ?? ready.name.lowercased()
+                if found[key] == nil {
+                    found[key] = Entry(count: 1, last: ready, order: order)
+                    order += 1
+                } else {
+                    found[key]?.count += 1
+                }
+            }
+        }
+        return found.values.filter { $0.count >= minimum }
+            .sorted { $0.count == $1.count ? $0.order < $1.order : $0.count > $1.count }
+            .map(\.last)
+    }
+}

@@ -11,6 +11,7 @@ enum TodayText {
         case "lunch": return String(localized: "today.slot.lunch")
         case "dinner": return String(localized: "today.slot.dinner")
         case "snack", "afternoon_snack", "collation": return String(localized: "today.slot.snack")
+        case "", "meal": return String(localized: "nutrition.log.slot")
         default: return key.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }
@@ -306,10 +307,13 @@ extension TodayText {
         switch key {
         case "logging": return String(localized: "today.streaks.logging")
         case "workouts", "workout": return String(localized: "today.streaks.workouts")
-        case "hydration", "water": return String(localized: "today.streaks.hydration")
-        case "steps": return String(localized: "today.streaks.steps")
+        case "hydration", "hydration_goal", "water": return String(localized: "today.streaks.hydration")
+        case "steps", "steps_goal": return String(localized: "today.streaks.steps")
         case "protein": return String(localized: "today.streaks.protein")
-        default: return key.replacingOccurrences(of: "_", with: " ").capitalized
+        case "nutrition_goal": return String(localized: "today.streaks.nutrition")
+        case "weight_log", "weight": return String(localized: "today.streaks.weight")
+        // Une série que l'app ne connaît pas encore : un nom français, pas la clé du serveur.
+        default: return String(localized: "you.streak.other")
         }
     }
 

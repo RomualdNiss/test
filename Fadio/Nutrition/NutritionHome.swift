@@ -12,6 +12,7 @@ struct NutritionScreen: View {
     @Environment(NutritionMemory.self) private var memory
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
+    @Environment(FadioBarModel.self) private var bar
     @Environment(\.fadioContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -173,7 +174,7 @@ struct NutritionScreen: View {
                     timeZone: context.timeZone(),
                     showsProteinGoal: memory.perMealProteinGoal,
                     availableKcal: section.isEmpty ? today.ring?.remaining : nil,
-                    onAdd: { router.present(.nutrition(.addToMeal(day: today.day, slotKey: section.slotKey))) },
+                    onAdd: { router.present(.nutrition(.logMeal(day: today.day, slotKey: section.slotKey, query: nil))) },
                     onSelect: { item in selectedItem = item },
                     onEdit: {
                         if let id = section.primaryMealID {
@@ -217,6 +218,8 @@ struct NutritionScreen: View {
                 .onAppear {
                     UIAccessibility.post(notification: .announcement, argument: feedback.message)
                 }
+        } else {
+            TodayUndoToast()
         }
     }
 
@@ -262,7 +265,10 @@ struct NutritionScreen: View {
     private func logWater(_ liters: Double) async {
         let goal = today.hydrationGoal ?? 0
         let before = today.waterLiters
-        if await today.logWater(liters: liters, on: today.day) {
+        if today.isToday {
+            bar.addWater(liters: liters)
+            if goal > 0, before < goal, today.waterLiters >= goal { Haptics.success() } else { Haptics.tap() }
+        } else if await today.logWater(liters: liters, on: today.day) {
             if goal > 0, before < goal, today.waterLiters >= goal { Haptics.success() } else { Haptics.tap() }
         }
     }

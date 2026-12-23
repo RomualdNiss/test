@@ -100,8 +100,8 @@
     "fr": "%@ pas ajoutés"
   },
   "bar.sent.water %@": {
-    "en": "%@ of water added",
-    "fr": "%@ d'eau ajoutés"
+    "fr": "+%@ d'eau",
+    "en": "+%@ of water"
   },
   "bar.sent.weight %@": {
     "en": "Weight logged: %@",
@@ -1852,5 +1852,21 @@
   "today.water.goal.more": {
     "fr": "Augmenter l'objectif",
     "en": "Raise goal"
+  },
+  "today.water.remove %@": {
+    "fr": "Retirer %@",
+    "en": "Remove %@"
+  },
+  "today.water.remove.custom": {
+    "fr": "Retirer de l'eau",
+    "en": "Remove water"
+  },
+  "today.streaks.nutrition": {
+    "fr": "Macros",
+    "en": "Macros"
+  },
+  "today.streaks.weight": {
+    "fr": "Pesée",
+    "en": "Weigh-in"
   }
 }

@@ -551,13 +551,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ of water added"
+            "value": "+%@ of water"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ d'eau ajoutés"
+            "value": "+%@ d'eau"
           }
         }
       }
@@ -1310,6 +1310,40 @@
         }
       }
     },
+    "nutrition.add.describe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe (AI)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décrire (IA)"
+          }
+        }
+      }
+    },
+    "nutrition.add.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouté"
+          }
+        }
+      }
+    },
     "nutrition.add.favorites": {
       "extractionState": "manual",
       "localizations": {
@@ -1378,19 +1412,19 @@
         }
       }
     },
-    "nutrition.add.habits": {
+    "nutrition.add.newFood": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "My usual foods"
+            "value": "Create a food"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mes habitudes"
+            "value": "Créer un aliment"
           }
         }
       }
@@ -1412,53 +1446,70 @@
         }
       }
     },
-    "nutrition.add.recipes": {
+    "nutrition.add.photo": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "My recipes"
+            "value": "AI photo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mes recettes"
+            "value": "Photo IA"
           }
         }
       }
     },
-    "nutrition.add.source": {
+    "nutrition.add.quick": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Source"
+            "value": "Quick add"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Source"
+            "value": "Ajout rapide"
           }
         }
       }
     },
-    "nutrition.add.title %@": {
+    "nutrition.add.usual": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add · %@"
+            "value": "Usual"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter · %@"
+            "value": "Habituels"
+          }
+        }
+      }
+    },
+    "nutrition.add.usual.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added in one tap, at your last amount."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutés en un geste, à ta dernière quantité."
           }
         }
       }
@@ -2364,6 +2415,57 @@
         }
       }
     },
+    "nutrition.describe.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyze"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyser"
+          }
+        }
+      }
+    },
+    "nutrition.describe.prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. 2 eggs, 80 g of wholemeal bread and a latte"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ex. 2 œufs, 80 g de pain complet et un café au lait"
+          }
+        }
+      }
+    },
+    "nutrition.describe.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe my meal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décrire mon repas"
+          }
+        }
+      }
+    },
     "nutrition.detail.add %@": {
       "extractionState": "manual",
       "localizations": {
@@ -3027,19 +3129,36 @@
         }
       }
     },
-    "nutrition.facts.micros": {
+    "nutrition.facts.edit": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fiber, sugar and salt"
+            "value": "Edit values"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fibres, sucres et sel"
+            "value": "Modifier les valeurs"
+          }
+        }
+      }
+    },
+    "nutrition.facts.editRecipe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit recipe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier la recette"
           }
         }
       }
@@ -3690,6 +3809,40 @@
         }
       }
     },
+    "nutrition.food.basis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Values entered"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs saisies"
+          }
+        }
+      }
+    },
+    "nutrition.food.basis.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set the usual serving to enter values per serving."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indique la portion habituelle pour saisir les valeurs par portion."
+          }
+        }
+      }
+    },
     "nutrition.food.brand": {
       "extractionState": "manual",
       "localizations": {
@@ -3724,19 +3877,19 @@
         }
       }
     },
-    "nutrition.food.fiber": {
+    "nutrition.food.fork": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fiber"
+            "value": "This food is shared by everyone: your changes create your own copy, found again on the next scan."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fibres"
+            "value": "Cet aliment est partagé par tout le monde : tes corrections créent ta copie personnelle, retrouvée au prochain scan."
           }
         }
       }
@@ -3788,6 +3941,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pour 100 g"
+          }
+        }
+      }
+    },
+    "nutrition.food.perPortion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per serving"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par portion"
           }
         }
       }
@@ -3856,6 +4026,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Portions"
+          }
+        }
+      }
+    },
+    "nutrition.food.preview %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That is %1$@ per 100 g and %2$@ per serving."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soit %1$@ pour 100 g et %2$@ par portion."
           }
         }
       }
@@ -3945,6 +4132,23 @@
         }
       }
     },
+    "nutrition.food.saturatedFat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "of which saturates"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dont saturés"
+          }
+        }
+      }
+    },
     "nutrition.food.serving": {
       "extractionState": "manual",
       "localizations": {
@@ -3975,6 +4179,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "dont sucres"
+          }
+        }
+      }
+    },
+    "nutrition.food.values": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutrition facts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs nutritionnelles"
           }
         }
       }
@@ -4642,23 +4863,6 @@
         }
       }
     },
-    "nutrition.log.camera": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scan or take a photo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scanner ou photographier"
-          }
-        }
-      }
-    },
     "nutrition.log.freeform": {
       "extractionState": "manual",
       "localizations": {
@@ -4689,23 +4893,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fréquents"
-          }
-        }
-      }
-    },
-    "nutrition.log.history": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "My foods"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mes aliments"
           }
         }
       }
@@ -28465,6 +28652,23 @@
         }
       }
     },
+    "today.streaks.nutrition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macros"
+          }
+        }
+      }
+    },
     "today.streaks.protein": {
       "extractionState": "manual",
       "localizations": {
@@ -28495,6 +28699,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas"
+          }
+        }
+      }
+    },
+    "today.streaks.weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weigh-in"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesée"
           }
         }
       }
@@ -28852,6 +29073,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Objectif atteint"
+          }
+        }
+      }
+    },
+    "today.water.remove %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer %@"
+          }
+        }
+      }
+    },
+    "today.water.remove.custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove water"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer de l'eau"
           }
         }
       }
@@ -42628,6 +42883,23 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "you.reaction.fast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapide"
           }
         }
       }

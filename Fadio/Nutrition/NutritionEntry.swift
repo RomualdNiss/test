@@ -16,8 +16,6 @@ struct NutritionSheetView: View {
             RecipesView()
         case .myFoods:
             MyFoodsView()
-        case let .addToMeal(day, slotKey):
-            AddToMealView(day: day, slotKey: slotKey)
         case .fasting:
             FastingView()
         case .shoppingList:

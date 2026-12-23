@@ -16,6 +16,8 @@ struct MealItemDetailView: View {
     @State private var choice: PortionChoice
     @State private var busy = false
     @State private var confirmDelete = false
+    @State private var isEditing = false
+    @State private var corrected: Food?
 
     init(item: JournalItem, day: DayKey, dayMeals: [Meal], slots: [MealSlot], goals: DayEnergy?) {
         self.item = item
@@ -43,8 +45,7 @@ struct MealItemDetailView: View {
                     PortionQuantityCard(choice: $choice, units: PortionChoice.units(for: food))
                     MacroTiles(values: values, goals: goals)
                     FoodRatingCard(food: food)
-                    MicrosCard(values: values)
-                    Per100Card(food: food)
+                    Per100Card(food: food) { isEditing = true }
                     actions
                 }
                 .padding(FadioSpacing.m)
@@ -58,6 +59,17 @@ struct MealItemDetailView: View {
                 }
             }
             .disabled(busy)
+            // La fiche corrigée remplace aussitôt celle de la ligne : ses valeurs du jour sont recalculées.
+            .sheet(isPresented: $isEditing, onDismiss: {
+                guard let corrected, choice.isValid else { return }
+                Task {
+                    await run {
+                        await home.setGrams(currentGrams, quantity: choice.quantity, unit: choice.unitForServer, food: corrected, for: item)
+                    }
+                }
+            }) {
+                FoodEditorView(food: food, barcode: nil) { corrected = $0 }
+            }
             .confirmationDialog("nutrition.item.delete.title", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("nutrition.action.delete", role: .destructive) {
                     Task { await run { await home.delete(item) } }

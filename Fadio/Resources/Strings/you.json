@@ -1556,5 +1556,9 @@
   "you.journal.column.fat": {
     "fr": "Lipides",
     "en": "Fat"
+  },
+  "you.reaction.fast": {
+    "fr": "Rapide",
+    "en": "Fast"
   }
 }

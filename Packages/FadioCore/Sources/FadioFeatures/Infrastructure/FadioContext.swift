@@ -4,9 +4,13 @@ import Foundation
 public protocol WriteQueueing: Sendable {
     @discardableResult
     func enqueue(_ request: APIRequest, label: String?, produces: PendingWrite.Produces?) async throws -> PendingWrite
+    /// Les écritures pas encore acceptées par le serveur.
+    func pendingIDs() async -> Set<UUID>
 }
 
 public extension WriteQueueing {
+    func pendingIDs() async -> Set<UUID> { [] }
+
     @discardableResult
     func enqueue(_ request: APIRequest, label: String? = nil) async throws -> PendingWrite {
         try await enqueue(request, label: label, produces: nil)
@@ -66,8 +70,12 @@ public final class RecordingWriter: WriteQueueing, @unchecked Sendable {
     private let lock = NSLock()
     private var recorded: [PendingWrite] = []
     public var failure: Error?
+    /// Vrai : les écritures restent « en attente », comme sans réseau.
+    public var keepsPending = false
 
     public init() {}
+
+    public func pendingIDs() async -> Set<UUID> { keepsPending ? Set(writes.map(\.id)) : [] }
 
     public func enqueue(_ request: APIRequest, label: String?, produces: PendingWrite.Produces?) async throws -> PendingWrite {
         if let failure { throw failure }

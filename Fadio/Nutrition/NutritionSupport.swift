@@ -10,8 +10,10 @@ enum NutritionText {
         case "breakfast": return String(localized: "nutrition.slot.breakfast")
         case "lunch": return String(localized: "nutrition.slot.lunch")
         case "dinner": return String(localized: "nutrition.slot.dinner")
-        case "snack": return String(localized: "nutrition.slot.snack")
-        default: return key
+        case "snack", "afternoon_snack", "collation": return String(localized: "nutrition.slot.snack")
+        // Un repas sans moment connu : « Repas », jamais la clé du serveur.
+        case "", "meal": return String(localized: "nutrition.log.slot")
+        default: return key.replacingOccurrences(of: "_", with: " ").capitalized
         }
     }
 

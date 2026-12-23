@@ -112,6 +112,7 @@ private struct SheetFootnote: View {
 /// L'eau du jour : le verre se remplit, on choisit un récipient (ou on ajuste la quantité), un seul bouton ajoute.
 struct WaterSheet: View {
     let day: DayKey
+    @Environment(FadioBarModel.self) private var bar: FadioBarModel?
     @Environment(TodayModel.self) private var shared: TodayModel?
     @Environment(\.fadioContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -124,7 +125,6 @@ struct WaterSheet: View {
     /// Le nouvel objectif en cours de réglage (nil : inchangé).
     @State private var goalDraft: Double?
     @State private var added: Double = 0
-    @State private var isAdding = false
     @FocusState private var amountFocused: Bool
 
     private var liters: Double? { WaterPresets.liters(fromMilliliters: amount) }
@@ -229,8 +229,20 @@ struct WaterSheet: View {
                 }
             }
             .buttonStyle(.fadioPrimary)
-            .disabled(liters == nil || isAdding)
+            .disabled(liters == nil)
             .accessibilityIdentifier("water.add")
+            if today.day == day, today.waterLiters > 0, today.summary.value != nil {
+                Button { remove(today) } label: {
+                    if let liters {
+                        Text("today.water.remove \(Format.milliliters(min(liters, today.waterLiters) * 1000))")
+                    } else {
+                        Text("today.water.remove.custom")
+                    }
+                }
+                .buttonStyle(.fadioSecondaryWide)
+                .disabled(liters == nil)
+                .accessibilityIdentifier("water.remove")
+            }
         }
     }
 
@@ -316,12 +328,21 @@ struct WaterSheet: View {
     }
 
     private func add(_ today: TodayModel) {
-        guard let liters, !isAdding else { return }
+        guard let liters else { return }
         amountFocused = false
-        isAdding = true
         Task {
             if await today.logWater(liters: liters, on: day) { added += liters }
-            isAdding = false
+        }
+    }
+
+    private func remove(_ today: TodayModel) {
+        guard let liters else { return }
+        amountFocused = false
+        Haptics.tap()
+        Task {
+            // Un verre encore annulable part d'abord : le nouveau total doit arriver après lui.
+            await bar?.commitNow()
+            await today.removeWater(liters: liters)
         }
     }
 

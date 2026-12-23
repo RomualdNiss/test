@@ -163,44 +163,42 @@ struct PortionQuantityCard: View {
     }
 }
 
-/// Fibres, sucres, graisses saturées, sel : seulement ce qui est connu.
-struct MicrosCard: View {
-    let values: NutritionValues
-
-    var body: some View {
-        let known = MicroNutrient.allCases.filter { $0.grams(in: values) != nil }
-        if !known.isEmpty {
-            FadioCard(spacing: FadioSpacing.xs) {
-                Text("nutrition.facts.micros")
-                    .font(.headline)
-                    .foregroundStyle(.fadioInk)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(known, id: \.self) { nutrient in
-                    FactRow(name: Text(nutrient.name), value: NutritionText.preciseGrams(nutrient.grams(in: values) ?? 0))
-                }
-            }
-        }
-    }
-}
-
-/// Les valeurs pour 100 g, telles que sur l'étiquette.
+/// Les valeurs pour 100 g, rangées comme sur l'étiquette : « dont sucres » sous glucides, « dont saturés » sous
+/// lipides. Si elles ne correspondent pas au paquet, on les corrige d'ici.
 struct Per100Card: View {
     let food: Food
+    /// Absent : la fiche ne se modifie pas.
+    var edit: (() -> Void)?
 
     var body: some View {
-        if let kcal = food.kcalPer100g {
-            let values = food.nutrition(forGrams: 100)
+        let known = FoodNutrient.allCases.filter { $0 == .kcal || $0.per100(in: food) != nil }
+        if food.kcalPer100g != nil || edit != nil {
             FadioCard(spacing: FadioSpacing.xs) {
                 Text("nutrition.facts.per100")
                     .font(.headline)
                     .foregroundStyle(.fadioInk)
                     .accessibilityAddTraits(.isHeader)
-                FactRow(name: Text("nutrition.detail.energy"), value: NutritionText.kcal(kcal))
-                ForEach(MacroKey.allCases, id: \.self) { macro in
-                    FactRow(name: Text(macro.name), value: NutritionText.preciseGrams(macro.grams(in: values)))
+                if let kcal = food.kcalPer100g {
+                    VStack(spacing: 0) {
+                        ForEach(known, id: \.self) { nutrient in
+                            FactRow(name: Text(nutrient.name),
+                                    value: nutrient == .kcal ? NutritionText.kcal(kcal)
+                                        : NutritionText.preciseGrams(nutrient.per100(in: food) ?? 0),
+                                    isDetail: nutrient.isDetail)
+                        }
+                    }
+                } else {
+                    Text("nutrition.detail.noValues")
+                        .font(.subheadline)
+                        .foregroundStyle(.fadioInk2)
                 }
-                ForEach(MicroNutrient.allCases.filter { $0.grams(in: values) != nil }, id: \.self) { nutrient in
-                    FactRow(name: Text(nutrient.name), value: NutritionText.preciseGrams(nutrient.grams(in: values) ?? 0))
+                if let edit {
+                    Button(action: edit) {
+                        Label(food.sourceValue == .recipe ? LocalizedStringKey("nutrition.facts.editRecipe")
+                                  : LocalizedStringKey("nutrition.facts.edit"), systemImage: "pencil")
+                    }
+                    .buttonStyle(.fadioSecondaryWide)
+                    .accessibilityIdentifier("nutrition.facts.edit")
                 }
             }
         }
@@ -210,19 +208,38 @@ struct Per100Card: View {
 private struct FactRow: View {
     let name: Text
     let value: String
+    let isDetail: Bool
 
     var body: some View {
         HStack {
             name
-                .foregroundStyle(.fadioInk2)
+                .fontWeight(isDetail ? .regular : .semibold)
+                .foregroundStyle(isDetail ? Color.fadioInk2 : Color.fadioInk)
+                .padding(.leading, isDetail ? FadioSpacing.m : 0)
             Spacer()
             Text(verbatim: value)
+                .fontWeight(isDetail ? .regular : .semibold)
                 .monospacedDigit()
-                .foregroundStyle(.fadioInk)
+                .foregroundStyle(isDetail ? Color.fadioInk2 : Color.fadioInk)
         }
         .font(.subheadline)
-        .frame(minHeight: 32)
+        .frame(minHeight: isDetail ? 26 : 32)
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension FoodNutrient {
+    var name: LocalizedStringKey {
+        switch self {
+        case .kcal: return "nutrition.detail.energy"
+        case .protein: return "nutrition.macro.name.protein"
+        case .carbs: return "nutrition.macro.name.carbs"
+        case .sugar: return "nutrition.food.sugar"
+        case .fat: return "nutrition.macro.name.fat"
+        case .saturatedFat: return "nutrition.food.saturatedFat"
+        case .fiber: return "nutrition.micro.fiber"
+        case .salt: return "nutrition.micro.salt"
+        }
     }
 }
 

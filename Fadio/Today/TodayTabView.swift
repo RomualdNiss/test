@@ -362,8 +362,8 @@ struct TodayCard<Content: View>: View {
     }
 }
 
-/// « 250 ml d'eau · Annuler » au-dessus de la barre, après un ajout rapide depuis un widget.
-private struct TodayUndoToast: View {
+/// « +0,5 l · Annuler » en bas de l'écran, après un ajout rapide ; les taps suivants s'y cumulent.
+struct TodayUndoToast: View {
     @Environment(FadioBarModel.self) private var bar
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -377,6 +377,7 @@ private struct TodayUndoToast: View {
                     Text(verbatim: TodayText.sent(pending.intent))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.fadioInk)
+                        .contentTransition(.numericText())
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button("bar.undo") {
                         Haptics.warning()

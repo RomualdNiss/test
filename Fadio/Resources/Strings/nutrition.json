@@ -111,10 +111,6 @@
     "fr": "Repas : %@. Changer",
     "en": "Meal: %@. Change"
   },
-  "nutrition.log.camera": {
-    "fr": "Scanner ou photographier",
-    "en": "Scan or take a photo"
-  },
   "nutrition.log.freeform": {
     "fr": "Saisir à la main",
     "en": "Enter manually"
@@ -130,10 +126,6 @@
   "nutrition.log.undo": {
     "fr": "Annuler l'ajout",
     "en": "Undo"
-  },
-  "nutrition.log.history": {
-    "fr": "Mes aliments",
-    "en": "My foods"
   },
   "nutrition.log.recent": {
     "fr": "Récents",
@@ -513,10 +505,6 @@
     "fr": "dont sucres",
     "en": "of which sugars"
   },
-  "nutrition.food.fiber": {
-    "fr": "Fibres",
-    "en": "Fiber"
-  },
   "nutrition.food.portions": {
     "fr": "Portions",
     "en": "Servings"
@@ -633,13 +621,34 @@
     "fr": "Ouvrir Réglages",
     "en": "Open Settings"
   },
-  "nutrition.camera.mode.plate": {"fr": "Assiette", "en": "Plate"},
-  "nutrition.camera.mode.auto": {"fr": "Auto", "en": "Auto"},
-  "nutrition.camera.mode.barcode": {"fr": "Code-barres", "en": "Barcode"},
-  "nutrition.camera.mode.a11y": {"fr": "Mode du viseur", "en": "Viewfinder mode"},
-  "nutrition.camera.recent": {"fr": "Aliments récents", "en": "Recent foods"},
-  "nutrition.camera.recent.hint": {"fr": "Ouvre la fiche pour choisir la quantité.", "en": "Opens the food to choose the amount."},
-  "nutrition.review.remove %@": {"fr": "Retirer « %@ »", "en": "Remove “%@”"},
+  "nutrition.camera.mode.plate": {
+    "fr": "Assiette",
+    "en": "Plate"
+  },
+  "nutrition.camera.mode.auto": {
+    "fr": "Auto",
+    "en": "Auto"
+  },
+  "nutrition.camera.mode.barcode": {
+    "fr": "Code-barres",
+    "en": "Barcode"
+  },
+  "nutrition.camera.mode.a11y": {
+    "fr": "Mode du viseur",
+    "en": "Viewfinder mode"
+  },
+  "nutrition.camera.recent": {
+    "fr": "Aliments récents",
+    "en": "Recent foods"
+  },
+  "nutrition.camera.recent.hint": {
+    "fr": "Ouvre la fiche pour choisir la quantité.",
+    "en": "Opens the food to choose the amount."
+  },
+  "nutrition.review.remove %@": {
+    "fr": "Retirer « %@ »",
+    "en": "Remove “%@”"
+  },
   "nutrition.recipe.locked %lld": {
     "fr": {
       "one": "%lld ingrédient sans aliment n'est pas modifiable ici : la liste reste telle quelle. Tu peux renommer la recette ou changer ses portions.",
@@ -650,172 +659,732 @@
       "other": "%lld ingredients without a food can't be edited here, so the list stays as it is. You can rename the recipe or change its servings."
     }
   },
-  "nutrition.home.recipes": {"fr": "Recettes", "en": "Recipes"},
-  "nutrition.home.myFoods": {"fr": "Mes aliments", "en": "My foods"},
-  "nutrition.add.source": {"fr": "Source", "en": "Source"},
-  "nutrition.add.favorites": {"fr": "Favoris", "en": "Favorites"},
-  "nutrition.add.yesterday": {"fr": "Hier", "en": "Yesterday"},
-  "nutrition.add.otherDay": {"fr": "Autre jour", "en": "Other day"},
-  "nutrition.add.title %@": {"fr": "Ajouter · %@", "en": "Add · %@"},
-  "nutrition.favorite.delete.title": {"fr": "Retirer ce favori ?", "en": "Remove this favorite?"},
-  "nutrition.favorite.delete.action": {"fr": "Retirer des favoris", "en": "Remove from favorites"},
-  "nutrition.favorite.delete.message %@": {"fr": "« %@ » ne sera plus proposé. Les repas déjà notés ne changent pas.", "en": "“%@” won't be suggested anymore. Meals already logged stay as they are."},
-  "nutrition.home.search": {"fr": "Chercher", "en": "Search"},
-  "nutrition.home.scan": {"fr": "Scanner", "en": "Scan"},
-  "nutrition.add.favorites.empty": {"fr": "Pas encore de favori. Dans un repas, touche + puis « Enregistrer en favori ».", "en": "No favorites yet. In a meal, tap + then “Save as favorite”."},
-  "nutrition.add.favorites.header": {"fr": "Mes repas favoris", "en": "My favorite meals"},
-  "nutrition.add.favorites.footer": {"fr": "Balaie vers la gauche pour retirer un favori.", "en": "Swipe left to remove a favorite."},
-  "nutrition.add.habits": {"fr": "Mes habitudes", "en": "My usual foods"},
-  "nutrition.add.recipes": {"fr": "Mes recettes", "en": "My recipes"},
-  "nutrition.add.day.empty": {"fr": "Rien de noté ce jour-là.", "en": "Nothing logged that day."},
-  "nutrition.add.copy": {"fr": "Copier", "en": "Copy"},
-  "nutrition.add.copy.footer %@": {"fr": "Le repas entier est copié %@, avec les mêmes quantités.", "en": "The whole meal is copied to %@, with the same amounts."},
-  "nutrition.add.action": {"fr": "Ajouter", "en": "Add"},
-  "nutrition.device.note": {"fr": "Gardé sur cet iPhone seulement, pas encore synchronisé avec ton compte.", "en": "Kept on this iPhone only, not yet synced with your account."},
-  "nutrition.fasting.caution": {"fr": "Le jeûne ne convient pas à tout le monde. En cas de grossesse, de diabète ou d'antécédents de troubles alimentaires, demande d'abord l'avis d'un professionnel de santé.", "en": "Fasting isn't for everyone. If you're pregnant, diabetic or have a history of eating disorders, ask a health professional first."},
-  "nutrition.fasting.title": {"fr": "Jeûne", "en": "Fasting"},
-  "nutrition.fasting.end.title": {"fr": "Terminer le jeûne ?", "en": "End the fast?"},
-  "nutrition.fasting.end.action": {"fr": "Terminer maintenant", "en": "End now"},
-  "nutrition.fasting.plan": {"fr": "Mon rythme", "en": "My schedule"},
-  "nutrition.fasting.plan.detail %@ %@": {"fr": "%@ h de jeûne, puis %@ h pour manger.", "en": "%@ h fasting, then %@ h to eat."},
-  "nutrition.fasting.elapsed %lld %lld": {"fr": "%lld h %lld", "en": "%lldh %lld"},
-  "nutrition.fasting.goal %@": {"fr": "sur %@ h", "en": "of %@ h"},
-  "nutrition.fasting.a11y %lld %lld %@": {"fr": "%lld heures et %lld minutes sur %@ heures", "en": "%lld hours and %lld minutes of %@ hours"},
-  "nutrition.fasting.started %@": {"fr": "Commencé à %@", "en": "Started at %@"},
-  "nutrition.fasting.reached": {"fr": "Objectif atteint, tu peux manger quand tu veux.", "en": "Goal reached, eat whenever you like."},
-  "nutrition.fasting.until %@": {"fr": "Jusqu'à %@", "en": "Until %@"},
-  "nutrition.fasting.idle": {"fr": "Pas de jeûne en cours", "en": "No fast in progress"},
-  "nutrition.fasting.idle.detail %@": {"fr": "Rythme %@. Lance le chrono à ton dernier repas.", "en": "%@ schedule. Start the timer after your last meal."},
-  "nutrition.fasting.start": {"fr": "Commencer le jeûne", "en": "Start fasting"},
-  "nutrition.fasting.end": {"fr": "Terminer", "en": "End"},
-  "nutrition.fasting.changeStart": {"fr": "Changer l'heure de début", "en": "Change start time"},
-  "nutrition.fasting.startTime": {"fr": "Début", "en": "Start"},
-  "nutrition.fasting.history": {"fr": "Derniers jeûnes", "en": "Recent fasts"},
-  "nutrition.fasting.duration %lld %lld": {"fr": "%lld h %lld", "en": "%lldh %lld"},
-  "nutrition.nutriscore.footer": {"fr": "Nutri-Score estimé d'après les valeurs pour 100 g (sans la part de fruits et légumes). Les alertes signalent un taux élevé, rien d'interdit.", "en": "Nutri-Score estimated from the values per 100 g (without the fruit and vegetable share). Alerts flag a high level, nothing is forbidden."},
-  "nutrition.nutriscore.title": {"fr": "Nutri-Score estimé", "en": "Estimated Nutri-Score"},
-  "nutrition.nutriscore.a11y %@": {"fr": "Note %@", "en": "Grade %@"},
-  "nutrition.alert.sugar": {"fr": "Riche en sucres", "en": "High in sugar"},
-  "nutrition.alert.saturatedFat": {"fr": "Riche en graisses saturées", "en": "High in saturated fat"},
-  "nutrition.alert.salt": {"fr": "Riche en sel", "en": "High in salt"},
-  "nutrition.item.delete.title": {"fr": "Supprimer cet aliment ?", "en": "Delete this food?"},
-  "nutrition.item.delete.message %@": {"fr": "« %@ » sera retiré du repas.", "en": "“%@” will be removed from the meal."},
-  "nutrition.item.dayShare %@": {"fr": "%@ %% du jour", "en": "%@%% of the day"},
-  "nutrition.item.save": {"fr": "Enregistrer la quantité", "en": "Save amount"},
-  "nutrition.item.move": {"fr": "Déplacer vers…", "en": "Move to…"},
-  "nutrition.home.meals": {"fr": "Mes repas", "en": "My meals"},
-  "nutrition.favorite.save.title": {"fr": "Enregistrer en favori", "en": "Save as favorite"},
-  "nutrition.favorite.save.name": {"fr": "Nom du favori", "en": "Favorite name"},
-  "nutrition.favorite.save.action": {"fr": "Enregistrer", "en": "Save"},
-  "nutrition.favorite.save.message": {"fr": "Tu pourras le rajouter en un geste depuis le + d'un repas.", "en": "You can add it again in one tap from a meal's +."},
-  "nutrition.shopping.title": {"fr": "Liste de courses", "en": "Shopping list"},
-  "nutrition.home.remaining": {"fr": "restantes", "en": "left"},
-  "nutrition.home.over": {"fr": "en plus", "en": "over"},
-  "nutrition.home.eaten": {"fr": "mangées", "en": "eaten"},
-  "nutrition.home.energy": {"fr": "Énergie du jour", "en": "Today's energy"},
-  "nutrition.home.energy.value %@ %@": {"fr": "%@ mangées sur %@", "en": "%@ eaten of %@"},
-  "nutrition.home.energy.left %@": {"fr": "%@ restantes", "en": "%@ left"},
-  "nutrition.home.energy.over %@": {"fr": "%@ au-dessus de l'objectif", "en": "%@ over goal"},
-  "nutrition.micro.max %@": {"fr": "max %@", "en": "max %@"},
-  "nutrition.micro.min %@": {"fr": "objectif %@", "en": "goal %@"},
-  "nutrition.micro.a11y.exceeded %@ %@": {"fr": "%@, au-dessus de la limite de %@", "en": "%@, above the %@ limit"},
-  "nutrition.micro.a11y.reached %@ %@": {"fr": "%@, objectif de %@ atteint", "en": "%@, %@ goal reached"},
-  "nutrition.micro.a11y.limit %@ %@": {"fr": "%@ sur une limite de %@", "en": "%@ of a %@ limit"},
-  "nutrition.micro.a11y.target %@ %@": {"fr": "%@ sur un objectif de %@", "en": "%@ of a %@ goal"},
-  "nutrition.split.title %@": {"fr": "%@ par repas", "en": "%@ per meal"},
-  "nutrition.split.perMeal": {"fr": "Objectif protéines par repas", "en": "Protein goal per meal"},
-  "nutrition.split.perMeal.detail %@": {"fr": "Un repère de %@ g par repas, affiché sur chaque carte.", "en": "A %@ g marker per meal, shown on each card."},
-  "nutrition.split.picker": {"fr": "Macro", "en": "Macro"},
-  "nutrition.split.tip.slot %@ %@ %@": {"fr": "Il te reste %@ de %@ : vise-les %@.", "en": "You have %@ of %@ left: aim for them %@."},
-  "nutrition.split.tip %@ %@": {"fr": "Il te reste %@ de %@ pour la journée.", "en": "You have %@ of %@ left for the day."},
-  "nutrition.home.valueOfGoal %@ %@": {"fr": "%@ / %@", "en": "%@ / %@"},
-  "nutrition.split.empty": {"fr": "Rien de noté", "en": "Nothing logged"},
-  "nutrition.catchUp.title %@": {"fr": "Tu as oublié %@ d'hier ?", "en": "Forgot yesterday's %@?"},
-  "nutrition.catchUp.usual %@ %@": {"fr": "D'habitude : %@ (%@)", "en": "Usually: %@ (%@)"},
-  "nutrition.catchUp.log": {"fr": "Le noter", "en": "Log it"},
-  "nutrition.catchUp.add": {"fr": "Ajouter l'habituel", "en": "Add the usual"},
-  "nutrition.catchUp.skip": {"fr": "Non, je n'ai pas mangé", "en": "No, I skipped it"},
-  "nutrition.habits.title": {"fr": "En un geste", "en": "In one tap"},
-  "nutrition.habits.subtitle": {"fr": "Tes aliments fréquents", "en": "Your frequent foods"},
-  "nutrition.habits.hint": {"fr": "Ajoute au repas du moment.", "en": "Adds to the current meal."},
-  "nutrition.meal.add": {"fr": "Ajouter", "en": "Add"},
-  "nutrition.meal.edit": {"fr": "Modifier le repas", "en": "Edit meal"},
-  "nutrition.meal.saveFavorite": {"fr": "Enregistrer en favori", "en": "Save as favorite"},
-  "nutrition.meal.add.a11y %@": {"fr": "Ajouter %@", "en": "Add %@"},
-  "nutrition.meal.add.hint": {"fr": "Favoris, hier, recherche, scanner. Appui long pour plus d'options.", "en": "Favorites, yesterday, search, scan. Long press for more options."},
-  "nutrition.meal.empty": {"fr": "Rien de noté", "en": "Nothing logged"},
-  "nutrition.meal.items %lld": {"fr": "%lld aliment(s)", "en": "%lld item(s)"},
-  "nutrition.meal.available %@": {"fr": "%@ dispo", "en": "%@ available"},
-  "nutrition.meal.proteinGoal %@ %@": {"fr": "P %@/%@ g", "en": "P %@/%@ g"},
-  "nutrition.meal.macros.a11y": {"fr": "Macros du repas", "en": "Meal macros"},
-  "nutrition.meal.item.hint": {"fr": "Ouvre le détail : quantité, macros, déplacer ou supprimer.", "en": "Opens details: amount, macros, move or delete."},
-  "nutrition.closing.title": {"fr": "Pour boucler ta journée", "en": "To round off your day"},
-  "nutrition.closing.leftProtein %@ %@": {"fr": "reste %@ · %@ de protéines", "en": "%@ left · %@ protein"},
-  "nutrition.closing.left %@": {"fr": "reste %@", "en": "%@ left"},
-  "nutrition.closing.row %@ %@": {"fr": "%@ · %@", "en": "%@ · %@"},
-  "nutrition.closing.add": {"fr": "Ajouter", "en": "Add"},
-  "nutrition.closing.add.a11y %@": {"fr": "Ajouter %@", "en": "Add %@"},
-  "nutrition.closing.like %@": {"fr": "Comme %@", "en": "Like %@"},
-  "nutrition.closing.fit.matches": {"fr": "colle à ton reste", "en": "fits what's left"},
-  "nutrition.closing.fit.protein": {"fr": "boucle tes protéines", "en": "completes your protein"},
-  "nutrition.closing.fit.light": {"fr": "option légère", "en": "light option"},
-  "nutrition.hydration.title": {"fr": "Hydratation", "en": "Hydration"},
-  "nutrition.hydration.add250": {"fr": "+250 ml", "en": "+250 ml"},
-  "nutrition.hydration.add500": {"fr": "+500 ml", "en": "+500 ml"},
-  "nutrition.hydration.footer": {"fr": "Café, thé et soda zéro comptent dans l'eau. Jus et alcool comptent seulement en calories.", "en": "Coffee, tea and zero soda count as water. Juice and alcohol only count as calories."},
-  "nutrition.hydration.amount %@ %@": {"fr": "%@ / %@", "en": "%@ / %@"},
-  "nutrition.drink.noWater": {"fr": "calories seulement", "en": "calories only"},
-  "nutrition.drink.water %@": {"fr": "+%@ ml d'eau", "en": "+%@ ml water"},
-  "nutrition.drink.detail %@ %@": {"fr": "%@ cl · %@", "en": "%@ cl · %@"},
-  "nutrition.drink.hint": {"fr": "Ajoute la boisson à ta journée.", "en": "Adds the drink to your day."},
-  "nutrition.week.title": {"fr": "Ta semaine en macros", "en": "Your week in macros"},
-  "nutrition.week.count %lld %lld": {"fr": "%lld/%lld jours", "en": "%lld/%lld days"},
-  "nutrition.week.reached": {"fr": "Objectif protéines atteint", "en": "Protein goal reached"},
-  "nutrition.week.average": {"fr": "Protéines moyennes par repas", "en": "Average protein per meal"},
-  "nutrition.week.tip %@ %@ %@": {"fr": "%@ tu manges en moyenne %@ de protéines : vise %@.", "en": "For %@ you average %@ of protein: aim for %@."},
-  "nutrition.week.status.reached %@": {"fr": "objectif atteint, %@", "en": "goal reached, %@"},
-  "nutrition.week.status.missed %@": {"fr": "objectif manqué, %@", "en": "goal missed, %@"},
-  "nutrition.week.status.inProgress": {"fr": "en cours", "en": "in progress"},
-  "nutrition.week.status.logged %@": {"fr": "%@ notés", "en": "%@ logged"},
-  "nutrition.week.status.noData": {"fr": "rien de noté", "en": "nothing logged"},
-  "nutrition.macro.name.protein": {"fr": "Protéines", "en": "Protein"},
-  "nutrition.macro.name.carbs": {"fr": "Glucides", "en": "Carbs"},
-  "nutrition.macro.name.fat": {"fr": "Lipides", "en": "Fat"},
-  "nutrition.macro.initial.protein": {"fr": "P", "en": "P"},
-  "nutrition.macro.initial.carbs": {"fr": "G", "en": "C"},
-  "nutrition.macro.initial.fat": {"fr": "L", "en": "F"},
-  "nutrition.micro.fiber": {"fr": "Fibres", "en": "Fiber"},
-  "nutrition.micro.sugar": {"fr": "Sucres", "en": "Sugar"},
-  "nutrition.micro.saturatedFat": {"fr": "AG saturés", "en": "Saturated fat"},
-  "nutrition.micro.salt": {"fr": "Sel", "en": "Salt"},
-  "nutrition.drink.coffee": {"fr": "Café", "en": "Coffee"},
-  "nutrition.drink.tea": {"fr": "Thé", "en": "Tea"},
-  "nutrition.drink.orangeJuice": {"fr": "Jus d'orange", "en": "Orange juice"},
-  "nutrition.drink.beer": {"fr": "Bière", "en": "Beer"},
-  "nutrition.drink.redWine": {"fr": "Vin rouge", "en": "Red wine"},
-  "nutrition.drink.zeroSoda": {"fr": "Soda zéro", "en": "Zero soda"},
-  "nutrition.a11y.macro %@ %@": {"fr": "%@ de %@", "en": "%@ of %@"},
-  "nutrition.feedback.addedKcal %@ %@": {"fr": "%@ ajouté · %@", "en": "%@ added · %@"},
-  "nutrition.feedback.added %@": {"fr": "%@ ajouté", "en": "%@ added"},
-  "nutrition.feedback.copiedKcal %lld %@": {"fr": "%lld aliment(s) copié(s) · %@", "en": "%lld item(s) copied · %@"},
-  "nutrition.feedback.copied %lld": {"fr": "%lld aliment(s) copié(s)", "en": "%lld item(s) copied"},
-  "nutrition.feedback.favoriteSaved %@": {"fr": "« %@ » enregistré en favori", "en": "“%@” saved as favorite"},
-  "nutrition.feedback.favoriteDeleted %@": {"fr": "« %@ » retiré des favoris", "en": "“%@” removed from favorites"},
-  "nutrition.feedback.itemUpdated %@": {"fr": "%@ mis à jour", "en": "%@ updated"},
-  "nutrition.feedback.itemDeleted %@": {"fr": "%@ supprimé", "en": "%@ deleted"},
-  "nutrition.feedback.itemMoved %@": {"fr": "%@ déplacé", "en": "%@ moved"},
-  "nutrition.write.saveFavorite %@": {"fr": "Enregistrer le favori « %@ »", "en": "Save favorite “%@”"},
-  "nutrition.write.deleteFavorite %@": {"fr": "Retirer le favori « %@ »", "en": "Remove favorite “%@”"},
-  "nutrition.shopping.placeholder": {"fr": "Ajouter un article", "en": "Add an item"},
-  "nutrition.shopping.add": {"fr": "Ajouter à la liste", "en": "Add to list"},
-  "nutrition.shopping.suggestion.hint": {"fr": "Ajoute à la liste.", "en": "Adds to the list."},
-  "nutrition.shopping.suggestions": {"fr": "Propositions", "en": "Suggestions"},
-  "nutrition.shopping.empty": {"fr": "Ta liste est vide. Ajoute un article ou une proposition.", "en": "Your list is empty. Add an item or a suggestion."},
-  "nutrition.shopping.share": {"fr": "Partager la liste", "en": "Share list"},
-  "nutrition.shopping.clearChecked": {"fr": "Retirer les articles cochés", "en": "Remove checked items"},
-  "nutrition.shopping.section.manual": {"fr": "Ajoutés", "en": "Added"},
-  "nutrition.shopping.section.recipe": {"fr": "Pour mes recettes", "en": "For my recipes"},
-  "nutrition.shopping.section.habit": {"fr": "Mes habitudes", "en": "My usual foods"},
-  "nutrition.facts.micros": {"fr": "Fibres, sucres et sel", "en": "Fiber, sugar and salt"},
-  "nutrition.facts.per100": {"fr": "Pour 100 g", "en": "Per 100 g"}
+  "nutrition.home.recipes": {
+    "fr": "Recettes",
+    "en": "Recipes"
+  },
+  "nutrition.home.myFoods": {
+    "fr": "Mes aliments",
+    "en": "My foods"
+  },
+  "nutrition.add.favorites": {
+    "fr": "Favoris",
+    "en": "Favorites"
+  },
+  "nutrition.add.yesterday": {
+    "fr": "Hier",
+    "en": "Yesterday"
+  },
+  "nutrition.add.otherDay": {
+    "fr": "Autre jour",
+    "en": "Other day"
+  },
+  "nutrition.favorite.delete.title": {
+    "fr": "Retirer ce favori ?",
+    "en": "Remove this favorite?"
+  },
+  "nutrition.favorite.delete.action": {
+    "fr": "Retirer des favoris",
+    "en": "Remove from favorites"
+  },
+  "nutrition.favorite.delete.message %@": {
+    "fr": "« %@ » ne sera plus proposé. Les repas déjà notés ne changent pas.",
+    "en": "“%@” won't be suggested anymore. Meals already logged stay as they are."
+  },
+  "nutrition.home.search": {
+    "fr": "Chercher",
+    "en": "Search"
+  },
+  "nutrition.home.scan": {
+    "fr": "Scanner",
+    "en": "Scan"
+  },
+  "nutrition.add.favorites.empty": {
+    "fr": "Pas encore de favori. Dans un repas, touche + puis « Enregistrer en favori ».",
+    "en": "No favorites yet. In a meal, tap + then “Save as favorite”."
+  },
+  "nutrition.add.favorites.header": {
+    "fr": "Mes repas favoris",
+    "en": "My favorite meals"
+  },
+  "nutrition.add.favorites.footer": {
+    "fr": "Balaie vers la gauche pour retirer un favori.",
+    "en": "Swipe left to remove a favorite."
+  },
+  "nutrition.add.day.empty": {
+    "fr": "Rien de noté ce jour-là.",
+    "en": "Nothing logged that day."
+  },
+  "nutrition.add.copy": {
+    "fr": "Copier",
+    "en": "Copy"
+  },
+  "nutrition.add.copy.footer %@": {
+    "fr": "Le repas entier est copié %@, avec les mêmes quantités.",
+    "en": "The whole meal is copied to %@, with the same amounts."
+  },
+  "nutrition.add.action": {
+    "fr": "Ajouter",
+    "en": "Add"
+  },
+  "nutrition.device.note": {
+    "fr": "Gardé sur cet iPhone seulement, pas encore synchronisé avec ton compte.",
+    "en": "Kept on this iPhone only, not yet synced with your account."
+  },
+  "nutrition.fasting.caution": {
+    "fr": "Le jeûne ne convient pas à tout le monde. En cas de grossesse, de diabète ou d'antécédents de troubles alimentaires, demande d'abord l'avis d'un professionnel de santé.",
+    "en": "Fasting isn't for everyone. If you're pregnant, diabetic or have a history of eating disorders, ask a health professional first."
+  },
+  "nutrition.fasting.title": {
+    "fr": "Jeûne",
+    "en": "Fasting"
+  },
+  "nutrition.fasting.end.title": {
+    "fr": "Terminer le jeûne ?",
+    "en": "End the fast?"
+  },
+  "nutrition.fasting.end.action": {
+    "fr": "Terminer maintenant",
+    "en": "End now"
+  },
+  "nutrition.fasting.plan": {
+    "fr": "Mon rythme",
+    "en": "My schedule"
+  },
+  "nutrition.fasting.plan.detail %@ %@": {
+    "fr": "%@ h de jeûne, puis %@ h pour manger.",
+    "en": "%@ h fasting, then %@ h to eat."
+  },
+  "nutrition.fasting.elapsed %lld %lld": {
+    "fr": "%lld h %lld",
+    "en": "%lldh %lld"
+  },
+  "nutrition.fasting.goal %@": {
+    "fr": "sur %@ h",
+    "en": "of %@ h"
+  },
+  "nutrition.fasting.a11y %lld %lld %@": {
+    "fr": "%lld heures et %lld minutes sur %@ heures",
+    "en": "%lld hours and %lld minutes of %@ hours"
+  },
+  "nutrition.fasting.started %@": {
+    "fr": "Commencé à %@",
+    "en": "Started at %@"
+  },
+  "nutrition.fasting.reached": {
+    "fr": "Objectif atteint, tu peux manger quand tu veux.",
+    "en": "Goal reached, eat whenever you like."
+  },
+  "nutrition.fasting.until %@": {
+    "fr": "Jusqu'à %@",
+    "en": "Until %@"
+  },
+  "nutrition.fasting.idle": {
+    "fr": "Pas de jeûne en cours",
+    "en": "No fast in progress"
+  },
+  "nutrition.fasting.idle.detail %@": {
+    "fr": "Rythme %@. Lance le chrono à ton dernier repas.",
+    "en": "%@ schedule. Start the timer after your last meal."
+  },
+  "nutrition.fasting.start": {
+    "fr": "Commencer le jeûne",
+    "en": "Start fasting"
+  },
+  "nutrition.fasting.end": {
+    "fr": "Terminer",
+    "en": "End"
+  },
+  "nutrition.fasting.changeStart": {
+    "fr": "Changer l'heure de début",
+    "en": "Change start time"
+  },
+  "nutrition.fasting.startTime": {
+    "fr": "Début",
+    "en": "Start"
+  },
+  "nutrition.fasting.history": {
+    "fr": "Derniers jeûnes",
+    "en": "Recent fasts"
+  },
+  "nutrition.fasting.duration %lld %lld": {
+    "fr": "%lld h %lld",
+    "en": "%lldh %lld"
+  },
+  "nutrition.nutriscore.footer": {
+    "fr": "Nutri-Score estimé d'après les valeurs pour 100 g (sans la part de fruits et légumes). Les alertes signalent un taux élevé, rien d'interdit.",
+    "en": "Nutri-Score estimated from the values per 100 g (without the fruit and vegetable share). Alerts flag a high level, nothing is forbidden."
+  },
+  "nutrition.nutriscore.title": {
+    "fr": "Nutri-Score estimé",
+    "en": "Estimated Nutri-Score"
+  },
+  "nutrition.nutriscore.a11y %@": {
+    "fr": "Note %@",
+    "en": "Grade %@"
+  },
+  "nutrition.alert.sugar": {
+    "fr": "Riche en sucres",
+    "en": "High in sugar"
+  },
+  "nutrition.alert.saturatedFat": {
+    "fr": "Riche en graisses saturées",
+    "en": "High in saturated fat"
+  },
+  "nutrition.alert.salt": {
+    "fr": "Riche en sel",
+    "en": "High in salt"
+  },
+  "nutrition.item.delete.title": {
+    "fr": "Supprimer cet aliment ?",
+    "en": "Delete this food?"
+  },
+  "nutrition.item.delete.message %@": {
+    "fr": "« %@ » sera retiré du repas.",
+    "en": "“%@” will be removed from the meal."
+  },
+  "nutrition.item.dayShare %@": {
+    "fr": "%@ %% du jour",
+    "en": "%@%% of the day"
+  },
+  "nutrition.item.save": {
+    "fr": "Enregistrer la quantité",
+    "en": "Save amount"
+  },
+  "nutrition.item.move": {
+    "fr": "Déplacer vers…",
+    "en": "Move to…"
+  },
+  "nutrition.home.meals": {
+    "fr": "Mes repas",
+    "en": "My meals"
+  },
+  "nutrition.favorite.save.title": {
+    "fr": "Enregistrer en favori",
+    "en": "Save as favorite"
+  },
+  "nutrition.favorite.save.name": {
+    "fr": "Nom du favori",
+    "en": "Favorite name"
+  },
+  "nutrition.favorite.save.action": {
+    "fr": "Enregistrer",
+    "en": "Save"
+  },
+  "nutrition.favorite.save.message": {
+    "fr": "Tu pourras le rajouter en un geste depuis le + d'un repas.",
+    "en": "You can add it again in one tap from a meal's +."
+  },
+  "nutrition.shopping.title": {
+    "fr": "Liste de courses",
+    "en": "Shopping list"
+  },
+  "nutrition.home.remaining": {
+    "fr": "restantes",
+    "en": "left"
+  },
+  "nutrition.home.over": {
+    "fr": "en plus",
+    "en": "over"
+  },
+  "nutrition.home.eaten": {
+    "fr": "mangées",
+    "en": "eaten"
+  },
+  "nutrition.home.energy": {
+    "fr": "Énergie du jour",
+    "en": "Today's energy"
+  },
+  "nutrition.home.energy.value %@ %@": {
+    "fr": "%@ mangées sur %@",
+    "en": "%@ eaten of %@"
+  },
+  "nutrition.home.energy.left %@": {
+    "fr": "%@ restantes",
+    "en": "%@ left"
+  },
+  "nutrition.home.energy.over %@": {
+    "fr": "%@ au-dessus de l'objectif",
+    "en": "%@ over goal"
+  },
+  "nutrition.micro.max %@": {
+    "fr": "max %@",
+    "en": "max %@"
+  },
+  "nutrition.micro.min %@": {
+    "fr": "objectif %@",
+    "en": "goal %@"
+  },
+  "nutrition.micro.a11y.exceeded %@ %@": {
+    "fr": "%@, au-dessus de la limite de %@",
+    "en": "%@, above the %@ limit"
+  },
+  "nutrition.micro.a11y.reached %@ %@": {
+    "fr": "%@, objectif de %@ atteint",
+    "en": "%@, %@ goal reached"
+  },
+  "nutrition.micro.a11y.limit %@ %@": {
+    "fr": "%@ sur une limite de %@",
+    "en": "%@ of a %@ limit"
+  },
+  "nutrition.micro.a11y.target %@ %@": {
+    "fr": "%@ sur un objectif de %@",
+    "en": "%@ of a %@ goal"
+  },
+  "nutrition.split.title %@": {
+    "fr": "%@ par repas",
+    "en": "%@ per meal"
+  },
+  "nutrition.split.perMeal": {
+    "fr": "Objectif protéines par repas",
+    "en": "Protein goal per meal"
+  },
+  "nutrition.split.perMeal.detail %@": {
+    "fr": "Un repère de %@ g par repas, affiché sur chaque carte.",
+    "en": "A %@ g marker per meal, shown on each card."
+  },
+  "nutrition.split.picker": {
+    "fr": "Macro",
+    "en": "Macro"
+  },
+  "nutrition.split.tip.slot %@ %@ %@": {
+    "fr": "Il te reste %@ de %@ : vise-les %@.",
+    "en": "You have %@ of %@ left: aim for them %@."
+  },
+  "nutrition.split.tip %@ %@": {
+    "fr": "Il te reste %@ de %@ pour la journée.",
+    "en": "You have %@ of %@ left for the day."
+  },
+  "nutrition.home.valueOfGoal %@ %@": {
+    "fr": "%@ / %@",
+    "en": "%@ / %@"
+  },
+  "nutrition.split.empty": {
+    "fr": "Rien de noté",
+    "en": "Nothing logged"
+  },
+  "nutrition.catchUp.title %@": {
+    "fr": "Tu as oublié %@ d'hier ?",
+    "en": "Forgot yesterday's %@?"
+  },
+  "nutrition.catchUp.usual %@ %@": {
+    "fr": "D'habitude : %@ (%@)",
+    "en": "Usually: %@ (%@)"
+  },
+  "nutrition.catchUp.log": {
+    "fr": "Le noter",
+    "en": "Log it"
+  },
+  "nutrition.catchUp.add": {
+    "fr": "Ajouter l'habituel",
+    "en": "Add the usual"
+  },
+  "nutrition.catchUp.skip": {
+    "fr": "Non, je n'ai pas mangé",
+    "en": "No, I skipped it"
+  },
+  "nutrition.habits.title": {
+    "fr": "En un geste",
+    "en": "In one tap"
+  },
+  "nutrition.habits.subtitle": {
+    "fr": "Tes aliments fréquents",
+    "en": "Your frequent foods"
+  },
+  "nutrition.habits.hint": {
+    "fr": "Ajoute au repas du moment.",
+    "en": "Adds to the current meal."
+  },
+  "nutrition.meal.add": {
+    "fr": "Ajouter",
+    "en": "Add"
+  },
+  "nutrition.meal.edit": {
+    "fr": "Modifier le repas",
+    "en": "Edit meal"
+  },
+  "nutrition.meal.saveFavorite": {
+    "fr": "Enregistrer en favori",
+    "en": "Save as favorite"
+  },
+  "nutrition.meal.add.a11y %@": {
+    "fr": "Ajouter %@",
+    "en": "Add %@"
+  },
+  "nutrition.meal.add.hint": {
+    "fr": "Favoris, hier, recherche, scanner. Appui long pour plus d'options.",
+    "en": "Favorites, yesterday, search, scan. Long press for more options."
+  },
+  "nutrition.meal.empty": {
+    "fr": "Rien de noté",
+    "en": "Nothing logged"
+  },
+  "nutrition.meal.items %lld": {
+    "fr": "%lld aliment(s)",
+    "en": "%lld item(s)"
+  },
+  "nutrition.meal.available %@": {
+    "fr": "%@ dispo",
+    "en": "%@ available"
+  },
+  "nutrition.meal.proteinGoal %@ %@": {
+    "fr": "P %@/%@ g",
+    "en": "P %@/%@ g"
+  },
+  "nutrition.meal.macros.a11y": {
+    "fr": "Macros du repas",
+    "en": "Meal macros"
+  },
+  "nutrition.meal.item.hint": {
+    "fr": "Ouvre le détail : quantité, macros, déplacer ou supprimer.",
+    "en": "Opens details: amount, macros, move or delete."
+  },
+  "nutrition.closing.title": {
+    "fr": "Pour boucler ta journée",
+    "en": "To round off your day"
+  },
+  "nutrition.closing.leftProtein %@ %@": {
+    "fr": "reste %@ · %@ de protéines",
+    "en": "%@ left · %@ protein"
+  },
+  "nutrition.closing.left %@": {
+    "fr": "reste %@",
+    "en": "%@ left"
+  },
+  "nutrition.closing.row %@ %@": {
+    "fr": "%@ · %@",
+    "en": "%@ · %@"
+  },
+  "nutrition.closing.add": {
+    "fr": "Ajouter",
+    "en": "Add"
+  },
+  "nutrition.closing.add.a11y %@": {
+    "fr": "Ajouter %@",
+    "en": "Add %@"
+  },
+  "nutrition.closing.like %@": {
+    "fr": "Comme %@",
+    "en": "Like %@"
+  },
+  "nutrition.closing.fit.matches": {
+    "fr": "colle à ton reste",
+    "en": "fits what's left"
+  },
+  "nutrition.closing.fit.protein": {
+    "fr": "boucle tes protéines",
+    "en": "completes your protein"
+  },
+  "nutrition.closing.fit.light": {
+    "fr": "option légère",
+    "en": "light option"
+  },
+  "nutrition.hydration.title": {
+    "fr": "Hydratation",
+    "en": "Hydration"
+  },
+  "nutrition.hydration.add250": {
+    "fr": "+250 ml",
+    "en": "+250 ml"
+  },
+  "nutrition.hydration.add500": {
+    "fr": "+500 ml",
+    "en": "+500 ml"
+  },
+  "nutrition.hydration.footer": {
+    "fr": "Café, thé et soda zéro comptent dans l'eau. Jus et alcool comptent seulement en calories.",
+    "en": "Coffee, tea and zero soda count as water. Juice and alcohol only count as calories."
+  },
+  "nutrition.hydration.amount %@ %@": {
+    "fr": "%@ / %@",
+    "en": "%@ / %@"
+  },
+  "nutrition.drink.noWater": {
+    "fr": "calories seulement",
+    "en": "calories only"
+  },
+  "nutrition.drink.water %@": {
+    "fr": "+%@ ml d'eau",
+    "en": "+%@ ml water"
+  },
+  "nutrition.drink.detail %@ %@": {
+    "fr": "%@ cl · %@",
+    "en": "%@ cl · %@"
+  },
+  "nutrition.drink.hint": {
+    "fr": "Ajoute la boisson à ta journée.",
+    "en": "Adds the drink to your day."
+  },
+  "nutrition.week.title": {
+    "fr": "Ta semaine en macros",
+    "en": "Your week in macros"
+  },
+  "nutrition.week.count %lld %lld": {
+    "fr": "%lld/%lld jours",
+    "en": "%lld/%lld days"
+  },
+  "nutrition.week.reached": {
+    "fr": "Objectif protéines atteint",
+    "en": "Protein goal reached"
+  },
+  "nutrition.week.average": {
+    "fr": "Protéines moyennes par repas",
+    "en": "Average protein per meal"
+  },
+  "nutrition.week.tip %@ %@ %@": {
+    "fr": "%@ tu manges en moyenne %@ de protéines : vise %@.",
+    "en": "For %@ you average %@ of protein: aim for %@."
+  },
+  "nutrition.week.status.reached %@": {
+    "fr": "objectif atteint, %@",
+    "en": "goal reached, %@"
+  },
+  "nutrition.week.status.missed %@": {
+    "fr": "objectif manqué, %@",
+    "en": "goal missed, %@"
+  },
+  "nutrition.week.status.inProgress": {
+    "fr": "en cours",
+    "en": "in progress"
+  },
+  "nutrition.week.status.logged %@": {
+    "fr": "%@ notés",
+    "en": "%@ logged"
+  },
+  "nutrition.week.status.noData": {
+    "fr": "rien de noté",
+    "en": "nothing logged"
+  },
+  "nutrition.macro.name.protein": {
+    "fr": "Protéines",
+    "en": "Protein"
+  },
+  "nutrition.macro.name.carbs": {
+    "fr": "Glucides",
+    "en": "Carbs"
+  },
+  "nutrition.macro.name.fat": {
+    "fr": "Lipides",
+    "en": "Fat"
+  },
+  "nutrition.macro.initial.protein": {
+    "fr": "P",
+    "en": "P"
+  },
+  "nutrition.macro.initial.carbs": {
+    "fr": "G",
+    "en": "C"
+  },
+  "nutrition.macro.initial.fat": {
+    "fr": "L",
+    "en": "F"
+  },
+  "nutrition.micro.fiber": {
+    "fr": "Fibres",
+    "en": "Fiber"
+  },
+  "nutrition.micro.sugar": {
+    "fr": "Sucres",
+    "en": "Sugar"
+  },
+  "nutrition.micro.saturatedFat": {
+    "fr": "AG saturés",
+    "en": "Saturated fat"
+  },
+  "nutrition.micro.salt": {
+    "fr": "Sel",
+    "en": "Salt"
+  },
+  "nutrition.drink.coffee": {
+    "fr": "Café",
+    "en": "Coffee"
+  },
+  "nutrition.drink.tea": {
+    "fr": "Thé",
+    "en": "Tea"
+  },
+  "nutrition.drink.orangeJuice": {
+    "fr": "Jus d'orange",
+    "en": "Orange juice"
+  },
+  "nutrition.drink.beer": {
+    "fr": "Bière",
+    "en": "Beer"
+  },
+  "nutrition.drink.redWine": {
+    "fr": "Vin rouge",
+    "en": "Red wine"
+  },
+  "nutrition.drink.zeroSoda": {
+    "fr": "Soda zéro",
+    "en": "Zero soda"
+  },
+  "nutrition.a11y.macro %@ %@": {
+    "fr": "%@ de %@",
+    "en": "%@ of %@"
+  },
+  "nutrition.feedback.addedKcal %@ %@": {
+    "fr": "%@ ajouté · %@",
+    "en": "%@ added · %@"
+  },
+  "nutrition.feedback.added %@": {
+    "fr": "%@ ajouté",
+    "en": "%@ added"
+  },
+  "nutrition.feedback.copiedKcal %lld %@": {
+    "fr": "%lld aliment(s) copié(s) · %@",
+    "en": "%lld item(s) copied · %@"
+  },
+  "nutrition.feedback.copied %lld": {
+    "fr": "%lld aliment(s) copié(s)",
+    "en": "%lld item(s) copied"
+  },
+  "nutrition.feedback.favoriteSaved %@": {
+    "fr": "« %@ » enregistré en favori",
+    "en": "“%@” saved as favorite"
+  },
+  "nutrition.feedback.favoriteDeleted %@": {
+    "fr": "« %@ » retiré des favoris",
+    "en": "“%@” removed from favorites"
+  },
+  "nutrition.feedback.itemUpdated %@": {
+    "fr": "%@ mis à jour",
+    "en": "%@ updated"
+  },
+  "nutrition.feedback.itemDeleted %@": {
+    "fr": "%@ supprimé",
+    "en": "%@ deleted"
+  },
+  "nutrition.feedback.itemMoved %@": {
+    "fr": "%@ déplacé",
+    "en": "%@ moved"
+  },
+  "nutrition.write.saveFavorite %@": {
+    "fr": "Enregistrer le favori « %@ »",
+    "en": "Save favorite “%@”"
+  },
+  "nutrition.write.deleteFavorite %@": {
+    "fr": "Retirer le favori « %@ »",
+    "en": "Remove favorite “%@”"
+  },
+  "nutrition.shopping.placeholder": {
+    "fr": "Ajouter un article",
+    "en": "Add an item"
+  },
+  "nutrition.shopping.add": {
+    "fr": "Ajouter à la liste",
+    "en": "Add to list"
+  },
+  "nutrition.shopping.suggestion.hint": {
+    "fr": "Ajoute à la liste.",
+    "en": "Adds to the list."
+  },
+  "nutrition.shopping.suggestions": {
+    "fr": "Propositions",
+    "en": "Suggestions"
+  },
+  "nutrition.shopping.empty": {
+    "fr": "Ta liste est vide. Ajoute un article ou une proposition.",
+    "en": "Your list is empty. Add an item or a suggestion."
+  },
+  "nutrition.shopping.share": {
+    "fr": "Partager la liste",
+    "en": "Share list"
+  },
+  "nutrition.shopping.clearChecked": {
+    "fr": "Retirer les articles cochés",
+    "en": "Remove checked items"
+  },
+  "nutrition.shopping.section.manual": {
+    "fr": "Ajoutés",
+    "en": "Added"
+  },
+  "nutrition.shopping.section.recipe": {
+    "fr": "Pour mes recettes",
+    "en": "For my recipes"
+  },
+  "nutrition.shopping.section.habit": {
+    "fr": "Mes habitudes",
+    "en": "My usual foods"
+  },
+  "nutrition.facts.per100": {
+    "fr": "Pour 100 g",
+    "en": "Per 100 g"
+  },
+  "nutrition.food.saturatedFat": {
+    "fr": "dont saturés",
+    "en": "of which saturates"
+  },
+  "nutrition.food.basis": {
+    "fr": "Valeurs saisies",
+    "en": "Values entered"
+  },
+  "nutrition.food.perPortion": {
+    "fr": "Par portion",
+    "en": "Per serving"
+  },
+  "nutrition.food.values": {
+    "fr": "Valeurs nutritionnelles",
+    "en": "Nutrition facts"
+  },
+  "nutrition.food.preview %@ %@": {
+    "fr": "Soit %1$@ pour 100 g et %2$@ par portion.",
+    "en": "That is %1$@ per 100 g and %2$@ per serving."
+  },
+  "nutrition.food.basis.hint": {
+    "fr": "Indique la portion habituelle pour saisir les valeurs par portion.",
+    "en": "Set the usual serving to enter values per serving."
+  },
+  "nutrition.food.fork": {
+    "fr": "Cet aliment est partagé par tout le monde : tes corrections créent ta copie personnelle, retrouvée au prochain scan.",
+    "en": "This food is shared by everyone: your changes create your own copy, found again on the next scan."
+  },
+  "nutrition.facts.edit": {
+    "fr": "Modifier les valeurs",
+    "en": "Edit values"
+  },
+  "nutrition.facts.editRecipe": {
+    "fr": "Modifier la recette",
+    "en": "Edit recipe"
+  },
+  "nutrition.add.usual": {
+    "fr": "Habituels",
+    "en": "Usual"
+  },
+  "nutrition.add.usual.footer": {
+    "fr": "Ajoutés en un geste, à ta dernière quantité.",
+    "en": "Added in one tap, at your last amount."
+  },
+  "nutrition.add.photo": {
+    "fr": "Photo IA",
+    "en": "AI photo"
+  },
+  "nutrition.add.describe": {
+    "fr": "Décrire (IA)",
+    "en": "Describe (AI)"
+  },
+  "nutrition.add.quick": {
+    "fr": "Ajout rapide",
+    "en": "Quick add"
+  },
+  "nutrition.add.newFood": {
+    "fr": "Créer un aliment",
+    "en": "Create a food"
+  },
+  "nutrition.add.done": {
+    "fr": "Ajouté",
+    "en": "Added"
+  },
+  "nutrition.describe.title": {
+    "fr": "Décrire mon repas",
+    "en": "Describe my meal"
+  },
+  "nutrition.describe.prompt": {
+    "fr": "Ex. 2 œufs, 80 g de pain complet et un café au lait",
+    "en": "E.g. 2 eggs, 80 g of wholemeal bread and a latte"
+  },
+  "nutrition.describe.action": {
+    "fr": "Analyser",
+    "en": "Analyze"
+  }
 }

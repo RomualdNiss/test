@@ -250,11 +250,13 @@ struct ShortcutItem: Identifiable {
 
 struct ShortcutGrid: View {
     let items: [ShortcutItem]
+    /// Le nombre de colonnes à la taille de texte normale (toutes sur une ligne par défaut).
+    var columns: Int?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let count = typeSize.isAccessibilitySize ? 1 : (typeSize >= .xxLarge ? 2 : max(items.count, 1))
+        let count = typeSize.isAccessibilitySize ? 1 : (typeSize >= .xxLarge ? 2 : max(columns ?? items.count, 1))
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: FadioSpacing.xs), count: count), spacing: FadioSpacing.xs) {
             ForEach(items) { item in
                 Button(action: item.action) {
@@ -275,6 +277,7 @@ struct ShortcutGrid: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("nutrition.shortcut.\(item.id)")
             }
         }
     }

@@ -135,6 +135,11 @@ final class AppModel {
         return write
     }
 
+    func pendingWriteIDs() async -> Set<UUID> {
+        guard let queue else { return [] }
+        return Set(await queue.pending.map(\.id))
+    }
+
     func flush() async {
         guard let queue else { return }
         let outcome = await queue.flush()

@@ -56,8 +56,9 @@ private struct MealEditContent: View {
             }
             .refreshable { await model.load() }
             .sheet(item: $editing) { selected in
-                ItemQuantityView(item: selected.item) { choice in
-                    await model.setGrams(choice.grams, quantity: choice.quantity, unit: choice.unitForServer, for: selected.item)
+                ItemQuantityView(item: selected.item) { choice, food in
+                    await model.setGrams(choice.grams, quantity: choice.quantity, unit: choice.unitForServer, food: food,
+                                         for: selected.item)
                 }
             }
             .confirmationDialog("nutrition.edit.deleteMeal.title", isPresented: $confirmsDelete, titleVisibility: .visible) {
@@ -265,13 +266,15 @@ private struct MealEditContent: View {
 /// Un élément du repas : sa dose (grammes ou portions) et sa fiche complète.
 private struct ItemQuantityView: View {
     let item: MealItem
-    let onSave: (PortionChoice) async -> Void
+    let onSave: (PortionChoice, Food?) async -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var choice: PortionChoice
     @State private var isSaving = false
+    @State private var isEditing = false
+    @State private var corrected: Food?
 
-    init(item: MealItem, onSave: @escaping (PortionChoice) async -> Void) {
+    init(item: MealItem, onSave: @escaping (PortionChoice, Food?) async -> Void) {
         self.item = item
         self.onSave = onSave
         _choice = State(initialValue: PortionChoice.recorded(item, food: item.referenceFood))
@@ -300,8 +303,7 @@ private struct ItemQuantityView: View {
                     PortionQuantityCard(choice: $choice, units: PortionChoice.units(for: food))
                     MacroTiles(values: values)
                     FoodRatingCard(food: food)
-                    MicrosCard(values: values)
-                    Per100Card(food: food)
+                    Per100Card(food: food) { isEditing = true }
                     Text("nutrition.edit.quantity.footer")
                         .font(.footnote)
                         .foregroundStyle(.fadioInk2)
@@ -320,12 +322,22 @@ private struct ItemQuantityView: View {
                     Button("nutrition.edit.save") {
                         isSaving = true
                         Task {
-                            await onSave(choice)
+                            await onSave(choice, nil)
                             dismiss()
                         }
                     }
                     .disabled(!choice.isValid || isSaving)
                 }
+            }
+            .sheet(isPresented: $isEditing, onDismiss: {
+                guard let corrected, choice.isValid else { return }
+                isSaving = true
+                Task {
+                    await onSave(choice, corrected)
+                    dismiss()
+                }
+            }) {
+                FoodEditorView(food: food, barcode: nil) { corrected = $0 }
             }
         }
         .presentationDetents([.medium, .large])

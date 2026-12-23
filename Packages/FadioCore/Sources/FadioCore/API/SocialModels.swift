@@ -12,6 +12,8 @@ public enum SocialVisibility: String, Codable, CaseIterable, Sendable {
 /// Les réactions possibles à une publication ou à un commentaire.
 public enum ReactionType: String, Codable, CaseIterable, Sendable {
     case like, fire, strong
+    /// Pour les courses. Les serveurs d'avant la v74 la refusent : proposée seulement s'ils l'annoncent.
+    case fast
 }
 
 public enum ReportEntityType: String, Codable, CaseIterable, Sendable {
@@ -77,10 +79,13 @@ func decodeUser(from decoder: Decoder, keys: [String]) -> SocialUser? {
 public struct ReactionSummary: Decodable, Equatable, Sendable {
     public var counts: [String: Int]
     public var mine: [String]
+    /// Les réactions que le serveur accepte (absent des anciens serveurs).
+    public var accepted: [String]?
 
-    public init(counts: [String: Int] = [:], mine: [String] = []) {
+    public init(counts: [String: Int] = [:], mine: [String] = [], accepted: [String]? = nil) {
         self.counts = counts
         self.mine = mine
+        self.accepted = accepted
     }
 
     private struct Row: Decodable {
@@ -115,7 +120,13 @@ public struct ReactionSummary: Decodable, Equatable, Sendable {
         }
         var mine = c.loose([String].self, "mine", "myReactions", "reactedByMe") ?? []
         if mine.isEmpty, let single = c.loose(String.self, "mine", "myReaction") { mine = [single] }
-        self.init(counts: counts, mine: mine)
+        self.init(counts: counts, mine: mine, accepted: c.loose([String].self, "types", "accepted"))
+    }
+
+    /// Les réactions à proposer.
+    public var choices: [ReactionType] {
+        guard let accepted else { return [.like, .fire, .strong] }
+        return ReactionType.allCases.filter { accepted.contains($0.rawValue) }
     }
 
     public func count(for type: ReactionType) -> Int { counts[type.rawValue] ?? 0 }

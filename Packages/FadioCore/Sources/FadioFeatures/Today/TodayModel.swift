@@ -23,8 +23,9 @@ public final class TodayModel {
         userIssues.first { $0.field == field }
     }
     public private(set) var latestWeeklyInsight: Insight?
-    /// Eau ajoutée sur cet iPhone et pas encore relue depuis le serveur (par jour).
-    public private(set) var pendingWater: [DayKey: Double] = [:]
+    private var water = WaterLedger()
+    /// Eau notée sur cet iPhone et pas encore relue depuis le serveur (par jour), gestes annulables compris.
+    public var pendingWater: [DayKey: Double] { water.pendingByDay }
     /// Pesée notée sur cet iPhone et pas encore relue (par jour).
     public private(set) var pendingWeight: [DayKey: Double] = [:]
     /// Récupération notée sur cet iPhone et pas encore relue.
@@ -36,6 +37,9 @@ public final class TodayModel {
     @ObservationIgnored public let memory: TodayMemory
     /// Vrai quand on regarde « aujourd'hui » : après minuit, on passe tout seul au nouveau jour.
     @ObservationIgnored private var followsToday = true
+    /// Les lectures se croisent parfois : une réponse plus ancienne que celle affichée est ignorée.
+    @ObservationIgnored private var lastLoad = 0
+    @ObservationIgnored private var lastShownLoad = 0
 
     public init(context: FadioContext, memory: TodayMemory) {
         self.context = context
@@ -75,6 +79,11 @@ public final class TodayModel {
         }
         let day = self.day
         let reader = context.reader
+        lastLoad += 1
+        let load = lastLoad
+        let queue = await context.writer.pendingIDs()
+        let sentWater = water.sent(queue: queue)
+        guard day == self.day else { return }
         summary.startLoading()
         meals.startLoading()
         sessions.startLoading()
@@ -91,7 +100,13 @@ public final class TodayModel {
             Endpoints.insights(periodType: .weekly, limit: 1))
 
         let (s, m, w) = await (summaryResult, mealsResult, sessionsResult)
-        guard day == self.day else { return }
+        guard day == self.day, load > lastShownLoad else { return }
+        lastShownLoad = load
+        // Avant d'afficher la journée relue : le total d'eau ne doit pas compter deux fois, ni reculer.
+        if !s.isStale, s.error == nil {
+            water.received(total: s.value?.entry?.water ?? 0, day: day, sent: sentWater)
+            pendingWeight[day] = nil
+        }
         summary = s
         meals = m.map(\.items)
         sessions = w.map(\.sessions)
@@ -99,12 +114,6 @@ public final class TodayModel {
         if let fresh = await routinesResult { routines = fresh.value.routines.filter { !$0.isArchived } }
         if let fresh = await issuesResult { openIssues = fresh.value.items.filter { ($0.statusValue ?? .open) == .open } }
         if let fresh = await insightResult { latestWeeklyInsight = fresh.value.items.first }
-
-        // Ce que le serveur renvoie remplace l'optimiste, sauf si une écriture attend encore dans la file.
-        if !s.isStale, s.error == nil {
-            pendingWater[day] = nil
-            pendingWeight[day] = nil
-        }
     }
 
     // MARK: Faits dérivés (lus, jamais recalculés)
@@ -118,7 +127,7 @@ public final class TodayModel {
     }
 
     /// L'eau du jour affiché, écritures en attente comprises.
-    public var waterLiters: Double { (entry?.water ?? 0) + (pendingWater[day] ?? 0) }
+    public var waterLiters: Double { max(0, (entry?.water ?? 0) + (pendingWater[day] ?? 0)) }
     public var weightKg: Double? { pendingWeight[day] ?? entry?.weight }
     public var hydrationGoal: Double? { summary.value?.goals?.hydration ?? settings?.hydrationGoal }
 
@@ -186,16 +195,48 @@ public final class TodayModel {
 
     // MARK: Écritures (file + optimiste)
 
+    /// Ajoute de l'eau. Le total monte tout de suite, avant même l'écriture dans la file.
+    /// `held` : le geste annulable (`holdWater`) que cet ajout confirme.
     @discardableResult
-    public func logWater(liters: Double, on day: DayKey? = nil) async -> Bool {
+    public func logWater(liters: Double, on day: DayKey? = nil, held: UUID? = nil) async -> Bool {
         let target = day ?? context.today
         guard liters > 0 else { return false }
+        return await writeWater(liters, on: target, id: held ?? UUID()) {
+            try Endpoints.logWater(liters: liters, on: target)
+        }
+    }
+
+    /// Retire de l'eau du jour affiché (jamais sous zéro). Le serveur n'a pas de « moins » :
+    /// on lui envoie le nouveau total, après les ajouts déjà dans la file.
+    @discardableResult
+    public func removeWater(liters: Double) async -> Bool {
+        let removed = min(liters, waterLiters)
+        guard removed > 0, summary.value != nil else { return false }
+        let day = self.day
+        let total = ((waterLiters - removed) * 1000).rounded() / 1000
+        return await writeWater(-removed, on: day, id: UUID()) {
+            try Endpoints.updateEntry(.date(day), EntryFields(water: total, force: true))
+        }
+    }
+
+    /// Compte tout de suite une quantité encore annulable, sans rien envoyer.
+    func holdWater(_ id: UUID, liters: Double, on day: DayKey) {
+        water.put(id, liters: liters, day: day)
+    }
+
+    func releaseWater(_ id: UUID) {
+        water.remove(id)
+    }
+
+    private func writeWater(_ change: Double, on day: DayKey, id: UUID, _ request: () throws -> APIRequest) async -> Bool {
+        water.put(id, liters: change, day: day)
         do {
-            try await context.writer.enqueue(Endpoints.logWater(liters: liters, on: target), label: "water")
-            pendingWater[target, default: 0] += liters
+            let write = try await context.writer.enqueue(request(), label: "water")
+            water.queued(id, as: write.id)
             writeError = nil
             return true
         } catch {
+            water.remove(id)
             writeError = error as? APIError ?? APIError(kind: .transport)
             return false
         }

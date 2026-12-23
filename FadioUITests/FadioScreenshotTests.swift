@@ -295,6 +295,28 @@ final class FadioScreenshotTests: XCTestCase {
         app.terminate()
     }
 
+    /// La feuille d'ajout unique : ses six façons d'ajouter, l'ajout en un geste, la description, une fiche à corriger.
+    func testYAddSheet() {
+        let app = launch(frLight, link: "fadiotest://log/meal?slot=breakfast")
+        dismissSystemAlert(timeout: 5)
+        let describe = element(app, "nutrition.shortcut.add-describe")
+        XCTAssertTrue(describe.waitForExistence(timeout: 10), "les façons d'ajouter n'apparaissent pas")
+        capture("d5-\(frLight.name)-ajout-habituels")
+        element(app, "nutrition.add.source-favorites").tap()
+        capture("d6-\(frLight.name)-ajout-favoris")
+        describe.tap()
+        let text = element(app, "nutrition.describe.text")
+        XCTAssertTrue(text.waitForExistence(timeout: 5), "la description ne s'ouvre pas")
+        capture("d7-\(frLight.name)-decrire")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(text.waitForNonExistence(timeout: 5))
+
+        element(app, "nutrition.shortcut.add-food").tap()
+        XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5), "l'éditeur d'aliment ne s'ouvre pas")
+        capture("d8-\(frLight.name)-creer-aliment")
+        app.terminate()
+    }
+
     /// Une séance en triset, du début au repos : le tour, l'enchaînement, le repos, l'îlot et l'écran verrouillé.
     /// En dernier dans la classe (ordre alphabétique) : il verrouille l'écran du simulateur.
     func testZLiveTriset() {
