@@ -18,3 +18,7 @@ Config/Secrets.xcconfig
 Fadio/Fadio.entitlements
 FadioWidgets/Info.plist
 FadioWidgets/FadioWidgets.entitlements
+
+# Clés Apple (.p8) et autres secrets : jamais dans le dépôt
+secrets/
+*.p8
