@@ -431,6 +431,8 @@ final class FadioScreenshotTests: XCTestCase {
             XCTAssertTrue(column.waitForExistence(timeout: 5), "la roulette n'apparaît pas")
             column.tap()
             app.typeText(digits)
+            // Le clavier se referme et la feuille redescend : attendre avant de viser la colonne suivante.
+            Thread.sleep(forTimeInterval: 1.5)
         }
         capture("t6-\(look.name)-roulette")
         element(app, "workout.wheel.save").tap()

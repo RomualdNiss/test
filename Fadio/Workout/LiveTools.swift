@@ -236,6 +236,7 @@ struct SupersetPicker: View {
                     }
                 }
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: FadioSpacing.xxs, leading: 0, bottom: FadioSpacing.xxs, trailing: 0))
             }
             .workoutListBackground()

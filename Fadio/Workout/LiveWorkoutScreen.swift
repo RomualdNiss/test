@@ -44,6 +44,7 @@ struct LiveWorkoutScreen: View {
             preview = nil
         }
         await engine.start(start)
+        await center.loadCatalogIfNeeded()
     }
 
     private func begin(_ model: WorkoutPreviewModel) {

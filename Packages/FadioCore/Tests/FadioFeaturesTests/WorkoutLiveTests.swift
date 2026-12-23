@@ -381,6 +381,26 @@ final class WorkoutLiveTests: XCTestCase {
         XCTAssertEqual(summary.duration(now: clock.now), 1800)
     }
 
+    /// « Avant de commencer » donne déjà la dernière fois : les muscles doivent quand même arriver, même sans catalogue.
+    @MainActor
+    func testMusclesAreLoadedEvenWhenTheLastTimeIsKnown() async {
+        let store = MemoryLiveWorkoutStore()
+        store.save(LiveWorkoutState(sessionId: "s1", name: "Push", day: DayKey("2026-12-23")!, startedAt: Date(timeIntervalSince1970: 0),
+                                    exercises: [LiveExercise(id: "e1", exerciseId: "ex1", name: "Dips", previous: LivePrevious(weightKg: 10, reps: 8),
+                                                             sets: [LiveSet(weightKg: 12, reps: 8, completed: true)])]))
+        let sender = StubSender()
+        sender.respond("GET /workouts/progression/exercises/ex1", json: """
+        {"exercise":{"id":"ex1","name":"Dips","category":"strength","primaryMuscles":["triceps"]},"points":[],"prs":[]}
+        """)
+        let engine = LiveWorkoutModel(context: .stub(sender), store: store)
+        XCTAssertTrue(engine.restore())
+        XCTAssertEqual(engine.state.map { MuscleFocus.shares($0) }, [])
+        await engine.loadPrevious()
+        XCTAssertEqual(engine.state?.exercises.first?.info?.primaryMuscles, ["triceps"])
+        XCTAssertEqual(engine.state?.exercises.first?.previous?.weightKg, 10, "la dernière fois déjà connue reste")
+        XCTAssertEqual(engine.state.map { MuscleFocus.shares($0).count }, 1)
+    }
+
     /// La fin attend dans la file d'envoi : le serveur rend encore la séance prévue, sans ses séries faites.
     @MainActor
     func testSummaryIgnoresTheServerSessionUntilItIsFinished() async {

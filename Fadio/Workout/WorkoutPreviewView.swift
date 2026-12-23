@@ -163,8 +163,12 @@ struct WorkoutPreviewView: View {
             if let previous = exercise.previous?.cardio?.durationSec { return WorkoutText.duration(previous) }
             return String(localized: "workout.category.cardio")
         }
-        let target = exercise.target.flatMap { WorkoutText.target($0.setTarget) }
-            ?? String(localized: "workout.target.sets \(exercise.sets.count)")
+        // Sans fourchette de répétitions, celles déjà prévues dans la séance.
+        var plan = exercise.target?.setTarget ?? SetTarget(sets: exercise.sets.count, reps: .none)
+        if plan.reps == .none, exercise.kind == .strength, let reps = exercise.sets.first(where: { $0.setType != .warmup })?.reps, reps > 0 {
+            plan = SetTarget(sets: exercise.sets.count, repRangeMin: reps, repRangeMax: reps)
+        }
+        let target = WorkoutText.target(plan) ?? String(localized: "workout.target.sets \(exercise.sets.count)")
         if exercise.kind == .hold { return target }
         if let weight = model.weightKg(of: exercise), weight > 0 { return target + ", " + Format.kg(weight) }
         let equipment = exercise.info?.equipment?.lowercased() ?? ""

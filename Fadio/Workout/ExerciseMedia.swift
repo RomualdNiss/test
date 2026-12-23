@@ -107,7 +107,8 @@ struct ExerciseGIFView: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(Color.white)
+                // Le fond blanc est celui des animations ; le symbole seul suit le thème.
+                .fill(image == nil ? Color.fadioViolet.opacity(0.16) : Color.white)
             if let image {
                 AnimatedImageView(image: image)
                     .padding(symbolSize < 40 ? 2 : FadioSpacing.xs)

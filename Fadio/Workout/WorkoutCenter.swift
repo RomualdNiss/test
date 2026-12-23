@@ -77,6 +77,14 @@ final class WorkoutCenter {
             updateWidget(card: nil, name: nil)
             activity.endOrphans()
         }
+        Task { await loadCatalogIfNeeded() }
+    }
+
+    /// Le catalogue n'a jamais été ouvert sur cet iPhone : sans lui, ni animations ni muscles pendant la séance.
+    func loadCatalogIfNeeded() async {
+        guard let catalog, catalog.all.isEmpty, !catalog.isLoading else { return }
+        await catalog.refresh()
+        engine?.fillInfo()
     }
 
     /// L'exercice du catalogue (animation, consignes) ; à défaut, ce que la séance en sait.

@@ -248,11 +248,12 @@ public final class LiveWorkoutModel {
     /// Remplit les séries prévues vides avec ce qu'on a fait la dernière fois (meilleure série).
     public func loadPrevious() async {
         guard let exercises = state?.exercises else { return }
-        for exercise in exercises where exercise.previous == nil && !exercise.exerciseId.isEmpty {
+        for exercise in exercises where (exercise.previous == nil || exercise.info == nil) && !exercise.exerciseId.isEmpty {
             guard let fresh: Fresh<ExerciseProgression> = try? await context.reader.fetch(
                 Endpoints.exerciseProgression(exercise.exerciseId, limit: 5)) else { continue }
             if let found = fresh.value.exercise { apply(LiveExerciseInfo(found), to: exercise.id) }
-            guard let previous = LivePrevious(fresh.value, excluding: state?.sessionId) else { continue }
+            // La préparation a déjà donné la dernière fois ; il ne manquait que les muscles.
+            guard exercise.previous == nil, let previous = LivePrevious(fresh.value, excluding: state?.sessionId) else { continue }
             applyPrevious(previous, to: exercise.id)
         }
         persist()

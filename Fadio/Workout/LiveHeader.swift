@@ -82,7 +82,7 @@ struct LiveHeader: View {
                     .foregroundStyle(state.isPaused ? Color.fadioInk3 : Color.fadioInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text("workout.header.sets \(state.completedSets) \(state.totalSets)")
+                Text("workout.header.sets \(state.completedSets) \(String(state.totalSets))")
                     .font(.subheadline.weight(.bold).monospacedDigit())
                     .foregroundStyle(Color.fadioInk2)
                     .lineLimit(1)
@@ -92,7 +92,7 @@ struct LiveHeader: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("workout.info.title"))
             .accessibilityValue(Text("workout.elapsed \(WorkoutText.duration(elapsed))") + Text(verbatim: ", ")
-                                + Text("workout.header.sets \(state.completedSets) \(state.totalSets)"))
+                                + Text("workout.header.sets \(state.completedSets) \(String(state.totalSets))"))
         }
     }
 }
