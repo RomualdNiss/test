@@ -77,7 +77,7 @@ final class NextPassTests: XCTestCase {
     // MARK: Valeurs d'un aliment
 
     @MainActor
-    func testFoodValuesConvertBetweenBases() throws {
+    func testFoodValuesConvertBetweenBases() async throws {
         let editor = FoodEditorModel(context: FadioContext.stub(StubSender(), writer: RecordingWriter()))
         XCTAssertFalse(editor.canUsePortion)
         editor.switchBasis(to: .portion)
