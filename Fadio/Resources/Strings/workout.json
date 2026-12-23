@@ -805,10 +805,6 @@
     "fr": "Gaine-toi avant chaque répétition, contrôle la descente et garde une amplitude complète. Si la forme se dégrade, allège.",
     "en": "Brace before every rep, control the lowering and keep a full range of motion. If your form slips, go lighter."
   },
-  "workout.exercise.source %@": {
-    "fr": "Source : %@",
-    "en": "Source: %@"
-  },
   "workout.exercise.historyEmpty": {
     "fr": "Pas encore de séance avec cet exercice.",
     "en": "No workout with this exercise yet."

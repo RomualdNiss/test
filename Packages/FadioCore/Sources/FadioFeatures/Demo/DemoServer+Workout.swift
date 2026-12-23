@@ -2,7 +2,7 @@ import Foundation
 
 // Réponses de démo du lot Workout (refonte). Ce fichier appartient à ce lot seul.
 // Formes du serveur FitTrack de référence (`server/repositories/fittrackRepo.mjs`) :
-// - catalogue : `primaryMuscles`, `secondaryMuscles`, `nameEn`, `target` (pas de `gifUrl` : pas de réseau en CI) ;
+// - catalogue : `primaryMuscles`, `secondaryMuscles`, `nameEn`, `target` (les clés sont celles des dessins embarqués) ;
 // - progression : `{ exercise (avec consignes), points[{ entryDate, bestE1rmKg, sets }], prs }` ;
 // - records : `{ prs: [{ prType, value, unit, achievedAt }] }` ;
 // - charge : `{ from, to, sessions: [{ sessionId, entryDate, volumeKg, sets, byMuscle }] }`.

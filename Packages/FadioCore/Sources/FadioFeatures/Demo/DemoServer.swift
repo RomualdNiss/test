@@ -487,17 +487,17 @@ struct DemoData {
     ]])
 
     static let exercises: [[String: Any]] = [
-        ["id": "ex-bench", "key": "bench_press", "name": "Développé couché", "category": "strength", "primaryMuscle": "chest", "equipment": "barbell", "defaultUnit": "kg"],
-        ["id": "ex-ohp", "key": "overhead_press", "name": "Développé militaire", "category": "strength", "primaryMuscle": "shoulders", "equipment": "barbell", "defaultUnit": "kg"],
-        ["id": "ex-dips", "key": "dips", "name": "Dips", "category": "strength", "primaryMuscle": "triceps", "equipment": "bodyweight", "defaultUnit": "kg"],
-        ["id": "ex-row", "key": "barbell_row", "name": "Rowing barre", "category": "strength", "primaryMuscle": "back", "equipment": "barbell", "defaultUnit": "kg"],
+        ["id": "ex-bench", "key": "gv-0025", "name": "Développé couché", "category": "strength", "primaryMuscle": "chest", "equipment": "barbell", "defaultUnit": "kg"],
+        ["id": "ex-ohp", "key": "gv-1457", "name": "Développé militaire", "category": "strength", "primaryMuscle": "shoulders", "equipment": "barbell", "defaultUnit": "kg"],
+        ["id": "ex-dips", "key": "gv-0814", "name": "Dips", "category": "strength", "primaryMuscle": "triceps", "equipment": "bodyweight", "defaultUnit": "kg"],
+        ["id": "ex-row", "key": "gv-0027", "name": "Rowing barre", "category": "strength", "primaryMuscle": "back", "equipment": "barbell", "defaultUnit": "kg"],
         ["id": "ex-pullup", "key": "pull_up", "name": "Tractions", "category": "strength", "primaryMuscle": "back", "equipment": "bodyweight", "defaultUnit": "kg"],
-        ["id": "ex-curl", "key": "biceps_curl", "name": "Curl haltères", "category": "strength", "primaryMuscle": "biceps", "equipment": "dumbbell", "defaultUnit": "kg"],
-        ["id": "ex-squat", "key": "squat", "name": "Squat", "category": "strength", "primaryMuscle": "quads", "equipment": "barbell", "defaultUnit": "kg"],
-        ["id": "ex-rdl", "key": "romanian_deadlift", "name": "Soulevé de terre roumain", "category": "strength", "primaryMuscle": "hamstrings", "equipment": "barbell", "defaultUnit": "kg"],
-        ["id": "ex-lunge", "key": "lunge", "name": "Fentes", "category": "strength", "primaryMuscle": "quads", "equipment": "dumbbell", "defaultUnit": "kg"],
+        ["id": "ex-curl", "key": "gv-0294", "name": "Curl haltères", "category": "strength", "primaryMuscle": "biceps", "equipment": "dumbbell", "defaultUnit": "kg"],
+        ["id": "ex-squat", "key": "gv-0043", "name": "Squat", "category": "strength", "primaryMuscle": "quads", "equipment": "barbell", "defaultUnit": "kg"],
+        ["id": "ex-rdl", "key": "gv-0085", "name": "Soulevé de terre roumain", "category": "strength", "primaryMuscle": "hamstrings", "equipment": "barbell", "defaultUnit": "kg"],
+        ["id": "ex-lunge", "key": "gv-0336", "name": "Fentes", "category": "strength", "primaryMuscle": "quads", "equipment": "dumbbell", "defaultUnit": "kg"],
         ["id": "ex-plank", "key": "plank", "name": "Gainage", "category": "core", "primaryMuscle": "abs", "equipment": "bodyweight", "defaultUnit": "sec"],
-        ["id": "ex-run", "key": "treadmill_run", "name": "Tapis de course", "category": "cardio", "primaryMuscle": "cardio", "equipment": "machine", "defaultUnit": "km"],
+        ["id": "ex-run", "key": "treadmill", "name": "Tapis de course", "category": "cardio", "primaryMuscle": "cardio", "equipment": "machine", "defaultUnit": "km"],
     ]
 
     static let exercisesJSON = json(["exercises": exercises])

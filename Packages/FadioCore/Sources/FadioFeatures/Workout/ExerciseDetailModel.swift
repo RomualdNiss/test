@@ -5,7 +5,7 @@ import Observation
 ///
 /// Une seule lecture : `GET /workouts/progression/exercises/:id` rend l'exercice complet (avec ses
 /// consignes multilingues), les points par séance et les records. Le catalogue gardé sur l'iPhone
-/// sert de premier affichage (nom, muscles, GIF) en attendant, et hors ligne.
+/// sert de premier affichage (nom, muscles, dessin) en attendant, et hors ligne.
 @MainActor
 @Observable
 public final class ExerciseDetailModel {
@@ -46,9 +46,9 @@ public final class ExerciseDetailModel {
     /// L'exercice le plus complet connu : celui de la progression (avec consignes), sinon le catalogue.
     public var exercise: Exercise? {
         guard var full = progression.value?.exercise else { return catalogExercise }
-        // L'étiquette perso et le GIF du catalogue gardé complètent une réponse partielle.
+        // L'étiquette perso et la clé du catalogue gardé (pour le dessin) complètent une réponse partielle.
         if full.label == nil { full.label = catalogExercise?.label }
-        if full.gifUrl == nil { full.gifUrl = catalogExercise?.gifUrl }
+        if full.key == nil { full.key = catalogExercise?.key }
         return full
     }
 

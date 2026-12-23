@@ -304,7 +304,7 @@ private struct CatalogCardRow: View {
                 if !isLast {
                     Color.fadioLine
                         .frame(height: 1)
-                        .padding(.leading, FadioSpacing.m + 40 + FadioSpacing.s)
+                        .padding(.leading, FadioSpacing.m + ExerciseRow.imageSize + FadioSpacing.s)
                 }
             }
             .clipShape(UnevenRoundedRectangle(topLeadingRadius: isFirst ? FadioRadius.card : 0,
@@ -322,12 +322,19 @@ private struct CatalogCardRow: View {
 }
 
 struct ExerciseRow: View {
+    static let imageSize: CGFloat = 52
+
     let exercise: Exercise
 
     var body: some View {
         HStack(spacing: FadioSpacing.s) {
-            FadioIconBadge(systemName: ExerciseCategoryStyle.symbol(exercise.category),
-                           color: ExerciseCategoryStyle.color(exercise.category), size: 40)
+            if ExerciseMedia.hasMedia(exercise) {
+                ExerciseThumb(exercise: exercise, cornerRadius: 14)
+                    .frame(width: Self.imageSize, height: Self.imageSize)
+            } else {
+                FadioIconBadge(systemName: ExerciseCategoryStyle.symbol(exercise.category),
+                               color: ExerciseCategoryStyle.color(exercise.category), size: Self.imageSize)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: FadioSpacing.xs) {
                     Text(verbatim: exercise.displayName ?? "—")
@@ -352,7 +359,7 @@ struct ExerciseRow: View {
             }
             Spacer(minLength: 0)
         }
-        .frame(minHeight: 52, alignment: .leading)
+        .frame(minHeight: 60, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

@@ -89,9 +89,9 @@ private struct ExerciseTechniqueTab: View {
         let exercise = model.exercise
         let technique = model.technique(languages: Locale.preferredLanguages)
         VStack(alignment: .leading, spacing: FadioSpacing.m) {
-            ExerciseGIFView(exercise: exercise)
+            ExerciseAnimationView(exercise: exercise)
                 .frame(maxWidth: .infinity)
-                .frame(height: 240)
+                .frame(height: 300)
                 .fadioShadow()
 
             if let technique, !(technique.primaryMuscles.isEmpty && technique.secondaryMuscles.isEmpty) {
@@ -150,12 +150,6 @@ private struct ExerciseTechniqueTab: View {
                 Text("workout.exercise.tip.body")
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if let source = technique?.attribution, !source.isEmpty {
-                Text("workout.exercise.source \(source)")
-                    .font(.caption)
-                    .foregroundStyle(Color.fadioInk3)
             }
         }
     }

@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import FadioFeatures
 @testable import Fadio
 
 /// Tests hébergés dans l'app : ils vérifient ce que seul le build iOS produit.
@@ -19,6 +20,26 @@ final class FadioTests: XCTestCase {
         XCTAssertEqual(try string("tab.today", "fr"), "Aujourd'hui")
         XCTAssertEqual(try string("tab.today", "en"), "Today")
         XCTAssertEqual(try string("settings.delete", "fr"), "Supprimer mon compte")
+    }
+
+    /// Tous les dessins du catalogue sont dans l'app et se décodent (échantillon régulier : décoder les 4 000 serait long).
+    @MainActor
+    func testExerciseDrawingsShipWithTheApp() async throws {
+        let entries = ExerciseMedia.index.entries
+        XCTAssertGreaterThanOrEqual(entries.count, 1426)
+        XCTAssertEqual(Set(entries.map(\.exerciseId)).count, entries.count)
+        for (offset, entry) in entries.enumerated() {
+            for suffix in ["-0", "-1", "-p"] {
+                let name = entry.id + suffix
+                XCTAssertNotNil(ExerciseMedia.url(name), name)
+                guard offset.isMultiple(of: 97) else { continue }
+                let image = await ExerciseMedia.image(name)
+                XCTAssertEqual(image?.size.width, suffix == "-p" ? 240 : 640, name)
+            }
+        }
+        XCTAssertNotNil(ExerciseMedia.url("3318"), "l'animation complète du swing")
+        XCTAssertTrue(ExerciseMedia.hasMedia(Exercise(id: "x", key: "gv-0313")))
+        XCTAssertFalse(ExerciseMedia.hasMedia(Exercise(id: "x", name: "Exercice perso", isCustom: true)))
     }
 
     func testPluralPendingCount() throws {

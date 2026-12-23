@@ -176,16 +176,30 @@ struct SettingsView: View {
 private struct CreditsView: View {
     var body: some View {
         ScrollView {
-            Text(verbatim: BodyMapPaths.licence)
-                .font(.footnote)
-                .foregroundStyle(Color.fadioInk2)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
+            VStack(alignment: .leading, spacing: FadioSpacing.l) {
+                section("settings.credits.drawings") { Text("settings.credits.drawings.body") }
+                section("settings.credits.instructions") { Text(verbatim: ExerciseTexts.licence) }
+                section("settings.credits.bodyMap") { Text(verbatim: BodyMapPaths.licence) }
+            }
+            .textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
         }
         .background(Color.fadioBackground)
         .navigationTitle("settings.credits")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func section(_ title: LocalizedStringKey, text: () -> Text) -> some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(Color.fadioInk)
+                .accessibilityAddTraits(.isHeader)
+            text()
+                .font(.footnote)
+                .foregroundStyle(Color.fadioInk2)
+        }
     }
 }
 

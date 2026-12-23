@@ -223,6 +223,21 @@ final class FadioScreenshotTests: XCTestCase {
         }
     }
 
+    /// Les dessins du FADIO Studio : les vignettes du catalogue, puis les deux poses de la fiche.
+    func testExerciseDrawings() {
+        for look in [frLight, frDark] {
+            let app = launch(look, link: "fadiotest://screen/exercises")
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Développé couché")).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 10), "le catalogue ne s'affiche pas")
+            capture("q2-\(look.name)-catalogue-dessins")
+            row.tap()
+            XCTAssertTrue(app.staticTexts["Étapes"].firstMatch.waitForExistence(timeout: 10), "la fiche ne s'ouvre pas")
+            // Un cycle dure 4 s, une capture toutes les 2,5 s : les trois montrent les deux poses.
+            for shot in 1...3 { capture("q3-\(look.name)-fiche-dessin-\(shot)") }
+            app.terminate()
+        }
+    }
+
     /// Le classement : chaque mesure, et la période quand elle compte.
     func testLeaderboardMetrics() {
         let app = launch(frLight, link: "fadiotest://screen/leaderboard")

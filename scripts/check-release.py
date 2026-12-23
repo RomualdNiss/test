@@ -1,4 +1,5 @@
 """Contrôles communs au build sans signature et à la véritable archive."""
+import json
 from pathlib import Path
 import plistlib
 import sys
@@ -34,6 +35,14 @@ require(main["FadioAPIBaseURL"] == "https://fit-track-eight-iota.vercel.app/api/
 for permission in ("NSCameraUsageDescription", "NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription",
                    "NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription"):
     require(main.get(permission, "").strip(), permission)
+# Les dessins d'exercices : tous présents, et aucun média d'un autre éditeur.
+media = app / "ExerciseMedia"
+index = json.loads((media / "index.json").read_text(encoding="utf-8"))
+require(len(index) >= 1426, "index des dessins d'exercices")
+for item in index:
+    for suffix in ("-0", "-1", "-p"):
+        require((media / f"{item['id']}{suffix}.webp").is_file(), f"dessin {item['id']}{suffix}")
+require(not list(app.rglob("*.gif")), "GIF tiers")
 if "--signed" in sys.argv:
     require(main.get("FadioSupabaseURL", "").startswith("https://") and main.get("FadioSupabaseAnonKey"), "Supabase")
 print("Version Release et extension vérifiées.")

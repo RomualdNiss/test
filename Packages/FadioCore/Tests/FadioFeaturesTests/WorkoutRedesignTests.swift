@@ -240,14 +240,12 @@ final class WorkoutRedesignTests: XCTestCase {
          "instructionSteps":{"fr":["1. Allonge-toi","2. Pousse"],"en":"Lie down","de":[]}}
         """#)
         XCTAssertEqual(item.nameEn, "barbell bench press")
-        XCTAssertEqual(item.gifUrl, "videos/0025-EIeI8Vf.gif")
         XCTAssertEqual(item.instructions?["fr"], "Allonge-toi.\nPousse.")
         XCTAssertEqual(item.instructionSteps?["fr"], ["1. Allonge-toi", "2. Pousse"])
         XCTAssertEqual(item.instructionSteps?["en"], ["Lie down"])
         XCTAssertNil(item.instructionSteps?["de"], "une liste vide n'est pas gardée")
 
-        let empty = try exercise(#"{"id":"y","name":"Perso","gifUrl":""}"#)
-        XCTAssertNil(empty.gifUrl)
+        let empty = try exercise(#"{"id":"y","name":"Perso"}"#)
         XCTAssertNil(empty.instructionSteps)
     }
 
@@ -274,17 +272,16 @@ final class WorkoutRedesignTests: XCTestCase {
         XCTAssertTrue(ExerciseTechnique(exercise: try exercise(#"{"id":"v"}"#), languages: ["fr"]).isEmpty)
     }
 
-    func testMediaIndexMatchesOnlyEmbeddedValidatedGIFs() throws {
-        let index = ExerciseMediaIndex(data: Data(#"[{"id":"0025","name":"barbell bench press"},{"id":"0313","name":"dumbbell hammer curl","secondary_muscles":["forearms"]}]"#.utf8))
+    func testMediaIndexMatchesByIdentifierThenKeyNeverByName() throws {
+        let index = ExerciseMediaIndex(data: Data(#"[{"id":"0313","key":"gv-0313","exerciseId":"033d288b-7ba4-4567-ad80-17f4b9efafcf"},{"id":"F051","key":"plank","exerciseId":"aaaa"}]"#.utf8))
         XCTAssertEqual(index.entries.count, 2)
-        XCTAssertEqual(index.entries[1].secondaryMuscles, ["forearms"])
 
-        XCTAssertEqual(index.mediaID(for: try exercise(#"{"id":"a","key":"gv-0313"}"#)), "0313")
-        XCTAssertEqual(index.mediaID(for: try exercise(#"{"id":"b","gifUrl":"https://cdn/videos/0025-abc.gif"}"#)), "0025")
-        XCTAssertEqual(index.mediaID(for: try exercise(#"{"id":"c","name":"Curl marteau","nameEn":"Dumbbell Hammer-Curl"}"#)), "0313")
-        XCTAssertNil(index.mediaID(for: try exercise(#"{"id":"d","key":"gv-9999","name":"Autre"}"#)))
+        XCTAssertEqual(index.mediaID(for: try exercise(#"{"id":"033D288B-7BA4-4567-AD80-17F4B9EFAFCF"}"#)), "0313", "identifiant seul, sans catalogue")
+        XCTAssertEqual(index.mediaID(for: try exercise(#"{"id":"b","key":"plank"}"#)), "F051")
+        XCTAssertNil(index.mediaID(for: try exercise(#"{"id":"c","name":"Curl marteau","nameEn":"plank"}"#)), "jamais par le nom")
+        XCTAssertNil(index.mediaID(for: try exercise(#"{"id":"d","key":"gv-9999","gifUrl":"https://cdn/videos/0313-abc.gif"}"#)))
+        XCTAssertNil(index.mediaID(for: try exercise(#"{"id":"e","key":"plank","isCustom":true}"#)), "un exercice perso garde son symbole")
 
-        XCTAssertTrue(ExerciseMediaIndex(data: Data("[]".utf8)).entries.isEmpty, "aucun GIF validé : rien d'embarqué")
         XCTAssertNil(ExerciseMediaIndex(data: nil).mediaID(for: try exercise(#"{"id":"a","key":"gv-0313"}"#)))
     }
 

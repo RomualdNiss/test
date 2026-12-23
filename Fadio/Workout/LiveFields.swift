@@ -38,7 +38,7 @@ struct LetterChip: View {
     }
 }
 
-/// La pastille d'un cardio, à la place de l'animation.
+/// La pastille d'un cardio sans dessin.
 struct CardioBadge: View {
     var size: CGFloat = 52
 
@@ -52,16 +52,17 @@ struct CardioBadge: View {
     }
 }
 
-/// L'image d'un exercice : son animation, ou la pastille du cardio.
+/// L'image d'un exercice : son dessin, sinon la pastille du cardio ou un symbole.
 struct LiveExerciseThumb: View {
     let exercise: LiveExercise
     var size: CGFloat = 38
 
     var body: some View {
-        if exercise.isCardio {
+        let known = WorkoutCenter.shared.exercise(for: exercise)
+        if exercise.isCardio && !ExerciseMedia.hasMedia(known) {
             CardioBadge(size: size)
         } else {
-            ExerciseGIFView(exercise: WorkoutCenter.shared.exercise(for: exercise), cornerRadius: size * 0.27, symbolSize: size * 0.46)
+            ExerciseThumb(exercise: known, cornerRadius: size * 0.27, symbolSize: size * 0.46)
                 .frame(width: size, height: size)
         }
     }

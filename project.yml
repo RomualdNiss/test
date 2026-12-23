@@ -25,6 +25,11 @@ targets:
     platform: iOS
     sources:
       - path: Fadio
+        excludes: [Resources/ExerciseMedia]
+      # Plus de 4 000 dessins : un dossier copié tel quel, sans une référence par fichier.
+      - path: Fadio/Resources/ExerciseMedia
+        type: folder
+        buildPhase: resources
       - path: FadioShared
     dependencies:
       - package: FadioCore

@@ -10582,6 +10582,74 @@
         }
       }
     },
+    "settings.credits.bodyMap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscle map"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silhouette des muscles"
+          }
+        }
+      }
+    },
+    "settings.credits.drawings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercise drawings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dessins des exercices"
+          }
+        }
+      }
+    },
+    "settings.credits.drawings.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original FADIO Studio drawings, made for Fadio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dessins originaux du FADIO Studio, créés pour Fadio."
+          }
+        }
+      }
+    },
+    "settings.credits.instructions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercise instructions"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consignes des exercices"
+          }
+        }
+      }
+    },
     "settings.cycle.clear": {
       "extractionState": "manual",
       "localizations": {
@@ -33667,23 +33735,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unité"
-          }
-        }
-      }
-    },
-    "workout.exercise.source %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Source: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Source : %@"
           }
         }
       }

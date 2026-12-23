@@ -1222,5 +1222,21 @@
   "settings.credits": {
     "fr": "Crédits",
     "en": "Credits"
+  },
+  "settings.credits.drawings": {
+    "fr": "Dessins des exercices",
+    "en": "Exercise drawings"
+  },
+  "settings.credits.drawings.body": {
+    "fr": "Dessins originaux du FADIO Studio, créés pour Fadio.",
+    "en": "Original FADIO Studio drawings, made for Fadio."
+  },
+  "settings.credits.instructions": {
+    "fr": "Consignes des exercices",
+    "en": "Exercise instructions"
+  },
+  "settings.credits.bodyMap": {
+    "fr": "Silhouette des muscles",
+    "en": "Muscle map"
   }
 }

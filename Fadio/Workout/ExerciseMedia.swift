@@ -3,158 +3,199 @@ import UIKit
 import ImageIO
 import FadioFeatures
 
-/// Les animations d'exercices : d'abord le GIF validé du FADIO Studio embarqué (`Resources/Exercises/<id>.gif`,
-/// décrit par `exercise-gifs.json`), sinon le `gifUrl` du catalogue s'il est une adresse complète, sinon un symbole.
+/// Les dessins d'exercices du FADIO Studio, embarqués dans l'app (`Resources/ExerciseMedia/`) : deux poses, une
+/// vignette, et une vraie animation pour quelques mouvements. Aucune image ne vient du réseau.
 @MainActor
 enum ExerciseMedia {
-    /// L'index des GIF embarqués, lu une fois. Vide tant qu'aucune version du Studio n'est validée.
-    static let index: ExerciseMediaIndex = {
-        let url = Bundle.main.url(forResource: "exercise-gifs", withExtension: "json")
-        return ExerciseMediaIndex(data: url.flatMap { try? Data(contentsOf: $0) })
-    }()
-
-    /// Le fichier GIF embarqué d'un exercice.
-    static func bundledURL(for exercise: Exercise) -> URL? {
-        guard let id = index.mediaID(for: exercise) else { return nil }
-        return Bundle.main.url(forResource: id, withExtension: "gif")
-    }
-
-    /// Le GIF du catalogue, seulement s'il s'agit d'une adresse https complète.
-    static func remoteURL(for exercise: Exercise) -> URL? {
-        guard let raw = exercise.gifUrl, raw.lowercased().hasPrefix("https://") else { return nil }
-        return URL(string: raw)
-    }
+    /// L'index des dessins, lu une fois.
+    static let index = ExerciseMediaIndex(data: url("index", "json").flatMap { try? Data(contentsOf: $0) })
 
     static func hasMedia(_ exercise: Exercise?) -> Bool {
-        guard let exercise else { return false }
-        return bundledURL(for: exercise) != nil || remoteURL(for: exercise) != nil
+        exercise.flatMap(index.mediaID) != nil
     }
 
-    /// Cache mémoire des GIF décodés (le même exercice revient à chaque série).
-    private static var cache: [URL: UIImage] = [:]
-
-    static func cached(_ url: URL) -> UIImage? { cache[url] }
-
-    static func store(_ image: UIImage, for url: URL) {
-        if cache.count > 24 { cache.removeAll() }
-        cache[url] = image
+    nonisolated static func url(_ name: String, _ type: String = "webp") -> URL? {
+        Bundle.main.url(forResource: name, withExtension: type, subdirectory: "ExerciseMedia")
     }
 
-    /// Décode un GIF animé (images et durées) ; `stillOnly` : la première image seulement (Réduire les animations).
-    nonisolated static func decode(_ data: Data, stillOnly: Bool) -> UIImage? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+    private static let thumbs = NSCache<NSString, UIImage>()
+
+    static func cachedThumb(_ id: String) -> UIImage? { thumbs.object(forKey: id as NSString) }
+
+    static func thumb(_ id: String) async -> UIImage? {
+        if let cached = cachedThumb(id) { return cached }
+        guard let image = await Self.image(id + "-p") else { return nil }
+        thumbs.setObject(image, forKey: id as NSString)
+        return image
+    }
+
+    /// Une image prête à dessiner, décodée hors du fil principal.
+    nonisolated static func image(_ name: String) async -> UIImage? {
+        guard let path = url(name)?.path, let image = UIImage(contentsOfFile: path) else { return nil }
+        return await image.byPreparingForDisplay()
+    }
+}
+
+/// Une animation WebP lue image par image, pour ne jamais les garder toutes en mémoire.
+private actor ExerciseClip {
+    private let source: CGImageSource
+    let count: Int
+
+    init?(_ name: String) {
+        guard let url = ExerciseMedia.url(name),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         let count = CGImageSourceGetCount(source)
-        guard count > 0 else { return nil }
-        if stillOnly || count == 1 {
-            guard let first = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-            return UIImage(cgImage: first)
-        }
-        var frames: [UIImage] = []
-        var total: Double = 0
-        for index in 0..<count {
-            guard let image = CGImageSourceCreateImageAtIndex(source, index, nil) else { continue }
-            frames.append(UIImage(cgImage: image))
-            total += frameDelay(source, index)
-        }
-        guard !frames.isEmpty else { return nil }
-        return UIImage.animatedImage(with: frames, duration: max(total, 0.1 * Double(frames.count)))
+        guard count > 1 else { return nil }
+        self.source = source
+        self.count = count
     }
 
-    nonisolated private static func frameDelay(_ source: CGImageSource, _ index: Int) -> Double {
-        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
-              let gif = properties[kCGImagePropertyGIFDictionary] as? [CFString: Any] else { return 0.1 }
-        let unclamped = gif[kCGImagePropertyGIFUnclampedDelayTime] as? Double
-        let clamped = gif[kCGImagePropertyGIFDelayTime] as? Double
-        let delay = unclamped ?? clamped ?? 0.1
-        return delay < 0.02 ? 0.1 : delay
+    func frame(_ index: Int) -> (image: UIImage, seconds: Double)? {
+        let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
+        guard let image = CGImageSourceCreateImageAtIndex(source, index, options) else { return nil }
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
+        let webp = properties?[kCGImagePropertyWebPDictionary] as? [CFString: Any]
+        let delay = (webp?[kCGImagePropertyWebPUnclampedDelayTime] ?? webp?[kCGImagePropertyWebPDelayTime]) as? Double
+        return (UIImage(cgImage: image), max(delay ?? 0.1, 0.02))
     }
 }
 
-/// Un `UIImageView` qui joue une image animée, à la taille que SwiftUI lui donne.
-private struct AnimatedImageView: UIViewRepresentable {
-    let image: UIImage
-
-    func makeUIView(context: Context) -> UIImageView {
-        let view = UIImageView()
-        view.contentMode = .scaleAspectFit
-        view.clipsToBounds = true
-        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        view.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
-        view.isAccessibilityElement = false
-        return view
-    }
-
-    func updateUIView(_ view: UIImageView, context: Context) {
-        if view.image !== image {
-            view.image = image
-            if image.images != nil { view.startAnimating() }
-        }
-    }
-}
-
-/// L'animation d'un exercice, ou son symbole s'il n'y en a pas. Décorative : le nom porte le libellé.
-struct ExerciseGIFView: View {
-    let exercise: Exercise?
-    var cornerRadius: CGFloat = FadioRadius.card
-    var symbolSize: CGFloat = 40
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var image: UIImage?
-    @State private var failed = false
-
-    private static let placeholderSymbol = "figure.strengthtraining.traditional"
+/// Le fond commun des dessins : blanc sous une image (c'est celui des dessins), teinté comme le thème sous un symbole.
+private struct ExerciseMediaFrame<Content: View>: View {
+    let showsImage: Bool
+    let cornerRadius: CGFloat
+    @ViewBuilder let content: Content
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                // Le fond blanc est celui des animations ; le symbole seul suit le thème.
-                .fill(image == nil ? Color.fadioViolet.opacity(0.16) : Color.white)
-            if let image {
-                AnimatedImageView(image: image)
-                    .padding(symbolSize < 40 ? 2 : FadioSpacing.xs)
-            } else if failed || !ExerciseMedia.hasMedia(exercise) {
-                Image(systemName: Self.placeholderSymbol)
-                    .font(.system(size: symbolSize, weight: .semibold))
-                    .foregroundStyle(Color.fadioViolet)
-            } else {
-                ProgressView()
-            }
+                .fill(showsImage ? Color.white : Color.fadioViolet.opacity(0.16))
+            content
         }
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .accessibilityHidden(true)
-        .task(id: taskKey) { await load() }
+    }
+}
+
+private struct ExerciseSymbol: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image(systemName: "figure.strengthtraining.traditional")
+            .font(.system(size: size, weight: .semibold))
+            .foregroundStyle(Color.fadioViolet)
+    }
+}
+
+/// La vignette d'un exercice (listes, séance), ou son symbole s'il n'a pas de dessin. Décorative : le nom porte le libellé.
+struct ExerciseThumb: View {
+    let exercise: Exercise?
+    var cornerRadius: CGFloat = 14
+    var symbolSize: CGFloat = 22
+
+    @State private var loaded: (id: String, image: UIImage)?
+
+    var body: some View {
+        let id = exercise.flatMap(ExerciseMedia.index.mediaID)
+        let image = id.flatMap { id in loaded?.id == id ? loaded?.image : ExerciseMedia.cachedThumb(id) }
+        ExerciseMediaFrame(showsImage: id != nil, cornerRadius: cornerRadius) {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(2)
+            } else if id == nil {
+                ExerciseSymbol(size: symbolSize)
+            }
+        }
+        .task(id: id) {
+            guard let id, let image = await ExerciseMedia.thumb(id), !Task.isCancelled else { return }
+            loaded = (id, image)
+        }
+    }
+}
+
+/// Le mouvement d'un exercice : pose de départ, fondu, pose finale, puis retour. « Réduire les animations » montre les
+/// deux poses côte à côte. Décorative : les consignes disent la même chose.
+struct ExerciseAnimationView: View {
+    let exercise: Exercise?
+    var cornerRadius: CGFloat = FadioRadius.card
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var start: UIImage?
+    @State private var end: UIImage?
+    @State private var frame: UIImage?
+    @State private var showsEnd = false
+
+    /// Rythme du Studio : 1,84 s par pose, 0,16 s de fondu.
+    private static let hold = Duration.milliseconds(1840)
+    private static let fade = 0.16
+
+    private struct Playback: Hashable {
+        let id: String?
+        let still: Bool
     }
 
-    private var taskKey: String { (exercise?.id ?? "") + (reduceMotion ? "-still" : "") }
+    var body: some View {
+        let id = exercise.flatMap(ExerciseMedia.index.mediaID)
+        ExerciseMediaFrame(showsImage: id != nil, cornerRadius: cornerRadius) {
+            if id == nil {
+                ExerciseSymbol(size: 40)
+            } else if reduceMotion {
+                HStack(spacing: FadioSpacing.xs) {
+                    pose(start)
+                    pose(end)
+                }
+                .padding(FadioSpacing.xs)
+            } else {
+                ZStack {
+                    if let frame {
+                        pose(frame)
+                    } else {
+                        pose(start)
+                        // La pose finale est opaque : la fondre par-dessus suffit, sans voile blanc entre les deux.
+                        pose(end).opacity(showsEnd ? 1 : 0)
+                    }
+                }
+                .padding(FadioSpacing.xs)
+            }
+        }
+        .task(id: Playback(id: id, still: reduceMotion)) { await play(id) }
+    }
 
-    private func load() async {
-        image = nil
-        failed = false
-        guard let exercise else { return }
-        let stillOnly = reduceMotion
-        if let url = ExerciseMedia.bundledURL(for: exercise) ?? ExerciseMedia.remoteURL(for: exercise) {
-            let key = stillOnly ? url.appendingPathExtension("still") : url
-            if let cached = ExerciseMedia.cached(key) {
-                image = cached
-                return
-            }
-            let data: Data?
-            if url.isFileURL {
-                data = try? Data(contentsOf: url)
-            } else {
-                data = try? await URLSession.shared.data(from: url).0
-            }
-            let decoded: UIImage? = await Task.detached(priority: .userInitiated) {
-                data.flatMap { ExerciseMedia.decode($0, stillOnly: stillOnly) }
-            }.value
-            if let decoded {
-                ExerciseMedia.store(decoded, for: key)
-                image = decoded
-            } else {
-                failed = true
-            }
+    @ViewBuilder
+    private func pose(_ image: UIImage?) -> some View {
+        if let image {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
         } else {
-            failed = true
+            Color.clear
+        }
+    }
+
+    private func play(_ id: String?) async {
+        (start, end, frame, showsEnd) = (nil, nil, nil, false)
+        guard let id else { return }
+        async let first = ExerciseMedia.image(id + "-0")
+        async let last = ExerciseMedia.image(id + "-1")
+        (start, end) = await (first, last)
+        guard !reduceMotion else { return }
+
+        if let clip = ExerciseClip(id) {
+            while !Task.isCancelled {
+                for index in 0..<clip.count {
+                    guard let next = await clip.frame(index), !Task.isCancelled else { return }
+                    frame = next.image
+                    try? await Task.sleep(for: .seconds(next.seconds))
+                }
+            }
+            return
+        }
+        while true {
+            do { try await Task.sleep(for: Self.hold) } catch { return }
+            withAnimation(.linear(duration: Self.fade)) { showsEnd.toggle() }
+            do { try await Task.sleep(for: .seconds(Self.fade)) } catch { return }
         }
     }
 }

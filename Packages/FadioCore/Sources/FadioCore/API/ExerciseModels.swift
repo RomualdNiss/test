@@ -26,19 +26,16 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
     /// Nom personnel choisi par l'utilisateur (étiquette), si l'API le fournit.
     public var label: String?
 
-    // Champs du jeu de données du catalogue (fiche exercice). Tous facultatifs : absents des
+    // Champs du jeu de données du catalogue (fiche exercice). Ses adresses d'images (`gifUrl`, `imageUrl`) ne sont
+    // volontairement pas lues : l'app ne montre que les dessins du FADIO Studio (`ExerciseMediaIndex`). Tous facultatifs : absents des
     // exercices perso, et `instructions` / `instructionSteps` seulement dans la progression.
     /// Le nom anglais d'origine (`nameEn`).
     public var nameEn: String?
     /// Tous les muscles principaux (`primaryMuscles`), le premier étant `primaryMuscle`.
     public var primaryMuscles: [String]?
-    /// L'animation de l'exercice (`gifUrl`).
-    public var gifUrl: String?
-    public var imageUrl: String?
     /// Le muscle visé du jeu de données (`target`).
     public var target: String?
     public var bodyPart: String?
-    public var attribution: String?
     public var difficulty: String?
     public var movementPattern: String?
     public var isCompound: Bool?
@@ -52,7 +49,7 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
     public init(id: String, key: String? = nil, name: String? = nil, category: String? = nil, primaryMuscle: String? = nil,
                 secondaryMuscles: [String]? = nil, equipment: String? = nil, defaultUnit: String? = nil,
                 isCustom: Bool? = nil, archived: Bool? = nil, archivedAt: String? = nil, label: String? = nil,
-                gifUrl: String? = nil, instructions: [String: String]? = nil, instructionSteps: [String: [String]]? = nil,
+                instructions: [String: String]? = nil, instructionSteps: [String: [String]]? = nil,
                 primaryMuscles: [String]? = nil, target: String? = nil, isCompound: Bool? = nil) {
         self.primaryMuscles = primaryMuscles
         self.target = target
@@ -69,14 +66,13 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
         self.archived = archived
         self.archivedAt = archivedAt
         self.label = label
-        self.gifUrl = gifUrl
         self.instructions = instructions
         self.instructionSteps = instructionSteps
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, key, name, category, primaryMuscles, isGlobal, isArchived, primaryMuscle, secondaryMuscles, equipment, defaultUnit, isCustom, archived, archivedAt, label
-        case nameEn, gifUrl, imageUrl, target, bodyPart, attribution, difficulty, movementPattern, isCompound, instructionsShort, instructions, instructionSteps
+        case nameEn, target, bodyPart, difficulty, movementPattern, isCompound, instructionsShort, instructions, instructionSteps
     }
 
     public init(from decoder: Decoder) throws {
@@ -98,13 +94,8 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
         label = try? c.decodeIfPresent(String.self, forKey: .label)
         primaryMuscles = try? c.decodeIfPresent([String].self, forKey: .primaryMuscles)
         nameEn = try? c.decodeIfPresent(String.self, forKey: .nameEn)
-        let gif: String? = try? c.decodeIfPresent(String.self, forKey: .gifUrl)
-        gifUrl = (gif?.isEmpty ?? true) ? nil : gif
-        let image: String? = try? c.decodeIfPresent(String.self, forKey: .imageUrl)
-        imageUrl = (image?.isEmpty ?? true) ? nil : image
         target = try? c.decodeIfPresent(String.self, forKey: .target)
         bodyPart = try? c.decodeIfPresent(String.self, forKey: .bodyPart)
-        attribution = try? c.decodeIfPresent(String.self, forKey: .attribution)
         difficulty = try? c.decodeIfPresent(String.self, forKey: .difficulty)
         movementPattern = try? c.decodeIfPresent(String.self, forKey: .movementPattern)
         isCompound = try? c.decodeIfPresent(Bool.self, forKey: .isCompound)
