@@ -80,11 +80,20 @@ final class WorkoutCenter {
         Task { await loadCatalogIfNeeded() }
     }
 
-    /// Le catalogue n'a jamais été ouvert sur cet iPhone : sans lui, ni animations ni muscles pendant la séance.
+    /// Sans le catalogue, ni animations ni muscles pendant la séance ; sans les types choisis, un échauffement demanderait des kilos.
     func loadCatalogIfNeeded() async {
-        guard let catalog, catalog.all.isEmpty, !catalog.isLoading else { return }
-        await catalog.refresh()
+        guard let catalog else { return }
+        // Un catalogue gardé incomplet (ancienne limite) se complète aussi.
+        if catalog.needsDownload, !catalog.isLoading { await catalog.refresh() }
+        await catalog.loadUnitChoices()
         engine?.fillInfo()
+    }
+
+    /// « Type d'exercice » : poids, durée ou cardio. S'applique à la séance en cours, puis suit l'exercice partout.
+    func setKind(_ kind: LiveExerciseKind, exerciseId: String) {
+        engine?.setKind(kind, exerciseId: exerciseId)
+        Haptics.tap()
+        Task { await catalog?.setUnitChoice(kind.unitChoice, exerciseId: exerciseId) }
     }
 
     /// L'exercice du catalogue (animation, consignes) ; à défaut, ce que la séance en sait.

@@ -82,14 +82,18 @@ struct CardioCard: View {
         if !exercise.completedLaps.isEmpty {
             VStack(spacing: FadioSpacing.xs) {
                 ForEach(Array(exercise.completedLaps.enumerated()), id: \.element.id) { item in
-                    HStack(spacing: FadioSpacing.s) {
-                        LetterChip(letter: String(item.offset + 1))
-                        Text(verbatim: WorkoutText.lap(item.element))
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
-                        Spacer(minLength: 0)
-                        if exercise.asksSlope { slope(item.element) }
+                    SwipeToDelete {
+                        Task { await engine.deleteSet(exerciseID: exercise.id, setID: item.element.id) }
+                    } content: {
+                        HStack(spacing: FadioSpacing.s) {
+                            LetterChip(letter: String(item.offset + 1))
+                            Text(verbatim: WorkoutText.lap(item.element))
+                                .font(.subheadline.weight(.semibold).monospacedDigit())
+                            Spacer(minLength: 0)
+                            if exercise.asksSlope { slope(item.element) }
+                        }
+                        .accessibilityElement(children: .combine)
                     }
-                    .accessibilityElement(children: .combine)
                 }
             }
         }

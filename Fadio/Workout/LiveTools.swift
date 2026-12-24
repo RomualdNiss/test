@@ -117,6 +117,12 @@ struct LiveExerciseMenu: View {
                     Label("workout.exercise.unlink", systemImage: "personalhotspot.slash")
                 }
             }
+            if !exercise.exerciseId.isEmpty {
+                ExerciseKindPicker(kind: exercise.kind, category: exercise.info?.category) {
+                    WorkoutCenter.shared.setKind($0, exerciseId: exercise.exerciseId)
+                }
+                .pickerStyle(.menu)
+            }
             if !exercise.isCardio {
                 Button { open(.rest) } label: { Label("workout.exercise.rest", systemImage: "timer") }
             }
@@ -138,6 +144,26 @@ struct LiveExerciseMenu: View {
 
     private func move(_ index: Int, to destination: Int) {
         Task { await engine.moveExercises(from: IndexSet(integer: index), to: destination) }
+    }
+}
+
+/// Ce qu'on saisit pour un exercice : poids et répétitions, durée, ou cardio.
+struct ExerciseKindPicker: View {
+    let kind: LiveExerciseKind
+    let category: String?
+    let choose: (LiveExerciseKind) -> Void
+
+    var body: some View {
+        Picker(selection: Binding(get: { kind }, set: { if $0 != kind { choose($0) } })) {
+            Label("workout.kind.strength", systemImage: "dumbbell").tag(LiveExerciseKind.strength)
+            // Une course ou un sport a déjà sa durée dans « Cardio ».
+            if category != "cardio", category != "sport" {
+                Label("workout.kind.hold", systemImage: "timer").tag(LiveExerciseKind.hold)
+            }
+            Label("workout.kind.cardio", systemImage: "figure.run").tag(LiveExerciseKind.cardio)
+        } label: {
+            Label("workout.kind.title", systemImage: "slider.horizontal.3")
+        }
     }
 }
 

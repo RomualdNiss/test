@@ -46,7 +46,9 @@ public final class MemoryExerciseCatalogPersistence: ExerciseCatalogPersisting, 
 @MainActor
 @Observable
 public final class ExerciseCatalogModel {
-    public private(set) var all: [Exercise] = []
+    public private(set) var all: [Exercise] = [] {
+        didSet { searchEntries = [:] }
+    }
     public private(set) var isLoading = false
     public private(set) var error: APIError?
     /// Vrai si l'on montre le catalogue gardé faute de réseau.
@@ -58,18 +60,33 @@ public final class ExerciseCatalogModel {
     public var equipment: String?
     public var onlyCustom = false
 
+    /// Le type de saisie choisi pour un exercice (identifiant du catalogue : `reps`, `duration`, `distance`, `mixed`).
+    public private(set) var unitChoices: [String: String] = [:]
+
+    /// Le plafond du serveur, comme la webapp. À 1 000, la fin de l'alphabet manquait : ni tractions ni exercices perso.
+    nonisolated static let fullQuery = ExerciseQuery(limit: 2_000)
+
     private let context: FadioContext
     private let persistence: ExerciseCatalogPersisting
     private var store: ExerciseCatalogStore
     /// Exercices perso créés sur l'iPhone, pas encore revenus du serveur.
     private var pendingCustom: [Exercise] = []
+    /// Choisis sur cet iPhone, peut-être pas encore arrivés au serveur : ils passent avant sa réponse.
+    private var localChoices: [String: String] = [:]
+    @ObservationIgnored private var searchEntries: [String: ExerciseSearch.Entry] = [:]
 
     public init(context: FadioContext, persistence: ExerciseCatalogPersisting) {
         self.context = context
         self.persistence = persistence
-        store = persistence.load() ?? ExerciseCatalogStore(query: ExerciseQuery(limit: 1000))
-        all = store.exercises
+        let saved = persistence.load()
+        let full = ExerciseCatalogStore(query: Self.fullQuery)
+        // Un catalogue gardé avec l'ancienne limite reste affiché, mais se retélécharge en entier.
+        store = saved.flatMap { $0.query == full.query ? $0 : nil } ?? full
+        all = saved?.exercises ?? []
     }
+
+    /// Rien de gardé, ou un catalogue incomplet.
+    public var needsDownload: Bool { store.body == nil }
 
     /// Revalide le catalogue (un 304 garde ce qu'on a).
     public func refresh() async {
@@ -88,21 +105,36 @@ public final class ExerciseCatalogModel {
             error = all.isEmpty ? failure : nil
         } catch {
             // 304 sans cache, ou réponse illisible : on repart de zéro au prochain essai.
-            store = ExerciseCatalogStore(query: ExerciseQuery(limit: 1000))
+            store = ExerciseCatalogStore(query: Self.fullQuery)
             self.error = APIError(kind: .decoding, detail: String(describing: error))
         }
     }
 
     public var exercises: [Exercise] {
-        let text = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let result = (pendingCustom + all).filter { keep($0, text: text) }
+        let query = ExerciseSearch.Query(searchText)
+        let result = (pendingCustom + all).filter { keep($0) }.map { withChoice($0) }
+        if !query.isEmpty { return ExerciseSearch.rank(result, query: query) { searchEntry($0) } }
         return result.sorted { lhs, rhs in
             let l = lhs.displayName ?? "", r = rhs.displayName ?? ""
             return l.localizedCaseInsensitiveCompare(r) == .orderedAscending
         }
     }
 
-    private func keep(_ exercise: Exercise, text: String) -> Bool {
+    private func searchEntry(_ exercise: Exercise) -> ExerciseSearch.Entry {
+        if let known = searchEntries[exercise.id] { return known }
+        let entry = ExerciseSearch.Entry(exercise)
+        searchEntries[exercise.id] = entry
+        return entry
+    }
+
+    private func withChoice(_ exercise: Exercise) -> Exercise {
+        guard let choice = unitChoices[exercise.id] else { return exercise }
+        var result = exercise
+        result.unitChoice = choice
+        return result
+    }
+
+    private func keep(_ exercise: Exercise) -> Bool {
         if exercise.isArchived { return false }
         if onlyCustom && exercise.isCustom != true { return false }
         if let category, exercise.categoryValue != category { return false }
@@ -111,23 +143,27 @@ public final class ExerciseCatalogModel {
             if exercise.primaryMuscle != muscle && !secondary.contains(muscle) { return false }
         }
         if let equipment, exercise.equipment != equipment { return false }
-        return text.isEmpty || Self.matches(exercise, text)
+        return true
     }
 
     /// Les muscles et équipements présents, pour les filtres.
     public var muscles: [String] { Array(Set(all.compactMap(\.primaryMuscle).filter { !$0.isEmpty })).sorted() }
     public var equipments: [String] { Array(Set(all.compactMap(\.equipment).filter { !$0.isEmpty })).sorted() }
 
-    public func exercise(id: String) -> Exercise? { (pendingCustom + all).first { $0.id == id } }
+    public func exercise(id: String) -> Exercise? { (pendingCustom + all).first { $0.id == id }.map { withChoice($0) } }
 
-    /// Recherche insensible aux accents et à la casse, sur le nom, l'étiquette et la clé.
-    static func matches(_ exercise: Exercise, _ text: String) -> Bool {
-        let needle = fold(text)
-        return [exercise.displayName, exercise.name, exercise.key].compactMap { $0 }.contains { fold($0).contains(needle) }
+    /// Les types de saisie choisis, ici ou sur la webapp (gardés pour le hors ligne).
+    public func loadUnitChoices() async {
+        guard let fresh: Fresh<ExercisePreferences> = try? await context.reader.fetch(Endpoints.exercisePreferences()) else { return }
+        unitChoices = fresh.value.units.merging(localChoices) { _, local in local }
     }
 
-    static func fold(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    /// Choisit le type de saisie d'un exercice, une fois pour toutes.
+    public func setUnitChoice(_ choice: ExerciseUnitChoice, exerciseId: String) async {
+        unitChoices[exerciseId] = choice.rawValue
+        localChoices[exerciseId] = choice.rawValue
+        guard let request = try? Endpoints.setExerciseUnit(exerciseId, unit: choice) else { return }
+        _ = try? await context.writer.enqueue(request, label: exercise(id: exerciseId)?.displayName)
     }
 
     /// Crée un exercice perso (hors ligne possible). Rend l'exercice provisoire, utilisable tout de suite.

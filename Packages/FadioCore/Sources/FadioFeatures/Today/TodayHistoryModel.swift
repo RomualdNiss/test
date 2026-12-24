@@ -133,6 +133,8 @@ public enum SearchMatcher {
 public final class GlobalSearchModel {
     public var query = ""
     public private(set) var exercises: [Exercise] = []
+    /// Chaque exercice n'est préparé pour la recherche qu'une fois.
+    @ObservationIgnored private var searchEntries: [String: ExerciseSearch.Entry] = [:]
     public private(set) var sessions: [WorkoutSession] = []
     public private(set) var routines: [Routine] = []
     public private(set) var isLoading = false
@@ -150,22 +152,32 @@ public final class GlobalSearchModel {
         isLoading = true
         defer { isLoading = false }
         let reader = context.reader
-        async let exercisesResult: Fresh<ExerciseCatalogPage>? = try? reader.fetch(Endpoints.exercises(ExerciseQuery(limit: 1000)))
+        async let exercisesResult: Fresh<ExerciseCatalogPage>? = try? reader.fetch(Endpoints.exercises(ExerciseCatalogModel.fullQuery))
         async let sessionsResult: Fresh<WorkoutSessionPage>? = try? reader.fetch(
             Endpoints.workoutSessions(WorkoutSessionQuery(status: .completed, limit: 60)))
         async let routinesResult: Fresh<RoutineList>? = try? reader.fetch(Endpoints.routines())
         let e = await exercisesResult
         let s = await sessionsResult
         let r = await routinesResult
-        if let e { exercises = e.value.exercises.filter { !$0.isArchived } }
+        if let e {
+            searchEntries = [:]
+            exercises = e.value.exercises.filter { !$0.isArchived }
+        }
         if let s { sessions = s.value.sessions }
         if let r { routines = r.value.routines.filter { !$0.isArchived } }
         isStale = (e?.isStale ?? false) || (s?.isStale ?? false)
         loaded = e != nil || s != nil || r != nil
     }
 
+    private func entry(_ exercise: Exercise) -> ExerciseSearch.Entry {
+        if let known = searchEntries[exercise.id] { return known }
+        let entry = ExerciseSearch.Entry(exercise)
+        searchEntries[exercise.id] = entry
+        return entry
+    }
+
     public var exerciseHits: [SearchHit] {
-        SearchMatcher.rank(exercises, query: query) { $0.displayName ?? "" }.map { (exercise: Exercise) -> SearchHit in
+        ExerciseSearch.rank(exercises, query: ExerciseSearch.Query(query), limit: 8, prepared: { entry($0) }).map { (exercise: Exercise) -> SearchHit in
             let detail = [exercise.equipment, exercise.primaryMuscle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             return SearchHit.exercise(id: exercise.id, name: exercise.displayName ?? "", detail: detail.isEmpty ? nil : detail)
         }

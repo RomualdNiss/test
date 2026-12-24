@@ -77,6 +77,8 @@ public struct LiveExerciseInfo: Codable, Equatable, Sendable {
     public var target: String?
     public var bodyPart: String?
     public var isCompound: Bool?
+    /// Le type de saisie choisi par l'utilisateur ; il passe avant le catalogue.
+    public var unitChoice: String?
 
     public init(key: String? = nil, name: String? = nil, category: String? = nil, equipment: String? = nil, defaultUnit: String? = nil,
                 primaryMuscles: [String] = [], secondaryMuscles: [String] = [], target: String? = nil, bodyPart: String? = nil,
@@ -99,11 +101,12 @@ public struct LiveExerciseInfo: Codable, Equatable, Sendable {
                   primaryMuscles: exercise.primaryMuscles ?? exercise.primaryMuscle.map { [$0] } ?? [],
                   secondaryMuscles: exercise.secondaryMuscles ?? [], target: exercise.target, bodyPart: exercise.bodyPart,
                   isCompound: exercise.isCompound)
+        unitChoice = exercise.unitChoice
     }
 }
 
 /// Ce qu'on saisit pour un exercice.
-public enum LiveExerciseKind: Equatable, Sendable {
+public enum LiveExerciseKind: Hashable, Sendable {
     /// Poids et répétitions.
     case strength
     /// Durée et distance, un tour à la fois (course, vélo, sport).
@@ -115,12 +118,30 @@ public enum LiveExerciseKind: Equatable, Sendable {
     public init(info: LiveExerciseInfo?) {
         let category = info?.category?.lowercased() ?? ""
         let unit = info?.defaultUnit?.lowercased() ?? ""
-        if category == "cardio" || category == "sport" || unit == "distance" {
+        let isActivity = category == "cardio" || category == "sport"
+        // Le choix de l'utilisateur d'abord : il a corrigé le type parce que le catalogue se trompait.
+        switch info?.unitChoice.flatMap(ExerciseUnitChoice.init(rawValue:)) {
+        case .reps: self = .strength; return
+        case .distance: self = .cardio; return
+        case .duration: self = isActivity ? .cardio : .hold; return
+        case nil: break
+        }
+        if isActivity || unit == "distance" {
             self = .cardio
-        } else if ["duration", "time", "sec"].contains(unit) {
+        } else if ["duration", "time", "sec"].contains(unit) || (category == "mobility" && ["", "mixed"].contains(unit)) {
+            // Un échauffement ou un étirement sans type précis se compte en temps.
             self = .hold
         } else {
             self = .strength
+        }
+    }
+
+    /// Ce choix, tel que le serveur l'enregistre.
+    public var unitChoice: ExerciseUnitChoice {
+        switch self {
+        case .strength: return .reps
+        case .hold: return .duration
+        case .cardio: return .distance
         }
     }
 }

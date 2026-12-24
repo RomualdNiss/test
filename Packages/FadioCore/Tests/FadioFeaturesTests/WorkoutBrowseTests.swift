@@ -160,4 +160,47 @@ final class WorkoutBrowseTests: XCTestCase {
         await model.load()
         XCTAssertNotNil(model.session.error)
     }
+
+    // MARK: Catalogue complet et recherche
+
+    @MainActor
+    func testCatalogAsksForEverythingAndReplacesAShortOne() async throws {
+        let api = RawAPI()
+        var short = ExerciseCatalogStore(query: ExerciseQuery(limit: 1_000))
+        try short.apply(HTTPResponse(status: 200, headers: ["etag": "\"v1\""], body: Data(catalog.utf8)))
+        api.responses = [HTTPResponse(status: 200, body: Data(#"{"exercises":[{"id":"t","name":"Traction"}]}"#.utf8))]
+        let model = ExerciseCatalogModel(context: FadioContext(reader: CachingReader(sender: api, cache: MemoryResponseCache()), writer: RecordingWriter()),
+                                         persistence: MemoryExerciseCatalogPersistence(short))
+        XCTAssertEqual(model.exercises.count, 3, "l'ancien catalogue reste affiché")
+        XCTAssertTrue(model.needsDownload)
+        await model.refresh()
+        XCTAssertEqual(api.sent.last?.query["limit"], "2000")
+        XCTAssertNil(api.sent.last?.headers["If-None-Match"], "un 304 garderait la liste coupée")
+        XCTAssertEqual(model.exercises.map(\.id), ["t"])
+        XCTAssertFalse(model.needsDownload)
+    }
+
+    func testSearchFindsPullUpsHoweverTheyAreTyped() {
+        let exercises = [
+            Exercise(id: "dips", name: "Dips pectoraux (dips-traction cage)"),
+            Exercise(id: "large", name: "Traction prise large"),
+            Exercise(id: "pull_up", key: "pull_up", name: "Traction"),
+            Exercise(id: "band", name: "Tractions à l'élastique"),
+            Exercise(id: "lateral", name: "Élévations latérales"),
+            Exercise(id: "squat", name: "Squat"),
+        ]
+        func find(_ text: String) -> [String] {
+            ExerciseSearch.rank(exercises, query: ExerciseSearch.Query(text), prepared: { ExerciseSearch.Entry($0) }).map(\.id)
+        }
+        for text in ["traction", "Tractions", "pull ups", "pullup", "tration"] {
+            XCTAssertEqual(Set(find(text)), ["dips", "large", "pull_up", "band"], text)
+        }
+        XCTAssertEqual(find("tractions").first, "pull_up", "le nom exact d'abord")
+        XCTAssertEqual(find("traction").last, "dips")
+        XCTAssertEqual(find("tractions large"), ["large"])
+        XCTAssertEqual(find("elevation laterale"), ["lateral"])
+        XCTAssertEqual(find("lats"), [], "« lats » n'est pas « lateral »")
+        XCTAssertEqual(find("zzz"), [])
+        XCTAssertEqual(find("  "), [])
+    }
 }

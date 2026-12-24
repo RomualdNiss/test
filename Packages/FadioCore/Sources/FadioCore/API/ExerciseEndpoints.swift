@@ -63,10 +63,10 @@ public extension Endpoints {
         try .write(.post, workoutPath("workouts", "exercises", exerciseId, "adopt"), json: ["name": name])
     }
 
-    /// Mes unités par exercice.
+    /// Mes types de saisie par exercice.
     static func exerciseUnits() -> APIRequest { .get("/workouts/exercise-units") }
 
-    static func setExerciseUnit(_ exerciseId: String, unit: ExerciseUnit) throws -> APIRequest {
+    static func setExerciseUnit(_ exerciseId: String, unit: ExerciseUnitChoice) throws -> APIRequest {
         try .write(.put, workoutPath("workouts", "exercise-units", exerciseId), json: ["unit": unit.rawValue])
     }
 

@@ -90,12 +90,12 @@ private struct TableCard: View {
                 if let letter = state.supersetLetter(of: exercise.id) { LetterChip(letter: letter) }
                 LiveExerciseMenu(engine: engine, exercise: exercise, state: state, present: present)
             }
-            Grid(alignment: .center, horizontalSpacing: FadioSpacing.xs, verticalSpacing: 6) {
-                GridRow {
+            VStack(spacing: 6) {
+                HStack(spacing: FadioSpacing.xs) {
                     Color.clear.frame(width: 30, height: 1)
                     title("workout.table.before")
                     if isHold {
-                        title("workout.cardio.duration").gridCellColumns(2)
+                        title("workout.cardio.duration")
                     } else {
                         title("workout.table.kg")
                         title("workout.table.reps")
@@ -104,7 +104,7 @@ private struct TableCard: View {
                 }
                 .accessibilityHidden(true)
                 ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { item in
-                    row(item.element, index: item.offset)
+                    SwipeToDelete { delete(item.element) } content: { row(item.element, index: item.offset) }
                 }
             }
             Button {
@@ -134,7 +134,7 @@ private struct TableCard: View {
 
     private func row(_ set: LiveSet, index: Int) -> some View {
         let isNow = isCurrent && exercise.firstIncompleteIndex == index
-        return GridRow {
+        return HStack(spacing: FadioSpacing.xs) {
             number(set, index: index, isNow: isNow)
             Text(verbatim: exercise.previous?.set(at: index).map(WorkoutText.previousShort) ?? "—")
                 .font(.footnote.monospacedDigit())
@@ -149,7 +149,6 @@ private struct TableCard: View {
                     cell(set) { Text(verbatim: WorkoutText.clock(set.durationSec ?? 0)) }
                 }
                 .buttonStyle(.plain)
-                .gridCellColumns(2)
                 .accessibilityLabel(Text("workout.cardio.duration"))
                 .accessibilityValue(Text(verbatim: WorkoutText.clock(set.durationSec ?? 0)))
             } else {
@@ -185,9 +184,7 @@ private struct TableCard: View {
             Picker("workout.set.type", selection: Binding(get: { set.setType }, set: { type in edit(set) { $0.setType = type } })) {
                 ForEach(WorkoutSetType.allCases, id: \.self) { Text(verbatim: WorkoutText.setType($0)).tag($0) }
             }
-            Button(role: .destructive) {
-                Task { await engine.deleteSet(exerciseID: exercise.id, setID: set.id) }
-            } label: {
+            Button(role: .destructive) { delete(set) } label: {
                 Label("workout.set.delete", systemImage: "trash")
             }
         } label: {
@@ -225,6 +222,10 @@ private struct TableCard: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: String(localized: "workout.set.number \(index + 1)") + ", "
             + (set.completed ? String(localized: "workout.set.markUndone") : String(localized: "workout.set.markDone"))))
+    }
+
+    private func delete(_ set: LiveSet) {
+        Task { await engine.deleteSet(exerciseID: exercise.id, setID: set.id) }
     }
 
     private func edit(_ set: LiveSet, _ change: @escaping (inout LiveSet) -> Void) {

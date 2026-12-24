@@ -167,11 +167,19 @@ public final class LiveWorkoutModel {
         await sendOrder()
     }
 
+    /// La fiche d'un exercice : celle du serveur, à défaut celle du catalogue, avec le type de saisie choisi.
+    private static func catalogInfo(_ exercise: Exercise?, id: String?, lookup: ((String) -> Exercise?)?) -> LiveExerciseInfo? {
+        let known = id.flatMap { lookup?($0) }
+        var info = (exercise ?? known).map(LiveExerciseInfo.init)
+        if let choice = known?.unitChoice { info?.unitChoice = choice }
+        return info
+    }
+
     /// Les exercices d'un jour de programme, prêts à être faits.
     static func exercises(of day: RoutineDay?, lookup: ((String) -> Exercise?)?) -> [LiveExercise] {
         (day?.sortedExercises ?? []).compactMap { item in
             guard let exerciseId = item.exerciseId else { return nil }
-            let info = (item.exercise ?? lookup?(exerciseId)).map(LiveExerciseInfo.init)
+            let info = catalogInfo(item.exercise, id: exerciseId, lookup: lookup)
             return LiveExercise(
                 id: LocalID().rawValue, exerciseId: exerciseId, name: item.displayName ?? "",
                 restSec: item.restSecDefault, supersetGroup: item.supersetGroup,
@@ -183,7 +191,7 @@ public final class LiveWorkoutModel {
     /// Les exercices d'une séance du serveur, séries prévues comprises.
     static func exercises(of session: WorkoutSession, lookup: ((String) -> Exercise?)?) -> [LiveExercise] {
         session.sortedExercises.map { item -> LiveExercise in
-            let info = (item.exercise ?? item.exerciseId.flatMap { lookup?($0) }).map(LiveExerciseInfo.init)
+            let info = catalogInfo(item.exercise, id: item.exerciseId, lookup: lookup)
             let kind = LiveExerciseKind(info: info)
             // La base garde 0 pour « non renseigné » dans les champs du cardio.
             func present(_ value: Double?) -> Double? { value.flatMap { $0 > 0 ? $0 : nil } }
@@ -227,12 +235,53 @@ public final class LiveWorkoutModel {
         }
     }
 
-    /// Complète les exercices sans fiche avec le catalogue de l'iPhone (séance gardée par une ancienne version, réseau absent au départ).
+    /// Complète les exercices sans fiche avec le catalogue de l'iPhone (séance gardée par une ancienne version, réseau absent au départ),
+    /// et reprend le type de saisie choisi pour chacun.
     public func fillInfo() {
         guard let exercises = state?.exercises, let catalogLookup else { return }
-        for exercise in exercises where exercise.info == nil {
-            if let found = catalogLookup(exercise.exerciseId) { apply(LiveExerciseInfo(found), to: exercise.id) }
+        for exercise in exercises {
+            guard let found = catalogLookup(exercise.exerciseId) else { continue }
+            if exercise.info == nil {
+                apply(LiveExerciseInfo(found), to: exercise.id)
+            } else if let choice = found.unitChoice {
+                retype(exercise.id, choice: choice)
+            }
         }
+    }
+
+    /// « Type d'exercice » : change ce qu'on saisit (poids, durée ou cardio), pour cet exercice du catalogue.
+    /// Les séries faites gardent leurs valeurs.
+    public func setKind(_ kind: LiveExerciseKind, exerciseId: String) {
+        for exercise in state?.exercises ?? [] where exercise.exerciseId == exerciseId {
+            retype(exercise.id, choice: kind.unitChoice.rawValue)
+        }
+        persist()
+    }
+
+    private func retype(_ exerciseID: String, choice: String) {
+        guard let e = state?.index(ofExercise: exerciseID), let old = state?.exercises[e], old.info?.unitChoice != choice else { return }
+        var info = old.info ?? catalogLookup?(old.exerciseId).map(LiveExerciseInfo.init) ?? LiveExerciseInfo(name: old.name)
+        info.unitChoice = choice
+        state?.exercises[e].info = info
+        let kind = LiveExerciseKind(info: info)
+        guard kind != old.kind else { return }
+        if state?.cardio?.exerciseID == exerciseID { state?.cardio = nil }
+        let untouched = old.sets.allSatisfy { !$0.completed && !$0.isPersisted }
+        if untouched, kind == .cardio || old.kind == .cardio {
+            // Un cardio n'a qu'un tour prévu ; une série de poids en a plusieurs.
+            state?.exercises[e].sets = Self.plannedSets(for: kind, count: old.target?.sets, reps: old.target?.setTarget.minimumReps)
+        } else {
+            for s in old.sets.indices where !old.sets[s].completed {
+                if kind == .strength {
+                    state?.exercises[e].sets[s].durationSec = nil
+                    state?.exercises[e].sets[s].distanceKm = nil
+                } else {
+                    state?.exercises[e].sets[s].weightKg = nil
+                    state?.exercises[e].sets[s].reps = nil
+                }
+            }
+        }
+        if let previous = old.previous { applyPrevious(previous, to: exerciseID) }
     }
 
     private func apply(_ info: LiveExerciseInfo, to exerciseID: String) {
@@ -251,7 +300,7 @@ public final class LiveWorkoutModel {
         for exercise in exercises where (exercise.previous == nil || exercise.info == nil) && !exercise.exerciseId.isEmpty {
             guard let fresh: Fresh<ExerciseProgression> = try? await context.reader.fetch(
                 Endpoints.exerciseProgression(exercise.exerciseId, limit: 5)) else { continue }
-            if let found = fresh.value.exercise { apply(LiveExerciseInfo(found), to: exercise.id) }
+            if let info = Self.catalogInfo(fresh.value.exercise, id: exercise.exerciseId, lookup: catalogLookup) { apply(info, to: exercise.id) }
             // La préparation a déjà donné la dernière fois ; il ne manquait que les muscles.
             guard exercise.previous == nil, let previous = LivePrevious(fresh.value, excluding: state?.sessionId) else { continue }
             applyPrevious(previous, to: exercise.id)
@@ -263,6 +312,12 @@ public final class LiveWorkoutModel {
     public func applyPrevious(_ previous: LivePrevious, to exerciseID: String) {
         guard let e = state?.index(ofExercise: exerciseID) else { return }
         state?.exercises[e].previous = previous
+        if state?.exercises[e].kind == .hold {
+            for s in state?.exercises[e].sets.indices ?? 0..<0 {
+                guard let set = state?.exercises[e].sets[s], !set.completed, !set.isPersisted, set.durationSec == nil else { continue }
+                state?.exercises[e].sets[s].durationSec = previous.set(at: s)?.durationSec
+            }
+        }
         // Ni poids ni répétitions sur une course : sa dernière fois se reprend d'un appui.
         guard state?.exercises[e].kind == .strength else { return notify() }
         let targetReps = state?.exercises[e].target?.setTarget.minimumReps

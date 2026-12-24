@@ -376,7 +376,6 @@ private struct ExerciseSettingsTab: View {
 
     @Environment(\.fadioContext) private var context
     @State private var nickname = ""
-    @State private var unit: ExerciseUnit = .kg
     @State private var loaded = false
     @State private var saved = false
     @State private var adopted = false
@@ -385,20 +384,14 @@ private struct ExerciseSettingsTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: FadioSpacing.m) {
             FadioCard {
-                FadioSectionHeader("workout.exercise.settings.unit")
-                Picker("workout.exercise.settings.unit", selection: $unit) {
-                    Text("workout.exercise.unit.kg").tag(ExerciseUnit.kg)
-                    Text("workout.exercise.unit.lb").tag(ExerciseUnit.lb)
-                    Text("workout.exercise.unit.reps").tag(ExerciseUnit.reps)
-                    Text("workout.exercise.unit.time").tag(ExerciseUnit.time)
-                    Text("workout.exercise.unit.distance").tag(ExerciseUnit.distance)
-                    Text("workout.exercise.unit.bodyweight").tag(ExerciseUnit.bodyweight)
+                FadioSectionHeader("workout.kind.title")
+                ExerciseKindPicker(kind: kind, category: model.exercise?.category) {
+                    WorkoutCenter.shared.setKind($0, exerciseId: model.exerciseId)
                 }
                 .pickerStyle(.menu)
-                .onChange(of: unit) { _, newValue in
-                    guard loaded else { return }
-                    Task { await save(try? Endpoints.setExerciseUnit(model.exerciseId, unit: newValue)) }
-                }
+                Text("workout.kind.message")
+                    .font(.footnote)
+                    .foregroundStyle(Color.fadioInk2)
             }
             FadioCard {
                 FadioSectionHeader("workout.exercise.settings.nickname")
@@ -434,9 +427,7 @@ private struct ExerciseSettingsTab: View {
         .onAppear {
             guard !loaded else { return }
             nickname = model.exercise?.label ?? ""
-            unit = model.exercise?.defaultUnitValue ?? .kg
-            // Laisse passer le premier `onChange` dû au chargement.
-            Task { @MainActor in loaded = true }
+            loaded = true
         }
         .confirmationDialog("workout.exercise.settings.adopt", isPresented: $confirmAdopt, titleVisibility: .visible) {
             Button("workout.exercise.settings.adopt.action") {
@@ -448,6 +439,12 @@ private struct ExerciseSettingsTab: View {
             }
             Button("action.cancel", role: .cancel) {}
         }
+    }
+
+    private var kind: LiveExerciseKind {
+        guard var exercise = model.exercise else { return .strength }
+        exercise.unitChoice = WorkoutCenter.shared.catalog?.unitChoices[model.exerciseId]
+        return LiveExerciseKind(info: LiveExerciseInfo(exercise))
     }
 
     private func saveNickname() async {

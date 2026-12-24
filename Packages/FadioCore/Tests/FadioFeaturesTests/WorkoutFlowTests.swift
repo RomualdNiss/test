@@ -127,6 +127,58 @@ final class WorkoutFlowTests: XCTestCase {
         XCTAssertEqual(LiveExerciseKind(info: nil), .strength)
     }
 
+    func testWarmUpIsTimedUnlessChosenOtherwise() {
+        var info = LiveExerciseInfo(category: "mobility", defaultUnit: "mixed")
+        XCTAssertEqual(LiveExerciseKind(info: info), .hold)
+        info.unitChoice = "reps"
+        XCTAssertEqual(LiveExerciseKind(info: info), .strength)
+        info.unitChoice = "distance"
+        XCTAssertEqual(LiveExerciseKind(info: info), .cardio)
+        info.unitChoice = "mixed"
+        XCTAssertEqual(LiveExerciseKind(info: info), .hold, "« mixte » laisse la main au catalogue")
+        XCTAssertEqual(LiveExerciseKind(info: LiveExerciseInfo(category: "strength", defaultUnit: "mixed")), .strength)
+    }
+
+    func testChangingTheKindDuringTheSession() async throws {
+        let t = await setup()
+        let warmUp = Exercise(id: "warm", key: "warm_up", name: "Échauffement", category: "mobility", defaultUnit: "mixed")
+        await t.engine.addExercise(warmUp)
+        let id = try XCTUnwrap(t.engine.state?.exercises.first?.id)
+        t.engine.applyPrevious(LivePrevious(sets: [LivePreviousSet(durationSec: 123)]), to: id)
+        XCTAssertEqual(t.engine.state?.exercises[0].sets.first?.durationSec, 123, "la durée de la dernière fois est reprise")
+
+        t.engine.setKind(.cardio, exerciseId: "warm")
+        XCTAssertEqual(t.engine.state?.exercises[0].kind, .cardio)
+        XCTAssertEqual(t.engine.state?.exercises[0].sets.count, 1)
+        let lap = try XCTUnwrap(t.engine.state?.exercises[0].sets.first?.id)
+        await t.engine.startCardio(exerciseID: id, setID: lap)
+
+        t.engine.setKind(.strength, exerciseId: "warm")
+        XCTAssertNil(t.engine.state?.cardio, "plus de cardio, plus de chrono")
+        XCTAssertEqual(t.engine.state?.exercises[0].kind, .strength)
+        XCTAssertEqual(t.engine.state?.exercises[0].sets.count, 3)
+        XCTAssertNil(t.engine.state?.exercises[0].sets[0].durationSec)
+
+        // Le choix survit à la fermeture de l'app.
+        let reopened = LiveWorkoutModel(context: t.context, store: t.store, deviceId: "x")
+        XCTAssertTrue(reopened.restore())
+        XCTAssertEqual(reopened.state?.exercises[0].kind, .strength)
+    }
+
+    func testChosenKindIsSharedWithTheServer() async throws {
+        let api = FakeAPI()
+        api.on("/workouts/exercise-preferences", .success(#"{"units":{"run":"reps"},"labels":{}}"#))
+        let t = await setup(api: api)
+        let catalog = ExerciseCatalogModel(context: t.context, persistence: MemoryExerciseCatalogPersistence())
+        await catalog.loadUnitChoices()
+        XCTAssertEqual(catalog.unitChoices["run"], "reps")
+        await catalog.setUnitChoice(.distance, exerciseId: "run")
+        XCTAssertEqual(t.writer.writes.last?.request.path, "/workouts/exercise-units/run")
+        XCTAssertEqual(json(t.writer.writes.last?.request)["unit"] as? String, "distance")
+        await catalog.loadUnitChoices()
+        XCTAssertEqual(catalog.unitChoices["run"], "distance", "une ancienne réponse n'efface pas le choix")
+    }
+
     func testCatalogFillsInAnOldSession() async throws {
         let t = await setup()
         await t.engine.addExercise(Exercise(id: "run", name: "Tapis"))

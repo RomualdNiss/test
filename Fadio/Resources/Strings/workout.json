@@ -829,30 +829,6 @@
     "fr": "1RM estimé : %@",
     "en": "Estimated 1RM: %@"
   },
-  "workout.exercise.settings.unit": {
-    "fr": "Unité",
-    "en": "Unit"
-  },
-  "workout.exercise.unit.kg": {
-    "fr": "Kilogrammes",
-    "en": "Kilograms"
-  },
-  "workout.exercise.unit.lb": {
-    "fr": "Livres",
-    "en": "Pounds"
-  },
-  "workout.exercise.unit.reps": {
-    "fr": "Répétitions",
-    "en": "Reps"
-  },
-  "workout.exercise.unit.time": {
-    "fr": "Durée",
-    "en": "Time"
-  },
-  "workout.exercise.unit.distance": {
-    "fr": "Distance",
-    "en": "Distance"
-  },
   "workout.exercise.unit.bodyweight": {
     "fr": "Poids du corps",
     "en": "Bodyweight"
@@ -2182,5 +2158,25 @@
       "one": "%1$lld of %2$@ sets",
       "other": "%1$lld of %2$@ sets"
     }
+  },
+  "workout.kind.title": {
+    "fr": "Type d'exercice",
+    "en": "Exercise type"
+  },
+  "workout.kind.strength": {
+    "fr": "Poids et répétitions",
+    "en": "Weight and reps"
+  },
+  "workout.kind.hold": {
+    "fr": "Durée",
+    "en": "Duration"
+  },
+  "workout.kind.cardio": {
+    "fr": "Cardio (durée et distance)",
+    "en": "Cardio (duration and distance)"
+  },
+  "workout.kind.message": {
+    "fr": "Ce que tu saisis pour cet exercice, ici et sur la webapp.",
+    "en": "What you log for this exercise, here and on the web app."
   }
 }

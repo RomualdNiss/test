@@ -10,6 +10,16 @@ public enum ExerciseUnit: String, Codable, CaseIterable, Sendable {
     case kg, lb, time, distance, reps, bodyweight
 }
 
+/// Le type de saisie qu'on choisit pour un exercice. Les seules valeurs, avec `mixed`, que le serveur accepte.
+public enum ExerciseUnitChoice: String, Codable, CaseIterable, Sendable {
+    /// Poids et répétitions.
+    case reps
+    /// Une durée.
+    case duration
+    /// Du cardio : durée et distance.
+    case distance
+}
+
 /// Un exercice du catalogue commun ou un exercice perso.
 public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
     public let id: String
@@ -25,6 +35,8 @@ public struct Exercise: Decodable, Equatable, Identifiable, Sendable {
     public var archivedAt: String?
     /// Nom personnel choisi par l'utilisateur (étiquette), si l'API le fournit.
     public var label: String?
+    /// Le type de saisie choisi par l'utilisateur (`/exercise-preferences`), ajouté par `ExerciseCatalogModel`.
+    public var unitChoice: String?
 
     // Champs du jeu de données du catalogue (fiche exercice). Ses adresses d'images (`gifUrl`, `imageUrl`) ne sont
     // volontairement pas lues : l'app ne montre que les dessins du FADIO Studio (`ExerciseMediaIndex`). Tous facultatifs : absents des

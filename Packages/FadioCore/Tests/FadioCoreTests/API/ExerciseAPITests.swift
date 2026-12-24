@@ -128,10 +128,10 @@ final class ExerciseAPITests: XCTestCase {
         XCTAssertEqual(Endpoints.exerciseUnits().path, "/workouts/exercise-units")
         XCTAssertEqual(Endpoints.exercisePreferences().path, "/workouts/exercise-preferences")
 
-        let unit = try Endpoints.setExerciseUnit("e1", unit: .lb)
+        let unit = try Endpoints.setExerciseUnit("e1", unit: .duration)
         XCTAssertEqual(unit.method, .put)
         XCTAssertEqual(unit.path, "/workouts/exercise-units/e1")
-        XCTAssertEqual(body(unit), #"{"unit":"lb"}"#)
+        XCTAssertEqual(body(unit), #"{"unit":"duration"}"#)
 
         let label = try Endpoints.setExerciseLabel("e1", label: "Squat barre basse")
         XCTAssertEqual(label.method, .put)

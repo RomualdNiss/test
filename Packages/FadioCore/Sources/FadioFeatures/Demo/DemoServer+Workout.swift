@@ -12,6 +12,7 @@ extension DemoData {
     func workoutResponses() -> [(String, String)] {
         var responses: [(String, String)] = [
             ("GET /workouts/exercises", Self.json(["exercises": Self.workoutCatalog])),
+            ("GET /workouts/exercise-preferences", #"{"units":{},"labels":{}}"#),
             ("GET /workouts/prs", Self.json(["prs": workoutRecords])),
             ("GET /workouts/load-summary", workoutLoadJSON),
         ]
