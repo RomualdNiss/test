@@ -85,6 +85,6 @@ La description française et le contact de retour sont enregistrés. Le groupe �
 
 ## Réglages Supabase pour la connexion
 
-- **Redirect URLs** : ajouter `fadiotest://auth-callback` (retour de Google, et marque des demandes de code faites par l'app).
-- **Modèle « Reset password »** : l'app attend un code, la webapp un lien. Le modèle choisit selon `{{ .RedirectTo }}` : `{{ .Token }}` si l'adresse est `fadiotest://auth-callback`, sinon `{{ .ConfirmationURL }}`.
-- **Google** : créer un identifiant OAuth « Application Web » dans Google Cloud, avec l'adresse de retour affichée par Supabase, puis coller l'ID et le secret dans Authentication → Providers → Google. L'app n'affiche le bouton qu'une fois Google activé (`/auth/v1/settings`).
+- **Redirect URLs** (fait le 24 décembre 2026) : `fadiotest://auth-callback` (retour de Google, et marque des demandes de code faites par l'app).
+- **Modèle « Reset password »** (fait le 24 décembre 2026) : l'app attend un code, la webapp un lien. Le modèle choisit selon `{{ .RedirectTo }}` : `{{ .Token }}` si l'adresse est `fadiotest://auth-callback`, sinon `{{ .ConfirmationURL }}`.
+- **Google** (à faire par le propriétaire) : créer un identifiant OAuth « Application Web » dans Google Cloud, avec l'adresse de retour affichée par Supabase, puis coller l'ID et le secret dans Authentication → Providers → Google. L'app n'affiche le bouton qu'une fois Google activé (`/auth/v1/settings`).
