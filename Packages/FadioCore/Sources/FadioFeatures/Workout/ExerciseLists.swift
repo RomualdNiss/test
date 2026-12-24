@@ -21,12 +21,15 @@ public struct ExerciseUsage: Equatable, Sendable {
         }
     }
 
-    /// Ceux qui reviennent (au moins deux séances), les plus faits d'abord ; à égalité, le plus récent.
-    public var frequent: [String] {
-        let known: [(id: String, count: Int, rank: Int)] = recent.enumerated().map { entry in
-            (id: entry.element, count: counts[entry.element] ?? 0, rank: entry.offset)
+    /// Les derniers exercices faits (`limit` au plus), les plus fréquents d'abord ; à égalité, le plus récent.
+    /// `picked` : ceux choisis à l'instant, le dernier d'abord. Ils comptent comme une séance de plus.
+    public func habits(picked: [String] = [], limit: Int) -> [String] {
+        let latest = (picked + recent.filter { !picked.contains($0) }).prefix(limit)
+        let ranked: [(id: String, count: Int, rank: Int)] = latest.enumerated().map { entry in
+            let id = entry.element
+            return (id: id, count: (counts[id] ?? 0) + (picked.contains(id) ? 1 : 0), rank: entry.offset)
         }
-        return known.filter { $0.count >= 2 }
+        return ranked
             .sorted { a, b in a.count == b.count ? a.rank < b.rank : a.count > b.count }
             .map { $0.id }
     }
@@ -88,8 +91,8 @@ public enum ExerciseBasics: String, CaseIterable, Sendable {
 /// Une liste du catalogue, à faire défiler sans rien taper.
 public struct ExerciseList: Identifiable, Equatable, Sendable {
     public enum Kind: Hashable, Sendable {
+        /// Les derniers exercices faits, les plus fréquents d'abord.
         case recent
-        case frequent
         case basics(ExerciseBasics)
         case all
         /// Les résultats d'une recherche, les meilleurs d'abord.
@@ -106,20 +109,19 @@ public struct ExerciseList: Identifiable, Equatable, Sendable {
         self.exercises = exercises
     }
 
-    /// Au-delà, on ferait défiler ses habitudes au lieu d'y choisir.
-    static let habitLimit = 8
+    /// De quoi couvrir plusieurs séances différentes, sans noyer les exercices de base.
+    static let recentLimit = 30
 
-    /// Récents, fréquents, exercices de base, puis tout le catalogue. `exercises` est déjà filtré et trié :
+    /// Récents, exercices de base, puis tout le catalogue. `exercises` est déjà filtré et trié :
     /// une liste que les filtres vident disparaît.
-    static func browse(_ exercises: [Exercise], recent: [String], frequent: [String]) -> [ExerciseList] {
+    static func browse(_ exercises: [Exercise], recent: [String]) -> [ExerciseList] {
         guard !exercises.isEmpty else { return [] }
         let byID = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let keyed: [(String, Exercise)] = exercises.compactMap { exercise in exercise.key.map { ($0, exercise) } }
         let byKey = Dictionary(keyed, uniquingKeysWith: { first, _ in first })
 
         var lists: [ExerciseList] = []
-        lists.append(ExerciseList(kind: .recent, exercises: Array(recent.compactMap { byID[$0] }.prefix(habitLimit))))
-        lists.append(ExerciseList(kind: .frequent, exercises: Array(frequent.compactMap { byID[$0] }.prefix(habitLimit))))
+        lists.append(ExerciseList(kind: .recent, exercises: recent.compactMap { byID[$0] }))
         for group in ExerciseBasics.allCases {
             lists.append(ExerciseList(kind: .basics(group), exercises: group.keys.compactMap { byKey[$0] }))
         }

@@ -63,7 +63,7 @@ public final class ExerciseCatalogModel {
     /// Le type de saisie choisi pour un exercice (identifiant du catalogue : `reps`, `duration`, `distance`, `mixed`).
     public private(set) var unitChoices: [String: String] = [:]
 
-    /// Ce qui revient dans les séances terminées (listes « Récents » et « Fréquents »).
+    /// Ce qui revient dans les séances terminées (liste « Récents »).
     public private(set) var usage = ExerciseUsage()
     /// Choisis depuis l'ouverture de l'app, le dernier d'abord : récents avant même la fin de la séance.
     private var picked: [String] = []
@@ -136,11 +136,10 @@ public final class ExerciseCatalogModel {
         if !ExerciseSearch.Query(searchText).isEmpty {
             return found.isEmpty ? [] : [ExerciseList(kind: .results, exercises: found)]
         }
-        let recent = picked + usage.recent.filter { !picked.contains($0) }
-        return ExerciseList.browse(found, recent: recent, frequent: usage.frequent)
+        return ExerciseList.browse(found, recent: usage.habits(picked: picked, limit: ExerciseList.recentLimit))
     }
 
-    /// Un exercice vient d'être choisi : il passe en tête des récents.
+    /// Un exercice vient d'être choisi : il rejoint les récents.
     public func markPicked(_ exercise: Exercise) {
         picked.removeAll { $0 == exercise.id }
         picked.insert(exercise.id, at: 0)

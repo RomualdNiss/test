@@ -87,7 +87,7 @@ final class WorkoutCenter {
         if catalog.needsDownload, !catalog.isLoading { await catalog.refresh() }
         await catalog.loadUnitChoices()
         engine?.fillInfo()
-        // Les listes « Récents » et « Fréquents » sont prêtes quand on ouvre le choix d'un exercice.
+        // La liste « Récents » est prête quand on ouvre le choix d'un exercice.
         await catalog.loadUsage()
     }
 

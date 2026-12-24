@@ -202,7 +202,7 @@ final class DemoServerTests: XCTestCase {
         let catalog = try XCTUnwrap(models["catalog"] as? ExerciseCatalogModel)
         XCTAssertNil(catalog.error)
         XCTAssertEqual(catalog.all.count, 11)
-        XCTAssertEqual(catalog.lists.prefix(2).map(\.kind), [.recent, .frequent])
+        XCTAssertEqual(catalog.lists.first?.kind, .recent)
 
         let mealLog = try XCTUnwrap(models["mealLog"] as? MealLogModel)
         XCTAssertEqual(mealLog.slots.map(\.key), ["breakfast", "lunch", "snack", "dinner"])

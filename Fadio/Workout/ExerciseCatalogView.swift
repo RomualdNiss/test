@@ -131,7 +131,6 @@ struct ExerciseCatalogView: View {
     private static func title(_ list: ExerciseList, among lists: [ExerciseList]) -> LocalizedStringKey? {
         switch list.kind {
         case .recent: return "workout.catalog.list.recent"
-        case .frequent: return "workout.catalog.list.frequent"
         case .basics(let group):
             switch group {
             case .chest: return "workout.catalog.list.chest"

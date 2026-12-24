@@ -32087,23 +32087,6 @@
         }
       }
     },
-    "workout.catalog.list.frequent": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Most used"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fréquents"
-          }
-        }
-      }
-    },
     "workout.catalog.list.legs": {
       "extractionState": "manual",
       "localizations": {
