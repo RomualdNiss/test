@@ -57,7 +57,7 @@ final class DemoSender: APISending, @unchecked Sendable {
 
     func send(_ request: APIRequest) async throws -> HTTPResponse {
         if request.method == .get, request.path == "/workouts/sessions" {
-            // Avec les exercices et les séries (liste « Récents » du catalogue).
+            // Avec les exercices et les séries (liste « Mes exercices » du catalogue).
             if request.query["view"] == "full" {
                 let json = data.fullSessionsJSON(data.sessions(matching: request.query))
                 return HTTPResponse(status: 200, headers: [:], body: Data(json.utf8))

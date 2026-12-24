@@ -32104,19 +32104,19 @@
         }
       }
     },
-    "workout.catalog.list.recent": {
+    "workout.catalog.list.mine": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recent"
+            "value": "My exercises"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Récents"
+            "value": "Mes exercices"
           }
         }
       }
@@ -32253,6 +32253,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Essaie un autre mot, ou crée ton propre exercice."
+          }
+        }
+      }
+    },
+    "workout.catalog.sort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sort"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trier"
+          }
+        }
+      }
+    },
+    "workout.catalog.sort.frequent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most used"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fréquents"
+          }
+        }
+      }
+    },
+    "workout.catalog.sort.recent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récents"
           }
         }
       }

@@ -24,6 +24,7 @@ final class WorkoutCenter {
     @ObservationIgnored private var widgetReload: Task<Void, Never>?
 
     static let defaultRestKey = "workoutDefaultRestSec"
+    static let habitSortKey = "workoutExerciseSort"
 
     /// Identifiant serveur d'un objet créé hors ligne, une fois la file passée.
     let resolver = ClosureLocalIDResolver { local in await WorkoutCenter.serverID(for: local) }
@@ -66,6 +67,7 @@ final class WorkoutCenter {
         engine.onChange = { [weak self] state in self?.stateChanged(state) }
         catalog = ExerciseCatalogModel(context: context,
                                        persistence: FileExerciseCatalogPersistence(url: folder.appending(path: "exercises-\(id).json")))
+        catalog?.habitSort = ExerciseHabitSort(rawValue: UserDefaults.standard.string(forKey: Self.habitSortKey) ?? "") ?? .recent
         // Les muscles, les calories et le type d'exercice se lisent dans le catalogue de l'iPhone.
         engine.catalogLookup = { [weak self] id in self?.catalog?.exercise(id: id) }
         self.engine = engine
@@ -87,7 +89,7 @@ final class WorkoutCenter {
         if catalog.needsDownload, !catalog.isLoading { await catalog.refresh() }
         await catalog.loadUnitChoices()
         engine?.fillInfo()
-        // La liste « Récents » est prête quand on ouvre le choix d'un exercice.
+        // « Mes exercices » est prêt quand on ouvre le choix d'un exercice.
         await catalog.loadUsage()
     }
 

@@ -63,8 +63,10 @@ public final class ExerciseCatalogModel {
     /// Le type de saisie choisi pour un exercice (identifiant du catalogue : `reps`, `duration`, `distance`, `mixed`).
     public private(set) var unitChoices: [String: String] = [:]
 
-    /// Ce qui revient dans les séances terminées (liste « Récents »).
+    /// Ce qui revient dans les séances terminées (liste « Mes exercices »).
     public private(set) var usage = ExerciseUsage()
+    /// L'ordre de « Mes exercices ».
+    public var habitSort: ExerciseHabitSort = .recent
     /// Choisis depuis l'ouverture de l'app, le dernier d'abord : récents avant même la fin de la séance.
     private var picked: [String] = []
     @ObservationIgnored private var usageLoadedAt: Date?
@@ -136,39 +138,63 @@ public final class ExerciseCatalogModel {
         if !ExerciseSearch.Query(searchText).isEmpty {
             return found.isEmpty ? [] : [ExerciseList(kind: .results, exercises: found)]
         }
-        return ExerciseList.browse(found, recent: usage.habits(picked: picked, limit: ExerciseList.recentLimit))
+        return ExerciseList.browse(found, mine: usage.sorted(by: habitSort, picked: picked))
     }
 
-    /// Un exercice vient d'être choisi : il rejoint les récents.
+    /// Un exercice vient d'être choisi : il rejoint « Mes exercices ».
     public func markPicked(_ exercise: Exercise) {
         picked.removeAll { $0 == exercise.id }
         picked.insert(exercise.id, at: 0)
     }
 
-    /// Les quarante dernières séances terminées, avec leurs exercices.
-    nonisolated static let usageQuery = WorkoutSessionQuery(view: .full, status: .completed, limit: 40)
-
-    /// Lit les habitudes : d'abord celles gardées sur l'iPhone, puis celles du serveur (au plus toutes les cinq minutes).
+    /// Lit tout l'historique, mois par mois : d'abord ce que l'iPhone a gardé, puis le serveur (au plus toutes les cinq
+    /// minutes). `force` : relit aussi les mois passés.
     public func loadUsage(force: Bool = false) async {
         guard !isLoadingUsage else { return }
-        if !force, let usageLoadedAt, context.now().timeIntervalSince(usageLoadedAt) < 300 { return }
+        let now = context.now()
+        if !force, let usageLoadedAt, now.timeIntervalSince(usageLoadedAt) < 300 { return }
         isLoadingUsage = true
         defer { isLoadingUsage = false }
-        if usage.recent.isEmpty, let kept = await Self.keptUsage(context.reader) { usage = kept }
-        guard let fresh = await Self.freshUsage(context.reader) else { return }
-        usage = fresh.usage
-        if !fresh.isStale { usageLoadedAt = context.now() }
+
+        let months = ExerciseUsageMonth.all(today: context.today, startOfDay: context.startOfDay)
+        if usage.recent.isEmpty, let kept = await Self.keptUsage(months, reader: context.reader) { usage = kept }
+
+        var sessions: [[String]] = []
+        var emptyMonths = 0
+        var isStale = false
+        for month in months {
+            // Hors ligne, et rien de gardé pour ce mois : on reste sur ce qu'on montre.
+            guard let read = await Self.read(month, reader: context.reader, now: now, force: force) else { return }
+            isStale = isStale || read.isStale
+            sessions += read.sessions
+            emptyMonths = read.sessions.isEmpty ? emptyMonths + 1 : 0
+            // Première ouverture : le mois en cours s'affiche sans attendre les autres.
+            if usage.recent.isEmpty { usage = ExerciseUsage(sessions: sessions) }
+            if emptyMonths >= ExerciseUsageMonth.emptyBeforeStopping { break }
+        }
+        usage = ExerciseUsage(sessions: sessions)
+        if !isStale { usageLoadedAt = now }
     }
 
-    /// Hors du fil principal : quarante séances complètes sont longues à décoder.
-    private nonisolated static func keptUsage(_ reader: CachingReader) async -> ExerciseUsage? {
-        let kept: Fresh<ExerciseUsagePage>? = reader.cached(Endpoints.workoutSessions(usageQuery))
-        return kept?.value.usage
+    /// Hors du fil principal : un mois de séances complètes est long à décoder.
+    private nonisolated static func keptUsage(_ months: [ExerciseUsageMonth], reader: CachingReader) async -> ExerciseUsage? {
+        var sessions: [[String]] = []
+        for month in months {
+            let kept: Fresh<ExerciseUsagePage>? = reader.cached(Endpoints.workoutSessions(month.query))
+            sessions += kept?.value.exerciseIDs ?? []
+        }
+        return sessions.isEmpty ? nil : ExerciseUsage(sessions: sessions)
     }
 
-    private nonisolated static func freshUsage(_ reader: CachingReader) async -> (usage: ExerciseUsage, isStale: Bool)? {
-        guard let page: Fresh<ExerciseUsagePage> = try? await reader.fetch(Endpoints.workoutSessions(usageQuery)) else { return nil }
-        return (usage: page.value.usage, isStale: page.isStale)
+    private nonisolated static func read(_ month: ExerciseUsageMonth, reader: CachingReader, now: Date,
+                                         force: Bool) async -> (sessions: [[String]], isStale: Bool)? {
+        let request = Endpoints.workoutSessions(month.query)
+        if !force, let kept: Fresh<ExerciseUsagePage> = reader.cached(request), kept.fetchedAt >= month.settledAt,
+           now.timeIntervalSince(kept.fetchedAt) < 30 * 86_400 {
+            return (sessions: kept.value.exerciseIDs, isStale: false)
+        }
+        guard let page: Fresh<ExerciseUsagePage> = try? await reader.fetch(request) else { return nil }
+        return (sessions: page.value.exerciseIDs, isStale: page.isStale)
     }
 
     private func searchEntry(_ exercise: Exercise) -> ExerciseSearch.Entry {

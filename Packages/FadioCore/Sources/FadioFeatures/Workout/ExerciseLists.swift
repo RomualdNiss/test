@@ -21,17 +21,54 @@ public struct ExerciseUsage: Equatable, Sendable {
         }
     }
 
-    /// Les derniers exercices faits (`limit` au plus), les plus fréquents d'abord ; à égalité, le plus récent.
-    /// `picked` : ceux choisis à l'instant, le dernier d'abord. Ils comptent comme une séance de plus.
-    public func habits(picked: [String] = [], limit: Int) -> [String] {
-        let latest = (picked + recent.filter { !picked.contains($0) }).prefix(limit)
+    /// Tous les exercices déjà faits, dans l'ordre voulu. `picked` : ceux choisis à l'instant, le dernier d'abord ;
+    /// ils comptent comme une séance de plus.
+    public func sorted(by sort: ExerciseHabitSort, picked: [String] = []) -> [String] {
+        let latest = picked + recent.filter { !picked.contains($0) }
+        guard sort == .frequent else { return latest }
         let ranked: [(id: String, count: Int, rank: Int)] = latest.enumerated().map { entry in
             let id = entry.element
             return (id: id, count: (counts[id] ?? 0) + (picked.contains(id) ? 1 : 0), rank: entry.offset)
         }
+        // À égalité, le plus récent.
         return ranked
             .sorted { a, b in a.count == b.count ? a.rank < b.rank : a.count > b.count }
             .map { $0.id }
+    }
+}
+
+/// L'ordre de « Mes exercices ».
+public enum ExerciseHabitSort: String, CaseIterable, Sendable {
+    /// Le dernier fait d'abord.
+    case recent
+    /// Le plus fait d'abord.
+    case frequent
+}
+
+/// Un mois d'historique à lire. Un mois passé ne change presque plus : on garde sa réponse au lieu de la redemander.
+struct ExerciseUsageMonth: Sendable {
+    let query: WorkoutSessionQuery
+    /// Une réponse lue après cette date est complète, séances envoyées en retard comprises.
+    let settledAt: Date
+
+    /// Deux ans, du mois en cours au plus ancien.
+    static let count = 24
+    /// Après six mois sans séance, on considère qu'il n'y a rien avant.
+    static let emptyBeforeStopping = 6
+
+    static func all(today: DayKey, startOfDay: (DayKey) -> Date) -> [ExerciseUsageMonth] {
+        var months: [ExerciseUsageMonth] = []
+        var first = today.adding(days: 1 - today.day)
+        var end = today
+        // La fin du mois en cours, pour que sa requête reste la même d'un jour à l'autre.
+        while end.adding(days: 1).month == today.month { end = end.adding(days: 1) }
+        for _ in 0..<count {
+            let query = WorkoutSessionQuery(view: .full, status: .completed, from: first, to: end, limit: WorkoutSessionQuery.maximumLimit)
+            months.append(ExerciseUsageMonth(query: query, settledAt: startOfDay(end.adding(days: 8))))
+            end = first.adding(days: -1)
+            first = end.adding(days: 1 - end.day)
+        }
+        return months
     }
 }
 
@@ -48,11 +85,11 @@ struct ExerciseUsagePage: Decodable, Sendable {
 
     var sessions: [Session]
 
-    var usage: ExerciseUsage {
-        // Le serveur rend déjà les plus récentes d'abord ; dans une séance, l'ordre des exercices.
-        ExerciseUsage(sessions: sessions.map { session in
+    /// Les exercices de chaque séance. Le serveur rend déjà les séances les plus récentes d'abord.
+    var exerciseIDs: [[String]] {
+        sessions.map { session in
             WorkoutOrdering.sorted(session.exercises ?? [], by: \.orderIndex).compactMap(\.exerciseId)
-        })
+        }
     }
 }
 
@@ -91,8 +128,8 @@ public enum ExerciseBasics: String, CaseIterable, Sendable {
 /// Une liste du catalogue, à faire défiler sans rien taper.
 public struct ExerciseList: Identifiable, Equatable, Sendable {
     public enum Kind: Hashable, Sendable {
-        /// Les derniers exercices faits, les plus fréquents d'abord.
-        case recent
+        /// « Mes exercices » : tous ceux déjà faits, par récence ou par fréquence.
+        case mine
         case basics(ExerciseBasics)
         case all
         /// Les résultats d'une recherche, les meilleurs d'abord.
@@ -109,19 +146,16 @@ public struct ExerciseList: Identifiable, Equatable, Sendable {
         self.exercises = exercises
     }
 
-    /// De quoi couvrir plusieurs séances différentes, sans noyer les exercices de base.
-    static let recentLimit = 30
-
-    /// Récents, exercices de base, puis tout le catalogue. `exercises` est déjà filtré et trié :
+    /// Mes exercices, exercices de base, puis tout le catalogue. `exercises` est déjà filtré et trié :
     /// une liste que les filtres vident disparaît.
-    static func browse(_ exercises: [Exercise], recent: [String]) -> [ExerciseList] {
+    static func browse(_ exercises: [Exercise], mine: [String]) -> [ExerciseList] {
         guard !exercises.isEmpty else { return [] }
         let byID = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let keyed: [(String, Exercise)] = exercises.compactMap { exercise in exercise.key.map { ($0, exercise) } }
         let byKey = Dictionary(keyed, uniquingKeysWith: { first, _ in first })
 
         var lists: [ExerciseList] = []
-        lists.append(ExerciseList(kind: .recent, exercises: recent.compactMap { byID[$0] }))
+        lists.append(ExerciseList(kind: .mine, exercises: mine.compactMap { byID[$0] }))
         for group in ExerciseBasics.allCases {
             lists.append(ExerciseList(kind: .basics(group), exercises: group.keys.compactMap { byKey[$0] }))
         }

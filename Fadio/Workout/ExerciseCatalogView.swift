@@ -71,7 +71,7 @@ struct ExerciseCatalogView: View {
                     } else {
                         ForEach(lists) { list in
                             if let title = Self.title(list, among: lists) {
-                                ExerciseListTitle(title: title)
+                                ExerciseListTitle(title: title, catalog: list.kind == .mine ? catalog : nil)
                                     .padding(.horizontal)
                                     .padding(.top, list.id == lists.first?.id ? 0 : FadioSpacing.l)
                                     .padding(.bottom, FadioSpacing.xs)
@@ -124,13 +124,14 @@ struct ExerciseCatalogView: View {
 
     private func reload(_ catalog: ExerciseCatalogModel) async {
         await catalog.refresh()
-        await catalog.loadUsage(force: true)
+        // Tout l'historique se relit derrière, sans retenir la page.
+        Task { await catalog.loadUsage(force: true) }
     }
 
     /// Le titre d'une liste. Aucun pour des résultats de recherche, ni quand il n'y a que le catalogue.
     private static func title(_ list: ExerciseList, among lists: [ExerciseList]) -> LocalizedStringKey? {
         switch list.kind {
-        case .recent: return "workout.catalog.list.recent"
+        case .mine: return "workout.catalog.list.mine"
         case .basics(let group):
             switch group {
             case .chest: return "workout.catalog.list.chest"
@@ -219,7 +220,7 @@ struct ExerciseCatalogView: View {
                     }
                 } header: {
                     if let title = Self.title(list, among: lists) {
-                        ExerciseListTitle(title: title)
+                        ExerciseListTitle(title: title, catalog: list.kind == .mine ? catalog : nil)
                             .textCase(nil)
                     }
                 }
@@ -328,13 +329,33 @@ private struct CatalogSearchField: View {
 /// Le titre d'une liste d'exercices, le même dans l'onglet Sport et dans le choix d'un exercice.
 private struct ExerciseListTitle: View {
     let title: LocalizedStringKey
+    /// « Mes exercices » seulement : le choix de l'ordre, sous le titre.
+    var catalog: ExerciseCatalogModel?
 
     var body: some View {
-        Text(title)
-            .font(.headline)
-            .foregroundStyle(Color.fadioInk)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(Color.fadioInk)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            if let catalog {
+                Picker("workout.catalog.sort", selection: sort(catalog)) {
+                    Text("workout.catalog.sort.recent").tag(ExerciseHabitSort.recent)
+                    Text("workout.catalog.sort.frequent").tag(ExerciseHabitSort.frequent)
+                }
+                .pickerStyle(.segmented)
+                .sensoryFeedback(.selection, trigger: catalog.habitSort)
+            }
+        }
+    }
+
+    /// Le choix est gardé d'une ouverture à l'autre.
+    private func sort(_ catalog: ExerciseCatalogModel) -> Binding<ExerciseHabitSort> {
+        Binding(get: { catalog.habitSort }, set: { value in
+            catalog.habitSort = value
+            UserDefaults.standard.set(value.rawValue, forKey: WorkoutCenter.habitSortKey)
+        })
     }
 }
 
