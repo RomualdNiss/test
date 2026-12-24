@@ -165,9 +165,13 @@ public enum DailyGoals {
             return min(max(value / goal, 0), 1)
         }
 
+        // Manger plus que prévu valide l'objectif : la balance, juste en dessous, dit le surplus.
+        // Sauf en perte de poids, où dépasser n'est pas réussir.
+        let eatenDone = (status?.kcalIn?.isOnTarget ?? false)
+            || ((status?.kcalIn?.isOver ?? false) && (energy.balanceGoal ?? 0) >= 0)
         var result: [DailyGoal] = []
         result.append(DailyGoal(kind: .eaten, value: energy.eaten, goal: energy.goal, progress: progress(energy.eaten, energy.goal),
-                                isMet: status?.kcalIn?.isOnTarget ?? false))
+                                isMet: eatenDone))
         if !easy {
             result.append(DailyGoal(kind: .active, value: energy.active, goal: energy.activeGoal,
                                     progress: progress(energy.active, energy.activeGoal),

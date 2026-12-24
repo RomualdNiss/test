@@ -131,14 +131,32 @@ final class WidgetRenderTests: XCTestCase {
             var water = snapshot
             water.waterLiters = liters
             render("eau-\(name)", size: small, margin: 0) {
-                WaterWidgetView(entry: SnapshotEntry(date: .now, snapshot: water, isCurrent: true))
+                WaterWidgetView(entry: SnapshotEntry(date: .now, snapshot: water))
                     .padding(16)
                     .background(WaterFill(fraction: water.waterFraction ?? 0))
             }
         }
         render("jour-petit", size: small) { SmallToday(snapshot: snapshot) }
         render("jour-moyen", size: medium) { MediumToday(snapshot: snapshot) }
-        render("jour-grand", size: CGSize(width: 338, height: 354)) { LargeToday(snapshot: snapshot) }
+        let large = CGSize(width: 338, height: 354)
+        render("jour-grand", size: large) { LargeToday(snapshot: snapshot) }
+
+        // Rien de noté, puis une journée qui vient de commencer : aucune ligne ne disparaît.
+        var bare = WidgetSnapshot(day: snapshot.day, timeZoneID: snapshot.timeZoneID, generatedAt: .now, nextAction: .weighIn)
+        bare.kcalGoal = 3_228
+        bare.kcalRemaining = 3_228
+        bare.waterGoalLiters = 3.5
+        bare.stepsGoal = 12_500
+        let fresh = snapshot.displayed(at: .now.addingTimeInterval(24 * 3_600))
+        XCTAssertTrue(fresh.isNewDay)
+        for (name, value) in [("sans-donnees", bare), ("nouvelle-journee", fresh), ("depasse", over)] {
+            render("jour-petit-\(name)", size: small) { SmallToday(snapshot: value) }
+            render("jour-moyen-\(name)", size: medium) { MediumToday(snapshot: value) }
+            render("jour-grand-\(name)", size: large) { LargeToday(snapshot: value) }
+        }
+        // Le plus petit widget moyen pris en charge (iPhone SE).
+        render("jour-moyen-se", size: CGSize(width: 321, height: 148)) { MediumToday(snapshot: bare) }
+        render("calories-nouvelle-journee", size: small) { CaloriesSmall(snapshot: fresh) }
     }
 
     // MARK: Repas rapide, jeûne, poids, semaine
@@ -149,6 +167,10 @@ final class WidgetRenderTests: XCTestCase {
         render("repas-moyen", size: medium) { QuickMealsGrid(snapshot: foods, date: .now, columns: 2) }
         foods.foods = Array(foods.foods.prefix(2))
         foods.lastAdded = .init(name: "Fromage blanc à la vanille", at: .now)
+        render("repas-moyen-deux-aliments", size: medium) { QuickMealsGrid(snapshot: foods, date: .now, columns: 2) }
+        XCTAssertEqual(QuickMealsGrid.cells(foods: 6, columns: 2, column: 1), 3..<6)
+        XCTAssertEqual(QuickMealsGrid.cells(foods: 2, columns: 2, column: 0), 0..<2)
+        XCTAssertEqual(QuickMealsGrid.cells(foods: 2, columns: 2, column: 1), 2..<3)
         render("repas-petit-ajoute", size: small) { QuickMealsGrid(snapshot: foods, date: .now, columns: 1) }
         render("repas-vide", size: small) { QuickMealsView(entry: QuickMealsEntry(date: .now, snapshot: QuickFoodsSnapshot())) }
     }

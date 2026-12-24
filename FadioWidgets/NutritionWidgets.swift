@@ -19,11 +19,11 @@ struct CaloriesWidgetView: View {
     let entry: SnapshotEntry
 
     var body: some View {
-        if let snapshot = entry.snapshot, entry.isCurrent {
+        if let snapshot = entry.snapshot {
             CaloriesSmall(snapshot: snapshot)
                 .widgetURL(DeepLink.nutrition.url)
         } else {
-            WidgetEmptyState(entry: entry)
+            WidgetEmptyState()
                 .widgetURL(DeepLink.today.url)
         }
     }
@@ -38,46 +38,28 @@ struct CaloriesSmall: View {
                 WidgetHeader(titleKey: "surfaces.widget.energy.title", systemImage: "flame.fill", color: WidgetPalette.violetText)
                 Spacer(minLength: 0)
             }
-            ZStack {
-                WidgetRing(fraction: snapshot.kcalFraction ?? 0,
-                           color: snapshot.isOverKcal ? WidgetPalette.coralFill : WidgetPalette.violet, lineWidth: 10)
-                VStack(spacing: 0) {
-                    Text(verbatim: number)
-                        .font(.system(.title2, design: .rounded).weight(.black))
-                        .monospacedDigit()
-                        .foregroundStyle(WidgetPalette.ink)
-                        .widgetAccentable()
-                        .rollingNumber(snapshot.kcalRemaining ?? snapshot.kcalIn ?? 0)
-                    Text(caption)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(snapshot.isOverKcal ? WidgetPalette.coral : WidgetPalette.ink2)
-                }
+            GeometryReader { geometry in
+                EnergyDial(snapshot: snapshot, size: min(geometry.size.width, geometry.size.height), lineWidth: 9)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            footer
+                .font(.caption2.weight(.semibold).monospacedDigit())
+                .foregroundStyle(WidgetPalette.ink2)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(16)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            if let eaten = snapshot.kcalIn, let goal = snapshot.kcalGoal {
-                Text("surfaces.widget.calories.eatenOf \(WidgetFormat.whole(eaten)) \(WidgetFormat.whole(goal))")
-                    .font(.caption2.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(WidgetPalette.ink2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
+                .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .combine)
     }
 
-    private var number: String {
-        guard let value = snapshot.kcalRemaining ?? snapshot.kcalIn else { return "—" }
-        return WidgetFormat.whole(abs(value)).formatted()
-    }
-
-    private var caption: LocalizedStringKey {
-        guard let remaining = snapshot.kcalRemaining else {
-            return snapshot.kcalIn == nil ? "surfaces.widget.noEnergy" : "surfaces.widget.kcalEaten"
+    @ViewBuilder
+    private var footer: some View {
+        if snapshot.isNewDay {
+            Text("surfaces.widget.stale.title")
+        } else if let goal = snapshot.kcalGoal {
+            Text("surfaces.widget.calories.eatenOf \(WidgetFormat.whole(snapshot.kcalIn ?? 0)) \(WidgetFormat.whole(goal))")
+        } else {
+            Text("surfaces.widget.next.logMeal")
         }
-        return remaining >= 0 ? "surfaces.widget.kcalLeft" : "surfaces.widget.kcalOver"
     }
 }
 
@@ -99,7 +81,7 @@ struct MacrosWidgetView: View {
     let entry: SnapshotEntry
 
     var body: some View {
-        if let snapshot = entry.snapshot, entry.isCurrent {
+        if let snapshot = entry.snapshot {
             Group {
                 switch family {
                 case .systemMedium: MacrosMedium(snapshot: snapshot)
@@ -118,7 +100,7 @@ struct MacrosWidgetView: View {
             }
             .widgetURL(DeepLink.today.url)
         } else {
-            WidgetEmptyState(entry: entry)
+            WidgetEmptyState()
                 .widgetURL(DeepLink.today.url)
         }
     }

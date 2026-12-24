@@ -233,9 +233,52 @@ final class SurfacesWidgetDisplayTests: XCTestCase {
         XCTAssertEqual(snapshot(.resumeWorkout).mascot, .letsgo)
         XCTAssertEqual(snapshot(.drinkWater).mascot, .hydrate)
         XCTAssertEqual(snapshot(.allSet).mascot, .celebrate)
-        XCTAssertEqual(snapshot(.logMeal, kcalIn: 1800, goal: 2400).mascot, .thumbs, "plus de 70 % : encouragement")
-        XCTAssertNil(snapshot(.logMeal, kcalIn: 600, goal: 2400).mascot)
-        XCTAssertNil(snapshot(.weighIn, kcalIn: 2600, goal: 2400, status: "over").mascot, "dépassement : pas de pouce levé")
+        XCTAssertEqual(snapshot(.logMeal).mascot, .apple)
+        XCTAssertEqual(snapshot(.weighIn, kcalIn: 2600, goal: 2400, status: "over").mascot, .tip)
+    }
+
+    private func date(_ text: String) -> Date { ISO8601DateFormatter().date(from: text)! }
+
+    func testANewDayStartsEmptyWithItsGoals() {
+        var yesterday = snapshot(.allSet, kcalIn: 4186, goal: 3228, status: "over")
+        yesterday.kcalRemaining = -958
+        yesterday.waterLiters = 3.5
+        yesterday.waterGoalLiters = 3.5
+        yesterday.steps = 6427
+        yesterday.stepsGoal = 12_500
+        yesterday.proteinGrams = 180
+        yesterday.proteinGoalGrams = 165
+        yesterday.weightKg = 74
+        XCTAssertEqual(yesterday.displayed(at: date("2026-12-16T15:00:00Z")), yesterday, "le jour même, rien ne change")
+
+        // 23:30 UTC = 00:30 à Paris, le lendemain.
+        let fresh = yesterday.displayed(at: date("2026-12-16T23:30:00Z"))
+        XCTAssertEqual(fresh.day, DayKey("2026-12-17"))
+        XCTAssertTrue(fresh.isNewDay)
+        XCTAssertNil(fresh.waterLiters)
+        XCTAssertNil(fresh.steps)
+        XCTAssertNil(fresh.proteinGrams)
+        XCTAssertNil(fresh.weightKg)
+        XCTAssertEqual(fresh.waterGoalLiters, 3.5)
+        XCTAssertEqual(fresh.stepsGoal, 12_500)
+        XCTAssertEqual(fresh.proteinGoalGrams, 165)
+        XCTAssertNil(fresh.kcalGoal, "le bonus d'activité d'hier ne vaut pas pour aujourd'hui")
+        XCTAssertNil(fresh.kcalRemaining)
+        XCTAssertFalse(fresh.isOverKcal)
+        XCTAssertEqual(fresh.nextAction, .drinkWater)
+        XCTAssertEqual(yesterday.displayed(at: date("2026-12-17T07:00:00Z")).nextAction, .weighIn, "8 h à Paris")
+        XCTAssertEqual(fresh.addingPendingWater(liters: 0.25, at: date("2026-12-16T23:31:00Z")).waterLiters, 0.25)
+    }
+
+    func testTheWidgetKnowsWhenItChanges() {
+        let changes = snapshot(.allSet).changes(after: date("2026-12-16T15:00:00Z"))
+        XCTAssertEqual(changes, ["2026-12-16T23:00:00Z", "2026-12-17T04:00:00Z", "2026-12-17T10:00:00Z", "2026-12-17T13:00:00Z"].map(date))
+    }
+
+    func testOldSnapshotsStillLoad() throws {
+        let json = #"{"version":1,"day":"2026-12-16","timeZoneID":"Europe/Paris","generatedAt":"2026-12-16T10:00:00Z","nextAction":"allSet"}"#
+        let old = try WidgetSnapshotStore.decoder.decode(WidgetSnapshot.self, from: Data(json.utf8))
+        XCTAssertFalse(old.isNewDay)
     }
 
     func testFractions() {

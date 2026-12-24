@@ -8,7 +8,7 @@ struct LockScreenWidget: Widget {
         StaticConfiguration(kind: FadioShared.WidgetKind.lockScreen, provider: SnapshotProvider()) { entry in
             LockScreenView(entry: entry)
                 .containerBackground(.clear, for: .widget)
-                .widgetURL(entry.isCurrent ? entry.snapshot?.nextAction.link.url ?? DeepLink.today.url : DeepLink.today.url)
+                .widgetURL(entry.snapshot?.nextAction.link.url ?? DeepLink.today.url)
         }
         .configurationDisplayName("surfaces.widget.lock.name")
         .description("surfaces.widget.lock.description")
@@ -20,7 +20,7 @@ struct LockScreenView: View {
     @Environment(\.widgetFamily) private var family
     let entry: SnapshotEntry
 
-    private var snapshot: WidgetSnapshot? { entry.isCurrent ? entry.snapshot : nil }
+    private var snapshot: WidgetSnapshot? { entry.snapshot }
 
     var body: some View {
         switch family {
@@ -64,14 +64,12 @@ struct LockScreenView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .contentTransition(.numericText())
-                if let water = snapshot.waterLiters {
-                    Label {
-                        Text(verbatim: WidgetFormat.liters(water))
-                    } icon: {
-                        Image(systemName: "drop.fill")
-                    }
-                    .font(.caption)
+                Label {
+                    Text(verbatim: water(snapshot))
+                } icon: {
+                    Image(systemName: "drop.fill")
                 }
+                .font(.caption)
                 Label(snapshot.nextAction.titleKey, systemImage: snapshot.nextAction.symbolName)
                     .font(.caption)
                     .lineLimit(1)
@@ -79,7 +77,7 @@ struct LockScreenView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
         } else {
-            WidgetEmptyState(entry: entry)
+            WidgetEmptyState()
         }
     }
 
@@ -92,8 +90,15 @@ struct LockScreenView: View {
         }
     }
 
+    /// « 0 / 2,5 l ».
+    private func water(_ snapshot: WidgetSnapshot) -> String {
+        guard let goal = snapshot.waterGoalLiters else { return WidgetFormat.liters(snapshot.waterLiters ?? 0) }
+        return WidgetFormat.decimal(snapshot.waterLiters ?? 0) + " / " + WidgetFormat.liters(goal)
+    }
+
     /// « 530 kcal restantes », « 120 kcal en trop » ou « 1850 kcal mangées ».
     private func accessibilityText(_ snapshot: WidgetSnapshot) -> LocalizedStringKey {
+        if snapshot.isNewDay { return "surfaces.widget.stale.title" }
         if let remaining = snapshot.kcalRemaining {
             let value = WidgetFormat.whole(abs(remaining))
             return remaining >= 0 ? "surfaces.widget.kcalLeft.full \(value)" : "surfaces.widget.kcalOver.full \(value)"

@@ -22037,6 +22037,23 @@
         }
       }
     },
+    "surfaces.widget.meals.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter"
+          }
+        }
+      }
+    },
     "surfaces.widget.meals.name": {
       "extractionState": "manual",
       "localizations": {
@@ -22224,6 +22241,23 @@
         }
       }
     },
+    "surfaces.widget.next.now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenant"
+          }
+        }
+      }
+    },
     "surfaces.widget.next.resumeWorkout": {
       "extractionState": "manual",
       "localizations": {
@@ -22258,23 +22292,6 @@
         }
       }
     },
-    "surfaces.widget.noEnergy": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing logged yet"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rien de noté pour l'instant"
-          }
-        }
-      }
-    },
     "surfaces.widget.protein %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -22305,23 +22322,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protéines"
-          }
-        }
-      }
-    },
-    "surfaces.widget.stale.message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Fadio to start it."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvre Fadio pour la commencer."
           }
         }
       }
@@ -22819,6 +22819,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas de pesée depuis 30 jours. Touche pour te peser."
+          }
+        }
+      }
+    },
+    "surfaces.widget.weight.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One more weigh-in and your curve appears."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore une pesée et ta courbe se dessine."
           }
         }
       }

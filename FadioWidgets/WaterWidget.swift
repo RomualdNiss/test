@@ -11,7 +11,7 @@ struct WaterWidget: Widget {
                 .themedWidget {
                     ZStack {
                         WidgetPalette.surface
-                        WaterFill(fraction: entry.isCurrent ? entry.snapshot?.waterFraction ?? 0 : 0)
+                        WaterFill(fraction: entry.snapshot?.waterFraction ?? 0)
                     }
                 }
         }
@@ -59,19 +59,17 @@ struct WaterWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: SnapshotEntry
 
-    private var snapshot: WidgetSnapshot? { entry.isCurrent ? entry.snapshot : nil }
-
     var body: some View {
         switch family {
         case .accessoryCircular:
             circular
                 .widgetURL(DeepLink.water(milliliters: nil).url)
         default:
-            if let snapshot {
+            if let snapshot = entry.snapshot {
                 small(snapshot)
                     .widgetURL(DeepLink.water(milliliters: nil).url)
             } else {
-                WidgetEmptyState(entry: entry)
+                WidgetEmptyState()
                     .widgetURL(DeepLink.today.url)
             }
         }
@@ -79,7 +77,7 @@ struct WaterWidgetView: View {
 
     @ViewBuilder
     private var circular: some View {
-        if let snapshot, let fraction = snapshot.waterFraction {
+        if let snapshot = entry.snapshot, let fraction = snapshot.waterFraction {
             Gauge(value: fraction) {
                 Image(systemName: "drop.fill")
             } currentValueLabel: {
@@ -105,9 +103,7 @@ struct WaterWidgetView: View {
             HStack(alignment: .top) {
                 WidgetHeader(titleKey: "surfaces.widget.water.title", systemImage: "drop.fill", color: WidgetPalette.sky)
                 Spacer(minLength: 0)
-                if snapshot.nextAction == .drinkWater {
-                    WidgetMascotImage(mascot: .hydrate, size: 36)
-                }
+                WidgetMascotImage(mascot: (snapshot.waterFraction ?? 0) >= 1 ? .celebrate : .hydrate, size: 40)
             }
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 0) {

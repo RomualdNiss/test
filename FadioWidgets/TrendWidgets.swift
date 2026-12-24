@@ -69,7 +69,7 @@ struct WeightWidgetView: View {
                 default: WeightSmall(snapshot: snapshot, latest: latest, date: entry.date)
                 }
             } else if entry.value != nil {
-                WidgetMessage(titleKey: "surfaces.widget.weight.title", messageKey: "surfaces.widget.weight.empty")
+                WidgetMessage(titleKey: "surfaces.widget.weight.title", messageKey: "surfaces.widget.weight.empty", mascot: .tip)
             } else {
                 WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.weight.signedOut")
             }
@@ -119,7 +119,7 @@ struct WeightSmall: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(WidgetPalette.ink2)
             }
-            WeightCurve(points: snapshot.visible(at: date))
+            WeightTrend(points: snapshot.visible(at: date))
                 .padding(.top, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -153,7 +153,7 @@ struct WeightMedium: View {
                 Spacer(minLength: 0)
             }
             .frame(width: 124, alignment: .leading)
-            WeightCurve(points: snapshot.visible(at: date))
+            WeightTrend(points: snapshot.visible(at: date))
                 .padding(.vertical, 6)
         }
         .accessibilityElement(children: .combine)
@@ -184,6 +184,27 @@ struct WeightLock: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// La courbe ; avec une seule pesée, la mascotte dit ce qu'il manque au lieu d'un point perdu dans le vide.
+struct WeightTrend: View {
+    let points: [WeightPoint]
+
+    var body: some View {
+        if points.count > 1 {
+            WeightCurve(points: points)
+        } else {
+            HStack(spacing: 8) {
+                WidgetMascotImage(mascot: .tip, size: 44, symbol: "chart.xyaxis.line")
+                Text("surfaces.widget.weight.more")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(WidgetPalette.ink2)
+                    .lineLimit(4)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
     }
 }
 
@@ -269,7 +290,7 @@ struct SportWeekView: View {
                 default: SportWeekSmall(week: week, today: today)
                 }
             } else {
-                WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.week.signedOut")
+                WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.week.signedOut", mascot: .lift)
             }
         }
         .widgetURL(DeepLink.training.url)
@@ -312,13 +333,27 @@ private struct SportWeekStreak: View {
     }
 }
 
+/// Un trophée quand tout ce qui était prévu est fait, l'haltère sinon.
+private struct SportWeekMascot: View {
+    let week: SportWeekSnapshot
+    let size: CGFloat
+
+    var body: some View {
+        WidgetMascotImage(mascot: week.doneCount > 0 && week.doneCount >= week.totalCount ? .celebrate : .lift, size: size)
+    }
+}
+
 struct SportWeekSmall: View {
     let week: SportWeekSnapshot
     let today: DayKey
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            WidgetHeader(titleKey: "surfaces.widget.week.title", systemImage: "dumbbell.fill", color: WidgetPalette.violetText)
+            HStack(alignment: .top, spacing: 4) {
+                WidgetHeader(titleKey: "surfaces.widget.week.title", systemImage: "dumbbell.fill", color: WidgetPalette.violetText)
+                Spacer(minLength: 0)
+                SportWeekMascot(week: week, size: 38)
+            }
             Spacer(minLength: 0)
             SportWeekCount(week: week)
             SportWeekStreak(week: week)
@@ -352,7 +387,11 @@ struct SportWeekMedium: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            SportWeekCount(week: week)
+            HStack {
+                SportWeekCount(week: week)
+                Spacer(minLength: 0)
+                SportWeekMascot(week: week, size: 42)
+            }
             HStack(spacing: 8) {
                 ForEach(Array(week.days.enumerated()), id: \.element.id) { index, day in
                     VStack(spacing: 4) {

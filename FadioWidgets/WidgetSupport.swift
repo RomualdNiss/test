@@ -3,12 +3,10 @@ import SwiftUI
 import WidgetKit
 import FadioFeatures
 
-/// Une entrée de la frise des widgets : l'instantané déposé par l'app, et s'il est d'aujourd'hui.
+/// Une entrée de la frise des widgets : ce qu'il faut montrer à cette heure ; nil : pas connecté.
 struct SnapshotEntry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot?
-    /// Faux quand l'instantané est d'un autre jour : le widget montre un état neutre.
-    let isCurrent: Bool
 
     /// Exemple pour la galerie de widgets et les aperçus.
     static var sample: SnapshotEntry {
@@ -29,11 +27,11 @@ struct SnapshotEntry: TimelineEntry {
         snapshot.carbsGoalGrams = 260
         snapshot.fatGrams = 52
         snapshot.fatGoalGrams = 75
-        return SnapshotEntry(date: .now, snapshot: snapshot, isCurrent: true)
+        return SnapshotEntry(date: .now, snapshot: snapshot)
     }
 }
 
-/// Lit l'instantané dans le groupe d'apps et prévoit un passage à l'état neutre à minuit (fuseau du profil).
+/// Lit l'instantané dans le groupe d'apps et prévoit la nouvelle journée à minuit (fuseau du profil).
 struct SnapshotProvider: TimelineProvider {
     func placeholder(in context: Context) -> SnapshotEntry { .sample }
 
@@ -45,8 +43,8 @@ struct SnapshotProvider: TimelineProvider {
         let now = Date()
         let entry = Self.entry(at: now)
         var entries = [entry]
-        if let snapshot = entry.snapshot, entry.isCurrent, let midnight = Self.nextMidnight(after: now, for: snapshot) {
-            entries.append(SnapshotEntry(date: midnight, snapshot: snapshot, isCurrent: false))
+        if let snapshot = entry.snapshot {
+            entries += snapshot.changes(after: now).map { SnapshotEntry(date: $0, snapshot: snapshot.displayed(at: $0)) }
         }
         // L'app recharge les widgets après chaque écriture ; ceci n'est qu'un filet de sécurité.
         completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(30 * 60))))
@@ -55,15 +53,9 @@ struct SnapshotProvider: TimelineProvider {
     static func entry(at date: Date) -> SnapshotEntry {
         guard let directory = FadioShared.containerURL,
               let snapshot = WidgetSnapshotStore(directory: directory).load() else {
-            return SnapshotEntry(date: date, snapshot: nil, isCurrent: false)
+            return SnapshotEntry(date: date, snapshot: nil)
         }
-        return SnapshotEntry(date: date, snapshot: snapshot, isCurrent: snapshot.isCurrent(at: date))
-    }
-
-    static func nextMidnight(after date: Date, for snapshot: WidgetSnapshot) -> Date? {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: snapshot.timeZoneID) ?? .current
-        return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date))
+        return SnapshotEntry(date: date, snapshot: snapshot.displayed(at: date))
     }
 }
 
@@ -192,6 +184,22 @@ struct WaterTap<Content: View>: View {
     }
 }
 
+/// Le fond d'un bouton ou d'une carte de widget. En écran d'accueil teinté ou transparent, iOS ne garde que
+/// l'opacité : un fond plein y cacherait le texte.
+private struct WidgetTile: ViewModifier {
+    let fill: Color
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    func body(content: Content) -> some View {
+        content.background(renderingMode == .fullColor ? fill : Color.primary.opacity(0.15),
+                           in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+extension View {
+    func widgetTile(_ fill: Color) -> some View { modifier(WidgetTile(fill: fill)) }
+}
+
 /// Un bouton de widget qui montre sa coche à l'instant du tap (voir `WaterTap`).
 struct InstantTapStyle: ToggleStyle {
     let ink: Color
@@ -209,8 +217,7 @@ struct InstantTapStyle: ToggleStyle {
                     .opacity(configuration.isOn ? 1 : 0)
             }
             .foregroundStyle(ink)
-            .background(configuration.isOn ? done : fill,
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .widgetTile(configuration.isOn ? done : fill)
             .contentShape(Rectangle())
             .animation(.snappy(duration: 0.25), value: configuration.isOn)
     }
@@ -284,10 +291,11 @@ struct WidgetBar: View {
 }
 
 /// La mascotte d'un widget (catalogue `WidgetAssets`), montrée seulement en couleurs réelles :
-/// en rendu teinté ou transparent, une illustration 3D devient une tache.
+/// en rendu teinté ou transparent, une illustration 3D devient une tache. `symbol` prend alors sa place.
 struct WidgetMascotImage: View {
     let mascot: WidgetMascot
     var size: CGFloat = 40
+    var symbol: String?
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
@@ -296,6 +304,12 @@ struct WidgetMascotImage: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        } else if let symbol {
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.5, weight: .bold))
+                .frame(width: size, height: size)
+                .widgetAccentable()
                 .accessibilityHidden(true)
         }
     }
@@ -306,15 +320,16 @@ struct WidgetMascotImage: View {
 /// Le bouton « +250 ml » (intent exécuté dans l'app, fonctionne hors ligne).
 struct AddWaterButton: View {
     var expands = false
+    var height: CGFloat = 32
 
     var body: some View {
         WaterTap(milliliters: 250) {
-            Label("surfaces.widget.addWater", systemImage: "plus")
+            Label("surfaces.widget.addWater", systemImage: "drop.fill")
                 .font(.caption.weight(.heavy))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, 10)
-                .frame(maxWidth: expands ? .infinity : nil, minHeight: 32)
+                .frame(maxWidth: expands ? .infinity : nil, minHeight: height)
         }
     }
 }
@@ -326,6 +341,9 @@ enum WidgetFormat {
             .formatted(.measurement(width: .abbreviated, usage: .asProvided,
                                     numberFormatStyle: .number.precision(.fractionLength(0...2))))
     }
+
+    /// « 1,75 », sans unité (devant « / 2,5 l »).
+    static func decimal(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...2))) }
 
     /// « 23:10 », « 1:02:10 ».
     static func clock(_ seconds: TimeInterval) -> String {
@@ -379,47 +397,54 @@ extension WidgetSnapshot.NextAction {
     }
 }
 
-/// Ce qu'affiche un widget sans données du jour : pas connecté, ou nouvelle journée pas encore ouverte.
+/// Ce qu'affiche un widget tant que l'app n'a rien déposé (pas connecté, première installation).
 struct WidgetEmptyState: View {
-    let entry: SnapshotEntry
-
     var body: some View {
-        if entry.snapshot == nil {
-            WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.empty.message")
-        } else {
-            WidgetMessage(titleKey: "surfaces.widget.stale.title", messageKey: "surfaces.widget.stale.message")
-        }
+        WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.empty.message")
     }
 }
 
-/// Un widget qui n'a rien à montrer : le logo, un titre, quoi faire.
+/// Un widget qui n'a rien à montrer : la mascotte en grand, un titre, quoi faire.
 struct WidgetMessage: View {
     let titleKey: LocalizedStringKey
     let messageKey: LocalizedStringKey
+    var mascot: WidgetMascot = .hello
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if family != .accessoryRectangular {
-                Image("fadio-logo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 30, height: 30)
-                    .widgetAccentable()
-                    .accessibilityHidden(true)
-                Spacer(minLength: 0)
+        Group {
+            switch family {
+            case .accessoryRectangular:
+                text
+            case .systemMedium:
+                HStack(spacing: 16) {
+                    WidgetMascotImage(mascot: mascot, size: 92, symbol: "sparkles")
+                    text
+                }
+            default:
+                VStack(alignment: .leading, spacing: 6) {
+                    WidgetMascotImage(mascot: mascot, size: 62, symbol: "sparkles")
+                    Spacer(minLength: 0)
+                    text
+                }
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var text: some View {
+        VStack(alignment: .leading, spacing: 2) {
             Text(titleKey)
                 .font(.headline.weight(.heavy))
                 .foregroundStyle(WidgetPalette.ink)
                 .lineLimit(2)
-                .minimumScaleFactor(0.8)
             Text(messageKey)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(WidgetPalette.ink2)
                 .lineLimit(3)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .minimumScaleFactor(0.8)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

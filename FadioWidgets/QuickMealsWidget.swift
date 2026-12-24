@@ -66,19 +66,19 @@ struct QuickMealsView: View {
         Group {
             if let snapshot = entry.snapshot {
                 if snapshot.foods.isEmpty {
-                    WidgetMessage(titleKey: "surfaces.widget.meals.empty.title", messageKey: "surfaces.widget.meals.empty.message")
+                    WidgetMessage(titleKey: "surfaces.widget.meals.empty.title", messageKey: "surfaces.widget.meals.empty.message", mascot: .apple)
                 } else {
                     QuickMealsGrid(snapshot: snapshot, date: entry.date, columns: family == .systemMedium ? 2 : 1)
                 }
             } else {
-                WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.meals.signedOut")
+                WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.meals.signedOut", mascot: .apple)
             }
         }
         .widgetURL(DeepLink.meal(slotKey: nil, query: nil).url)
     }
 }
 
-/// Trois lignes d'aliments, sur une ou deux colonnes.
+/// Trois lignes d'aliments, sur une ou deux colonnes. S'il en manque, une case « Ajouter » et des cases plus hautes : pas de trou.
 struct QuickMealsGrid: View {
     let snapshot: QuickFoodsSnapshot
     let date: Date
@@ -106,17 +106,44 @@ struct QuickMealsGrid: View {
             HStack(spacing: 6) {
                 ForEach(0..<columns, id: \.self) { column in
                     VStack(spacing: 5) {
-                        ForEach(0..<3, id: \.self) { row in
-                            let index = column * 3 + row
+                        ForEach(Self.cells(foods: snapshot.foods.count, columns: columns, column: column), id: \.self) { index in
                             if index < snapshot.foods.count {
                                 FoodTap(food: snapshot.foods[index])
                             } else {
-                                Color.clear
+                                AddFoodTile()
                             }
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+extension QuickMealsGrid {
+    /// Les cases d'une colonne : les aliments, puis une case « Ajouter » (index = nombre d'aliments) s'il reste de la place.
+    static func cells(foods: Int, columns: Int, column: Int) -> Range<Int> {
+        let count = min(foods + 1, columns * 3)
+        let rows = (count + columns - 1) / columns
+        return min(column * rows, count)..<min((column + 1) * rows, count)
+    }
+}
+
+/// « Ajouter un aliment » : ouvre l'ajout dans l'app.
+private struct AddFoodTile: View {
+    var body: some View {
+        Link(destination: DeepLink.meal(slotKey: nil, query: nil).url) {
+            Label("surfaces.widget.meals.more", systemImage: "plus")
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(WidgetPalette.violetText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 9)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(WidgetPalette.violet.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                }
         }
     }
 }

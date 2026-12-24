@@ -66,13 +66,16 @@ enum SurfaceActions {
     /// D'abord ce qui se voit : l'ajout est noté sur disque et le widget redessiné. L'envoi suit, sans faire attendre.
     static func logWater(milliliters: Int) async throws {
         if let directory = FadioShared.containerURL,
-           let snapshot = WidgetSnapshotStore(directory: directory).load(), snapshot.isCurrent(at: .now) {
+           let stored = WidgetSnapshotStore(directory: directory).load() {
+            // Premier verre d'une nouvelle journée, app pas encore ouverte : la journée commence ici.
+            let snapshot = stored.displayed(at: .now)
+            if snapshot != stored { try WidgetSnapshotStore(directory: directory).save(snapshot) }
             try WaterInbox(directory: directory).add(.init(milliliters: milliliters, day: snapshot.day))
             bumpSnapshotWater(liters: Double(milliliters) / 1000, now: .now)
             sendPendingWater()
             return
         }
-        // Rien d'affiché pour aujourd'hui (nouvelle journée, app jamais ouverte) : le chemin complet.
+        // Rien d'affiché (app jamais ouverte) : le chemin complet.
         let (model, context) = try await readyContext()
         let request = try Endpoints.logWater(liters: Double(milliliters) / 1000, on: context.today)
         try await context.writer.enqueue(request, label: String(localized: "surfaces.queue.water \(milliliters)"))

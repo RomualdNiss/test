@@ -255,7 +255,7 @@ struct FastingWidgetView: View {
                 if let snapshot = entry.snapshot {
                     FastingSmall(snapshot: snapshot, date: entry.date)
                 } else {
-                    WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.fasting.signedOut")
+                    WidgetMessage(titleKey: "surfaces.widget.empty.title", messageKey: "surfaces.widget.fasting.signedOut", mascot: .rest)
                 }
             }
         }
@@ -274,9 +274,15 @@ struct FastingSmall: View {
                 running(session, isReached: session.isGoalReached(at: date))
             } else {
                 Spacer(minLength: 0)
-                Text(verbatim: snapshot.plan.rawValue)
-                    .font(.system(.title, design: .rounded).weight(.black))
-                    .foregroundStyle(WidgetPalette.ink)
+                HStack(spacing: 4) {
+                    Text(verbatim: snapshot.plan.rawValue)
+                        .font(.system(.title, design: .rounded).weight(.black))
+                        .foregroundStyle(WidgetPalette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    WidgetMascotImage(mascot: .rest, size: 44)
+                }
                 Text("surfaces.fasting.idle")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(WidgetPalette.ink2)
@@ -297,10 +303,7 @@ struct FastingSmall: View {
     private func running(_ session: FastingSession, isReached: Bool) -> some View {
         if isReached {
             Spacer(minLength: 0)
-            Image(systemName: "checkmark.seal.fill")
-                .font(.title)
-                .foregroundStyle(WidgetPalette.successFill)
-                .accessibilityHidden(true)
+            WidgetMascotImage(mascot: .celebrate, size: 46, symbol: "checkmark.seal.fill")
             Text("surfaces.fasting.reached")
                 .font(.headline.weight(.heavy))
                 .foregroundStyle(WidgetPalette.ink)

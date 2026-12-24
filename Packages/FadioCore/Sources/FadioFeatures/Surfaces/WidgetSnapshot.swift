@@ -52,6 +52,8 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     /// Nom de la séance en cours, s'il y en a une.
     public var liveWorkoutName: String?
     public var nextAction: NextAction
+    /// Vrai quand le widget a commencé la journée seul, avant toute lecture du serveur (voir `displayed(at:)`).
+    public var startedLocally: Bool?
 
     public init(day: DayKey, timeZoneID: String, generatedAt: Date, nextAction: NextAction = .allSet) {
         version = Self.currentVersion
@@ -112,6 +114,44 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
         copy.waterLiters = (waterLiters ?? 0) + liters
         copy.generatedAt = date
         return copy
+    }
+
+    /// La journée a commencé, mais l'app ne l'a pas encore lue : rien de noté, et l'objectif de calories inconnu.
+    public var isNewDay: Bool { startedLocally == true }
+
+    /// Ce qu'un widget montre à cette heure. L'instantané du jour tel quel ; celui d'un autre jour laisse place à une
+    /// journée vierge : rien de noté, les objectifs d'eau, de pas et de macros gardés. Pas celui des calories :
+    /// il porte le bonus d'activité de la veille, seul le serveur connaît celui du jour.
+    public func displayed(at date: Date) -> WidgetSnapshot {
+        guard !isCurrent(at: date) else { return self }
+        let zone = TimeZone(identifier: timeZoneID) ?? .current
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        var fresh = WidgetSnapshot(day: DayKey(date: date, timeZone: zone), timeZoneID: timeZoneID, generatedAt: date)
+        fresh.startedLocally = true
+        fresh.waterGoalLiters = waterGoalLiters
+        fresh.waterRemainingLiters = waterGoalLiters
+        fresh.stepsGoal = stepsGoal
+        fresh.proteinGoalGrams = proteinGoalGrams
+        fresh.carbsGoalGrams = carbsGoalGrams
+        fresh.fatGoalGrams = fatGoalGrams
+        fresh.liveWorkoutName = liveWorkoutName
+        fresh.nextAction = Self.nextAction(liveWorkout: liveWorkoutName != nil, weighedIn: false, waterRemaining: waterGoalLiters,
+                                           hydrationStatus: nil, kcalStatus: nil, hour: calendar.component(.hour, from: date))
+        return fresh
+    }
+
+    /// Les heures où la prochaine action d'une journée vierge change (voir `nextAction`).
+    public static let newDayHours = [0, 5, 11, 14]
+
+    /// Les prochains moments (24 h) où l'affichage change tout seul : minuit, puis les heures de `newDayHours`.
+    public func changes(after now: Date) -> [Date] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: timeZoneID) ?? .current
+        let today = calendar.startOfDay(for: now)
+        return [0, 1].compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+            .flatMap { day in Self.newDayHours.compactMap { calendar.date(bySettingHour: $0, minute: 0, second: 0, of: day) } }
+            .filter { $0 > now && $0 <= now.addingTimeInterval(24 * 3_600) && !isCurrent(at: $0) }
     }
 
     /// Faut-il remplacer `existing` par une nouvelle lecture ? Une lecture du cache (hors ligne) ne remplace

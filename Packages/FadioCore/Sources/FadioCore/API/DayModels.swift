@@ -215,6 +215,7 @@ public struct DaySummary: Decodable, Equatable, Sendable {
 
         /// L'apport dit `on_target` ; la balance dit `achieved` (sinon `adjust`, `beyond`, `opposite`).
         public var isOnTarget: Bool { status == "on_target" || status == "achieved" }
+        public var isOver: Bool { status == "over" }
     }
 
     /// Les statuts par indicateur. Les indicateurs inconnus restent lisibles par leur nom.

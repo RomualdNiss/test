@@ -126,6 +126,18 @@ final class TodayReadingsTests: XCTestCase {
         XCTAssertNil(BalanceAxis(balance: nil, goal: -400).value)
     }
 
+    func testEatingMoreThanPlannedStillCounts() throws {
+        func eaten(status: String, balanceGoal: Int) throws -> DailyGoal {
+            let json = #"{"date":"2026-12-23","energy":{"kcalIn":4186,"balance":1605},"goals":{"kcalIn":3228,"balance":\#(balanceGoal)},"status":{"kcalIn":{"status":"\#(status)","remaining":-958}}}"#
+            return try XCTUnwrap(DailyGoals.build(summary: todayDecode(DaySummary.self, json)).first { $0.kind == .eaten })
+        }
+        XCTAssertTrue(try eaten(status: "over", balanceGoal: 200).isMet, "prise de poids : dépasser valide")
+        XCTAssertTrue(try eaten(status: "over", balanceGoal: 0).isMet)
+        XCTAssertFalse(try eaten(status: "over", balanceGoal: -400).isMet, "perte de poids : dépasser ne valide pas")
+        XCTAssertTrue(try eaten(status: "on_target", balanceGoal: -400).isMet)
+        XCTAssertFalse(try eaten(status: "under", balanceGoal: 200).isMet)
+    }
+
     func testRecoveryPromptGoesAwayOnceLogged() {
         XCTAssertEqual(NowRules.pick(NowInput(hour: 23, isoWeekday: 3, hasWeightToday: true, hasRecovery: false)), .logRecovery)
         XCTAssertEqual(NowRules.pick(NowInput(hour: 23, isoWeekday: 3, hasWeightToday: true, hasRecovery: true)), .allDone)
