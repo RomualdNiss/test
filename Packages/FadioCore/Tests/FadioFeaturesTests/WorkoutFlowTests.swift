@@ -127,7 +127,7 @@ final class WorkoutFlowTests: XCTestCase {
         XCTAssertEqual(LiveExerciseKind(info: nil), .strength)
     }
 
-    func testWarmUpIsTimedUnlessChosenOtherwise() {
+    func testWarmUpIsTimedUnlessChosenOtherwise() async {
         var info = LiveExerciseInfo(category: "mobility", defaultUnit: "mixed")
         XCTAssertEqual(LiveExerciseKind(info: info), .hold)
         info.unitChoice = "reps"
