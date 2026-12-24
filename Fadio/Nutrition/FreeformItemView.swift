@@ -59,6 +59,7 @@ struct FreeformItemView: View {
             }
             .fadioGroupedBackground()
             .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneButton()
             .navigationTitle("nutrition.freeform.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

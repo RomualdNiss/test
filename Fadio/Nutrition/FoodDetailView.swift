@@ -49,6 +49,7 @@ struct FoodDetailView: View {
                 .padding(FadioSpacing.m)
             }
             .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneButton()
             .background(Color.fadioBackground.ignoresSafeArea())
             .navigationTitle(Text(verbatim: food.name))
             .navigationBarTitleDisplayMode(.inline)

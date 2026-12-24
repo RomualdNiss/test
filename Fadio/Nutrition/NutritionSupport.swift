@@ -97,6 +97,8 @@ struct NumberField: View {
     let titleKey: LocalizedStringKey
     @Binding var value: Double?
     var unit: String?
+    /// La valeur peut aussi changer d'ailleurs (− et +) pendant que le clavier est ouvert : le champ la suit.
+    var followsWhileFocused = false
     @State private var text = ""
     @FocusState private var focused: Bool
 
@@ -123,7 +125,8 @@ struct NumberField: View {
             value = Self.parse(newText)
         }
         .onChange(of: value) { _, newValue in
-            if !focused { text = Self.format(newValue) }
+            // Ce que l'on est en train de taper (« 1, ») n'est jamais réécrit.
+            if !focused || (followsWhileFocused && Self.parse(text) != newValue) { text = Self.format(newValue) }
         }
     }
 

@@ -247,6 +247,7 @@ private struct FoodEditorContent: View {
         }
         .fadioGroupedBackground()
         .scrollDismissesKeyboard(.interactively)
+        .keyboardDoneButton()
         .navigationTitle(model.isNew ? LocalizedStringKey("nutrition.food.new") : LocalizedStringKey("nutrition.food.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

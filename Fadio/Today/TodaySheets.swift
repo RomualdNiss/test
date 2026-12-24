@@ -143,6 +143,7 @@ struct WaterSheet: View {
                 SheetFootnote("today.water.footer")
             }
             .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneButton()
             .navigationTitle(Text("home.water.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { CloseToolbar(dismiss: dismiss) }
@@ -202,7 +203,7 @@ struct WaterSheet: View {
                 ForEach(WaterVessel.allCases, id: \.self) { vesselTile($0) }
             }
             HStack(spacing: FadioSpacing.s) {
-                stepButton("minus", label: "today.water.less") { step(up: false) }
+                stepButton("minus", label: "today.water.less") { step(up: false, times: $0) }
                 HStack(alignment: .firstTextBaseline, spacing: FadioSpacing.xxs) {
                     TextField("today.water.custom.placeholder", text: $amount)
                         .keyboardType(.numberPad)
@@ -219,7 +220,7 @@ struct WaterSheet: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
                 .onTapGesture { amountFocused = true }
-                stepButton("plus", label: "today.water.more") { step(up: true) }
+                stepButton("plus", label: "today.water.more") { step(up: true, times: $0) }
             }
             Button { add(today) } label: {
                 if let liters {
@@ -286,12 +287,12 @@ struct WaterSheet: View {
         return FadioCard {
             CardTitle("today.water.goal.edit")
             HStack(spacing: FadioSpacing.s) {
-                stepButton("minus", label: "today.water.goal.less") { goalDraft = WaterPresets.steppedGoal(liters: shown, up: false) }
+                stepButton("minus", label: "today.water.goal.less", maxMultiplier: 1) { _ in goalDraft = WaterPresets.steppedGoal(liters: shown, up: false) }
                 Text(verbatim: Format.liters(shown))
                     .font(.title2.weight(.heavy).monospacedDigit())
                     .foregroundStyle(.fadioInk)
                     .frame(maxWidth: .infinity)
-                stepButton("plus", label: "today.water.goal.more") { goalDraft = WaterPresets.steppedGoal(liters: shown, up: true) }
+                stepButton("plus", label: "today.water.goal.more", maxMultiplier: 1) { _ in goalDraft = WaterPresets.steppedGoal(liters: shown, up: true) }
             }
             if shown != current {
                 Button("today.water.goal.save") {
@@ -306,11 +307,9 @@ struct WaterSheet: View {
         }
     }
 
-    private func stepButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button {
-            Haptics.selection()
-            action()
-        } label: {
+    private func stepButton(_ symbol: String, label: LocalizedStringKey, maxMultiplier: Int = 5,
+                            action: @escaping (Int) -> Void) -> some View {
+        HoldStepButton(maxMultiplier: maxMultiplier, step: action) {
             Image(systemName: symbol)
                 .font(.headline.weight(.bold))
                 .foregroundStyle(.fadioSkyText)
@@ -318,13 +317,14 @@ struct WaterSheet: View {
                 .background(Color.fadioSky.opacity(0.14), in: Circle())
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
     }
 
-    private func step(up: Bool) {
+    private func step(up: Bool, times: Int) {
         amountFocused = false
-        amount = String(Int(WaterPresets.stepped(milliliters: (liters ?? 0) * 1000, up: up)))
+        var milliliters = (liters ?? 0) * 1000
+        for _ in 0..<times { milliliters = WaterPresets.stepped(milliliters: milliliters, up: up) }
+        amount = String(Int(milliliters))
     }
 
     private func add(_ today: TodayModel) {

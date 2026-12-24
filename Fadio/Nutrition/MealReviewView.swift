@@ -46,6 +46,7 @@ struct MealReviewView: View {
                 .padding(FadioSpacing.m)
             }
             .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneButton()
             .background(Color.fadioBackground.ignoresSafeArea())
             .navigationTitle("nutrition.review.title")
             .navigationBarTitleDisplayMode(.inline)

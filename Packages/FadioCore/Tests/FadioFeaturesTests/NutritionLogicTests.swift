@@ -103,11 +103,28 @@ final class NutritionLogicTests: XCTestCase {
         var choice = PortionChoice(unit: .grams, quantity: 100)
         XCTAssertEqual(choice.quickAmounts, [50, 100, 150, 200])
         choice.unit = .portion(Portion(label: "pot", grams: 150))
-        XCTAssertEqual(choice.quickAmounts, [0.5, 1, 2, 3])
-        for amount in choice.quickAmounts {
-            choice.quantity = amount
-            XCTAssertTrue(choice.isValid)
-        }
+        XCTAssertTrue(choice.quickAmounts.isEmpty, "en portions, − et + suffisent")
+    }
+
+    /// Le doigt gardé sur + : de plus en plus vite, sans jamais dépasser ce que l'on peut enregistrer.
+    func testHoldingAStepSpeedsUpWithinTheLimits() {
+        XCTAssertGreaterThan(HoldRamp.delay(after: 0), HoldRamp.delay(after: 5))
+        XCTAssertEqual(HoldRamp.delay(after: 500), 0.08, accuracy: 0.0001)
+        XCTAssertEqual([0, 8, 18].map { HoldRamp.multiplier(at: $0, limit: 5) }, [1, 2, 5])
+        XCTAssertEqual(HoldRamp.multiplier(at: 100, limit: 1), 1)
+
+        var grams = PortionChoice(unit: .grams, quantity: 500)
+        grams.increment(times: 5)
+        XCTAssertEqual(grams.quantity, 550)
+        grams.decrement(times: 100)
+        XCTAssertEqual(grams.quantity, 10)
+        grams.increment(times: 5_000)
+        XCTAssertTrue(grams.isValid)
+
+        var pots = PortionChoice(unit: .portion(Portion(label: "pot", grams: 150)), quantity: 1)
+        pots.increment(times: 1_000)
+        XCTAssertEqual(pots.quantity, 66.5)
+        XCTAssertTrue(pots.isValid)
     }
 
     func testInitialChoicePrefersLastGramsThenFirstPortion() {

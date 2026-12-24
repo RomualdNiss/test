@@ -234,9 +234,8 @@ struct LiveStepperBox: View {
     }
 
     private func button(_ symbol: String, label: LocalizedStringKey, delta: Int) -> some View {
-        Button {
-            step(delta)
-            Haptics.selection()
+        HoldStepButton(maxMultiplier: isWhole ? 1 : 2) { times in
+            step(delta * times)
         } label: {
             Image(systemName: symbol)
                 .font(.title3.weight(.heavy))
@@ -245,8 +244,6 @@ struct LiveStepperBox: View {
                 .background(Color.fadioSurface, in: Capsule())
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
-        .buttonRepeatBehavior(.enabled)
         .accessibilityLabel(Text(label))
     }
 }

@@ -40,7 +40,8 @@ struct FoodRatingCard: View {
     }
 }
 
-/// La dose, en grammes ou en portions : − et +, saisie au clavier, ou une dose courante en un geste.
+/// La dose, en grammes ou en portions : − et + (appui long pour aller vite), saisie au clavier, et en grammes
+/// quelques doses courantes en un geste.
 struct PortionQuantityCard: View {
     @Binding var choice: PortionChoice
 
@@ -73,18 +74,21 @@ struct PortionQuantityCard: View {
             let layout = typeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(spacing: FadioSpacing.s)) : AnyLayout(HStackLayout(spacing: FadioSpacing.s))
             layout {
-                stepButton(symbol: "minus", label: "nutrition.detail.less") { choice.decrement() }
+                stepButton(symbol: "minus", label: "nutrition.detail.less") { choice.decrement(times: $0) }
                 NumberField(titleKey: "nutrition.detail.amount", value: $quantity,
-                            unit: choice.unit == .grams ? String(localized: "nutrition.unit.g") : nil)
+                            unit: choice.unit == .grams ? String(localized: "nutrition.unit.g") : nil,
+                            followsWhileFocused: true)
                     .font(.title3.weight(.bold).monospacedDigit())
                     .padding(.horizontal, FadioSpacing.s)
                     .background(Color.fadioSurface2, in: RoundedRectangle(cornerRadius: FadioRadius.control, style: .continuous))
-                stepButton(symbol: "plus", label: "nutrition.detail.more") { choice.increment() }
+                stepButton(symbol: "plus", label: "nutrition.detail.more") { choice.increment(times: $0) }
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 120 : 64), spacing: FadioSpacing.xs)],
-                      spacing: FadioSpacing.xs) {
-                ForEach(choice.quickAmounts, id: \.self) { amount in
-                    quickButton(amount)
+            if !choice.quickAmounts.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 120 : 64), spacing: FadioSpacing.xs)],
+                          spacing: FadioSpacing.xs) {
+                    ForEach(choice.quickAmounts, id: \.self) { amount in
+                        quickButton(amount)
+                    }
                 }
             }
             if case .portion = choice.unit, choice.isValid {
@@ -126,7 +130,7 @@ struct PortionQuantityCard: View {
             choice.quantity = amount
             Haptics.selection()
         } label: {
-            Text(verbatim: choice.unit == .grams ? Format.grams(amount) : "× " + amount.formatted(.number.precision(.fractionLength(0...1))))
+            Text(verbatim: Format.grams(amount))
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .foregroundStyle(selected ? Color.white : Color.fadioInk)
                 .lineLimit(1)
@@ -140,15 +144,20 @@ struct PortionQuantityCard: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func stepButton(symbol: String, label: LocalizedStringKey, change: @escaping () -> Void) -> some View {
-        Button {
-            change()
+    private func stepButton(symbol: String, label: LocalizedStringKey, change: @escaping (Int) -> Void) -> some View {
+        // En portions, on accélère sans sauter de crans : 0,5 par 0,5.
+        HoldStepButton(maxMultiplier: choice.unit == .grams ? 5 : 1) { times in
+            change(times)
             quantity = choice.quantity
-            Haptics.selection()
         } label: {
             Image(systemName: symbol)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(.fadioInk)
+                .frame(width: 44, height: 44)
+                .background(Color("Surface"), in: Circle())
+                .fadioShadow(0.8)
+                .contentShape(Circle())
         }
-        .buttonStyle(.fadioIcon)
         .accessibilityLabel(Text(label))
     }
 

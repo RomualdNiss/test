@@ -311,6 +311,7 @@ private struct ItemQuantityView: View {
                 .padding(FadioSpacing.m)
             }
             .scrollDismissesKeyboard(.interactively)
+            .keyboardDoneButton()
             .background(Color.fadioBackground.ignoresSafeArea())
             .navigationTitle(Text(verbatim: item.name ?? String(localized: "nutrition.edit.unnamed")))
             .navigationBarTitleDisplayMode(.inline)

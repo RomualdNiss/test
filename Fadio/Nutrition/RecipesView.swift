@@ -268,6 +268,7 @@ private struct RecipeEditorContent: View {
         }
         .fadioGroupedBackground()
         .scrollDismissesKeyboard(.interactively)
+        .keyboardDoneButton()
         .navigationTitle(model.isNew ? LocalizedStringKey("nutrition.recipe.new") : LocalizedStringKey("nutrition.recipe.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

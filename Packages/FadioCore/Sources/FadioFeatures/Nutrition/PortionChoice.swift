@@ -76,16 +76,25 @@ public struct PortionChoice: Hashable, Sendable {
         return 0.5
     }
 
-    /// Les doses proposées en un geste, dans l'unité choisie.
+    /// Les doses proposées en un geste, en grammes. En portions, − et + suffisent.
     public var quickAmounts: [Double] {
         if case .grams = unit { return [50, 100, 150, 200] }
-        return [0.5, 1, 2, 3]
+        return []
     }
 
-    public mutating func increment() { quantity = (quantity + step).rounded(toMultipleOf: step) }
+    /// La plus grande quantité qui reste valable (10 kg), calée sur le pas.
+    private var maxQuantity: Double {
+        guard case .portion(let portion) = unit, portion.grams > 0 else { return 10_000 }
+        return max((10_000 / portion.grams / step).rounded(.down) * step, step)
+    }
 
-    public mutating func decrement() {
-        let next = (quantity - step).rounded(toMultipleOf: step)
+    /// `times` : plusieurs pas d'un coup, quand on garde le doigt appuyé.
+    public mutating func increment(times: Int = 1) {
+        quantity = min((quantity + step * Double(times)).rounded(toMultipleOf: step), maxQuantity)
+    }
+
+    public mutating func decrement(times: Int = 1) {
+        let next = (quantity - step * Double(times)).rounded(toMultipleOf: step)
         quantity = max(next, step)
     }
 
