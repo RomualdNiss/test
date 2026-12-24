@@ -3,12 +3,41 @@ import SwiftUI
 /// Aiguille vers le bon écran selon la phase de l'app.
 struct RootView: View {
     let model: AppModel
+    /// L'animation d'ouverture, par-dessus l'app : une fois par lancement.
+    @State private var showsLaunch: Bool
+    @State private var openedAt = Date.now
+
+    init(model: AppModel) {
+        self.model = model
+        _showsLaunch = State(initialValue: model.phase == .launching)
+    }
 
     var body: some View {
+        ZStack {
+            content
+            if showsLaunch {
+                LaunchView()
+                    .transition(.opacity.combined(with: .scale(scale: 1.12)))
+                    .zIndex(1)
+            }
+        }
+        .task(id: model.phase) { await leaveLaunch() }
+    }
+
+    /// L'app est prête : on laisse finir le saut en cours, puis on découvre l'écran.
+    private func leaveLaunch() async {
+        guard showsLaunch, model.phase != .launching else { return }
+        let left = LaunchView.minimumDuration - Date.now.timeIntervalSince(openedAt)
+        if left > 0 { try? await Task.sleep(for: .seconds(left)) }
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.3)) { showsLaunch = false }
+    }
+
+    private var content: some View {
         Group {
             switch model.phase {
             case .launching:
-                LoadingStateView()
+                Color.fadioBackground.ignoresSafeArea()
             case .signedOut:
                 SignInView()
             case .onboarding:

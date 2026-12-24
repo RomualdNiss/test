@@ -66,7 +66,9 @@ targets:
           - INAlternativeAppName: Fadio
         CFBundleDevelopmentRegion: fr
         CFBundleLocalizations: [fr, en]
-        UILaunchScreen: {}
+        # Le fond de l'app dès la première image : l'animation d'ouverture (`LaunchView`) s'enchaîne sans flash.
+        UILaunchScreen:
+          UIColorName: Background
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         FadioAPIBaseURL: $(API_BASE_URL)
         FadioSupabaseURL: $(SUPABASE_URL)

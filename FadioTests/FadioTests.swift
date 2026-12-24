@@ -108,6 +108,22 @@ final class FadioTests: XCTestCase {
         }
     }
 
+    /// L'ouverture de l'app une fois le logo posé, gardée en captures.
+    @MainActor
+    func testLaunchCaptures() {
+        for scheme in [ColorScheme.light, .dark] {
+            let renderer = ImageRenderer(content: LaunchView(isAnimated: false)
+                .frame(width: 393, height: 852)
+                .environment(\.colorScheme, scheme))
+            renderer.scale = 2
+            guard let image = renderer.uiImage else { return XCTFail("l'ouverture ne se dessine pas") }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "ouverture-\(scheme == .dark ? "sombre" : "clair")"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+
     func testBrandColorsExistInLightAndDark() throws {
         for name in ["AccentColor", "Sky", "Coral", "Success", "Background", "Surface", "Ink"] {
             let color = try XCTUnwrap(UIColor(named: name), name)
