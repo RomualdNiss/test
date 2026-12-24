@@ -23,7 +23,7 @@ private struct BadgesContent: View {
 
     var body: some View {
         YouLoadableContent(state: model.state, isEmpty: { $0.isEmpty }, retry: { await model.load() }) {
-            YouEmptyView(title: "you.badges.empty.title", message: "you.badges.empty.message", symbol: "rosette")
+            FadioEmptyState(pose: .jump, title: "you.badges.empty.title", message: "you.badges.empty.message")
         } content: { badges, stale in
             ScrollView {
                 VStack(alignment: .leading, spacing: FadioSpacing.m) {
@@ -210,13 +210,9 @@ private struct ObjectivesContent: View {
 
     var body: some View {
         YouLoadableContent(state: model.state, isEmpty: { $0.isEmpty && model.pending.isEmpty }, retry: { await model.load() }) {
-            ContentUnavailableView {
-                Label("you.objectives.empty.title", systemImage: "target")
-            } description: {
-                Text("you.objectives.empty.message")
-            } actions: {
+            FadioEmptyState(pose: .letsgo, title: "you.objectives.empty.title", message: "you.objectives.empty.message") {
                 Button("you.objectives.new") { creating = true }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.fadioPrimary)
             }
         } content: { _, stale in
             List {
@@ -464,7 +460,7 @@ private struct ExercisePicker: View {
 
     var body: some View {
         YouLoadableContent(state: state, isEmpty: { $0.isEmpty }, retry: { await load() }) {
-            YouEmptyView(title: "you.objectives.form.noExercise", message: "you.objectives.form.noExerciseMessage", symbol: "dumbbell")
+            FadioEmptyState(pose: .lift, title: "you.objectives.form.noExercise", message: "you.objectives.form.noExerciseMessage")
         } content: { _, _ in
             List(filtered) { exercise in
                 Button {

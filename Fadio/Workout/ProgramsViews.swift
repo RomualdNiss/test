@@ -63,21 +63,13 @@ struct ProgramsView: View {
                 case .failed(let failure, _):
                     ErrorStateView(message: failure.userMessage) { await model.load() }
                 case .loaded:
-                    ContentUnavailableView {
-                        VStack(spacing: FadioSpacing.s) {
-                            MascotView(pose: .tip, size: 96)
-                            Text("workout.programs.empty.title")
-                        }
-                    } description: {
-                        Text("workout.programs.empty.message")
-                    } actions: {
+                    FadioEmptyState(pose: .tip, title: "workout.programs.empty.title", message: "workout.programs.empty.message") {
                         Button {
                             showsCreate = true
                         } label: {
                             Label("workout.programs.create", systemImage: "plus")
                         }
                         .buttonStyle(.fadioPrimary)
-                        .frame(maxWidth: 320)
                     }
                     .background(Color.fadioBackground)
                 }
@@ -242,16 +234,13 @@ struct RoutineView: View {
                 case .failed(let failure, nil):
                     ErrorStateView(message: failure.userMessage) { await model.load() }
                 default:
-                    ContentUnavailableView {
-                        Label("workout.routine.empty", systemImage: "calendar")
-                    } actions: {
+                    FadioEmptyState(pose: .letsgo, title: "workout.routine.empty") {
                         Button {
                             showsAddDay = true
                         } label: {
                             Label("workout.routine.addDay", systemImage: "plus")
                         }
                         .buttonStyle(.fadioPrimary)
-                        .frame(maxWidth: 320)
                     }
                     .background(Color.fadioBackground)
                 }

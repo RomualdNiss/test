@@ -120,9 +120,9 @@ struct ExerciseCatalogView: View {
         } else if let error = catalog.error {
             ErrorStateView(message: error.userMessage) { await catalog.refresh() }
         } else if !catalog.searchText.isEmpty {
-            ContentUnavailableView.search(text: catalog.searchText)
+            FadioEmptyState(pose: .search, title: "today.search.empty \(catalog.searchText)", message: "workout.catalog.search.empty")
         } else {
-            ContentUnavailableView("workout.catalog.empty", systemImage: "dumbbell")
+            FadioEmptyState(pose: .lift, title: "workout.catalog.empty")
         }
     }
 

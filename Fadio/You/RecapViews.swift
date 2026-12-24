@@ -141,7 +141,7 @@ private struct RecapContent: View {
             } else if model.state.isLoading {
                 loading
             } else {
-                YouEmptyView(title: "recap.empty.title", message: "recap.empty.message", symbol: "calendar")
+                FadioEmptyState(pose: .tip, title: "recap.empty.title", message: "recap.empty.message")
                     .frame(minHeight: 280)
             }
         } else if let error = model.state.error {

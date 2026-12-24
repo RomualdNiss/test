@@ -207,19 +207,6 @@ private struct SearchEmptyState: View {
     let query: String
 
     var body: some View {
-        VStack(spacing: FadioSpacing.s) {
-            MascotView(pose: .search, size: 120)
-                .accessibilityHidden(true)
-            Text("today.search.empty \(query)")
-                .font(.headline)
-                .foregroundStyle(.fadioInk)
-                .multilineTextAlignment(.center)
-            Text("today.search.empty.detail")
-                .font(.subheadline)
-                .foregroundStyle(.fadioInk2)
-                .multilineTextAlignment(.center)
-        }
-        .padding(FadioSpacing.xl)
-        .accessibilityElement(children: .combine)
+        FadioEmptyState(pose: .search, title: "today.search.empty \(query)", message: "today.search.empty.detail")
     }
 }

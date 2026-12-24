@@ -99,7 +99,7 @@ struct DashboardWidgetView: View {
         switch widget {
         case .energy:
             if let summary = today.summary.value {
-                EnergyHeroCard(balance: EnergyBalance(summary: summary), day: today.day)
+                EnergyHeroCard(balance: EnergyBalance(summary: summary).started(isToday: today.isToday), day: today.day)
             }
         case .now:
             if let now = today.now {
@@ -113,7 +113,7 @@ struct DashboardWidgetView: View {
             }
         case .macros:
             if let ring = today.ring {
-                MacrosWidget(ring: ring)
+                MacrosWidget(ring: ring.started(isToday: today.isToday))
             }
         case .water: WaterWidget()
         case .steps: StepsWidget()
@@ -304,12 +304,17 @@ private struct EmptyDayCard: View {
 
     var body: some View {
         FadioCard(style: .tinted(.fadioViolet)) {
-            Text("today.empty.title")
-                .font(.headline)
-            Text("today.empty.detail")
-                .font(.subheadline)
-                .foregroundStyle(.fadioInk2)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: FadioSpacing.s) {
+                MascotView(pose: .hello, size: 72)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("today.empty.title")
+                        .font(.headline)
+                    Text("today.empty.detail")
+                        .font(.subheadline)
+                        .foregroundStyle(.fadioInk2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             Button {
                 router.present(.today(.actions))
             } label: {
@@ -511,7 +516,7 @@ private struct DailyGoalsWidget: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let goals = DailyGoals.build(summary: summary, extraWater: today.pendingWater[today.day] ?? 0)
+        let goals = DailyGoals.build(summary: summary, extraWater: today.pendingWater[today.day] ?? 0, isToday: today.isToday)
         let score = DailyGoalScore(goals: goals)
         FadioCard {
             header(score)
@@ -908,7 +913,10 @@ private struct StepsWidget: View {
     }
 
     private func detail(steps: Double?, progress: Double?, goal: Double?) -> String? {
-        guard steps != nil else { return String(localized: "today.steps.none") }
+        guard steps != nil else {
+            guard let goal, today.isToday else { return String(localized: "today.steps.none") }
+            return String(localized: "today.steps.none.goal \(Format.whole(goal))")
+        }
         guard let progress, let goal else { return nil }
         return String(localized: "today.steps.of \(Int((progress * 100).rounded())) \(Format.whole(goal))")
     }
@@ -1134,9 +1142,7 @@ private struct StreaksWidget: View {
             FadioCard {
                 WidgetCaption(title: String(localized: "today.widget.streaks"), symbol: "flame.fill", color: .fadioAmber, chevron: true)
                 if streaks.isEmpty {
-                    Text("today.streaks.none")
-                        .font(.subheadline)
-                        .foregroundStyle(.fadioInk2)
+                    FadioEmptyLine("today.streaks.none", pose: .flame)
                 } else {
                     ForEach(streaks, id: \.key) { streak in
                         HStack(spacing: FadioSpacing.s) {

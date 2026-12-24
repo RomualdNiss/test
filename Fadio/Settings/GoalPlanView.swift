@@ -384,7 +384,7 @@ struct GoalHistoryView: View {
         Group {
             if let value = history.value {
                 if value.history.isEmpty {
-                    ContentUnavailableView("settings.goalPlan.history.empty", systemImage: "clock")
+                    FadioEmptyState(pose: .tip, title: "settings.goalPlan.history.empty")
                 } else {
                     List {
                         if history.isStale {

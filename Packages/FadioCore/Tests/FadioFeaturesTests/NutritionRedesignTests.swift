@@ -306,6 +306,102 @@ final class NutritionRedesignTests: XCTestCase {
         XCTAssertNil(NutritionMemory(store: store).fasting)
     }
 
+    // MARK: Jeûne et compte
+
+    @MainActor
+    private func fastingAccount(_ json: String, writer: RecordingWriter) -> (StubSender, FadioContext) {
+        let sender = StubSender()
+        sender.respond("GET /fasting", json: json)
+        return (sender, FadioContext.stub(sender, writer: writer))
+    }
+
+    @MainActor
+    func testFastingStaysOnTheDeviceUntilTheServerKnowsIt() async {
+        let writer = RecordingWriter()
+        let memory = NutritionMemory(store: InMemoryNutritionStore())
+        memory.startFast(at: Date(timeIntervalSince1970: 1_000_000))
+        // Serveur ancien (route inconnue), puis table absente.
+        await memory.syncFasting(FadioContext.stub(StubSender(), writer: writer))
+        let (_, context) = fastingAccount(#"{"configured":false,"sessions":[]}"#, writer: writer)
+        await memory.syncFasting(context)
+        XCTAssertTrue(writer.writes.isEmpty)
+        XCTAssertFalse(memory.isFastingShared)
+        XCTAssertNotNil(memory.fasting)
+    }
+
+    @MainActor
+    func testFastsFromBeforeTheSyncAreSentOnceOldestFirst() async throws {
+        // Le format d'avant : pas d'identifiant.
+        let store = InMemoryNutritionStore()
+        store.set(Data(#"{"value":[{"start":200000,"plan":"16:8","end":260000},{"start":100000,"plan":"14:10","end":150000}]}"#.utf8), for: "fastingHistory")
+        store.set(Data(#"{"value":{"start":300000,"plan":"18:6"}}"#.utf8), for: "fasting")
+        let memory = NutritionMemory(store: store)
+        XCTAssertEqual(memory.fastingHistory.count, 2)
+        let ids = memory.fastingHistory.compactMap(\.id)
+        XCTAssertEqual(ids.count, 2)
+        XCTAssertEqual(NutritionMemory(store: store).fastingHistory.compactMap(\.id), ids, "les identifiants restent")
+
+        let writer = RecordingWriter()
+        writer.keepsPending = true
+        let (_, context) = fastingAccount(#"{"configured":true,"sessions":[]}"#, writer: writer)
+        await memory.syncFasting(context)
+        XCTAssertEqual(writer.writes.count, 3)
+        let oldest = try XCTUnwrap(ids.last).uuidString.lowercased()
+        XCTAssertEqual(writer.writes.first?.request.path, "/fasting/sessions/\(oldest)")
+        XCTAssertTrue(memory.isFastingShared)
+        // Rien de reçu encore par le serveur : son état vide n'efface rien, et rien ne repart.
+        await memory.syncFasting(context)
+        XCTAssertEqual(writer.writes.count, 3)
+        XCTAssertNotNil(memory.fasting)
+        XCTAssertEqual(memory.fastingHistory.count, 2)
+    }
+
+    @MainActor
+    func testFastEndedElsewhereEndsHere() async throws {
+        let memory = NutritionMemory(store: InMemoryNutritionStore())
+        let start = Date(timeIntervalSince1970: 1_797_000_000.4567)
+        memory.startFast(at: start)
+        let id = try XCTUnwrap(memory.fasting?.id).uuidString.lowercased()
+        let writer = RecordingWriter()
+        let (sender, context) = fastingAccount(#"{"configured":true,"sessions":[]}"#, writer: writer)
+        await memory.syncFasting(context)
+        XCTAssertEqual(writer.writes.count, 1)
+
+        var changes = 0
+        memory.onFastingChange = { changes += 1 }
+        let startText = WorkoutDates.string(start)
+        sender.respond("GET /fasting", json: #"{"configured":true,"sessions":[{"id":"\#(id)","plan":"16:8","startedAt":"\#(startText)","endedAt":null}]}"#)
+        await memory.syncFasting(context)
+        XCTAssertEqual(changes, 0, "le même jeûne : l'écran verrouillé n'est pas relancé")
+        XCTAssertEqual(memory.fasting?.start, start)
+
+        let endText = WorkoutDates.string(start.addingTimeInterval(57_600))
+        sender.respond("GET /fasting", json: #"{"configured":true,"sessions":[{"id":"\#(id)","plan":"16:8","startedAt":"\#(startText)","endedAt":"\#(endText)"}]}"#)
+        await memory.syncFasting(context)
+        XCTAssertNil(memory.fasting)
+        XCTAssertEqual(memory.fastingHistory.count, 1)
+        XCTAssertEqual(changes, 1)
+    }
+
+    func testMergeKeepsWhatTheServerDoesNotKnow() {
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        func fast(_ hours: Double, _ plan: FastingPlan = .sixteenEight, end: Double? = nil) -> FastingSession {
+            FastingSession(start: t0.addingTimeInterval(hours * 3_600), plan: plan, end: end.map { t0.addingTimeInterval($0 * 3_600) }, id: UUID())
+        }
+        let old = fast(0, end: 16), mine = fast(24)
+        let local = FastingState(current: mine, history: [old], plan: .sixteenEight)
+        XCTAssertEqual(local.merged(with: [], limit: 30), local, "un serveur vide n'efface rien")
+        // Un autre appareil a commencé puis terminé un jeûne plus récent : le mien a été remplacé.
+        let newer = fast(48, .eighteenSix, end: 66)
+        let replaced = local.merged(with: [newer], limit: 30)
+        XCTAssertNil(replaced.current)
+        XCTAssertEqual(replaced.history, [newer, old])
+        XCTAssertEqual(replaced.plan, .eighteenSix)
+        // Un plan choisi ici, sans jeûne en cours, n'est pas remis à l'ancien.
+        let idle = FastingState(current: nil, history: [old], plan: .fourteenTen)
+        XCTAssertEqual(idle.merged(with: [old], limit: 30), idle)
+    }
+
     @MainActor
     func testShoppingListAndSettingsPersist() async throws {
         let store = InMemoryNutritionStore()

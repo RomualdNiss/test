@@ -456,9 +456,7 @@ private struct RecentSessionsCard: View {
                 }
             }
             if sessions.isEmpty {
-                Text("workout.training.recent.empty")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.fadioInk2)
+                FadioEmptyLine("workout.training.recent.empty", pose: .lift)
             }
             ForEach(sessions) { session in
                 NavigationLink(value: WorkoutSheet.session(id: session.id)) {

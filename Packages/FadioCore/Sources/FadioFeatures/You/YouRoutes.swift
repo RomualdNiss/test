@@ -18,6 +18,8 @@ public enum YouSheet: Hashable, Sendable {
     case objectives
     /// CONTRAT : classement entre amis.
     case leaderboard
+    /// Les défis entre amis (depuis une notification).
+    case challenges
     /// CONTRAT : poids et mensurations dans le temps.
     case weightHistory
 

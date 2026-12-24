@@ -19,9 +19,7 @@ struct DayFeedSection: View {
             }
             let items = today.feed
             if items.isEmpty {
-                Text("today.feed.empty")
-                    .font(.subheadline)
-                    .foregroundStyle(.fadioInk2)
+                FadioEmptyLine("today.feed.empty", pose: .apple)
                     .padding(.vertical, FadioSpacing.xs)
             } else {
                 let shown = visible(items)

@@ -253,6 +253,10 @@
     "fr": "Hors ligne · catalogue gardé sur l'iPhone",
     "en": "Offline · catalog saved on this iPhone"
   },
+  "workout.catalog.search.empty": {
+    "fr": "Essaie un autre mot, ou crée ton propre exercice.",
+    "en": "Try another word, or create your own exercise."
+  },
   "workout.catalog.empty": {
     "fr": "Aucun exercice",
     "en": "No exercises"

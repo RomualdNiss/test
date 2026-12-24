@@ -84,29 +84,13 @@ private struct RecipesContent: View {
         default:
             let recipes = model.recipes.value ?? []
             if recipes.isEmpty {
-                ScrollView {
-                    VStack(spacing: FadioSpacing.s) {
-                        MascotView(pose: .tip, size: 96)
-                        Text("nutrition.recipes.empty.title")
-                            .font(.title3.weight(.heavy))
-                            .foregroundStyle(.fadioInk)
-                            .multilineTextAlignment(.center)
-                            .accessibilityAddTraits(.isHeader)
-                        Text("nutrition.recipes.empty.message")
-                            .font(.subheadline)
-                            .foregroundStyle(.fadioInk2)
-                            .multilineTextAlignment(.center)
-                        Button {
-                            editing = RecipeEditing(recipe: nil)
-                        } label: {
-                            Label("nutrition.recipes.new", systemImage: "plus")
-                        }
-                        .buttonStyle(.fadioPrimary)
-                        .padding(.top, FadioSpacing.xs)
+                FadioEmptyState(pose: .apple, title: "nutrition.recipes.empty.title", message: "nutrition.recipes.empty.message") {
+                    Button {
+                        editing = RecipeEditing(recipe: nil)
+                    } label: {
+                        Label("nutrition.recipes.new", systemImage: "plus")
                     }
-                    .padding(FadioSpacing.xl)
-                    .frame(maxWidth: 480)
-                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.fadioPrimary)
                 }
                 .background(Color.fadioBackground.ignoresSafeArea())
             } else {

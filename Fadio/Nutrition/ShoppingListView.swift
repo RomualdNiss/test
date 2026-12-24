@@ -83,9 +83,7 @@ struct ShoppingListView: View {
 
                 if memory.shopping.isEmpty {
                     Section {
-                        Text("nutrition.shopping.empty")
-                            .font(.subheadline)
-                            .foregroundStyle(.fadioInk2)
+                        FadioEmptyLine("nutrition.shopping.empty", pose: .apple)
                     }
                 }
 

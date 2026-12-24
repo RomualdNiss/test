@@ -306,19 +306,28 @@ final class SocialChallengeTests: XCTestCase {
         let ctx = stubContext()
         let range = ChallengeRules.range(.week, containing: ctx.today, context: ctx)
         let challenge = SocialChallenge(id: "c", metric: .workouts, period: .week, target: 3, start: range.start, end: range.end,
-                                        demoParticipants: [ChallengeParticipant(id: "u1", name: "Léa", value: 2),
-                                                           ChallengeParticipant(id: "u2", name: "Hugo", value: 5)])
-        let sessions = [try session("a", "2026-12-14", minutes: 60, calories: 400), try session("b", "2026-12-16", minutes: 60, calories: 400)]
+                                        share: ChallengeShare(isOwner: true, participants: [
+                                            ChallengeParticipant(id: "moi", name: "Camille", isMe: true, value: 2),
+                                            ChallengeParticipant(id: "u1", name: "Léa", value: 2),
+                                            ChallengeParticipant(id: "u2", name: "Hugo", value: 5),
+                                            ChallengeParticipant(id: "u3", name: "Nora", hasJoined: false, value: nil)]))
+        // Partagé : seules les valeurs du serveur comptent, jamais mes séances lues ici.
+        let sessions = [try session("a", "2026-12-14", minutes: 60, calories: 400)]
         let summary = ChallengeSummary.make(challenge, sessions: sessions, today: ctx.today, context: ctx)
         XCTAssertEqual(summary.myValue, 2)
         XCTAssertEqual(summary.progress, 2.0 / 3.0, accuracy: 0.0001)
         XCTAssertEqual(summary.status, .active)
         XCTAssertEqual(summary.daysLeft, 4) // jeudi → dimanche
-        XCTAssertEqual(summary.standings.map(\.id), ["u2", ChallengeSummary.meID, "u1"])
+        XCTAssertEqual(summary.standings.map(\.id), ["u2", "moi", "u1"])
         XCTAssertEqual(summary.standings.map(\.rank), [1, 2, 2])
+        XCTAssertNil(summary.standings[1].name, "moi")
+        XCTAssertEqual(summary.waitingCount, 1, "Nora n'a pas répondu : pas de valeur, pas de rang")
 
-        let done = ChallengeSummary.make(challenge, sessions: sessions + [try session("c", "2026-12-17", minutes: 10, calories: 50)],
-                                         today: ctx.today, context: ctx)
+        // Pas encore envoyé : ma progression vient de mes séances.
+        var local = challenge
+        local.share = nil
+        let three = try ["2026-12-14", "2026-12-16", "2026-12-17"].map { try session($0, $0, minutes: 10, calories: 50) }
+        let done = ChallengeSummary.make(local, sessions: three, today: ctx.today, context: ctx)
         XCTAssertEqual(done.status, .completed)
         XCTAssertEqual(done.progress, 1)
         let later = ChallengeSummary.make(challenge, sessions: sessions, today: range.end.adding(days: 3), context: ctx)
@@ -327,37 +336,128 @@ final class SocialChallengeTests: XCTestCase {
     }
 
     @MainActor
-    func testBookKeepsChallengesOnDeviceAndModelCreatesClampedOnes() async throws {
-        let store = InMemorySocialChallengeStore()
-        let ctx = DemoServer.context(now: thursday, timeZone: paris)
-        let model = SocialChallengesModel(context: ctx, book: SocialChallengeBook(store: store))
-        XCTAssertEqual(model.challenges, [])
-        let created = model.create(metric: .workouts, period: .week, target: 50, friendIDs: ["u-lea"], id: "x")
-        XCTAssertEqual(created.target, 7)
-        XCTAssertEqual(created.start.rawValue, "2026-12-14")
-        // Un autre modèle sur le même stockage retrouve le défi (il survit au relancement).
-        let again = SocialChallengesModel(context: ctx, book: SocialChallengeBook(store: store))
-        XCTAssertEqual(again.challenges.map(\.id), ["x"])
-        await again.load()
-        XCTAssertNil(again.sessions.error)
-        // Démo : 3 séances faites cette semaine (lundi → mercredi).
-        XCTAssertEqual(again.summaries.first?.myValue, 3)
-        again.delete(id: "x")
-        XCTAssertEqual(SocialChallengeBook(store: store).challenges, [])
+    private func makeModel(_ json: String?, writer: RecordingWriter = RecordingWriter(),
+                       store: SocialChallengeStoring = InMemorySocialChallengeStore()) -> (SocialChallengesModel, StubSender) {
+        let sender = StubSender()
+        sender.respond("GET /workouts/sessions", json: #"{"sessions":[]}"#)
+        if let json { sender.respond("GET /social/challenges", json: json) }
+        let now = thursday
+        let context = FadioContext.stub(sender, writer: writer, now: { now }, timeZone: paris)
+        return (SocialChallengesModel(context: context, book: SocialChallengeBook(store: store)), sender)
+    }
+
+    private func list(id: String, isOwner: Bool = true, myStatus: String = "joined", start: String = "2026-12-14", end: String = "2026-12-20") -> String {
+        """
+        {"configured":true,"challenges":[{"id":"\(id)","metric":"workouts","period":"week","target":3,"start":"\(start)","end":"\(end)",
+        "ownerId":"\(isOwner ? "moi" : "u-lea")","isOwner":\(isOwner),"myStatus":"\(myStatus)","participants":[
+        {"user":{"id":"moi","displayName":"Camille"},"isMe":true,"status":"\(myStatus)","value":\(myStatus == "joined" ? "2" : "null")},
+        {"user":{"id":"u-lea","displayName":"Léa"},"isMe":false,"status":"joined","value":null}]}]}
+        """
     }
 
     @MainActor
-    func testDemoSampleIsMarkedAndOnlyWhenEmpty() async throws {
-        let ctx = DemoServer.context(now: thursday, timeZone: paris)
+    func testChallengeWaitsForAServerThatKnowsItThenLeavesOnce() async throws {
         let store = InMemorySocialChallengeStore()
-        let model = SocialChallengesModel(context: ctx, book: SocialChallengeBook(store: store), includeDemo: true)
-        XCTAssertTrue(model.hasDemo)
-        XCTAssertTrue(model.challenges.allSatisfy(\.isDemo))
+        let writer = RecordingWriter()
+        let (model, sender) = makeModel(nil, writer: writer, store: store)
+        let created = model.create(metric: .workouts, period: .week, target: 50, friendIDs: ["u-lea"])
+        XCTAssertEqual(created.target, 7)
+        XCTAssertEqual(created.start.rawValue, "2026-12-14")
+        XCTAssertEqual(created.id, created.id.lowercased())
+
+        // Hors ligne, route inconnue, puis table absente : rien ne part, le défi reste.
         await model.load()
-        let summary = try XCTUnwrap(model.summaries.first)
-        XCTAssertEqual(summary.standings.count, 4)
-        model.create(metric: .minutes, period: .month, target: 300, friendIDs: [])
-        XCTAssertFalse(model.hasDemo)
+        sender.respond("GET /social/challenges", status: 404, json: #"{"error":"not-found"}"#)
+        await model.load()
+        sender.respond("GET /social/challenges", json: #"{"configured":false,"challenges":[]}"#)
+        await model.load()
+        XCTAssertTrue(writer.writes.isEmpty)
+        XCTAssertFalse(model.isShared)
+        XCTAssertEqual(model.challenges.map(\.id), [created.id])
+
+        // Le serveur est prêt : un seul envoi, même avec deux écrans.
+        sender.respond("GET /social/challenges", json: #"{"configured":true,"challenges":[]}"#)
+        await model.load()
+        await model.load()
+        XCTAssertEqual(writer.writes.map(\.request.path), ["/social/challenges"])
+        let body = String(decoding: try XCTUnwrap(writer.writes.first?.request.body), as: UTF8.self)
+        XCTAssertTrue(body.contains("u-lea"))
+        XCTAssertEqual(model.challenges.count, 1, "visible en attendant la réponse")
+
+        sender.respond("GET /social/challenges", json: list(id: created.id))
+        await model.load()
+        XCTAssertEqual(SocialChallengeBook(store: store).challenges, [])
+        XCTAssertEqual(model.challenges.count, 1)
+        XCTAssertNotNil(model.challenges.first?.share)
+        XCTAssertEqual(model.summaries.first?.myValue, 2)
+    }
+
+    @MainActor
+    func testInvitationIsAnsweredAtOnceAndNotUndoneByAnOldAnswer() async throws {
+        let writer = RecordingWriter()
+        writer.keepsPending = true
+        let (model, sender) = makeModel(list(id: "d1", isOwner: false, myStatus: "invited"), writer: writer)
+        await model.load()
+        let invitation = try XCTUnwrap(model.summaries.first)
+        XCTAssertTrue(invitation.isInvitation)
+        XCTAssertEqual(invitation.challenge.share?.ownerName, "Léa")
+        XCTAssertEqual(invitation.standings, [], "aucune valeur avant d'avoir rejoint")
+        XCTAssertEqual(invitation.joinedCount, 1)
+
+        await model.answer(invitation.challenge, accept: true)
+        XCTAssertEqual(writer.writes.map(\.request.path), ["/social/challenges/d1/accept"])
+        XCTAssertEqual(model.summaries.first?.isInvitation, false)
+        await model.load()
+        XCTAssertEqual(model.summaries.first?.isInvitation, false, "l'envoi attend encore : l'ancienne réponse ne l'annule pas")
+
+        writer.keepsPending = false
+        sender.respond("GET /social/challenges", json: list(id: "d1", isOwner: false))
+        await model.load()
+        XCTAssertEqual(model.summaries.first?.myValue, 2)
+        // Quitter le défi d'un ami, sans le supprimer.
+        await model.remove(try XCTUnwrap(model.challenges.first))
+        XCTAssertEqual(writer.writes.last?.request.path, "/social/challenges/d1/decline")
+        XCTAssertEqual(model.challenges, [])
+    }
+
+    @MainActor
+    func testOwnerDeletesAndPastInvitationsDisappear() async throws {
+        let writer = RecordingWriter()
+        let (mine, _) = makeModel(list(id: "d1"), writer: writer)
+        await mine.load()
+        await mine.remove(try XCTUnwrap(mine.challenges.first))
+        XCTAssertEqual(writer.writes.map(\.request.method), [.delete])
+        let (late, _) = makeModel(list(id: "d2", isOwner: false, myStatus: "invited", start: "2026-12-07", end: "2026-12-13"))
+        await late.load()
+        XCTAssertEqual(late.challenges, [])
+    }
+
+    /// La liste gardée par l'ancienne version (avec `isDemo` et `demoParticipants`) reste lisible.
+    @MainActor
+    func testOldBookIsStillRead() throws {
+        let store = InMemorySocialChallengeStore()
+        store.saveData(Data(#"[{"id":"A","metric":"workouts","period":"week","target":3,"start":"2026-12-14","end":"2026-12-20","invitedFriendIDs":["u"],"isDemo":false,"demoParticipants":[]}]"#.utf8))
+        XCTAssertEqual(SocialChallengeBook(store: store).challenges.map(\.id), ["A"])
+    }
+
+    @MainActor
+    func testDemoShowsAChallengeAndAnInvitation() async throws {
+        let ctx = DemoServer.context(now: thursday, timeZone: paris)
+        let model = SocialChallengesModel(context: ctx, book: SocialChallengeBook(store: InMemorySocialChallengeStore()))
+        await model.load()
+        XCTAssertEqual(model.summaries.map(\.isInvitation), [true, false])
+        XCTAssertEqual(model.summaries.last?.standings.count, 3)
+        XCTAssertEqual(model.summaries.last?.waitingCount, 1)
+    }
+
+    func testChallengeNotificationsOpenTheChallenges() {
+        for type in ["challenge_invite_received", "challenge_accepted"] {
+            XCTAssertEqual(NotificationLink.link(userInfo: ["type": type]), .screen(.challenges))
+            XCTAssertEqual(NotificationGroup.kind(of: type), .challenge)
+        }
+        XCTAssertEqual(NotificationGroup(id: "n", kind: .challenge).target, .challenges)
+        XCTAssertTrue(NotificationGroup(id: "n", kind: .challenge, rawType: "challenge_accepted").isChallengeAccepted)
+        XCTAssertFalse(NotificationGroup(id: "n", kind: .challenge, rawType: "challenge_invite_received").isChallengeAccepted)
     }
 }
 
@@ -410,10 +510,11 @@ final class ChallengeStandingPhotoTests: XCTestCase {
         let home = SocialHomeModel(context: context, currentUserID: nil)
         await home.load()
         XCTAssertFalse(home.friendList.isEmpty)
-        let challenge = try XCTUnwrap(SocialChallengeDemo.samples(today: context.today, context: context).first)
-        let summary = ChallengeSummary.make(challenge, sessions: [], today: context.today, context: context)
+        let model = SocialChallengesModel(context: context, book: SocialChallengeBook(store: InMemorySocialChallengeStore()))
+        await model.load()
+        let summary = try XCTUnwrap(model.summaries.last)
         let others = summary.standings.filter { !$0.isMe }
-        XCTAssertEqual(others.count, 3)
+        XCTAssertEqual(others.count, 2)
         for standing in others {
             XCTAssertNotNil(standing.friend(among: home.friendList), standing.id)
         }

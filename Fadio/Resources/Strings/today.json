@@ -1717,6 +1717,10 @@
     "fr": "Pesées indisponibles",
     "en": "Weigh-ins unavailable"
   },
+  "today.steps.none.goal %@": {
+    "fr": "Aucun pas reçu · objectif %@",
+    "en": "No steps yet · goal %@"
+  },
   "today.steps.none": {
     "fr": "Aucun pas reçu",
     "en": "No steps yet"

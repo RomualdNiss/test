@@ -70,6 +70,7 @@ struct YouRouteContent: View {
         case .badges: YouBadgesView()
         case .objectives: YouObjectivesView()
         case .leaderboard: SocialLeaderboardScreen()
+        case .challenges: SocialChallengesScreen()
         case .weightHistory: YouWeightHistoryView()
         case .recap: YouRecapView()
         case .monthGoals: YouMonthGoalsView()
@@ -200,9 +201,7 @@ private struct YouHome: View {
                 FadioCard {
                     let unlocks = model.recentUnlocks
                     if unlocks.isEmpty {
-                        Text("you.badges.recent.none")
-                            .font(.subheadline)
-                            .foregroundStyle(Color.fadioInk2)
+                        FadioEmptyLine("you.badges.recent.none", pose: .jump)
                     } else {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(alignment: .top, spacing: FadioSpacing.s) {

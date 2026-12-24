@@ -418,9 +418,7 @@ private struct ProgramsCard: View {
                 .font(.title3.weight(.bold))
                 .accessibilityAddTraits(.isHeader)
             if model.routines.isEmpty {
-                Text("today.week.programs.empty")
-                    .font(.subheadline)
-                    .foregroundStyle(.fadioInk2)
+                FadioEmptyLine("today.week.programs.empty", pose: .tip)
             } else {
                 ForEach(model.routines.prefix(4)) { routine in
                     Button {

@@ -100,21 +100,6 @@ struct YouStaleNote: View {
     }
 }
 
-/// Un état vide avec symbole et texte.
-struct YouEmptyView: View {
-    let title: LocalizedStringKey
-    let message: LocalizedStringKey
-    let symbol: String
-
-    var body: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: symbol)
-        } description: {
-            Text(message)
-        }
-    }
-}
-
 /// Quand : « il y a 2 h » aujourd'hui, « Hier », sinon le jour (« vendredi 18 décembre »), au calendrier
 /// du profil. Le format relatif seul arrondit l'écart (vendredi soir vu lundi matin → « avant-hier »).
 struct YouRelativeTime: View {
@@ -172,6 +157,7 @@ enum YouSyncLabel {
     static var friend: String { String(localized: "you.sync.friend") }
     static var report: String { String(localized: "you.sync.report") }
     static var notification: String { String(localized: "you.sync.notification") }
+    static var challenge: String { String(localized: "you.sync.challenge") }
     static var objective: String { String(localized: "you.sync.objective") }
     static var share: String { String(localized: "you.sync.share") }
     static var monthGoals: String { String(localized: "you.sync.monthGoals") }

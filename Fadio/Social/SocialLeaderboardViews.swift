@@ -117,20 +117,9 @@ struct SocialLeaderboardSection: View {
             if model.isUnavailable {
                 soonCard
             } else if rows.isEmpty {
-                FadioCard {
-                    VStack(spacing: FadioSpacing.s) {
-                        Image(systemName: "trophy")
-                            .font(.largeTitle)
-                            .foregroundStyle(.fadioAmberText)
-                            .accessibilityHidden(true)
-                        Text("you.leaderboard.empty.title")
-                            .font(.headline)
-                        Text("you.leaderboard.empty.message")
-                            .font(.subheadline)
-                            .foregroundStyle(.fadioInk2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
+                FadioEmptyCard(pose: .run, title: "you.leaderboard.empty.title", message: "you.leaderboard.empty.message") {
+                    Button("social.invite.title") { router.present(.social(.invite)) }
+                        .buttonStyle(.fadioPrimary)
                 }
             } else {
                 if let gap = SocialRanking.gapToNext(rows) {

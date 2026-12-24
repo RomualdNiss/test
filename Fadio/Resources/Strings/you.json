@@ -481,6 +481,10 @@
     "fr": "%@ te lance un défi",
     "en": "%@ challenged you"
   },
+  "you.notifications.challenge.accepted %@": {
+    "fr": "%@ a rejoint ton défi",
+    "en": "%@ joined your challenge"
+  },
   "you.notifications.badge.named %@": {
     "fr": "Badge débloqué : %@",
     "en": "Badge unlocked: %@"
@@ -910,6 +914,10 @@
   "you.sync.notification": {
     "fr": "Notification lue",
     "en": "Notification read"
+  },
+  "you.sync.challenge": {
+    "fr": "Défi",
+    "en": "Challenge"
   },
   "you.sync.objective": {
     "fr": "Objectif",

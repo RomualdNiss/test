@@ -18,6 +18,8 @@ public enum NotificationLink {
         switch type {
         case "friend_request_received", "friend_request_accepted":
             return .friends
+        case "challenge_invite_received", "challenge_accepted":
+            return .screen(.challenges)
         case "weekly_report":
             return .insight
         case _ where type.hasPrefix("social_"):

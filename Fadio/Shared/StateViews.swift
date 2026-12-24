@@ -16,14 +16,9 @@ struct ErrorStateView: View {
     let retry: () async -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Label("state.error.title", systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(verbatim: message)
-        } actions: {
+        FadioEmptyState(pose: .sad, title: Text("state.error.title"), message: Text(verbatim: message)) {
             Button("action.retry") { Task { await retry() } }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(.fadioPrimary)
         }
     }
 }

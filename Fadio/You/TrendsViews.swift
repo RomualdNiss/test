@@ -42,7 +42,7 @@ private struct WeightHistoryContent: View {
                 let points = model.state.value ?? []
                 if model.state.isStale { YouStaleNote() }
                 if points.isEmpty {
-                    YouEmptyView(title: "you.weight.empty.title", message: "you.weight.empty.message", symbol: "scalemass")
+                    FadioEmptyState(pose: .insights, title: "you.weight.empty.title", message: "you.weight.empty.message")
                 } else {
                     Section {
                         YouWeightChart(points: points, context: context)

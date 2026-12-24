@@ -207,9 +207,7 @@ struct YouWeightCard: View {
                 .font(.caption)
                 .foregroundStyle(Color.fadioInk2)
         } else {
-            Text("you.weight.empty.message")
-                .font(.subheadline)
-                .foregroundStyle(Color.fadioInk2)
+            FadioEmptyLine("you.weight.empty.message", pose: .insights)
         }
     }
 }
@@ -349,9 +347,7 @@ struct YouBodyCard: View {
             FadioCard {
                 let changes = model.measurements
                 if changes.isEmpty {
-                    Text("you.body.empty")
-                        .font(.subheadline)
-                        .foregroundStyle(Color.fadioInk2)
+                    FadioEmptyLine("you.body.empty", pose: .tip)
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: cellWidth), spacing: FadioSpacing.s)], alignment: .leading,
                               spacing: FadioSpacing.s) {

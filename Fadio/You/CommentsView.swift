@@ -29,7 +29,7 @@ private struct CommentsContent: View {
 
     var body: some View {
         YouLoadableContent(state: model.state, isEmpty: { $0.isEmpty }, retry: { await model.load() }) {
-            YouEmptyView(title: "you.comments.empty.title", message: "you.comments.empty.message", symbol: "bubble.left.and.bubble.right")
+            FadioEmptyState(pose: .hello, title: "you.comments.empty.title", message: "you.comments.empty.message")
         } content: { items, stale in
             List {
                 if stale { YouStaleNote() }

@@ -11,7 +11,7 @@ struct ProfileEditView: View {
             if let model {
                 ProfileForm(model: model)
             } else if app.profile == nil {
-                ContentUnavailableView("settings.profile.unavailable", systemImage: "person.crop.circle.badge.questionmark")
+                FadioEmptyState(pose: .sad, title: "settings.profile.unavailable")
             } else {
                 LoadingStateView()
             }

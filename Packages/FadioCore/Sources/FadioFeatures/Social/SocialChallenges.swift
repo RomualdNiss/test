@@ -1,9 +1,9 @@
 import Foundation
 import Observation
 
-// Les défis (lot Social). FitTrack n'a pas encore de défis côté serveur (tables, routes et notifications à
-// créer) : un défi vit sur cet iPhone, ma progression vient de mes séances (API), et les amis invités ne
-// voient rien tant que le backend n'existe pas. Le mode démo montre un défi d'exemple, marqué comme tel.
+// Les défis entre amis. Le serveur les garde, invite les amis et calcule la progression de chacun depuis ses
+// séances. Tant qu'il ne répond pas (hors ligne, ou serveur qui ne les connaît pas encore), un défi créé ici
+// attend sur cet iPhone, avec ma progression seule ; il part dès que possible.
 
 /// Ce qu'un défi compte.
 public enum ChallengeMetric: String, Codable, CaseIterable, Sendable {
@@ -21,19 +21,44 @@ public enum ChallengePeriod: String, Codable, CaseIterable, Sendable {
     case week, month
 }
 
-/// Un participant d'un défi de démonstration (valeur figée).
+/// Un participant d'un défi partagé.
 public struct ChallengeParticipant: Codable, Equatable, Identifiable, Sendable {
     public var id: String
-    public var name: String
+    public var name: String?
     /// Le pseudo : retrouve l'ami (et sa photo) si l'identifiant ne correspond pas.
     public var username: String?
-    public var value: Double
+    public var avatarURL: URL?
+    public var isMe: Bool
+    /// Faux tant que l'ami invité n'a pas répondu.
+    public var hasJoined: Bool
+    /// `nil` tant qu'on ne peut pas la voir : l'ami n'a pas rejoint, ou je n'ai pas encore répondu.
+    public var value: Double?
 
-    public init(id: String, name: String, username: String? = nil, value: Double) {
+    public init(id: String, name: String?, username: String? = nil, avatarURL: URL? = nil, isMe: Bool = false,
+                hasJoined: Bool = true, value: Double?) {
         self.id = id
         self.name = name
         self.username = username
+        self.avatarURL = avatarURL
+        self.isMe = isMe
+        self.hasJoined = hasJoined
         self.value = value
+    }
+}
+
+/// Ce que le serveur sait d'un défi partagé.
+public struct ChallengeShare: Codable, Equatable, Sendable {
+    public var isOwner: Bool
+    /// Un ami m'invite, je n'ai pas encore répondu.
+    public var isInvitation: Bool
+    public var ownerName: String?
+    public var participants: [ChallengeParticipant]
+
+    public init(isOwner: Bool, isInvitation: Bool = false, ownerName: String? = nil, participants: [ChallengeParticipant]) {
+        self.isOwner = isOwner
+        self.isInvitation = isInvitation
+        self.ownerName = ownerName
+        self.participants = participants
     }
 }
 
@@ -44,14 +69,15 @@ public struct SocialChallenge: Codable, Equatable, Identifiable, Sendable {
     public var target: Double
     public var start: DayKey
     public var end: DayKey
-    /// Les amis invités (ils ne le voient pas encore : pas de backend).
+    /// Les amis à inviter quand le défi partira.
     public var invitedFriendIDs: [String]
-    /// Défi d'exemple du mode démo.
-    public var isDemo: Bool
-    public var demoParticipants: [ChallengeParticipant]
+    /// Déjà confié à la file d'envoi (`nil` : non).
+    public var isSent: Bool?
+    /// `nil` : le défi n'est encore que sur cet iPhone.
+    public var share: ChallengeShare?
 
     public init(id: String, metric: ChallengeMetric, period: ChallengePeriod, target: Double, start: DayKey, end: DayKey,
-                invitedFriendIDs: [String] = [], isDemo: Bool = false, demoParticipants: [ChallengeParticipant] = []) {
+                invitedFriendIDs: [String] = [], share: ChallengeShare? = nil) {
         self.id = id
         self.metric = metric
         self.period = period
@@ -59,8 +85,21 @@ public struct SocialChallenge: Codable, Equatable, Identifiable, Sendable {
         self.start = start
         self.end = end
         self.invitedFriendIDs = invitedFriendIDs
-        self.isDemo = isDemo
-        self.demoParticipants = demoParticipants
+        self.share = share
+    }
+
+    /// Un défi du serveur ; `nil` si cette version de l'app ne connaît pas ce qu'il compte.
+    init?(_ record: ChallengeRecord) {
+        guard let metric = ChallengeMetric(rawValue: record.metric), let period = ChallengePeriod(rawValue: record.period) else { return nil }
+        let participants = record.participants.map { member -> ChallengeParticipant in
+            let person = PersonRow(member.user)
+            return ChallengeParticipant(id: person.id, name: person.title, username: person.username, avatarURL: person.avatarURL,
+                                        isMe: member.isMe, hasJoined: member.status == "joined", value: member.value)
+        }
+        self.init(id: record.id, metric: metric, period: period, target: record.target, start: record.start, end: record.end,
+                  share: ChallengeShare(isOwner: record.isOwner, isInvitation: record.myStatus == "invited",
+                                        ownerName: participants.first { $0.id == record.ownerId }?.name,
+                                        participants: participants))
     }
 }
 
@@ -170,6 +209,7 @@ public struct ChallengeSummary: Equatable, Identifiable, Sendable {
         public var value: Double
         public var isMe: Bool
         public var rank: Int
+        public var avatarURL: URL? = nil
 
         /// L'ami qui correspond : par identifiant, sinon par pseudo (sans « @ », casse ignorée).
         /// C'est lui qui porte la photo ; `nil` pour moi ou un inconnu.
@@ -194,15 +234,23 @@ public struct ChallengeSummary: Equatable, Identifiable, Sendable {
     public var progress: Double
     public var status: Status
     public var daysLeft: Int
-    /// Moi et les participants de démo, du premier au dernier.
+    /// Ceux qui participent, du premier au dernier.
     public var standings: [Standing]
+    /// Les amis invités qui n'ont pas encore répondu.
+    public var waitingCount: Int
+    /// Ceux qui ont rejoint le défi.
+    public var joinedCount: Int
+    public var isInvitation: Bool { challenge.share?.isInvitation ?? false }
     public var id: String { challenge.id }
 
     public static let meID = "me"
 
     public static func make(_ challenge: SocialChallenge, sessions: [WorkoutSession], today: DayKey,
                             context: FadioContext) -> ChallengeSummary {
-        let mine = ChallengeRules.value(challenge.metric, sessions: sessions, from: challenge.start, to: min(today, challenge.end))
+        // Partagé : la valeur du serveur, comptée comme celle des autres. Sinon, mes séances lues ici.
+        let shared = challenge.share?.participants
+        let mine = shared.map { list in list.first(where: \.isMe)?.value ?? 0 }
+            ?? ChallengeRules.value(challenge.metric, sessions: sessions, from: challenge.start, to: min(today, challenge.end))
         let progress = challenge.target > 0 ? min(max(mine / challenge.target, 0), 1) : 0
         let status: Status
         if today < challenge.start {
@@ -214,30 +262,28 @@ public struct ChallengeSummary: Equatable, Identifiable, Sendable {
         } else {
             status = .active
         }
-        var entries: [(id: String, name: String?, username: String?, value: Double, isMe: Bool)] = [
-            (id: meID, name: nil, username: nil, value: mine, isMe: true),
-        ]
-        for participant in challenge.demoParticipants {
-            entries.append((id: participant.id, name: participant.name, username: participant.username,
-                            value: participant.value, isMe: false))
-        }
-        let sorted = entries.enumerated().sorted { lhs, rhs in
-            lhs.element.value != rhs.element.value ? lhs.element.value > rhs.element.value : lhs.offset < rhs.offset
+        let joined = (shared ?? [ChallengeParticipant(id: meID, name: nil, isMe: true, value: mine)]).filter { $0.value != nil }
+        let sorted = joined.enumerated().sorted { lhs, rhs in
+            let a = lhs.element.value ?? 0, b = rhs.element.value ?? 0
+            return a != b ? a > b : lhs.offset < rhs.offset
         }.map(\.element)
         var standings: [Standing] = []
         for (index, entry) in sorted.enumerated() {
+            let value = entry.value ?? 0
             let rank: Int
-            if let previous = standings.last, previous.value == entry.value {
+            if let previous = standings.last, previous.value == value {
                 rank = previous.rank
             } else {
                 rank = index + 1
             }
-            standings.append(Standing(id: entry.id, name: entry.name, username: entry.username, value: entry.value,
-                                      isMe: entry.isMe, rank: rank))
+            standings.append(Standing(id: entry.id, name: entry.isMe ? nil : entry.name, username: entry.username, value: value,
+                                      isMe: entry.isMe, rank: rank, avatarURL: entry.avatarURL))
         }
         return ChallengeSummary(challenge: challenge, myValue: mine, progress: progress, status: status,
                                 daysLeft: ChallengeRules.daysLeft(challenge, today: today, context: context),
-                                standings: standings)
+                                standings: standings,
+                                waitingCount: shared?.filter { !$0.hasJoined && !$0.isMe }.count ?? 0,
+                                joinedCount: shared?.filter { $0.hasJoined }.count ?? 1)
     }
 }
 
@@ -287,25 +333,18 @@ public final class SocialChallengeBook {
         save(challenges.filter { $0.id != id })
     }
 
+    /// Noté avant l'envoi : deux écrans ouverts n'envoient pas deux fois le même défi.
+    func markSent(id: String, _ isSent: Bool) {
+        save(challenges.map { challenge in
+            guard challenge.id == id else { return challenge }
+            var copy = challenge
+            copy.isSent = isSent
+            return copy
+        })
+    }
+
     private func save(_ list: [SocialChallenge]) {
         store.saveData(try? JSONEncoder().encode(list))
-    }
-}
-
-/// Le défi d'exemple du mode démo (marqué `isDemo`).
-public enum SocialChallengeDemo {
-    public static func samples(today: DayKey, context: FadioContext) -> [SocialChallenge] {
-        let month = ChallengeRules.range(.month, containing: today, context: context)
-        return [
-            SocialChallenge(id: "demo-month", metric: .workouts, period: .month, target: 12, start: month.start, end: month.end,
-                            invitedFriendIDs: ["u-lea", "u-hugo", "u-ines"], isDemo: true,
-                            demoParticipants: [
-                                // Mêmes identifiants et pseudos que les amis de `DemoServer` : leurs photos suivent.
-                                ChallengeParticipant(id: "u-lea", name: "Léa", username: "lea", value: 9),
-                                ChallengeParticipant(id: "u-hugo", name: "Hugo", username: "hugo", value: 6),
-                                ChallengeParticipant(id: "u-ines", name: "Inès", username: "ines", value: 4),
-                            ]),
-        ]
     }
 }
 
@@ -316,32 +355,43 @@ public enum SocialChallengeDemo {
 public final class SocialChallengesModel {
     public private(set) var sessions: Loadable<[WorkoutSession]> = .idle
     public private(set) var challenges: [SocialChallenge] = []
+    /// Vrai si le serveur garde les défis de ce compte (dernière réponse connue).
+    public private(set) var isShared = false
+    /// La dernière liste vient du cache (hors ligne).
+    public private(set) var isStale = false
+    /// Première réponse en route : ni liste, ni « aucun défi » à montrer.
+    public private(set) var isLoadingFirst = true
+    public var writeError: APIError?
 
     private let context: FadioContext
     private let book: SocialChallengeBook
-    private let includeDemo: Bool
+    private var shared: [SocialChallenge] = []
 
-    public init(context: FadioContext, book: SocialChallengeBook, includeDemo: Bool = false) {
+    /// Un geste fait ici, pas encore visible dans la réponse du serveur.
+    private enum Answer { case joined, removed }
+    private var answers: [String: (answer: Answer, writeID: UUID?)] = [:]
+
+    public init(context: FadioContext, book: SocialChallengeBook) {
         self.context = context
         self.book = book
-        self.includeDemo = includeDemo
         refreshList()
     }
 
-    /// Les défis en cours d'abord (fin la plus proche), puis à venir, puis finis.
+    /// Les invitations d'abord, puis les défis en cours (fin la plus proche), à venir, et finis.
     public var summaries: [ChallengeSummary] {
         let today = context.today
         let done = sessions.value ?? []
         return challenges.map { ChallengeSummary.make($0, sessions: done, today: today, context: context) }
             .sorted { lhs, rhs in
-                let a = Self.order(lhs.status), b = Self.order(rhs.status)
+                let a = Self.order(lhs), b = Self.order(rhs)
                 if a != b { return a < b }
                 return lhs.challenge.end < rhs.challenge.end
             }
     }
 
-    static func order(_ status: ChallengeSummary.Status) -> Int {
-        switch status {
+    static func order(_ summary: ChallengeSummary) -> Int {
+        if summary.isInvitation { return -1 }
+        switch summary.status {
         case .active: return 0
         case .completed: return 1
         case .upcoming: return 2
@@ -349,24 +399,59 @@ public final class SocialChallengesModel {
         }
     }
 
-    public var hasDemo: Bool { challenges.contains(where: \.isDemo) }
-
-    /// Mes séances terminées sur la période qui couvre tous les défis (une seule lecture).
-    public func load() async {
+    /// Les défis du serveur, puis l'envoi de ceux qui n'attendent que lui.
+    public func load(label: String? = nil) async {
         refreshList()
-        let today = context.today
-        let starts = challenges.map(\.start)
-        guard let from = starts.min() else {
-            sessions = .loaded([], isStale: false)
-            return
+        // Relevé avant la lecture : un envoi encore en route n'y serait pas visible.
+        let sent = Set(answers.values.compactMap { $0.writeID })
+        let settled = sent.subtracting(await context.writer.pendingIDs())
+        let result: Loadable<ChallengeListResponse> = await context.reader.load(Endpoints.challenges(), previous: .idle)
+        if case .loaded(let response, let stale) = result {
+            shared = response.challenges.compactMap { SocialChallenge($0) }
+            isShared = response.isConfigured
+            isStale = stale
+            if !stale {
+                answers = answers.filter { item in
+                    guard let writeID = item.value.writeID else { return true }
+                    return !settled.contains(writeID)
+                }
+                let known = Set(shared.map { $0.id.lowercased() })
+                for challenge in book.challenges where known.contains(challenge.id.lowercased()) { book.remove(id: challenge.id) }
+                if response.isConfigured { await sendWaiting(label: label) }
+            }
+        } else {
+            // Hors ligne sans rien en mémoire, ou serveur qui ne connaît pas encore les défis.
+            isStale = false
         }
-        let to = min(challenges.map(\.end).max() ?? today, today)
-        guard from <= to else {
+        isLoadingFirst = false
+        refreshList()
+        await loadSessions()
+    }
+
+    /// Les défis encore ouverts créés ici partent avec leurs invitations, une seule fois.
+    private func sendWaiting(label: String?) async {
+        for challenge in book.challenges where challenge.isSent != true && challenge.end >= context.today {
+            book.markSent(id: challenge.id, true)
+            let input = ChallengeInput(id: challenge.id.lowercased(), metric: challenge.metric.rawValue, period: challenge.period.rawValue,
+                                       target: challenge.target, start: challenge.start.rawValue, friendIds: challenge.invitedFriendIDs)
+            do {
+                try await context.writer.enqueue(try Endpoints.createChallenge(input), label: label)
+            } catch {
+                book.markSent(id: challenge.id, false)
+            }
+        }
+    }
+
+    /// Mes séances terminées, seulement pour les défis qui ne sont encore que sur cet iPhone.
+    private func loadSessions() async {
+        let today = context.today
+        let local = challenges.filter { $0.share == nil }
+        guard let from = local.map(\.start).min(), let last = local.map(\.end).max(), from <= min(last, today) else {
             sessions = .loaded([], isStale: false)
             return
         }
         sessions.startLoading()
-        let query = WorkoutSessionQuery(status: .completed, from: from, to: to, limit: WorkoutSessionQuery.maximumLimit)
+        let query = WorkoutSessionQuery(status: .completed, from: from, to: min(last, today), limit: WorkoutSessionQuery.maximumLimit)
         let result: Loadable<WorkoutSessionPage> = await context.reader.load(Endpoints.workoutSessions(query), previous: .idle)
         switch result {
         case .loaded(let page, let stale): sessions = .loaded(page.sessions, isStale: stale)
@@ -375,10 +460,10 @@ public final class SocialChallengesModel {
         }
     }
 
-    /// Crée un défi sur la semaine ou le mois en cours.
+    /// Crée un défi sur la semaine ou le mois en cours. Il part au prochain `load()`.
     @discardableResult
     public func create(metric: ChallengeMetric, period: ChallengePeriod, target: Double, friendIDs: [String],
-                       id: String = UUID().uuidString) -> SocialChallenge {
+                       id: String = UUID().uuidString.lowercased()) -> SocialChallenge {
         let range = ChallengeRules.range(period, containing: context.today, context: context)
         let bounds = ChallengeTemplate.bounds(for: metric, period: period)
         let clamped = min(max(target, bounds.lowerBound), bounds.upperBound)
@@ -389,16 +474,70 @@ public final class SocialChallengesModel {
         return challenge
     }
 
-    public func delete(id: String) {
-        book.remove(id: id)
+    /// Rejoindre une invitation, ou la refuser.
+    public func answer(_ challenge: SocialChallenge, accept: Bool, label: String? = nil) async {
+        await write(accept ? .joined : .removed, on: challenge.id, Endpoints.answerChallenge(id: challenge.id, accept: accept), label: label)
+    }
+
+    /// Supprime mon défi, ou quitte celui d'un ami.
+    public func remove(_ challenge: SocialChallenge, label: String? = nil) async {
+        if let share = challenge.share {
+            let request = share.isOwner ? Endpoints.deleteChallenge(id: challenge.id) : Endpoints.answerChallenge(id: challenge.id, accept: false)
+            await write(.removed, on: challenge.id, request, label: label)
+            return
+        }
+        book.remove(id: challenge.id)
+        refreshList()
+        // Son envoi est peut-être en route : la suppression le suit dans la file.
+        if challenge.isSent == true {
+            await write(.removed, on: challenge.id, Endpoints.deleteChallenge(id: challenge.id.lowercased()), label: label)
+        }
+    }
+
+    private func write(_ answer: Answer, on id: String, _ request: APIRequest, label: String?) async {
+        let key = id.lowercased()
+        answers[key] = (answer, nil)
+        refreshList()
+        do {
+            let write = try await context.writer.enqueue(request, label: label)
+            answers[key] = (answer, write.id)
+        } catch {
+            answers[key] = nil
+            writeError = error.socialAPIError
+        }
         refreshList()
     }
 
     private func refreshList() {
-        var list = book.challenges
-        if includeDemo && list.isEmpty {
-            list = SocialChallengeDemo.samples(today: context.today, context: context)
+        let known = Set(shared.map { $0.id.lowercased() })
+        let today = context.today
+        challenges = (shared + book.challenges.filter { !known.contains($0.id.lowercased()) }).compactMap { challenge -> SocialChallenge? in
+            var challenge = challenge
+            switch answers[challenge.id.lowercased()]?.answer {
+            case .removed: return nil
+            case .joined: challenge = Self.joined(challenge)
+            case nil: break
+            }
+            // Une invitation passée n'appelle plus de réponse.
+            if challenge.share?.isInvitation == true, challenge.end < today { return nil }
+            return challenge
         }
-        challenges = list
+    }
+
+    /// L'invitation acceptée, en attendant ma vraie valeur du serveur.
+    private static func joined(_ challenge: SocialChallenge) -> SocialChallenge {
+        var challenge = challenge
+        guard var share = challenge.share, share.isInvitation else { return challenge }
+        share.isInvitation = false
+        share.participants = share.participants.map { participant in
+            var participant = participant
+            if participant.isMe {
+                participant.hasJoined = true
+                participant.value = participant.value ?? 0
+            }
+            return participant
+        }
+        challenge.share = share
+        return challenge
     }
 }

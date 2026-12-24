@@ -727,6 +727,14 @@
     "fr": "Ajouter",
     "en": "Add"
   },
+  "nutrition.fasting.synced": {
+    "fr": "Synchronisé avec ton compte : tu le retrouves sur tes autres appareils.",
+    "en": "Synced with your account: find it on your other devices."
+  },
+  "nutrition.sync.fasting": {
+    "fr": "Jeûne",
+    "en": "Fast"
+  },
   "nutrition.device.note": {
     "fr": "Gardé sur cet iPhone seulement, pas encore synchronisé avec ton compte.",
     "en": "Kept on this iPhone only, not yet synced with your account."

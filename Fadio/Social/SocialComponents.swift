@@ -164,7 +164,7 @@ enum SocialQRCode {
     }
 }
 
-/// Les défis de cet iPhone dans UserDefaults, par compte.
+/// Les défis qui attendent leur envoi, dans UserDefaults, par compte.
 final class UserDefaultsSocialChallengeStore: SocialChallengeStoring, @unchecked Sendable {
     private let defaults: UserDefaults
     private let storageKey: String
@@ -185,7 +185,7 @@ final class UserDefaultsSocialChallengeStore: SocialChallengeStoring, @unchecked
     }
 }
 
-/// Une petite étiquette (« Démo », « Sur cet iPhone »).
+/// Une petite étiquette (« Sur cet iPhone »).
 struct SocialTag: View {
     let title: LocalizedStringKey
     var systemImage: String = "iphone"

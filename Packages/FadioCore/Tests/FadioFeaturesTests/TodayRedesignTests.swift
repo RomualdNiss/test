@@ -111,6 +111,30 @@ final class TodayRedesignTests: XCTestCase {
         XCTAssertEqual(EnergyBalance(summary: empty).eatenProgress, 0)
     }
 
+    /// Une nouvelle journée : 0 pour ce qui se note à la main, « — » pour ce qui se reçoit ; un jour passé reste inconnu.
+    func testNewDayStartsAtZeroButAPastDayStaysUnknown() throws {
+        let summary = todayDecode(DaySummary.self, #"{"date":"2026-12-17","goals":{"kcalIn":2100,"hydration":2.5,"steps":10000,"macros":{"proteinGoal":150}}}"#)
+        let today = EnergyBalance(summary: summary).started(isToday: true)
+        XCTAssertEqual(today.eaten, 0)
+        XCTAssertEqual(today.remaining, 2100)
+        XCTAssertEqual(today.eatenPercent, 0)
+        XCTAssertNil(today.balance, "pas de balance inventée")
+        let ring = DayEnergy(summary: summary).started(isToday: true)
+        XCTAssertEqual(ring.proteinValue, 0)
+        XCTAssertEqual(ring.remaining, 2100)
+        let goals = DailyGoals.build(summary: summary, isToday: true)
+        XCTAssertEqual(goals.first { $0.kind == .eaten }?.value, 0)
+        XCTAssertEqual(goals.first { $0.kind == .water }?.value, 0)
+        XCTAssertNil(goals.first { $0.kind == .steps }?.value)
+        XCTAssertFalse(goals.contains(where: \.isMet))
+
+        XCTAssertNil(EnergyBalance(summary: summary).started(isToday: false).eaten)
+        XCTAssertNil(DailyGoals.build(summary: summary).first { $0.kind == .water }?.value)
+        // Un repas noté : rien ne change.
+        let eaten = EnergyBalance(summary: todayDecode(DaySummary.self, fullDay))
+        XCTAssertEqual(eaten.started(isToday: true), eaten)
+    }
+
     func testBalanceHistoryLastSevenDays() {
         let entries = todayDecode(LenientList<DayEntry>.self, """
         [{"date":"2026-12-11","balance":-300},{"date":"2026-12-15","balance":-500},{"date":"2026-12-17","balance":-100}]

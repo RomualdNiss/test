@@ -49,8 +49,7 @@ private struct FriendsFeedContent: View {
             default:
                 if model.items.isEmpty {
                     FadioCard {
-                        Text("you.feed.empty")
-                            .foregroundStyle(.fadioInk2)
+                        FadioEmptyLine("you.feed.empty", pose: .thumbs)
                         Button("you.feed.findFriends") { router.present(.social(.invite)) }
                             .buttonStyle(.fadioSecondary)
                     }

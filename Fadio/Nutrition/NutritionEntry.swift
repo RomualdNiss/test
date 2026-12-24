@@ -40,6 +40,7 @@ struct NutritionFullScreenView: View {
 @MainActor
 struct NutritionDomain: ViewModifier {
     @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
     @State private var holder = NutritionServicesHolder()
 
     func body(content: Content) -> some View {
@@ -47,6 +48,12 @@ struct NutritionDomain: ViewModifier {
         content
             .environment(services.home)
             .environment(services.memory)
+            // Au lancement, au retour dans l'app, après chaque changement et après chaque envoi abouti.
+            // Pas `.task(id:)` : un changement en cours de route annulerait la lecture précédente.
+            .onChange(of: [app.syncGeneration, services.memory.fastingRevision, scenePhase == .active ? 1 : 0], initial: true) {
+                guard scenePhase == .active, !app.isDemo, app.userID != nil, let context = app.context else { return }
+                Task { await services.memory.syncFasting(context, label: String(localized: "nutrition.sync.fasting")) }
+            }
     }
 }
 

@@ -330,7 +330,7 @@ private struct SocialSharedWorkoutContent: View {
 
     var body: some View {
         YouLoadableContent(state: model.state, isEmpty: { $0.exercises.isEmpty }, retry: { await model.load() }) {
-            YouEmptyView(title: "social.workout.empty.title", message: "social.workout.empty.message", symbol: "dumbbell")
+            FadioEmptyState(pose: .lift, title: "social.workout.empty.title", message: "social.workout.empty.message")
         } content: { detail, stale in
             ScrollView {
                 VStack(alignment: .leading, spacing: FadioSpacing.m) {

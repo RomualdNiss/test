@@ -76,13 +76,8 @@ struct WorkoutHistoryView: View {
                 case .failed(let error, _):
                     ErrorStateView(message: error.userMessage) { await model.load() }
                 case .loaded:
-                    ContentUnavailableView {
-                        VStack(spacing: FadioSpacing.s) {
-                            MascotView(pose: .tip, size: 96)
-                            Text("workout.history.empty")
-                        }
-                    }
-                    .background(Color.fadioBackground)
+                    FadioEmptyState(pose: .lift, title: "workout.history.empty")
+                        .background(Color.fadioBackground)
                 }
             }
         }
@@ -353,7 +348,8 @@ struct ExerciseProgressView: View {
                 case .failed(let error, nil):
                     ErrorStateView(message: error.userMessage) { await model.load() }
                 default:
-                    ContentUnavailableView("workout.progress.empty", systemImage: "chart.line.uptrend.xyaxis")
+                    FadioEmptyState(pose: .insights, title: "workout.progress.empty")
+                        .background(Color.fadioBackground)
                 }
             }
         }

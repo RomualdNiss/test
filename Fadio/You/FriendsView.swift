@@ -31,7 +31,7 @@ private struct FriendsContent: View {
             } else {
                 YouLoadableContent(state: model.state, isEmpty: { $0.friends.isEmpty && $0.received.isEmpty && $0.sent.isEmpty },
                                 retry: { await model.load() }) {
-                    YouEmptyView(title: "you.friends.empty.title", message: "you.friends.empty.message", symbol: "person.2")
+                    FadioEmptyState(pose: .hello, title: "you.friends.empty.title", message: "you.friends.empty.message")
                 } content: { state, stale in
                     friendsList(state, stale: stale)
                 }

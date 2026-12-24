@@ -103,6 +103,18 @@ public struct DayEnergy: Equatable, Sendable {
         fatGoal = summary.goals?.macros?.fatGoal
     }
 
+    /// Aujourd'hui, rien de noté vaut 0 (voir `EnergyBalance.started`).
+    public func started(isToday: Bool) -> DayEnergy {
+        guard isToday, eaten == nil else { return self }
+        var copy = self
+        copy.eaten = 0
+        copy.remaining = remaining ?? goal
+        copy.proteinValue = proteinValue ?? 0
+        copy.carbsValue = carbsValue ?? 0
+        copy.fatValue = fatValue ?? 0
+        return copy
+    }
+
     /// Part de l'anneau remplie (0…1), pour l'affichage seulement.
     public var fraction: Double {
         guard let eaten, let goal, goal > 0 else { return 0 }

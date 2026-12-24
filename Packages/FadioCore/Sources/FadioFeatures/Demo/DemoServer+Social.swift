@@ -11,7 +11,36 @@ extension DemoData {
             ("GET /social/feed", socialFeedJSON),
             ("GET /social/posts/p1/workout", socialSharedWorkoutJSON),
             ("GET /gamification/leaderboard", leaderboardJSON(metric: "xp", days: 7)),
+            ("GET /social/challenges", challengesJSON),
         ]
+    }
+
+    /// Un défi du mois avec trois amis, et une invitation de Hugo pour la semaine.
+    private var challengesJSON: String {
+        let instant = now
+        let context = FadioContext.stub(now: { instant }, timeZone: timeZone)
+        let month = ChallengeRules.range(.month, containing: today, context: context)
+        let week = ChallengeRules.range(.week, containing: today, context: context)
+        let me: [String: Any] = ["id": Self.userID, "username": "camille", "displayName": "Camille"]
+        func member(_ user: [String: Any], _ value: Int?, joined: Bool = true, isMe: Bool = false) -> [String: Any] {
+            var object: [String: Any] = ["user": user, "isMe": isMe, "status": joined ? "joined" : "invited"]
+            if let value { object["value"] = value }
+            return object
+        }
+        let done = sessions.filter { $0.status == "completed" && $0.day >= month.start && $0.day <= today }.count
+        let mine: [String: Any] = [
+            "id": "c0000000-0000-4000-8000-000000000001", "metric": "workouts", "period": "month", "target": 12,
+            "start": month.start.rawValue, "end": month.end.rawValue, "ownerId": Self.userID, "isOwner": true, "myStatus": "joined",
+            "participants": [member(me, done, isMe: true), member(Self.friends[0], 9), member(Self.friends[1], 6),
+                             member(Self.friends[2], nil, joined: false)],
+        ]
+        let invitation: [String: Any] = [
+            "id": "c0000000-0000-4000-8000-000000000002", "metric": "minutes", "period": "week", "target": 150,
+            "start": week.start.rawValue, "end": week.end.rawValue, "ownerId": "u-hugo", "isOwner": false, "myStatus": "invited",
+            "participants": [member(Self.friends[1], nil), member(me, nil, joined: false, isMe: true)],
+        ]
+        let list: [[String: Any]] = [mine, invitation]
+        return Self.json(["configured": true, "challenges": list])
     }
 
     private func socialStamp(_ day: DayKey, _ time: String) -> String { "\(day.rawValue)T\(time):00.000Z" }

@@ -490,11 +490,7 @@ struct EveningRecapSheet: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.fadioInk2)
             if recap.isEmpty {
-                FadioCard(style: .tinted(.fadioViolet)) {
-                    Text("today.evening.empty")
-                        .font(.headline)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                FadioEmptyCard(pose: .rest, title: "today.evening.empty")
             } else {
                 Text(verbatim: String(localized: "today.evening.headline \(recap.goalsMet) \(recap.goalsTotal)"))
                     .font(.title2.weight(.heavy))

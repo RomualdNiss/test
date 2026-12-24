@@ -88,12 +88,7 @@ private struct MonthGoalsContent: View {
                 let goals = model.goals
                 if goals.isEmpty {
                     FadioCard {
-                        HStack(spacing: FadioSpacing.s) {
-                            MascotView(pose: .tip, size: 64)
-                            Text("you.month.empty")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.fadioInk2)
-                        }
+                        FadioEmptyLine("you.month.empty", pose: .tip)
                     }
                 } else {
                     ForEach(goals) { goal in
@@ -389,7 +384,7 @@ private struct WeeklyCoachContent: View {
         YouLoadableContent(state: model.state, isEmpty: { $0.isEmpty }, retry: { await model.load() }) {
             ScrollView {
                 VStack(spacing: FadioSpacing.l) {
-                    YouEmptyView(title: "you.coach.empty.title", message: "you.coach.empty.message", symbol: "text.bubble")
+                    FadioEmptyState(pose: .insights, title: "you.coach.empty.title", message: "you.coach.empty.message")
                     askCard
                 }
                 .padding(FadioSpacing.m)
@@ -601,7 +596,7 @@ private struct JournalContent: View {
         VStack(alignment: .leading, spacing: FadioSpacing.s) {
             let rows = model.rows.value ?? []
             if rows.isEmpty {
-                YouEmptyView(title: "you.journal.empty.title", message: "you.journal.empty.message", symbol: "calendar")
+                FadioEmptyState(pose: .tip, title: "you.journal.empty.title", message: "you.journal.empty.message")
             } else {
                 actions
                 JournalTable(rows: rows, columns: model.columns, context: context, open: open)

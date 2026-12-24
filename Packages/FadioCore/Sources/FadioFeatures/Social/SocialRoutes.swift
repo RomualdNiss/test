@@ -4,7 +4,7 @@
 public enum SocialSheet: Hashable, Sendable {
     /// Les défis entre amis.
     case challenges
-    /// Créer un défi (sur cet iPhone tant que le backend n'existe pas).
+    /// Créer un défi.
     case newChallenge
     /// Le classement entre amis, détaillé.
     case leaderboard

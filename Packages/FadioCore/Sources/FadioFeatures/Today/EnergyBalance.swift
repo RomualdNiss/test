@@ -43,6 +43,16 @@ public struct EnergyBalance: Equatable, Sendable {
         balanceOnTarget = summary.status?.balance?.isOnTarget ?? false
     }
 
+    /// Aujourd'hui, rien de noté veut dire 0 mangé et tout l'objectif devant soi. Un jour passé sans repas reste
+    /// inconnu : on ne sait pas s'il a été oublié.
+    public func started(isToday: Bool) -> EnergyBalance {
+        guard isToday, eaten == nil else { return self }
+        var copy = self
+        copy.eaten = 0
+        copy.remaining = remaining ?? goal
+        return copy
+    }
+
     /// Métabolisme de base et vie quotidienne : la dépense totale moins l'activité et la digestion (jamais négatif).
     public var base: Double? {
         guard let totalOut else { return nil }
@@ -150,12 +160,13 @@ public struct BalanceAxis: Equatable, Sendable {
 public enum DailyGoals {
     /// Les objectifs du jour, tels que l'API les juge. En plan Facile (`planLevel == "easy"`), l'activité et les pas
     /// ne sont pas suivis (comme sur FitTrack). `extraWater` : l'eau notée sur l'iPhone, pas encore relue.
-    public static func build(summary: DaySummary, extraWater: Double = 0) -> [DailyGoal] {
-        let energy = EnergyBalance(summary: summary)
+    /// `isToday` : rien de noté vaut 0 pour ce qui se note à la main (repas, eau).
+    public static func build(summary: DaySummary, extraWater: Double = 0, isToday: Bool = false) -> [DailyGoal] {
+        let energy = EnergyBalance(summary: summary).started(isToday: isToday)
         let status = summary.status
         let goals = summary.goals
-        // Eau : rien de noté et rien en attente = absente (« — »), pas « 0 l ».
-        let water: Double? = (summary.entry?.water == nil && extraWater <= 0) ? nil : (summary.entry?.water ?? 0) + extraWater
+        // Eau d'un jour passé : rien de noté = absente (« — »), pas « 0 l ».
+        let water: Double? = (summary.entry?.water == nil && extraWater <= 0 && !isToday) ? nil : (summary.entry?.water ?? 0) + extraWater
         // Pas : la base garde 0 par défaut, un 0 veut dire « pas de données ».
         let steps = TodayReadings.counted(summary.entry?.steps).value
         let easy = summary.planLevel == "easy"

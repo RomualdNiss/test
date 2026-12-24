@@ -204,8 +204,7 @@ private struct ExerciseProgressTab: View {
                     if model.progression.value == nil && model.progression.error == nil {
                         ProgressView().frame(maxWidth: .infinity)
                     } else {
-                        Label("workout.progress.empty", systemImage: "chart.line.uptrend.xyaxis")
-                            .foregroundStyle(Color.fadioInk2)
+                        FadioEmptyLine("workout.progress.empty", pose: .insights)
                     }
                 }
             } else {
@@ -313,8 +312,7 @@ private struct ExerciseHistoryTab: View {
         VStack(alignment: .leading, spacing: FadioSpacing.s) {
             if model.history.isEmpty {
                 FadioCard {
-                    Label("workout.exercise.historyEmpty", systemImage: "clock")
-                        .foregroundStyle(Color.fadioInk2)
+                    FadioEmptyLine("workout.exercise.historyEmpty", pose: .lift)
                 }
             }
             ForEach(Array(model.history.enumerated()), id: \.offset) { entry in

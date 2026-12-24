@@ -972,7 +972,7 @@ private struct DataQualityContent: View {
                     StaleNotice()
                 }
                 if issues.isEmpty {
-                    SheetEmptyState(pose: .thumbs, title: "today.quality.empty", detail: "today.quality.empty.detail")
+                    FadioEmptyCard(pose: .thumbs, title: "today.quality.empty", message: "today.quality.empty.detail")
                 }
                 ForEach(issues) { issue in
                     DataQualityIssueCard(issue: issue, model: model)
@@ -1139,33 +1139,6 @@ private struct DataQualityIssueCard: View {
     }
 }
 
-/// Un état vide : la mascotte (96 pt au plus), un titre et une phrase.
-private struct SheetEmptyState: View {
-    let pose: MascotPose
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey
-
-    var body: some View {
-        FadioCard {
-            VStack(spacing: FadioSpacing.s) {
-                MascotView(pose: pose, size: 96)
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(.fadioInk)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.fadioInk2)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .combine)
-        }
-    }
-}
-
 // MARK: - Bilans
 
 struct InsightSheet: View {
@@ -1214,7 +1187,7 @@ private struct InsightsContent: View {
                     StaleNotice()
                 }
                 if insights.isEmpty {
-                    SheetEmptyState(pose: .insights, title: "today.insight.empty", detail: "today.insight.empty.detail")
+                    FadioEmptyCard(pose: .insights, title: "today.insight.empty", message: "today.insight.empty.detail")
                 }
                 ForEach(insights) { insight in
                     VStack(alignment: .leading, spacing: FadioSpacing.xs) {

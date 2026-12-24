@@ -1,7 +1,7 @@
 import SwiftUI
 import FadioFeatures
 
-/// Le jeûne intermittent (maquette `fastHTML`). Pas de route serveur : tout reste sur cet iPhone.
+/// Le jeûne intermittent (maquette `fastHTML`), synchronisé avec le compte dès que le serveur le permet.
 /// Un écran sobre : un plan, un anneau avec le temps écrit, commencer / terminer, l'historique.
 struct FastingView: View {
     @Environment(NutritionMemory.self) private var memory
@@ -24,7 +24,11 @@ struct FastingView: View {
                     }
                     history
                     VStack(alignment: .leading, spacing: FadioSpacing.xs) {
-                        Label("nutrition.device.note", systemImage: "iphone")
+                        if memory.isFastingShared {
+                            Label("nutrition.fasting.synced", systemImage: "arrow.triangle.2.circlepath")
+                        } else {
+                            Label("nutrition.device.note", systemImage: "iphone")
+                        }
                         Text("nutrition.fasting.caution")
                     }
                     .font(.footnote)
@@ -184,7 +188,7 @@ struct FastingView: View {
 
     @ViewBuilder
     private var history: some View {
-        let sessions = Array(memory.fastingHistory.reversed().prefix(7))
+        let sessions = Array(memory.fastingHistory.prefix(7))
         if !sessions.isEmpty {
             VStack(alignment: .leading, spacing: FadioSpacing.xs) {
                 FadioSectionHeader("nutrition.fasting.history")

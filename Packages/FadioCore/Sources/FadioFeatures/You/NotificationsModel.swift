@@ -74,12 +74,17 @@ public struct NotificationGroup: Equatable, Identifiable, Sendable {
             return .badges
         case .objective:
             return .objectives
-        case .challenge, .streak, .encouragement, .system:
+        case .challenge:
+            return .challenges
+        case .streak, .encouragement, .system:
             return nil
         case .other:
             return postID.map { YouSheet.comments(postId: $0) }
         }
     }
+
+    /// Un ami a rejoint mon défi (sinon, il m'invite au sien).
+    public var isChallengeAccepted: Bool { kind == .challenge && (rawType ?? "").lowercased().contains("accept") }
 
     /// Le type du serveur → la nature. Types FitTrack : `social_post_reaction_received`,
     /// `social_comment_received`, `social_comment_reply_received`, `social_comment_reaction_received`,

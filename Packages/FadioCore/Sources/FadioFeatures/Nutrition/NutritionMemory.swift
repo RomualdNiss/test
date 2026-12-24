@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-// Ce que la nutrition garde SUR CET IPHONE, faute de backend : objectif de protéines par repas, jeûne,
-// liste de courses, rattrapages écartés. Stockage injecté (UserDefaults dans l'app, mémoire dans les tests).
+// Ce que la nutrition garde sur cet iPhone : objectif de protéines par repas, liste de courses, rattrapages
+// écartés, et le jeûne (synchronisé avec le compte, voir `FastingSync.swift`). Stockage injecté (UserDefaults dans l'app, mémoire dans les tests).
 
 public protocol NutritionDeviceStoring: AnyObject, Sendable {
     func data(for key: String) -> Data?
@@ -62,11 +62,14 @@ public struct FastingSession: Codable, Hashable, Sendable {
     public var start: Date
     public var plan: FastingPlan
     public var end: Date?
+    /// L'identifiant partagé avec le serveur ; `nil` pour un jeûne d'avant la synchronisation.
+    public var id: UUID?
 
-    public init(start: Date, plan: FastingPlan, end: Date? = nil) {
+    public init(start: Date, plan: FastingPlan, end: Date? = nil, id: UUID? = nil) {
         self.start = start
         self.plan = plan
         self.end = end
+        self.id = id
     }
 
     /// L'heure de fin visée.
@@ -168,6 +171,18 @@ public final class NutritionMemory {
     /// Les rattrapages écartés (« jour|moment »).
     public private(set) var dismissedCatchUps: Set<String>
 
+    /// Vrai si le serveur garde les jeûnes de ce compte (dernière réponse connue).
+    public private(set) var isFastingShared: Bool
+    /// Avance à chaque changement fait ici : l'app relance la synchronisation.
+    public private(set) var fastingRevision = 0
+
+    /// Les jeûnes changés ici, pas encore confiés à la file d'envoi (le plus ancien d'abord).
+    @ObservationIgnored private(set) var fastingOutbox: [FastingSession]
+    /// Les envois confiés à la file : tant qu'un seul attend, l'état du serveur est en retard sur le nôtre.
+    @ObservationIgnored private(set) var fastingWrites: [UUID]
+    @ObservationIgnored var isSyncingFasting = false
+    @ObservationIgnored var needsFastingSync = false
+
     @ObservationIgnored private let store: NutritionDeviceStoring
     /// Le jeûne a changé (commencé, déplacé, terminé) : l'app met à jour le widget et l'écran verrouillé.
     @ObservationIgnored public var onFastingChange: (() -> Void)?
@@ -177,10 +192,32 @@ public final class NutritionMemory {
         self.store = store
         perMealProteinGoal = Self.read(Bool.self, "perMealProteinGoal", store) ?? false
         fastingPlan = Self.read(FastingPlan.self, "fastingPlan", store) ?? .sixteenEight
-        fasting = Self.read(FastingSession.self, "fasting", store)
-        fastingHistory = Self.read([FastingSession].self, "fastingHistory", store) ?? []
+        var current = Self.read(FastingSession.self, "fasting", store)
+        var history = Self.read([FastingSession].self, "fastingHistory", store) ?? []
+        let savedOutbox = Self.read([FastingSession].self, "fastingOutbox", store)
+        if savedOutbox == nil {
+            // Première ouverture depuis la synchronisation : les jeûnes déjà là partiront vers le compte.
+            history = history.map { NutritionMemory.identified($0) }
+            current = current.map { NutritionMemory.identified($0) }
+        }
+        fasting = current
+        fastingHistory = history
+        fastingOutbox = savedOutbox ?? (Array(history.reversed()) + [current].compactMap { $0 })
+        fastingWrites = Self.read([UUID].self, "fastingWrites", store) ?? []
+        isFastingShared = Self.read(Bool.self, "isFastingShared", store) ?? false
         shopping = Self.read([ShoppingItem].self, "shopping", store) ?? []
         dismissedCatchUps = Set(Self.read([String].self, "dismissedCatchUps", store) ?? [])
+        if savedOutbox == nil {
+            if let current { write(current, "fasting") }
+            if !history.isEmpty { write(history, "fastingHistory") }
+            write(fastingOutbox, "fastingOutbox")
+        }
+    }
+
+    private static func identified(_ session: FastingSession) -> FastingSession {
+        var session = session
+        if session.id == nil { session.id = UUID() }
+        return session
     }
 
     // Objectif par repas
@@ -199,14 +236,16 @@ public final class NutritionMemory {
             current.plan = plan
             fasting = current
             write(current, "fasting")
+            queueFasting(current)
         }
         onFastingChange?()
     }
 
     public func startFast(at date: Date) {
-        let session = FastingSession(start: date, plan: fastingPlan)
+        let session = FastingSession(start: date, plan: fastingPlan, id: UUID())
         fasting = session
         write(session, "fasting")
+        queueFasting(session)
         onFastingChange?()
     }
 
@@ -216,6 +255,7 @@ public final class NutritionMemory {
         current.start = min(date, now)
         fasting = current
         write(current, "fasting")
+        queueFasting(current)
         onFastingChange?()
     }
 
@@ -229,8 +269,53 @@ public final class NutritionMemory {
         fasting = nil
         write(fastingHistory, "fastingHistory")
         store.set(nil, for: "fasting")
+        queueFasting(current)
         onFastingChange?()
         return current
+    }
+
+    /// Le dernier état d'un jeûne suffit : il remplace celui qui attendait.
+    private func queueFasting(_ session: FastingSession) {
+        fastingOutbox.removeAll { $0.id == session.id }
+        fastingOutbox.append(session)
+        write(fastingOutbox, "fastingOutbox")
+        fastingRevision += 1
+    }
+
+    /// `session` est confié à la file ; un changement arrivé entre-temps reste à envoyer.
+    func removeFromFastingOutbox(_ session: FastingSession) {
+        fastingOutbox.removeAll { $0 == session }
+        write(fastingOutbox, "fastingOutbox")
+    }
+
+    func setFastingWrites(_ ids: [UUID]) {
+        guard ids != fastingWrites else { return }
+        fastingWrites = ids
+        write(ids, "fastingWrites")
+    }
+
+    func setFastingShared(_ shared: Bool) {
+        guard shared != isFastingShared else { return }
+        isFastingShared = shared
+        write(shared, "isFastingShared")
+    }
+
+    /// Reprend l'état du compte (un autre appareil a pu commencer ou terminer un jeûne).
+    func applyFasting(_ server: [FastingSession]) {
+        let before = FastingState(current: fasting, history: fastingHistory, plan: fastingPlan)
+        let after = before.merged(with: server, limit: Self.historyLimit)
+        guard after != before else { return }
+        fasting = after.current
+        fastingHistory = after.history
+        fastingPlan = after.plan
+        if let current = after.current {
+            write(current, "fasting")
+        } else {
+            store.set(nil, for: "fasting")
+        }
+        write(after.history, "fastingHistory")
+        write(after.plan, "fastingPlan")
+        if after.current != before.current || after.plan != before.plan { onFastingChange?() }
     }
 
     // Liste de courses

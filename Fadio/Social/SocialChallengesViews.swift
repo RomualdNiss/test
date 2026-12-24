@@ -1,7 +1,7 @@
 import SwiftUI
 import FadioFeatures
 
-// Défis (lot Social) : sur cet iPhone tant que le backend n'existe pas ; ma progression vient de mes séances.
+// Les défis entre amis : invitations, classement de chacun, création.
 
 /// La partie « Défis » de l'onglet Social.
 struct SocialChallengesSection: View {
@@ -12,7 +12,7 @@ struct SocialChallengesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: FadioSpacing.s) {
-            if model.sessions.isStale { YouStaleNote() }
+            if model.isStale || model.sessions.isStale { YouStaleNote() }
             if let error = model.sessions.error, model.sessions.value == nil {
                 FadioCard {
                     Text(verbatim: error.userMessage)
@@ -23,11 +23,17 @@ struct SocialChallengesSection: View {
             }
             let summaries = model.summaries
             if summaries.isEmpty {
-                SocialChallengesEmpty()
+                if model.isLoadingFirst {
+                    SocialPostSkeleton()
+                } else {
+                    SocialChallengesEmpty()
+                }
             } else {
                 ForEach(summaries) { summary in
-                    SocialChallengeCard(summary: summary, friends: friends) {
-                        model.delete(id: summary.id)
+                    SocialChallengeCard(summary: summary, friends: friends) { accept in
+                        Task { await model.answer(summary.challenge, accept: accept, label: YouSyncLabel.challenge) }
+                    } remove: {
+                        Task { await model.remove(summary.challenge, label: YouSyncLabel.challenge) }
                     }
                 }
                 Button {
@@ -37,11 +43,21 @@ struct SocialChallengesSection: View {
                 }
                 .buttonStyle(.fadioSecondaryWide)
             }
-            Label("social.challenge.localNote", systemImage: "iphone")
-                .font(.footnote)
-                .foregroundStyle(.fadioInk2)
-                .fixedSize(horizontal: false, vertical: true)
+            if !model.isLoadingFirst {
+                Label(note, systemImage: noteSymbol)
+                    .font(.footnote)
+                    .foregroundStyle(.fadioInk2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+    }
+
+    private var noteSymbol: String {
+        model.isShared ? "person.2.fill" : "iphone"
+    }
+
+    private var note: LocalizedStringKey {
+        model.isShared ? "social.challenge.sharedNote" : "social.challenge.localNote"
     }
 }
 
@@ -49,17 +65,28 @@ struct SocialChallengesSection: View {
 struct SocialChallengeCard: View {
     let summary: ChallengeSummary
     var friends: [PersonRow] = []
-    let delete: () -> Void
-    @State private var confirmDelete = false
+    /// Répondre à une invitation (vrai : rejoindre).
+    let answer: (Bool) -> Void
+    let remove: () -> Void
+    @State private var confirmRemove = false
     @Environment(AppModel.self) private var app
 
     private var challenge: SocialChallenge { summary.challenge }
+    /// Le défi d'un ami : on le quitte, on ne le supprime pas.
+    private var isLeaving: Bool { challenge.share.map { !$0.isOwner } ?? false }
+    private var removeTitle: LocalizedStringKey { isLeaving ? "social.challenge.leave" : "social.challenge.delete" }
+    private var removeQuestion: LocalizedStringKey { isLeaving ? "social.challenge.leave.confirm" : "social.challenge.delete.confirm" }
 
     var body: some View {
         FadioCard(spacing: FadioSpacing.s) {
             HStack(alignment: .top, spacing: FadioSpacing.xs) {
                 FadioIconBadge(systemName: SocialChallengeText.icon(challenge.metric), color: .fadioCoral, size: 28)
                 VStack(alignment: .leading, spacing: 2) {
+                    if summary.isInvitation {
+                        Text("social.challenge.invitation \(inviter)")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.fadioVioletText)
+                    }
                     Text(SocialChallengeText.period(challenge.period))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.fadioInk2)
@@ -68,9 +95,9 @@ struct SocialChallengeCard: View {
                         .foregroundStyle(.fadioInk)
                 }
                 Spacer(minLength: FadioSpacing.xs)
-                if !challenge.isDemo {
+                if !summary.isInvitation {
                     Menu {
-                        Button("social.challenge.delete", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                        Button(removeTitle, systemImage: removeSymbol, role: .destructive) { confirmRemove = true }
                     } label: {
                         Image(systemName: "ellipsis")
                             .font(.body.weight(.bold))
@@ -82,9 +109,7 @@ struct SocialChallengeCard: View {
                 }
             }
             HStack(spacing: FadioSpacing.xs) {
-                if challenge.isDemo {
-                    SocialTag(title: "social.challenge.demo", systemImage: "sparkles", color: .fadioVioletText)
-                } else {
+                if challenge.share == nil {
                     SocialTag(title: "social.challenge.local")
                 }
                 status
@@ -92,16 +117,52 @@ struct SocialChallengeCard: View {
             ForEach(summary.standings) { standing in
                 standingRow(standing)
             }
-            if !challenge.isDemo && !challenge.invitedFriendIDs.isEmpty {
-                Text("social.challenge.invited \(challenge.invitedFriendIDs.count)")
+            if let people {
+                people
                     .font(.caption)
                     .foregroundStyle(.fadioInk2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if summary.isInvitation { invitation }
         }
-        .confirmationDialog("social.challenge.delete.confirm", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("social.challenge.delete", role: .destructive) { delete() }
+        .confirmationDialog(removeQuestion, isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button(removeTitle, role: .destructive) { remove() }
             Button("action.cancel", role: .cancel) {}
+        }
+    }
+
+    private var removeSymbol: String { isLeaving ? "rectangle.portrait.and.arrow.right" : "trash" }
+
+    private var inviter: String { challenge.share?.ownerName ?? String(localized: "you.person.unknown") }
+
+    /// Qui participe déjà (invitation), qui n'a pas répondu, ou qui sera invité quand le défi partira.
+    private var people: Text? {
+        if summary.isInvitation { return Text("social.challenge.joined \(summary.joinedCount)") }
+        if challenge.share == nil {
+            return challenge.invitedFriendIDs.isEmpty ? nil : Text("social.challenge.toInvite \(challenge.invitedFriendIDs.count)")
+        }
+        return summary.waitingCount > 0 ? Text("social.challenge.waiting \(summary.waitingCount)") : nil
+    }
+
+    private var invitation: some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            Text("social.challenge.invitation.note")
+                .font(.footnote)
+                .foregroundStyle(.fadioInk2)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                answer(true)
+                Haptics.success()
+            } label: {
+                Text("social.challenge.join")
+            }
+            .buttonStyle(.fadioPrimary)
+            Button {
+                answer(false)
+            } label: {
+                Text("social.challenge.decline")
+            }
+            .buttonStyle(.fadioSecondaryWide)
         }
     }
 
@@ -131,7 +192,7 @@ struct SocialChallengeCard: View {
     private func person(for standing: ChallengeSummary.Standing) -> PersonRow {
         if standing.isMe { return app.youMe ?? PersonRow(id: standing.id) }
         return standing.friend(among: friends)
-            ?? PersonRow(id: standing.id, name: standing.name, username: standing.username)
+            ?? PersonRow(id: standing.id, name: standing.name, username: standing.username, avatarURL: standing.avatarURL)
     }
 
     private func standingRow(_ standing: ChallengeSummary.Standing) -> some View {
@@ -168,26 +229,13 @@ private struct SocialChallengesEmpty: View {
     @Environment(AppRouter.self) private var router
 
     var body: some View {
-        FadioCard {
-            VStack(spacing: FadioSpacing.s) {
-                MascotView(pose: .flame, size: 96)
-                Text("social.challenge.empty.title")
-                    .font(.headline)
-                    .foregroundStyle(.fadioInk)
-                    .multilineTextAlignment(.center)
-                Text("social.challenge.empty.message")
-                    .font(.subheadline)
-                    .foregroundStyle(.fadioInk2)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button {
-                    router.present(.social(.newChallenge))
-                } label: {
-                    Label("social.challenge.create", systemImage: "plus")
-                }
-                .buttonStyle(.fadioPrimary)
+        FadioEmptyCard(pose: .flame, title: "social.challenge.empty.title", message: "social.challenge.empty.message") {
+            Button {
+                router.present(.social(.newChallenge))
+            } label: {
+                Label("social.challenge.create", systemImage: "plus")
             }
-            .frame(maxWidth: .infinity)
+            .buttonStyle(.fadioPrimary)
         }
     }
 }
@@ -201,8 +249,7 @@ struct SocialChallengesScreen: View {
         SocialChallengesScreenContent(
             model: SocialChallengesModel(
                 context: context,
-                book: SocialChallengeBook(store: UserDefaultsSocialChallengeStore(userID: app.userID)),
-                includeDemo: app.isDemo),
+                book: SocialChallengeBook(store: UserDefaultsSocialChallengeStore(userID: app.userID))),
             home: SocialHomeModel(context: context, currentUserID: app.profile?.id))
     }
 }
@@ -226,8 +273,9 @@ private struct SocialChallengesScreenContent: View {
         }
         .background(.fadioBackground)
         .navigationTitle("social.section.challenges")
-        .task(id: app.syncGeneration) { await model.load() }
+        .task(id: app.syncGeneration) { await model.load(label: YouSyncLabel.challenge) }
         .task(id: app.syncGeneration) { await home.load() }
+        .youWriteErrorAlert($model.writeError)
     }
 }
 
@@ -334,7 +382,7 @@ private struct SocialNewChallengeContent: View {
             } header: {
                 Text("social.challenge.friends")
             } footer: {
-                Text("social.challenge.localNote")
+                Text("social.challenge.friends.note")
             }
             .listRowBackground(Color.fadioSurface)
         }

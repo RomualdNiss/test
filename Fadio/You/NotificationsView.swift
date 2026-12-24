@@ -31,7 +31,7 @@ private struct NotificationsContent: View {
 
     var body: some View {
         YouLoadableContent(state: model.state, isEmpty: { $0.isEmpty }, retry: { await model.load() }) {
-            YouEmptyView(title: "you.notifications.empty.title", message: "you.notifications.empty.message", symbol: "bell")
+            FadioEmptyState(pose: .nap, title: "you.notifications.empty.title", message: "you.notifications.empty.message")
         } content: { _, stale in
             List {
                 if stale { YouStaleNote() }
@@ -142,7 +142,13 @@ private struct NotificationRow: View {
         case .post:
             Text("you.notifications.post \(name)")
         case .challenge:
-            if let message = group.message { Text(verbatim: message) } else { Text("you.notifications.challenge \(name)") }
+            if let message = group.message {
+                Text(verbatim: message)
+            } else if group.isChallengeAccepted {
+                Text("you.notifications.challenge.accepted \(name)")
+            } else {
+                Text("you.notifications.challenge \(name)")
+            }
         case .badge:
             if let badge = details.badgeName {
                 Text("you.notifications.badge.named \(badge)")

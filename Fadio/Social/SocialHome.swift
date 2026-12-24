@@ -12,8 +12,7 @@ struct SocialScreen: View {
             feed: FeedModel(context: context, currentUserID: app.profile?.id),
             home: SocialHomeModel(context: context, currentUserID: app.profile?.id),
             challenges: SocialChallengesModel(context: context,
-                                              book: SocialChallengeBook(store: UserDefaultsSocialChallengeStore(userID: app.userID)),
-                                              includeDemo: app.isDemo),
+                                              book: SocialChallengeBook(store: UserDefaultsSocialChallengeStore(userID: app.userID))),
             leaderboard: SocialLeaderboardModel(context: context, currentUserID: app.profile?.id)
         )
     }
@@ -94,18 +93,19 @@ private struct SocialHomeContent: View {
             if newValue == nil { Task { await refreshAfterSheet() } }
         }
         .youWriteErrorAlert($feed.writeError)
+        .youWriteErrorAlert($challenges.writeError)
     }
 
     private func reload() async {
         await feed.load()
         await home.load()
-        await challenges.load()
+        await challenges.load(label: YouSyncLabel.challenge)
         await leaderboard.load()
     }
 
     private func refreshAfterSheet() async {
         await home.load()
-        await challenges.load()
+        await challenges.load(label: YouSyncLabel.challenge)
     }
 
     private var bellIcon: String {
@@ -328,23 +328,11 @@ private struct SocialEmptyFeed: View {
     @Environment(AppRouter.self) private var router
 
     var body: some View {
-        FadioCard {
-            VStack(spacing: FadioSpacing.s) {
-                MascotView(pose: .thumbs, size: 96)
-                Text("social.feed.empty.title")
-                    .font(.headline)
-                    .foregroundStyle(.fadioInk)
-                    .multilineTextAlignment(.center)
-                Text("you.feed.empty")
-                    .font(.subheadline)
-                    .foregroundStyle(.fadioInk2)
-                    .multilineTextAlignment(.center)
-                Button("social.invite.title") { router.present(.social(.invite)) }
-                    .buttonStyle(.fadioPrimary)
-                Button("you.feed.findFriends") { router.present(.you(.friends)) }
-                    .buttonStyle(.fadioSecondary)
-            }
-            .frame(maxWidth: .infinity)
+        FadioEmptyCard(pose: .thumbs, title: "social.feed.empty.title", message: "you.feed.empty") {
+            Button("social.invite.title") { router.present(.social(.invite)) }
+                .buttonStyle(.fadioPrimary)
+            Button("you.feed.findFriends") { router.present(.you(.friends)) }
+                .buttonStyle(.fadioSecondary)
         }
     }
 }

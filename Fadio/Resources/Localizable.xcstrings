@@ -3486,6 +3486,23 @@
         }
       }
     },
+    "nutrition.fasting.synced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced with your account: find it on your other devices."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisé avec ton compte : tu le retrouves sur tes autres appareils."
+          }
+        }
+      }
+    },
     "nutrition.fasting.title": {
       "extractionState": "manual",
       "localizations": {
@@ -6658,6 +6675,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ par repas"
+          }
+        }
+      }
+    },
+    "nutrition.sync.fasting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeûne"
           }
         }
       }
@@ -15544,6 +15578,23 @@
         }
       }
     },
+    "social.challenge.decline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decline"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser"
+          }
+        }
+      }
+    },
     "social.challenge.delete": {
       "extractionState": "manual",
       "localizations": {
@@ -15567,30 +15618,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete this challenge from this iPhone?"
+            "value": "Delete this challenge for everyone?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer ce défi de cet iPhone ?"
-          }
-        }
-      }
-    },
-    "social.challenge.demo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demo example"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exemple de démo"
+            "value": "Supprimer ce défi pour tous les participants ?"
           }
         }
       }
@@ -15659,6 +15693,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amis à inviter"
+          }
+        }
+      }
+    },
+    "social.challenge.friends.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They get an invitation. Everyone sees each other's progress once they've joined."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ils reçoivent une invitation. Chacun voit la progression des autres une fois le défi rejoint."
           }
         }
       }
@@ -15803,7 +15854,58 @@
         }
       }
     },
-    "social.challenge.invited %lld": {
+    "social.challenge.invitation %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ invited you"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ t'invite"
+          }
+        }
+      }
+    },
+    "social.challenge.invitation.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you join, participants will see your progress in this challenge."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tu rejoins, les participants verront ta progression dans ce défi."
+          }
+        }
+      }
+    },
+    "social.challenge.join": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejoindre"
+          }
+        }
+      }
+    },
+    "social.challenge.joined %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -15812,13 +15914,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld friend invited · they'll see it once challenges reach the server"
+                  "value": "%lld participant"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld friends invited · they'll see it once challenges reach the server"
+                  "value": "%lld participants"
                 }
               }
             }
@@ -15830,16 +15932,50 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ami invité · il le verra quand les défis arriveront sur le serveur"
+                  "value": "%lld participant"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld amis invités · ils le verront quand les défis arriveront sur le serveur"
+                  "value": "%lld participants"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "social.challenge.leave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave challenge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter le défi"
+          }
+        }
+      }
+    },
+    "social.challenge.leave.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave this challenge? Participants will no longer see your progress."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitter ce défi ? Les participants ne verront plus ta progression."
           }
         }
       }
@@ -15850,13 +15986,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On this iPhone"
+            "value": "Not sent yet"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur cet iPhone"
+            "value": "Pas encore envoyé"
           }
         }
       }
@@ -15867,13 +16003,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Challenges are kept on this iPhone: your progress comes from your workouts. Your friends will see them once challenges exist on the server."
+            "value": "Your challenges are kept on this iPhone for now. Your friends will get their invitation as soon as it can be sent."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les défis sont gardés sur cet iPhone : ta progression vient de tes séances. Tes amis les verront quand les défis existeront sur le serveur."
+            "value": "Tes défis sont gardés sur cet iPhone pour l'instant. Tes amis recevront leur invitation dès que l'envoi sera possible."
           }
         }
       }
@@ -16031,6 +16167,23 @@
         }
       }
     },
+    "social.challenge.sharedNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress comes from finished workouts. Only participants can see it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La progression vient des séances terminées. Seuls les participants la voient."
+          }
+        }
+      }
+    },
     "social.challenge.templates": {
       "extractionState": "manual",
       "localizations": {
@@ -16048,6 +16201,47 @@
         }
       }
     },
+    "social.challenge.toInvite %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld friend will be invited"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld friends will be invited"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ami sera invité"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld amis seront invités"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "social.challenge.upcoming": {
       "extractionState": "manual",
       "localizations": {
@@ -16061,6 +16255,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Commence bientôt"
+          }
+        }
+      }
+    },
+    "social.challenge.waiting %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld friend hasn't replied yet"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld friends haven't replied yet"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ami n'a pas encore répondu"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld amis n'ont pas encore répondu"
+                }
+              }
+            }
           }
         }
       }
@@ -28645,6 +28880,23 @@
         }
       }
     },
+    "today.steps.none.goal %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No steps yet · goal %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun pas reçu · objectif %@"
+          }
+        }
+      }
+    },
     "today.steps.of %lld %@": {
       "extractionState": "manual",
       "localizations": {
@@ -31831,6 +32083,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Effacer la recherche"
+          }
+        }
+      }
+    },
+    "workout.catalog.search.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try another word, or create your own exercise."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essaie un autre mot, ou crée ton propre exercice."
           }
         }
       }
@@ -43844,6 +44113,23 @@
         }
       }
     },
+    "you.notifications.challenge.accepted %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ joined your challenge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a rejoint ton défi"
+          }
+        }
+      }
+    },
     "you.notifications.comment %@": {
       "extractionState": "manual",
       "localizations": {
@@ -46264,6 +46550,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Séances"
+          }
+        }
+      }
+    },
+    "you.sync.challenge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Challenge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Défi"
           }
         }
       }

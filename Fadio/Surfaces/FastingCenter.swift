@@ -5,7 +5,7 @@ import WidgetKit
 import FadioFeatures
 
 /// Montre le jeûne en dehors de l'app : widget, écran verrouillé, Dynamic Island, notification de fin.
-/// Le jeûne lui-même vit dans `NutritionMemory` (sur cet iPhone).
+/// Le jeûne lui-même vit dans `NutritionMemory` (sur cet iPhone, puis dans le compte).
 @MainActor
 final class FastingCenter {
     static let shared = FastingCenter()

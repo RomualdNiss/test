@@ -395,17 +395,37 @@
     "fr": "Amis à inviter",
     "en": "Friends to invite"
   },
+  "social.challenge.friends.note": {
+    "fr": "Ils reçoivent une invitation. Chacun voit la progression des autres une fois le défi rejoint.",
+    "en": "They get an invitation. Everyone sees each other's progress once they've joined."
+  },
   "social.challenge.localNote": {
-    "fr": "Les défis sont gardés sur cet iPhone : ta progression vient de tes séances. Tes amis les verront quand les défis existeront sur le serveur.",
-    "en": "Challenges are kept on this iPhone: your progress comes from your workouts. Your friends will see them once challenges exist on the server."
+    "fr": "Tes défis sont gardés sur cet iPhone pour l'instant. Tes amis recevront leur invitation dès que l'envoi sera possible.",
+    "en": "Your challenges are kept on this iPhone for now. Your friends will get their invitation as soon as it can be sent."
+  },
+  "social.challenge.sharedNote": {
+    "fr": "La progression vient des séances terminées. Seuls les participants la voient.",
+    "en": "Progress comes from finished workouts. Only participants can see it."
   },
   "social.challenge.local": {
-    "fr": "Sur cet iPhone",
-    "en": "On this iPhone"
+    "fr": "Pas encore envoyé",
+    "en": "Not sent yet"
   },
-  "social.challenge.demo": {
-    "fr": "Exemple de démo",
-    "en": "Demo example"
+  "social.challenge.invitation %@": {
+    "fr": "%@ t'invite",
+    "en": "%@ invited you"
+  },
+  "social.challenge.invitation.note": {
+    "fr": "Si tu rejoins, les participants verront ta progression dans ce défi.",
+    "en": "If you join, participants will see your progress in this challenge."
+  },
+  "social.challenge.join": {
+    "fr": "Rejoindre",
+    "en": "Join"
+  },
+  "social.challenge.decline": {
+    "fr": "Refuser",
+    "en": "Decline"
   },
   "social.challenge.period.week": {
     "fr": "Cette semaine",
@@ -487,23 +507,51 @@
     "fr": "Terminé",
     "en": "Ended"
   },
-  "social.challenge.invited %lld": {
+  "social.challenge.joined %lld": {
     "fr": {
-      "one": "%lld ami invité · il le verra quand les défis arriveront sur le serveur",
-      "other": "%lld amis invités · ils le verront quand les défis arriveront sur le serveur"
+      "one": "%lld participant",
+      "other": "%lld participants"
     },
     "en": {
-      "one": "%lld friend invited · they'll see it once challenges reach the server",
-      "other": "%lld friends invited · they'll see it once challenges reach the server"
+      "one": "%lld participant",
+      "other": "%lld participants"
     }
+  },
+  "social.challenge.toInvite %lld": {
+    "fr": {
+      "one": "%lld ami sera invité",
+      "other": "%lld amis seront invités"
+    },
+    "en": {
+      "one": "%lld friend will be invited",
+      "other": "%lld friends will be invited"
+    }
+  },
+  "social.challenge.waiting %lld": {
+    "fr": {
+      "one": "%lld ami n'a pas encore répondu",
+      "other": "%lld amis n'ont pas encore répondu"
+    },
+    "en": {
+      "one": "%lld friend hasn't replied yet",
+      "other": "%lld friends haven't replied yet"
+    }
+  },
+  "social.challenge.leave": {
+    "fr": "Quitter le défi",
+    "en": "Leave challenge"
+  },
+  "social.challenge.leave.confirm": {
+    "fr": "Quitter ce défi ? Les participants ne verront plus ta progression.",
+    "en": "Leave this challenge? Participants will no longer see your progress."
   },
   "social.challenge.delete": {
     "fr": "Supprimer le défi",
     "en": "Delete challenge"
   },
   "social.challenge.delete.confirm": {
-    "fr": "Supprimer ce défi de cet iPhone ?",
-    "en": "Delete this challenge from this iPhone?"
+    "fr": "Supprimer ce défi pour tous les participants ?",
+    "en": "Delete this challenge for everyone?"
   },
   "social.challenge.empty.title": {
     "fr": "Lance ton propre défi",

@@ -801,11 +801,7 @@ struct ProgressionOverviewView: View {
                         .buttonStyle(.plain)
                     }
                     if tracked.isEmpty && model.latestRecords.isEmpty {
-                        ContentUnavailableView {
-                            Label("workout.progression.empty.title", systemImage: "chart.line.uptrend.xyaxis")
-                        } description: {
-                            Text("workout.progression.empty.message")
-                        }
+                        FadioEmptyState(pose: .insights, title: "workout.progression.empty.title", message: "workout.progression.empty.message")
                     }
                 }
                 ForEach(tracked) { record in
