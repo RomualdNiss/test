@@ -297,6 +297,46 @@
     "fr": "Effacer les filtres",
     "en": "Clear filters"
   },
+  "workout.catalog.list.recent": {
+    "fr": "Récents",
+    "en": "Recent"
+  },
+  "workout.catalog.list.frequent": {
+    "fr": "Fréquents",
+    "en": "Most used"
+  },
+  "workout.catalog.list.chest": {
+    "fr": "De base · Pectoraux",
+    "en": "Basics · Chest"
+  },
+  "workout.catalog.list.back": {
+    "fr": "De base · Dos",
+    "en": "Basics · Back"
+  },
+  "workout.catalog.list.shoulders": {
+    "fr": "De base · Épaules",
+    "en": "Basics · Shoulders"
+  },
+  "workout.catalog.list.legs": {
+    "fr": "De base · Jambes et fessiers",
+    "en": "Basics · Legs and glutes"
+  },
+  "workout.catalog.list.arms": {
+    "fr": "De base · Bras",
+    "en": "Basics · Arms"
+  },
+  "workout.catalog.list.core": {
+    "fr": "De base · Abdos",
+    "en": "Basics · Core"
+  },
+  "workout.catalog.list.cardio": {
+    "fr": "De base · Cardio et échauffement",
+    "en": "Basics · Cardio and warm-up"
+  },
+  "workout.catalog.list.all": {
+    "fr": "Tous les exercices",
+    "en": "All exercises"
+  },
   "workout.catalog.customBadge": {
     "fr": "Perso",
     "en": "Custom"

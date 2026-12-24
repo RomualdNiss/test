@@ -127,7 +127,15 @@ extension DemoData {
         sessions.filter { $0.status == "completed" }
     }
 
+    func fullSessionsJSON(_ list: [Session]) -> String {
+        Self.json(["sessions": list.map(workoutSessionObject)])
+    }
+
     private func workoutSessionJSON(_ session: Session) -> String {
+        Self.json(["session": workoutSessionObject(session)])
+    }
+
+    private func workoutSessionObject(_ session: Session) -> [String: Any] {
         let plan = Self.workoutDays[session.name] ?? []
         let done = session.status == "completed"
         var exercises: [[String: Any]] = plan.enumerated().map { entry in
@@ -168,7 +176,7 @@ extension DemoData {
             object["startedAt"] = "\(session.day.rawValue)T17:30:00.000Z"
             object["finishedAt"] = "\(session.day.rawValue)T18:30:00.000Z"
         }
-        return Self.json(["session": object])
+        return object
     }
 
     // MARK: Progression et records

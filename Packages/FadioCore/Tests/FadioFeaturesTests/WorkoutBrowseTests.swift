@@ -203,4 +203,62 @@ final class WorkoutBrowseTests: XCTestCase {
         XCTAssertEqual(find("zzz"), [])
         XCTAssertEqual(find("  "), [])
     }
+
+    // MARK: Listes à faire défiler
+
+    func testUsageCountsEachSessionOnce() {
+        let usage = ExerciseUsage(sessions: [["a", "b", "a"], ["b", "c"], ["b", "a"]])
+        XCTAssertEqual(usage.recent, ["a", "b", "c"])
+        XCTAssertEqual(usage.counts, ["a": 2, "b": 3, "c": 1])
+        XCTAssertEqual(usage.frequent, ["b", "a"], "une seule séance ne fait pas une habitude")
+    }
+
+    @MainActor
+    func testCatalogListsRecentFrequentBasicsThenAll() async throws {
+        let api = FakeAPI()
+        api.on(.get, "/workouts/exercises", .success(#"{"exercises":[{"id":"1","key":"gv-0025","name":"Développé couché","category":"strength"},{"id":"2","key":"pull_up","name":"Traction","category":"strength"},{"id":"3","key":"treadmill","name":"Tapis de course","category":"cardio"},{"id":"4","key":"rare","name":"Zercher","category":"strength"}]}"#))
+        api.on(.get, "/workouts/sessions", .success(#"{"sessions":[{"id":"s2","exercises":[{"id":"x","exerciseId":"4","orderIndex":1},{"id":"y","exerciseId":"2","orderIndex":0},{"id":"z","exerciseId":null}]},{"id":"s1","exercises":[{"id":"w","exerciseId":"2"},{"id":"v","exerciseId":"disparu"}]}]}"#))
+        api.on(.get, "/workouts/sessions", .failure(APIError(kind: .transport)))
+        let context = makeContext(api: api)
+        let model = ExerciseCatalogModel(context: context, persistence: MemoryExerciseCatalogPersistence())
+        await model.refresh()
+        XCTAssertEqual(model.lists.map(\.kind), [.basics(.chest), .basics(.back), .basics(.cardio), .all], "sans séance, ni récents ni fréquents")
+
+        await model.loadUsage()
+        XCTAssertEqual(model.lists.map(\.kind), [.recent, .frequent, .basics(.chest), .basics(.back), .basics(.cardio), .all])
+        XCTAssertEqual(model.lists[0].exercises.map(\.id), ["2", "4"], "dans l'ordre de la séance, sans l'exercice disparu")
+        XCTAssertEqual(model.lists[1].exercises.map(\.id), ["2"])
+        XCTAssertEqual(model.lists.last?.exercises.count, 4)
+        let request = try XCTUnwrap(api.requests.last)
+        XCTAssertEqual(request.query["view"], "full")
+        XCTAssertEqual(request.query["status"], "completed")
+
+        // Rouvrir tout de suite ne redemande rien ; un exercice choisi passe en tête.
+        let sent = api.requests.count
+        await model.loadUsage()
+        XCTAssertEqual(api.requests.count, sent)
+        model.markPicked(try XCTUnwrap(model.exercise(id: "3")))
+        XCTAssertEqual(model.lists[0].exercises.map(\.id), ["3", "2", "4"])
+
+        // Les filtres valent pour toutes les listes, la recherche n'en montre qu'une.
+        model.category = .cardio
+        XCTAssertEqual(model.lists.map(\.kind), [.recent, .basics(.cardio), .all])
+        model.category = nil
+        model.searchText = "traction"
+        XCTAssertEqual(model.lists.map(\.kind), [.results])
+        model.searchText = "zzzzzz"
+        XCTAssertTrue(model.lists.isEmpty)
+
+        // Hors ligne : les habitudes gardées restent là.
+        let offline = ExerciseCatalogModel(context: context, persistence: MemoryExerciseCatalogPersistence())
+        await offline.loadUsage()
+        XCTAssertEqual(offline.usage.recent, ["2", "4", "disparu"])
+    }
+
+    func testSearchPutsUsualExercisesFirstOnATie() {
+        let exercises = [Exercise(id: "a", name: "Curl assis"), Exercise(id: "b", name: "Curl debout")]
+        let ranked = ExerciseSearch.rank(exercises, query: ExerciseSearch.Query("curl"), uses: { $0.id == "b" ? 3 : 0 },
+                                         prepared: { ExerciseSearch.Entry($0) })
+        XCTAssertEqual(ranked.map(\.id), ["b", "a"])
+    }
 }

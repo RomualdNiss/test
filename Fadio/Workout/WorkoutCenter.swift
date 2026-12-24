@@ -87,6 +87,8 @@ final class WorkoutCenter {
         if catalog.needsDownload, !catalog.isLoading { await catalog.refresh() }
         await catalog.loadUnitChoices()
         engine?.fillInfo()
+        // Les listes « Récents » et « Fréquents » sont prêtes quand on ouvre le choix d'un exercice.
+        await catalog.loadUsage()
     }
 
     /// « Type d'exercice » : poids, durée ou cardio. S'applique à la séance en cours, puis suit l'exercice partout.

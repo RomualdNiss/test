@@ -63,6 +63,13 @@ public final class ExerciseCatalogModel {
     /// Le type de saisie choisi pour un exercice (identifiant du catalogue : `reps`, `duration`, `distance`, `mixed`).
     public private(set) var unitChoices: [String: String] = [:]
 
+    /// Ce qui revient dans les séances terminées (listes « Récents » et « Fréquents »).
+    public private(set) var usage = ExerciseUsage()
+    /// Choisis depuis l'ouverture de l'app, le dernier d'abord : récents avant même la fin de la séance.
+    private var picked: [String] = []
+    @ObservationIgnored private var usageLoadedAt: Date?
+    @ObservationIgnored private var isLoadingUsage = false
+
     /// Le plafond du serveur, comme la webapp. À 1 000, la fin de l'alphabet manquait : ni tractions ni exercices perso.
     nonisolated static let fullQuery = ExerciseQuery(limit: 2_000)
 
@@ -113,11 +120,56 @@ public final class ExerciseCatalogModel {
     public var exercises: [Exercise] {
         let query = ExerciseSearch.Query(searchText)
         let result = (pendingCustom + all).filter { keep($0) }.map { withChoice($0) }
-        if !query.isEmpty { return ExerciseSearch.rank(result, query: query) { searchEntry($0) } }
+        if !query.isEmpty {
+            // À égalité, ses exercices habituels passent devant, comme sur la webapp.
+            return ExerciseSearch.rank(result, query: query, uses: { usage.counts[$0.id] ?? 0 }, prepared: { searchEntry($0) })
+        }
         return result.sorted { lhs, rhs in
             let l = lhs.displayName ?? "", r = rhs.displayName ?? ""
             return l.localizedCaseInsensitiveCompare(r) == .orderedAscending
         }
+    }
+
+    /// Le catalogue en listes à faire défiler ; pendant une recherche, une seule liste de résultats.
+    public var lists: [ExerciseList] {
+        let found = exercises
+        if !ExerciseSearch.Query(searchText).isEmpty {
+            return found.isEmpty ? [] : [ExerciseList(kind: .results, exercises: found)]
+        }
+        let recent = picked + usage.recent.filter { !picked.contains($0) }
+        return ExerciseList.browse(found, recent: recent, frequent: usage.frequent)
+    }
+
+    /// Un exercice vient d'être choisi : il passe en tête des récents.
+    public func markPicked(_ exercise: Exercise) {
+        picked.removeAll { $0 == exercise.id }
+        picked.insert(exercise.id, at: 0)
+    }
+
+    /// Les quarante dernières séances terminées, avec leurs exercices.
+    nonisolated static let usageQuery = WorkoutSessionQuery(view: .full, status: .completed, limit: 40)
+
+    /// Lit les habitudes : d'abord celles gardées sur l'iPhone, puis celles du serveur (au plus toutes les cinq minutes).
+    public func loadUsage(force: Bool = false) async {
+        guard !isLoadingUsage else { return }
+        if !force, let usageLoadedAt, context.now().timeIntervalSince(usageLoadedAt) < 300 { return }
+        isLoadingUsage = true
+        defer { isLoadingUsage = false }
+        if usage.recent.isEmpty, let kept = await Self.keptUsage(context.reader) { usage = kept }
+        guard let fresh = await Self.freshUsage(context.reader) else { return }
+        usage = fresh.usage
+        if !fresh.isStale { usageLoadedAt = context.now() }
+    }
+
+    /// Hors du fil principal : quarante séances complètes sont longues à décoder.
+    private nonisolated static func keptUsage(_ reader: CachingReader) async -> ExerciseUsage? {
+        let kept: Fresh<ExerciseUsagePage>? = reader.cached(Endpoints.workoutSessions(usageQuery))
+        return kept?.value.usage
+    }
+
+    private nonisolated static func freshUsage(_ reader: CachingReader) async -> (usage: ExerciseUsage, isStale: Bool)? {
+        guard let page: Fresh<ExerciseUsagePage> = try? await reader.fetch(Endpoints.workoutSessions(usageQuery)) else { return nil }
+        return (usage: page.value.usage, isStale: page.isStale)
     }
 
     private func searchEntry(_ exercise: Exercise) -> ExerciseSearch.Entry {

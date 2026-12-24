@@ -167,7 +167,7 @@ final class WorkoutFlowTests: XCTestCase {
 
     func testChosenKindIsSharedWithTheServer() async throws {
         let api = FakeAPI()
-        api.on("/workouts/exercise-preferences", .success(#"{"units":{"run":"reps"},"labels":{}}"#))
+        api.on(.get, "/workouts/exercise-preferences", .success(#"{"units":{"run":"reps"},"labels":{}}"#))
         let t = await setup(api: api)
         let catalog = ExerciseCatalogModel(context: t.context, persistence: MemoryExerciseCatalogPersistence())
         await catalog.loadUnitChoices()

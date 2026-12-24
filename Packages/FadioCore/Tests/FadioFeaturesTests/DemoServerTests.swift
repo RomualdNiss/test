@@ -79,7 +79,7 @@ final class DemoServerTests: XCTestCase {
         let history = WorkoutHistoryModel(context: ctx)
         await history.load(); models["history"] = history
         let catalog = ExerciseCatalogModel(context: ctx, persistence: MemoryExerciseCatalogPersistence())
-        await catalog.refresh(); models["catalog"] = catalog
+        await catalog.refresh(); await catalog.loadUsage(); models["catalog"] = catalog
         let mealLog = MealLogModel(context: ctx, day: ctx.today, slotKey: nil, query: nil)
         await mealLog.load(); models["mealLog"] = mealLog
         let recipes = RecipesModel(context: ctx)
@@ -202,6 +202,7 @@ final class DemoServerTests: XCTestCase {
         let catalog = try XCTUnwrap(models["catalog"] as? ExerciseCatalogModel)
         XCTAssertNil(catalog.error)
         XCTAssertEqual(catalog.all.count, 11)
+        XCTAssertEqual(catalog.lists.prefix(2).map(\.kind), [.recent, .frequent])
 
         let mealLog = try XCTUnwrap(models["mealLog"] as? MealLogModel)
         XCTAssertEqual(mealLog.slots.map(\.key), ["breakfast", "lunch", "snack", "dinner"])

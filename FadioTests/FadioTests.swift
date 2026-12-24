@@ -38,6 +38,10 @@ final class FadioTests: XCTestCase {
                 XCTAssertEqual(image?.size.width, suffix == "-p" ? 240 : 640, name)
             }
         }
+        let keys = Set(entries.map(\.key))
+        for group in ExerciseBasics.allCases {
+            XCTAssertEqual(group.keys.filter { !keys.contains($0) }, [], "exercices de base inconnus : \(group)")
+        }
         XCTAssertNotNil(ExerciseMedia.url("3318"), "l'animation complète du swing")
         XCTAssertTrue(ExerciseMedia.hasMedia(Exercise(id: "x", key: "gv-0313")))
         XCTAssertFalse(ExerciseMedia.hasMedia(Exercise(id: "x", name: "Exercice perso", isCustom: true)))

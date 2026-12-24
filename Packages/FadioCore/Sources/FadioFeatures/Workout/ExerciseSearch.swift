@@ -38,15 +38,19 @@ public enum ExerciseSearch {
         public var isEmpty: Bool { phrase.isEmpty }
     }
 
-    /// Les exercices trouvés, du plus proche au moins proche (à égalité, par nom).
-    public static func rank(_ exercises: [Exercise], query: Query, limit: Int? = nil, prepared: (Exercise) -> Entry) -> [Exercise] {
-        var found: [(exercise: Exercise, score: Int, name: String)] = []
+    /// Les exercices trouvés, du plus proche au moins proche ; à égalité, les plus faits (`uses`), puis par nom.
+    public static func rank(_ exercises: [Exercise], query: Query, limit: Int? = nil, uses: (Exercise) -> Int = { _ in 0 },
+                            prepared: (Exercise) -> Entry) -> [Exercise] {
+        var found: [(exercise: Exercise, score: Int, uses: Int, name: String)] = []
         for exercise in exercises {
             let entry = prepared(exercise)
             guard let points = score(entry, query) else { continue }
-            found.append((exercise: exercise, score: points, name: entry.sortName))
+            found.append((exercise: exercise, score: points, uses: uses(exercise), name: entry.sortName))
         }
-        found.sort { a, b in a.score == b.score ? a.name < b.name : a.score < b.score }
+        found.sort { a, b in
+            if a.score != b.score { return a.score < b.score }
+            return a.uses == b.uses ? a.name < b.name : a.uses > b.uses
+        }
         let result = found.map { $0.exercise }
         return limit.map { Array(result.prefix($0)) } ?? result
     }

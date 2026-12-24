@@ -52,7 +52,7 @@ struct ExerciseCatalogView: View {
     /// remplace le grand titre par le champ et décale tout.
     private func embeddedContent(_ catalog: ExerciseCatalogModel) -> some View {
         @Bindable var catalog = catalog
-        let exercises = catalog.exercises
+        let lists = catalog.lists
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                 header
@@ -65,16 +65,24 @@ struct ExerciseCatalogView: View {
                             .padding(.horizontal)
                             .padding(.bottom, FadioSpacing.xs)
                     }
-                    if exercises.isEmpty {
+                    if lists.isEmpty {
                         emptyState(catalog)
                             .frame(maxWidth: .infinity, minHeight: 320)
                     } else {
-                        ForEach(exercises) { exercise in
-                            CatalogCardRow(exercise: exercise, isFirst: exercise.id == exercises.first?.id,
-                                           isLast: exercise.id == exercises.last?.id) {
-                                Task { try? await catalog.archive(exercise) }
+                        ForEach(lists) { list in
+                            if let title = Self.title(list, among: lists) {
+                                ExerciseListTitle(title: title)
+                                    .padding(.horizontal)
+                                    .padding(.top, list.id == lists.first?.id ? 0 : FadioSpacing.l)
+                                    .padding(.bottom, FadioSpacing.xs)
                             }
-                            .padding(.horizontal)
+                            ForEach(list.exercises) { exercise in
+                                CatalogCardRow(exercise: exercise, isFirst: exercise.id == list.exercises.first?.id,
+                                               isLast: exercise.id == list.exercises.last?.id) {
+                                    Task { try? await catalog.archive(exercise) }
+                                }
+                                .padding(.horizontal)
+                            }
                         }
                     }
                 } header: {
@@ -106,10 +114,36 @@ struct ExerciseCatalogView: View {
             .padding(.bottom, FadioSpacing.xxl)
         }
         .scrollDismissesKeyboard(.immediately)
-        .refreshable { await catalog.refresh() }
+        .refreshable { await reload(catalog) }
         .task { await catalog.refresh() }
+        .task { await catalog.loadUsage() }
         .sheet(isPresented: $showsCreate) {
             CustomExerciseForm(catalog: catalog) { _ in }
+        }
+    }
+
+    private func reload(_ catalog: ExerciseCatalogModel) async {
+        await catalog.refresh()
+        await catalog.loadUsage(force: true)
+    }
+
+    /// Le titre d'une liste. Aucun pour des résultats de recherche, ni quand il n'y a que le catalogue.
+    private static func title(_ list: ExerciseList, among lists: [ExerciseList]) -> LocalizedStringKey? {
+        switch list.kind {
+        case .recent: return "workout.catalog.list.recent"
+        case .frequent: return "workout.catalog.list.frequent"
+        case .basics(let group):
+            switch group {
+            case .chest: return "workout.catalog.list.chest"
+            case .back: return "workout.catalog.list.back"
+            case .shoulders: return "workout.catalog.list.shoulders"
+            case .legs: return "workout.catalog.list.legs"
+            case .arms: return "workout.catalog.list.arms"
+            case .core: return "workout.catalog.list.core"
+            case .cardio: return "workout.catalog.list.cardio"
+            }
+        case .all: return lists.count > 1 ? "workout.catalog.list.all" : nil
+        case .results: return nil
         }
     }
 
@@ -140,6 +174,7 @@ struct ExerciseCatalogView: View {
         }
         .background(Color.fadioBackground.ignoresSafeArea())
         .task { await catalog.refresh() }
+        .task { await catalog.loadUsage() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { filterMenu(catalog) }
             ToolbarItem(placement: .topBarTrailing) {
@@ -153,6 +188,7 @@ struct ExerciseCatalogView: View {
         .sheet(isPresented: $showsCreate) {
             CustomExerciseForm(catalog: catalog) { created in
                 if case .pick(let onPick) = mode {
+                    catalog.markPicked(created)
                     onPick(created)
                     dismiss()
                 }
@@ -161,7 +197,7 @@ struct ExerciseCatalogView: View {
     }
 
     private func exerciseList(_ catalog: ExerciseCatalogModel) -> some View {
-        let exercises = catalog.exercises
+        let lists = catalog.lists
         return List {
             if catalog.isStale {
                 Label("workout.catalog.offline", systemImage: "wifi.slash")
@@ -169,29 +205,38 @@ struct ExerciseCatalogView: View {
                     .foregroundStyle(Color.fadioInk2)
                     .listRowBackground(Color.clear)
             }
-            ForEach(exercises) { exercise in
-                row(exercise)
-                    .listRowBackground(Color.fadioSurface)
-                    .swipeActions {
-                        if exercise.isCustom == true {
-                            Button("workout.catalog.archive", role: .destructive) {
-                                Task { try? await catalog.archive(exercise) }
+            ForEach(lists) { list in
+                Section {
+                    ForEach(list.exercises) { exercise in
+                        row(exercise, in: catalog)
+                            .listRowBackground(Color.fadioSurface)
+                            .swipeActions {
+                                if exercise.isCustom == true {
+                                    Button("workout.catalog.archive", role: .destructive) {
+                                        Task { try? await catalog.archive(exercise) }
+                                    }
+                                }
                             }
-                        }
                     }
+                } header: {
+                    if let title = Self.title(list, among: lists) {
+                        ExerciseListTitle(title: title)
+                            .textCase(nil)
+                    }
+                }
             }
         }
         .workoutListBackground()
         .overlay {
-            if exercises.isEmpty { emptyState(catalog) }
+            if lists.isEmpty { emptyState(catalog) }
         }
         .contentMargins(.top, FadioSpacing.xs, for: .scrollContent)
         .scrollDismissesKeyboard(.immediately)
-        .refreshable { await catalog.refresh() }
+        .refreshable { await reload(catalog) }
     }
 
     @ViewBuilder
-    private func row(_ exercise: Exercise) -> some View {
+    private func row(_ exercise: Exercise, in catalog: ExerciseCatalogModel) -> some View {
         switch mode {
         case .browse:
             NavigationLink(value: WorkoutSheet.exercise(exerciseId: exercise.id, name: exercise.displayName)) {
@@ -199,6 +244,7 @@ struct ExerciseCatalogView: View {
             }
         case .pick(let onPick):
             Button {
+                catalog.markPicked(exercise)
                 onPick(exercise)
                 dismiss()
             } label: {
@@ -277,6 +323,19 @@ private struct CatalogSearchField: View {
         .padding(.horizontal, FadioSpacing.s)
         .frame(minHeight: 44)
         .background(Color.fadioSurface, in: Capsule())
+    }
+}
+
+/// Le titre d'une liste d'exercices, le même dans l'onglet Sport et dans le choix d'un exercice.
+private struct ExerciseListTitle: View {
+    let title: LocalizedStringKey
+
+    var body: some View {
+        Text(title)
+            .font(.headline)
+            .foregroundStyle(Color.fadioInk)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
