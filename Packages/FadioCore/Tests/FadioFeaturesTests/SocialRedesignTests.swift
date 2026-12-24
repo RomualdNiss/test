@@ -434,7 +434,7 @@ final class SocialChallengeTests: XCTestCase {
 
     /// La liste gardée par l'ancienne version (avec `isDemo` et `demoParticipants`) reste lisible.
     @MainActor
-    func testOldBookIsStillRead() throws {
+    func testOldBookIsStillRead() async throws {
         let store = InMemorySocialChallengeStore()
         store.saveData(Data(#"[{"id":"A","metric":"workouts","period":"week","target":3,"start":"2026-12-14","end":"2026-12-20","invitedFriendIDs":["u"],"isDemo":false,"demoParticipants":[]}]"#.utf8))
         XCTAssertEqual(SocialChallengeBook(store: store).challenges.map(\.id), ["A"])
