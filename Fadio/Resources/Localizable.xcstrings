@@ -15282,19 +15282,325 @@
         }
       }
     },
-    "signin.failed": {
+    "signin.error.apple %lld": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Couldn't sign in. Check your details and try again."
+            "value": "Apple couldn't sign you in (code %lld). Check that your iPhone is signed in to your Apple Account."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connexion impossible. Vérifie tes identifiants et réessaie."
+            "value": "Apple n'a pas pu te connecter (code %lld). Vérifie que ton iPhone est bien connecté à ton compte Apple."
+          }
+        }
+      }
+    },
+    "signin.error.appleEmpty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple didn't return your identity. Try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple n'a pas renvoyé ton identité. Réessaie."
+          }
+        }
+      }
+    },
+    "signin.error.banned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This account is blocked."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce compte est bloqué."
+          }
+        }
+      }
+    },
+    "signin.error.code": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This code is wrong or no longer valid. Check it, or ask for a new one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce code est faux ou n'est plus valable. Vérifie-le, ou demandes-en un nouveau."
+          }
+        }
+      }
+    },
+    "signin.error.credentials": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong email or password."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-mail ou mot de passe incorrect."
+          }
+        }
+      }
+    },
+    "signin.error.email": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This email address isn't valid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette adresse e-mail n'est pas valable."
+          }
+        }
+      }
+    },
+    "signin.error.exists": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An account already uses this address. Sign in, or tap “Forgot password?”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un compte existe déjà avec cette adresse. Connecte-toi, ou touche « Mot de passe oublié ? »."
+          }
+        }
+      }
+    },
+    "signin.error.notConfirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your address isn't confirmed yet. Open the link we emailed you, then sign in."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton adresse n'est pas encore confirmée. Ouvre le lien reçu par e-mail, puis connecte-toi."
+          }
+        }
+      }
+    },
+    "signin.error.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connection. Get back online, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de réseau. Reconnecte-toi à Internet, puis réessaie."
+          }
+        }
+      }
+    },
+    "signin.error.other %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't sign in: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion impossible : %@"
+          }
+        }
+      }
+    },
+    "signin.error.providerOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in method isn't turned on on our side. Use your email for now."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce moyen de connexion n'est pas activé chez nous. Utilise ton e-mail en attendant."
+          }
+        }
+      }
+    },
+    "signin.error.samePassword": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a password different from the old one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis un mot de passe différent de l'ancien."
+          }
+        }
+      }
+    },
+    "signin.error.signupClosed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New accounts are closed for now."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouveaux comptes sont fermés pour le moment."
+          }
+        }
+      }
+    },
+    "signin.error.tooManyEmails": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An email was just sent. Wait a minute before asking for another."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un e-mail vient déjà de partir. Attends une minute avant d'en redemander un."
+          }
+        }
+      }
+    },
+    "signin.error.tooManyTries": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many tries. Wait a few minutes, then try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop d'essais. Attends quelques minutes, puis réessaie."
+          }
+        }
+      }
+    },
+    "signin.error.unreachable %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server isn't responding (code %lld). Try again in a moment."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur ne répond pas (code %lld). Réessaie dans un instant."
+          }
+        }
+      }
+    },
+    "signin.error.weakPassword": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This password is too weak. Choose a longer or more varied one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mot de passe est trop simple. Choisis-en un plus long ou plus varié."
+          }
+        }
+      }
+    },
+    "signin.forgot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgot password?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe oublié ?"
+          }
+        }
+      }
+    },
+    "signin.google": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with Google"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer avec Google"
           }
         }
       }
@@ -15329,6 +15635,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mot de passe"
+          }
+        }
+      }
+    },
+    "signin.reset.code": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code from the email"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code reçu par e-mail"
+          }
+        }
+      }
+    },
+    "signin.reset.code.help %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If an account uses %@, a code is on its way. Check your spam folder too."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si un compte existe avec %@, un code vient de partir. Regarde aussi dans les indésirables."
+          }
+        }
+      }
+    },
+    "signin.reset.email.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your account's address. We'll email you a code to choose a new password."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écris l'adresse de ton compte. On t'envoie un code pour choisir un nouveau mot de passe."
+          }
+        }
+      }
+    },
+    "signin.reset.password": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New password"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau mot de passe"
+          }
+        }
+      }
+    },
+    "signin.reset.password.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code accepted. Choose your new password, with at least 6 characters."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code accepté. Choisis ton nouveau mot de passe, avec au moins 6 caractères."
+          }
+        }
+      }
+    },
+    "signin.reset.resend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send a new code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renvoyer un code"
+          }
+        }
+      }
+    },
+    "signin.reset.resent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new code is on its way. The old one no longer works."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nouveau code vient de partir. L'ancien ne marche plus."
+          }
+        }
+      }
+    },
+    "signin.reset.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save and sign in"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer et me connecter"
+          }
+        }
+      }
+    },
+    "signin.reset.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer le code"
+          }
+        }
+      }
+    },
+    "signin.reset.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgot password"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot de passe oublié"
           }
         }
       }
@@ -32977,13 +33453,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Discard (delete the workout)"
+            "value": "Delete workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abandonner (supprimer la séance)"
+            "value": "Supprimer la séance"
           }
         }
       }
@@ -32994,13 +33470,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Discard this workout?"
+            "value": "Delete this workout?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abandonner cette séance ?"
+            "value": "Supprimer cette séance ?"
           }
         }
       }
@@ -33011,13 +33487,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Discard (keep the planned workout)"
+            "value": "Stop (keep the planned workout)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abandonner (la séance reste prévue)"
+            "value": "Arrêter (la séance reste prévue)"
+          }
+        }
+      }
+    },
+    "workout.end.abandon.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything you logged in this workout will be lost."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout ce que tu as noté dans cette séance sera perdu."
           }
         }
       }
@@ -33028,13 +33521,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Discard workout"
+            "value": "Stop workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abandonner la séance"
+            "value": "Arrêter la séance"
           }
         }
       }

@@ -82,8 +82,8 @@
     "en": "Close"
   },
   "workout.end.abandon": {
-    "fr": "Abandonner (supprimer la séance)",
-    "en": "Discard (delete the workout)"
+    "fr": "Supprimer la séance",
+    "en": "Delete workout"
   },
   "workout.superset": {
     "fr": "Superset",
@@ -708,8 +708,8 @@
     "en": "No new record this time."
   },
   "workout.end.abandon.keepPlan": {
-    "fr": "Abandonner (la séance reste prévue)",
-    "en": "Discard (keep the planned workout)"
+    "fr": "Arrêter (la séance reste prévue)",
+    "en": "Stop (keep the planned workout)"
   },
   "workout.capsule.rest %@": {
     "fr": "repos : encore %@",
@@ -1626,12 +1626,12 @@
     "en": "Big numbers, only the set to do."
   },
   "workout.end.abandon.short": {
-    "fr": "Abandonner la séance",
-    "en": "Discard workout"
+    "fr": "Arrêter la séance",
+    "en": "Stop workout"
   },
   "workout.end.abandon.confirm": {
-    "fr": "Abandonner cette séance ?",
-    "en": "Discard this workout?"
+    "fr": "Supprimer cette séance ?",
+    "en": "Delete this workout?"
   },
   "workout.end.empty.title": {
     "fr": "Aucune série validée",
@@ -2226,5 +2226,9 @@
   "workout.kind.message": {
     "fr": "Ce que tu saisis pour cet exercice, ici et sur la webapp.",
     "en": "What you log for this exercise, here and on the web app."
+  },
+  "workout.end.abandon.message": {
+    "fr": "Tout ce que tu as noté dans cette séance sera perdu.",
+    "en": "Everything you logged in this workout will be lost."
   }
 }

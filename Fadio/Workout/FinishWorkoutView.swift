@@ -5,6 +5,8 @@ import FadioFeatures
 struct FinishWorkoutView: View {
     @Bindable var model: FinishWorkoutModel
     let back: () -> Void
+    /// Supprimer la séance au lieu de l'enregistrer ; absent quand on corrige une séance passée.
+    var delete: (() -> Void)?
     /// Enregistre ; le nom passé remplace un champ resté vide.
     let save: (String) async -> Void
 
@@ -23,6 +25,10 @@ struct FinishWorkoutView: View {
                     energy
                     if model.hasCardio { steps }
                     if !model.isEditing { share }
+                    if let delete {
+                        DeleteWorkoutButton(keepsPlan: false, action: delete)
+                            .disabled(model.isSaving)
+                    }
                 }
                 .padding(.horizontal, FadioSpacing.m)
                 .padding(.bottom, FadioSpacing.l)

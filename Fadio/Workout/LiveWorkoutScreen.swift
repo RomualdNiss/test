@@ -17,7 +17,9 @@ struct LiveWorkoutScreen: View {
         Group {
             // L'écran de fin passe avant tout : pendant l'enregistrement, la séance en cours n'existe déjà plus.
             if let finish, let engine = center.engine {
-                FinishWorkoutView(model: finish, back: { self.finish = nil }) { name in await save(finish, engine: engine, name: name) }
+                FinishWorkoutView(model: finish, back: { self.finish = nil }, delete: { delete(engine) }) { name in
+                    await save(finish, engine: engine, name: name)
+                }
             } else if let preview, center.engine?.hasActiveSession != true {
                 WorkoutPreviewView(model: preview, close: { router.endWorkout() }) { begin(preview) }
             } else if let engine = center.engine {
@@ -53,6 +55,14 @@ struct LiveWorkoutScreen: View {
         preview = nil
         Haptics.tap()
         Task { await engine.start(start) }
+    }
+
+    /// L'écran de fin reste affiché jusqu'à la fermeture : la séance, elle, n'existe déjà plus.
+    private func delete(_ engine: LiveWorkoutModel) {
+        Task {
+            await engine.abandon()
+            router.endWorkout()
+        }
     }
 
     private func save(_ model: FinishWorkoutModel, engine: LiveWorkoutModel, name: String) async {
@@ -166,6 +176,11 @@ private struct LiveWorkoutContent: View {
                         LiveFlowView(engine: engine, state: state, bench: bench, present: { sheet = $0 }, end: end)
                     } else {
                         LiveTableView(engine: engine, state: state) { sheet = $0 }
+                    }
+                    // Au banc et pendant un cardio, rien de rouge à toucher par erreur.
+                    if !bench, state.cardio == nil {
+                        DeleteWorkoutButton(keepsPlan: engine.abandonKeepsPlannedSession, action: abandon)
+                            .padding(.top, FadioSpacing.l)
                     }
                 }
                 .padding(.horizontal, FadioSpacing.m)

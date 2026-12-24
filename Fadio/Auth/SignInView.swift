@@ -2,7 +2,7 @@ import AuthenticationServices
 import SwiftUI
 import Supabase
 
-/// Connexion : Apple en un geste, ou e-mail et mot de passe. En-tête violet de la marque, mascotte « Hello ».
+/// Connexion : Apple ou Google en un geste, ou e-mail et mot de passe. En-tête violet de la marque, mascotte « Hello ».
 struct SignInView: View {
     @Environment(AppModel.self) private var model
     @State private var email = ""
@@ -11,6 +11,8 @@ struct SignInView: View {
     @State private var isWorking = false
     @State private var message: String?
     @State private var nonce = AppleNonce()
+    @State private var showsGoogle = false
+    @State private var showsReset = false
 
     private var canSubmit: Bool {
         email.contains("@") && password.count >= 6 && !isWorking
@@ -36,6 +38,12 @@ struct SignInView: View {
                     .frame(height: 52)
                     .clipShape(Capsule())
                     .accessibilityIdentifier("signin.apple")
+                    .disabled(isWorking)
+
+                    if showsGoogle {
+                        GoogleSignInButton { Task { await signInWithGoogle() } }
+                            .disabled(isWorking)
+                    }
 
                     HStack(spacing: FadioSpacing.s) {
                         Rectangle().fill(Color.fadioLine).frame(height: 1)
@@ -76,6 +84,17 @@ struct SignInView: View {
                     .buttonStyle(.fadioPrimary)
                     .disabled(!canSubmit)
 
+                    if !isCreatingAccount {
+                        Button("signin.forgot") {
+                            message = nil
+                            showsReset = true
+                        }
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.fadioVioletText)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("signin.forgot")
+                    }
+
                     Button(isCreatingAccount ? LocalizedStringKey("signin.switchToSignIn") : LocalizedStringKey("signin.switchToCreate")) {
                         isCreatingAccount.toggle()
                         message = nil
@@ -97,6 +116,10 @@ struct SignInView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color.fadioBackground)
+        .task { showsGoogle = await GoogleSignIn.isAvailable(model.config) }
+        .sheet(isPresented: $showsReset) {
+            PasswordResetView(initialEmail: email) { await model.route() }
+        }
         .onChange(of: message) { _, newValue in
             // VoiceOver annonce l'échec : sinon rien ne signale que le bouton n'a rien fait.
             if let newValue { AccessibilityNotification.Announcement(newValue).post() }
@@ -140,7 +163,9 @@ struct SignInView: View {
             if isCreatingAccount {
                 let response = try await model.supabase.auth.signUp(email: email, password: password)
                 if response.session == nil {
-                    message = String(localized: "signin.checkEmail")
+                    // Adresse déjà inscrite : le serveur ne renvoie pas d'erreur, seulement un compte sans identité.
+                    let exists = response.user.identities?.isEmpty == true
+                    message = exists ? String(localized: "signin.error.exists") : String(localized: "signin.checkEmail")
                     return
                 }
             } else {
@@ -148,14 +173,20 @@ struct SignInView: View {
             }
             await model.route()
         } catch {
-            message = Self.message(for: error)
+            message = SignInProblem.message(for: error)
         }
     }
 
-    /// Hors ligne n'est pas « identifiants refusés » : on le dit.
-    private static func message(for error: Error) -> String {
-        if error is URLError { return String(localized: "error.offline") }
-        return String(localized: "signin.failed")
+    private func signInWithGoogle() async {
+        isWorking = true
+        message = nil
+        defer { isWorking = false }
+        do {
+            try await GoogleSignIn.signIn(model.supabase.auth)
+            await model.route()
+        } catch {
+            message = SignInProblem.message(for: error)
+        }
     }
 
     private func handleApple(_ result: Result<ASAuthorization, Error>) async {
@@ -164,10 +195,11 @@ struct SignInView: View {
             guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
                   let tokenData = credential.identityToken,
                   let idToken = String(data: tokenData, encoding: .utf8) else {
-                message = String(localized: "signin.failed")
+                message = String(localized: "signin.error.appleEmpty")
                 return
             }
             isWorking = true
+            message = nil
             defer { isWorking = false }
             do {
                 _ = try await model.supabase.auth.signInWithIdToken(
@@ -175,18 +207,16 @@ struct SignInView: View {
                 )
                 await model.route()
             } catch {
-                message = Self.message(for: error)
+                message = SignInProblem.message(for: error)
             }
         case .failure(let error):
-            if (error as? ASAuthorizationError)?.code != .canceled {
-                message = String(localized: "signin.failed")
-            }
+            message = SignInProblem.message(for: error)
         }
     }
 }
 
 /// Champ de connexion : surface blanche, coins de 12, 52 pt de haut.
-private struct SignInFieldStyle: ViewModifier {
+struct SignInFieldStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .font(.body.weight(.medium))

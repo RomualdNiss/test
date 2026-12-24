@@ -231,10 +231,6 @@
     "fr": "E-mail",
     "en": "Email"
   },
-  "signin.failed": {
-    "fr": "Connexion impossible. Vérifie tes identifiants et réessaie.",
-    "en": "Couldn't sign in. Check your details and try again."
-  },
   "signin.or": {
     "fr": "ou",
     "en": "or"
@@ -360,5 +356,121 @@
   "onboarding.letsGo": {
     "fr": "C'est parti",
     "en": "Let's go"
+  },
+  "signin.google": {
+    "fr": "Continuer avec Google",
+    "en": "Continue with Google"
+  },
+  "signin.forgot": {
+    "fr": "Mot de passe oublié ?",
+    "en": "Forgot password?"
+  },
+  "signin.error.offline": {
+    "fr": "Pas de réseau. Reconnecte-toi à Internet, puis réessaie.",
+    "en": "No connection. Get back online, then try again."
+  },
+  "signin.error.unreachable %lld": {
+    "fr": "Le serveur ne répond pas (code %lld). Réessaie dans un instant.",
+    "en": "The server isn't responding (code %lld). Try again in a moment."
+  },
+  "signin.error.apple %lld": {
+    "fr": "Apple n'a pas pu te connecter (code %lld). Vérifie que ton iPhone est bien connecté à ton compte Apple.",
+    "en": "Apple couldn't sign you in (code %lld). Check that your iPhone is signed in to your Apple Account."
+  },
+  "signin.error.appleEmpty": {
+    "fr": "Apple n'a pas renvoyé ton identité. Réessaie.",
+    "en": "Apple didn't return your identity. Try again."
+  },
+  "signin.error.credentials": {
+    "fr": "E-mail ou mot de passe incorrect.",
+    "en": "Wrong email or password."
+  },
+  "signin.error.notConfirmed": {
+    "fr": "Ton adresse n'est pas encore confirmée. Ouvre le lien reçu par e-mail, puis connecte-toi.",
+    "en": "Your address isn't confirmed yet. Open the link we emailed you, then sign in."
+  },
+  "signin.error.exists": {
+    "fr": "Un compte existe déjà avec cette adresse. Connecte-toi, ou touche « Mot de passe oublié ? ».",
+    "en": "An account already uses this address. Sign in, or tap “Forgot password?”."
+  },
+  "signin.error.weakPassword": {
+    "fr": "Ce mot de passe est trop simple. Choisis-en un plus long ou plus varié.",
+    "en": "This password is too weak. Choose a longer or more varied one."
+  },
+  "signin.error.samePassword": {
+    "fr": "Choisis un mot de passe différent de l'ancien.",
+    "en": "Choose a password different from the old one."
+  },
+  "signin.error.code": {
+    "fr": "Ce code est faux ou n'est plus valable. Vérifie-le, ou demandes-en un nouveau.",
+    "en": "This code is wrong or no longer valid. Check it, or ask for a new one."
+  },
+  "signin.error.email": {
+    "fr": "Cette adresse e-mail n'est pas valable.",
+    "en": "This email address isn't valid."
+  },
+  "signin.error.tooManyEmails": {
+    "fr": "Un e-mail vient déjà de partir. Attends une minute avant d'en redemander un.",
+    "en": "An email was just sent. Wait a minute before asking for another."
+  },
+  "signin.error.tooManyTries": {
+    "fr": "Trop d'essais. Attends quelques minutes, puis réessaie.",
+    "en": "Too many tries. Wait a few minutes, then try again."
+  },
+  "signin.error.banned": {
+    "fr": "Ce compte est bloqué.",
+    "en": "This account is blocked."
+  },
+  "signin.error.signupClosed": {
+    "fr": "Les nouveaux comptes sont fermés pour le moment.",
+    "en": "New accounts are closed for now."
+  },
+  "signin.error.providerOff": {
+    "fr": "Ce moyen de connexion n'est pas activé chez nous. Utilise ton e-mail en attendant.",
+    "en": "This sign-in method isn't turned on on our side. Use your email for now."
+  },
+  "signin.error.other %@": {
+    "fr": "Connexion impossible : %@",
+    "en": "Couldn't sign in: %@"
+  },
+  "signin.reset.title": {
+    "fr": "Mot de passe oublié",
+    "en": "Forgot password"
+  },
+  "signin.reset.email.help": {
+    "fr": "Écris l'adresse de ton compte. On t'envoie un code pour choisir un nouveau mot de passe.",
+    "en": "Enter your account's address. We'll email you a code to choose a new password."
+  },
+  "signin.reset.send": {
+    "fr": "Envoyer le code",
+    "en": "Send the code"
+  },
+  "signin.reset.code": {
+    "fr": "Code reçu par e-mail",
+    "en": "Code from the email"
+  },
+  "signin.reset.code.help %@": {
+    "fr": "Si un compte existe avec %@, un code vient de partir. Regarde aussi dans les indésirables.",
+    "en": "If an account uses %@, a code is on its way. Check your spam folder too."
+  },
+  "signin.reset.resend": {
+    "fr": "Renvoyer un code",
+    "en": "Send a new code"
+  },
+  "signin.reset.resent": {
+    "fr": "Un nouveau code vient de partir. L'ancien ne marche plus.",
+    "en": "A new code is on its way. The old one no longer works."
+  },
+  "signin.reset.password": {
+    "fr": "Nouveau mot de passe",
+    "en": "New password"
+  },
+  "signin.reset.password.help": {
+    "fr": "Code accepté. Choisis ton nouveau mot de passe, avec au moins 6 caractères.",
+    "en": "Code accepted. Choose your new password, with at least 6 characters."
+  },
+  "signin.reset.save": {
+    "fr": "Enregistrer et me connecter",
+    "en": "Save and sign in"
   }
 }

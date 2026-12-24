@@ -20,7 +20,7 @@ Le domaine initial `fittrack.pixelprestige.fr` renvoie NXDOMAIN. Aucun échange 
 | POST /api/v2/client-errors sans session, corps `{"message":"Test technique Fadio iOS sans session"}` | HTTP 200, ok vrai, requestId `5ea5b96d-e8d3-46a2-8487-a0be529ad7af` |
 | GET /api/v2/workouts/exercise-units sans corps ni session | HTTP 401 attendu, `missing-bearer-token`, requestId `ee15655d-729e-40b6-a6d5-c8aab8db437a` |
 | GET /api/v2/mcp/oauth/metadata | Émetteur sur la même origine Vercel |
-| Paramètres publics Supabase Auth | E-mail actif, Apple désactivé |
+| Paramètres publics Supabase Auth | E-mail actif, Apple activé le 24 décembre 2026 (`fr.pixelprestige.fadio.test`), Google à activer |
 | Recherche « squat » via le connecteur FitTrack | Un résultat du catalogue avec identifiant. Ce test ne couvre pas la connexion native. |
 
 ### Appels authentifiés avec le compte dédié
@@ -82,3 +82,9 @@ La description française et le contact de retour sont enregistrés. Le groupe �
 3. La fonction serveur `deleteAccount` supprime les données et le compte Supabase sans révocation Apple explicite. Pour un compte Apple, proposer une réauthentification, transmettre le code d'autorisation éphémère au serveur authentifié, l'échanger côté serveur, vérifier que le sujet Apple correspond au compte, puis révoquer le jeton avant effacement. Garder la clé de signature côté serveur uniquement, traiter les échecs et prévoir la procédure manuelle pour les anciens comptes sans jeton selon [Apple TN3194](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple). Aucun compte supprimé pendant les tests.
 4. Sur un compte dédié, tester la connexion e-mail puis Apple, l'accueil initial, Aujourd'hui, barre, Semaine, Toi, repas, code-barres, photo si configurée, séance complète, mesures, eau, réglages, plan et export. Vérifier en mode avion puis après reconnexion les identifiants, les doublons et les erreurs de décodage. Les captures de démonstration ne valident pas ces parcours connectés.
 5. Pour une future revue externe, préparer un compte de démonstration dédié. Vérifier les déclarations de confidentialité avec les traitements réels du serveur et des SDK. L'icône provisoire est en RVB 1024 × 1024 sans alpha.
+
+## Réglages Supabase pour la connexion
+
+- **Redirect URLs** : ajouter `fadiotest://auth-callback` (retour de Google, et marque des demandes de code faites par l'app).
+- **Modèle « Reset password »** : l'app attend un code, la webapp un lien. Le modèle choisit selon `{{ .RedirectTo }}` : `{{ .Token }}` si l'adresse est `fadiotest://auth-callback`, sinon `{{ .ConfirmationURL }}`.
+- **Google** : créer un identifiant OAuth « Application Web » dans Google Cloud, avec l'adresse de retour affichée par Supabase, puis coller l'ID et le secret dans Authentication → Providers → Google. L'app n'affiche le bouton qu'une fois Google activé (`/auth/v1/settings`).

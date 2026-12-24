@@ -237,7 +237,7 @@ struct EditWorkoutSheet: View {
     @State private var failed = false
 
     var body: some View {
-        FinishWorkoutView(model: model, back: { dismiss() }) { name in
+        FinishWorkoutView(model: model, back: { dismiss() }, delete: nil) { name in
             do {
                 try await model.saveEdits(fallbackName: name)
                 await saved(model.completion(fallbackName: name))

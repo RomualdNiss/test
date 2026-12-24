@@ -170,6 +170,38 @@ private struct LiveTicks: View {
     }
 }
 
+/// « Supprimer la séance », toujours confirmé : en bas de la séance, dans ses infos et dans « Terminer ».
+/// Une séance prévue où rien n'est fait n'est pas supprimée, elle redevient prévue.
+struct DeleteWorkoutButton: View {
+    let keepsPlan: Bool
+    let action: () -> Void
+
+    @State private var asks = false
+
+    var body: some View {
+        Button(role: .destructive) {
+            asks = true
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Color.fadioCoralText)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("workout.delete")
+        .confirmationDialog(keepsPlan ? LocalizedStringKey("workout.end.abandon.keepPlan") : LocalizedStringKey("workout.end.abandon.confirm"),
+                            isPresented: $asks, titleVisibility: .visible) {
+            Button(title, role: .destructive, action: action)
+            Button("action.cancel", role: .cancel) {}
+        } message: {
+            if !keepsPlan { Text("workout.end.abandon.message") }
+        }
+    }
+
+    private var title: LocalizedStringKey { keepsPlan ? "workout.end.abandon.short" : "workout.end.abandon" }
+}
+
 /// Nom et notes de la séance, avec ce qui la concerne en entier : pause, affichage au banc, abandon.
 struct LiveInfoSheet: View {
     let engine: LiveWorkoutModel
@@ -180,7 +212,6 @@ struct LiveInfoSheet: View {
     @State private var name = ""
     @State private var notes = ""
     @State private var isLoaded = false
-    @State private var confirmsAbandon = false
 
     var body: some View {
         NavigationStack {
@@ -213,12 +244,11 @@ struct LiveInfoSheet: View {
                         }
                     }
                     .tint(Color.fadioViolet)
-                    Button(role: .destructive) {
-                        confirmsAbandon = true
-                    } label: {
-                        Text("workout.end.abandon.short")
-                            .font(.subheadline.weight(.bold))
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                    DeleteWorkoutButton(keepsPlan: engine.abandonKeepsPlannedSession) {
+                        // Rien à enregistrer pour une séance qui disparaît.
+                        isLoaded = false
+                        dismiss()
+                        abandon()
                     }
                 }
                 .padding(.horizontal, FadioSpacing.l)
@@ -230,16 +260,6 @@ struct LiveInfoSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("workout.close") { dismiss() } }
-            }
-            .confirmationDialog("workout.end.abandon.confirm", isPresented: $confirmsAbandon, titleVisibility: .visible) {
-                Button(engine.abandonKeepsPlannedSession ? LocalizedStringKey("workout.end.abandon.keepPlan")
-                                                         : LocalizedStringKey("workout.end.abandon"), role: .destructive) {
-                    // Rien à enregistrer pour une séance qui disparaît.
-                    isLoaded = false
-                    dismiss()
-                    abandon()
-                }
-                Button("action.cancel", role: .cancel) {}
             }
         }
         .presentationDetents([.medium, .large])
