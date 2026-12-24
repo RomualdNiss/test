@@ -159,6 +159,10 @@
     "en": "Well done!",
     "fr": "Bravo !"
   },
+  "today.celebration.others %lld": {
+    "fr": "Et %lld autres d'un coup",
+    "en": "And %lld more at once"
+  },
   "today.celebration.fallback": {
     "en": "New badge",
     "fr": "Nouveau badge"

@@ -16,17 +16,10 @@ struct CelebrationView: View {
             Spacer()
             ZStack(alignment: .bottomTrailing) {
                 MascotView(pose: .celebrate, size: medalSize * 1.4)
-                // Les badges sont ambrés (direction artistique).
-                ZStack {
-                    Circle()
-                        .fill(Color.fadioAmber)
-                        .frame(width: medalSize * 0.45, height: medalSize * 0.45)
-                        .overlay(Circle().strokeBorder(Color.fadioSurface, lineWidth: 3))
-                        .fadioShadow(1.6)
-                    Image(systemName: unlock?.symbol ?? "rosette")
-                        .font(.system(size: medalSize * 0.22, weight: .bold))
-                        .foregroundStyle(Color.black.opacity(0.78))
-                }
+                // Le badge gagné, le même dessin que dans le profil, sur un fond plein devant la mascotte.
+                BadgeMedal(art: unlock?.art ?? .level, tier: unlock?.tierValue, size: 64)
+                    .background(Color.fadioSurface, in: Circle())
+                    .fadioShadow(1.6)
             }
             .scaleEffect(appeared || reduceMotion ? 1 : 0.6)
             .opacity(appeared || reduceMotion ? 1 : 0)
@@ -46,6 +39,11 @@ struct CelebrationView: View {
                         .font(.body)
                         .foregroundStyle(.fadioInk2)
                         .multilineTextAlignment(.center)
+                }
+                if let others = center?.others(id: id), others > 0 {
+                    Text("today.celebration.others \(others)")
+                        .font(.headline)
+                        .foregroundStyle(.fadioVioletText)
                 }
                 if let xp = unlock?.xp, xp > 0 {
                     Text(verbatim: String(localized: "today.celebration.xp \(Format.whole(xp))"))
@@ -110,14 +108,6 @@ extension BadgeUnlock {
         case .badge: return badge?.description
         case .levelUp: return String(localized: "today.celebration.level.detail")
         case .objective(let title): return title == nil ? nil : String(localized: "today.celebration.objective")
-        }
-    }
-
-    var symbol: String {
-        switch content {
-        case .badge: return "rosette"
-        case .levelUp: return "star.fill"
-        case .objective: return "target"
         }
     }
 }

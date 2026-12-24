@@ -66,6 +66,8 @@ final class UserDefaultsTodayStore: TodayMemoryStoring, @unchecked Sendable {
 @Observable
 final class CelebrationCenter {
     private(set) var unlocks: [String: BadgeUnlock] = [:]
+    /// Les déblocages arrivés en même temps, fêtés avec celui-ci.
+    private var others: [String: Int] = [:]
     @ObservationIgnored private let context: FadioContext
     @ObservationIgnored private let memory: TodayMemory
     @ObservationIgnored private let router: AppRouter
@@ -78,6 +80,7 @@ final class CelebrationCenter {
     }
 
     func unlock(id: String) -> BadgeUnlock? { unlocks[id] }
+    func others(id: String) -> Int { others[id] ?? 0 }
 
     /// Regarde les déblocages récents ; présente la célébration si rien d'autre n'occupe l'écran.
     func check() async {
@@ -95,6 +98,7 @@ final class CelebrationCenter {
         guard router.sheet == nil, router.fullScreen == nil, router.expandedWorkout == nil else { return }
         memory.markCelebrated(pick.markSeen)
         unlocks[unlock.id] = unlock
+        others[unlock.id] = pick.others
         router.present(.today(.celebration(id: unlock.id)))
     }
 }

@@ -13,8 +13,9 @@ struct YouBadgesView: View {
 
 private struct BadgesContent: View {
     @State private var model: BadgesModel
+    @State private var opened: Badge?
     @Environment(AppModel.self) private var app
-    @ScaledMetric private var cell: CGFloat = 104
+    @ScaledMetric private var cell: CGFloat = 100
 
     init(model: BadgesModel) {
         _model = State(wrappedValue: model)
@@ -25,15 +26,13 @@ private struct BadgesContent: View {
             YouEmptyView(title: "you.badges.empty.title", message: "you.badges.empty.message", symbol: "rosette")
         } content: { badges, stale in
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: FadioSpacing.m) {
                     if stale { YouStaleNote() }
                     Text("you.badges.count \(model.unlockedCount) \(badges.count)")
                         .font(.headline)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: cell), spacing: 12)], spacing: 12) {
-                        ForEach(badges) { badge in
-                            YouBadgeCell(badge: badge)
-                        }
-                    }
+                    section("you.badges.section.unlocked", model.unlocked)
+                    section("you.badges.section.locked", model.locked)
+                    section("you.badges.section.mystery", model.mysteries, note: "you.badges.section.mystery.note")
                 }
                 .padding()
             }
@@ -41,26 +40,52 @@ private struct BadgesContent: View {
         .scrollContentBackground(.hidden)
         .background(Color.fadioBackground)
         .navigationTitle("you.badges.title")
+        .sheet(item: $opened) { BadgeDetailSheet(badge: $0).fontDesign(.rounded) }
         .task(id: app.syncGeneration) { await model.load() }
     }
+
+    @ViewBuilder
+    private func section(_ title: LocalizedStringKey, _ badges: [Badge], note: LocalizedStringKey? = nil) -> some View {
+        if !badges.isEmpty {
+            FadioSectionHeader(title)
+            if let note {
+                Text(note)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.fadioInk2)
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: cell), spacing: FadioSpacing.s)], spacing: FadioSpacing.s) {
+                ForEach(badges) { badge in
+                    Button {
+                        opened = badge
+                    } label: {
+                        YouBadgeCell(badge: badge)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+extension Badge {
+    var look: BadgeMedal.Look { isUnlocked ? .earned : (isSecret ? .mystery : .locked) }
 }
 
 struct YouBadgeCell: View {
     let badge: Badge
 
     var body: some View {
-        VStack(spacing: 6) {
-            YouBadgeIcon(icon: badge.icon, unlocked: badge.isUnlocked)
-            if let name = badge.name {
-                Text(verbatim: name)
-                    .font(.footnote.weight(.semibold))
-                    .multilineTextAlignment(.center)
-            }
+        VStack(spacing: FadioSpacing.xxs) {
+            BadgeMedal(art: badge.art, tier: badge.tierValue, look: badge.look)
+            title
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(badge.isUnlocked ? Color.fadioInk : Color.fadioInk2)
+                .multilineTextAlignment(.center)
             if badge.isUnlocked, let date = SocialTime.date(badge.unlockedAt) {
                 Text(date, format: .dateTime.day().month(.abbreviated).year())
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
-            } else if let progress = badge.progress {
+                    .foregroundStyle(Color.fadioInk2)
+            } else if !badge.isMystery, let progress = badge.progress {
                 FadioProgressBar(progress: min(max(progress, 0), 1), color: .fadioAmber, height: 6)
                 Text(min(max(progress, 0), 1), format: .percent.precision(.fractionLength(0)))
                     .font(.caption2.weight(.bold))
@@ -68,47 +93,98 @@ struct YouBadgeCell: View {
                     .foregroundStyle(Color.fadioInk2)
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, minHeight: 120)
+        .padding(FadioSpacing.xs)
+        .frame(maxWidth: .infinity, minHeight: 132, maxHeight: .infinity, alignment: .top)
         .background(Color.fadioSurface, in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
         .fadioShadow()
-        .opacity(badge.isUnlocked ? 1 : 0.55)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: badge.name ?? ""))
+        .accessibilityLabel(title)
         .accessibilityValue(accessibilityState)
-        .accessibilityHint(Text(verbatim: badge.description ?? ""))
+    }
+
+    private var title: Text {
+        badge.isMystery ? Text("you.badges.mystery") : Text(verbatim: badge.name ?? "")
     }
 
     private var accessibilityState: Text {
         if badge.isUnlocked { return Text("you.badges.unlocked") }
-        if let progress = badge.progress {
+        if !badge.isMystery, let progress = badge.progress {
             return Text("you.badges.locked") + Text(verbatim: ", ") + Text(min(max(progress, 0), 1), format: .percent.precision(.fractionLength(0)))
         }
         return Text("you.badges.locked")
     }
 }
 
-/// L'icône d'un badge : l'emoji du serveur s'il en donne un court, sinon une rosette.
-struct YouBadgeIcon: View {
-    let icon: String?
-    let unlocked: Bool
-    var symbol = "rosette"
-    @ScaledMetric private var side: CGFloat = 44
+/// La fiche d'un badge : comment on le gagne, ou quand on l'a eu. Un badge mystère ne donne qu'un indice.
+private struct BadgeDetailSheet: View {
+    let badge: Badge
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(unlocked ? Color.fadioAmber.opacity(0.22) : Color.fadioSurface2)
-            if let icon, icon.count <= 2, !icon.contains("/") {
-                Text(verbatim: icon).font(.title2)
-            } else {
-                Image(systemName: unlocked ? symbol : "lock.fill")
-                    .font(.title3)
-                    .foregroundStyle(unlocked ? Color.fadioAmberText : Color.fadioInk3)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: FadioSpacing.s) {
+                    BadgeMedal(art: badge.art, tier: badge.tierValue, look: badge.look, size: 112)
+                    Group {
+                        if badge.isMystery { Text("you.badges.mystery") } else { Text(verbatim: badge.name ?? "") }
+                    }
+                    .font(.title2.weight(.heavy))
+                    .foregroundStyle(Color.fadioInk)
+                    .accessibilityAddTraits(.isHeader)
+                    Group {
+                        if badge.isMystery {
+                            Text(badge.isAboutADay ? LocalizedStringKey("you.badges.mystery.hint.day") : LocalizedStringKey("you.badges.mystery.hint.other"))
+                        } else if let description = badge.description, !description.isEmpty {
+                            Text(verbatim: description)
+                        }
+                    }
+                    .font(.body)
+                    .foregroundStyle(Color.fadioInk2)
+                    if !badge.isMystery { facts }
+                    if badge.isUnlocked, let date = SocialTime.date(badge.unlockedAt) {
+                        Text("you.badges.unlockedOn \(date.formatted(.dateTime.day().month(.wide).year()))")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.fadioSuccessText)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(FadioSpacing.xl)
+            }
+            .background(Color.fadioBackground)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("action.ok") { dismiss() }
+                }
             }
         }
-        .frame(width: side, height: side)
-        .accessibilityHidden(true)
+        .presentationDetents([.medium, .large])
+    }
+
+    @ViewBuilder private var facts: some View {
+        HStack(spacing: FadioSpacing.xs) {
+            if let tier = badge.tierValue {
+                Text(tier.name).modifier(BadgeFact(ring: tier.color))
+            }
+            if let xp = badge.xpReward, xp > 0 {
+                Text(verbatim: "+\(Format.whole(xp)) XP").modifier(BadgeFact(ring: .fadioTrack))
+            }
+        }
+    }
+}
+
+private struct BadgeFact: ViewModifier {
+    let ring: Color
+
+    func body(content: Content) -> some View {
+        content
+            .font(.footnote.weight(.bold))
+            .foregroundStyle(Color.fadioInk)
+            .padding(.horizontal, FadioSpacing.s)
+            .padding(.vertical, FadioSpacing.xxs)
+            .background(Color.fadioSurface, in: Capsule())
+            .overlay(Capsule().strokeBorder(ring, lineWidth: 1.5))
     }
 }
 

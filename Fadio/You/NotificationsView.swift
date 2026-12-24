@@ -206,7 +206,10 @@ private struct NotificationVisualView: View {
                     .frame(width: side, height: side)
                     .background(Color.fadioSurface2, in: Circle())
                     .overlay(Circle().strokeBorder(Color.fadioVioletFill, lineWidth: 2))
-            case .badge, .level, .objective, .streak, .bell:
+            case .badge:
+                BadgeMedal(art: .make(key: group.details.badgeKey), tier: BadgeTier(group.details.badgeTier), size: 32)
+                    .frame(width: side, height: side)
+            case .level, .objective, .streak, .bell:
                 Image(systemName: visualSymbol)
                     .font(.system(size: side * 0.46, weight: .bold))
                     .foregroundStyle(visualColor)
@@ -242,7 +245,6 @@ private struct NotificationVisualView: View {
 
     private var visualSymbol: String {
         switch group.visual {
-        case .badge: return "medal.fill"
         case .level: return "star.fill"
         case .objective: return "target"
         case .streak: return "flame.fill"
@@ -250,10 +252,10 @@ private struct NotificationVisualView: View {
         }
     }
 
-    /// Badges et niveaux en ambre, objectifs en vert, séries en corail, la cloche en violet.
+    /// Niveaux en ambre, objectifs en vert, séries en corail, la cloche en violet.
     private var visualColor: Color {
         switch group.visual {
-        case .badge, .level: return .fadioAmberText
+        case .level: return .fadioAmberText
         case .objective: return .fadioSuccessText
         case .streak: return .fadioCoralText
         default: return .fadioVioletText

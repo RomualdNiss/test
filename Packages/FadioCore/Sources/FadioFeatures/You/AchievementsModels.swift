@@ -18,6 +18,7 @@ public enum BadgeMerge {
                 known.name = known.name ?? badge.name
                 known.description = known.description ?? badge.description
                 known.icon = known.icon ?? badge.icon
+                known.tier = known.tier ?? badge.tier
                 byID[badge.id] = known
             } else {
                 byID[badge.id] = badge
@@ -74,7 +75,11 @@ public final class BadgesModel {
         self.context = context
     }
 
-    public var unlockedCount: Int { (state.value ?? []).filter(\.isUnlocked).count }
+    public var unlockedCount: Int { unlocked.count }
+    public var unlocked: [Badge] { (state.value ?? []).filter(\.isUnlocked) }
+    /// Encore à gagner, et dont on dit comment.
+    public var locked: [Badge] { (state.value ?? []).filter { !$0.isUnlocked && !$0.isSecret } }
+    public var mysteries: [Badge] { (state.value ?? []).filter(\.isMystery) }
 
     public func load() async {
         state.startLoading()

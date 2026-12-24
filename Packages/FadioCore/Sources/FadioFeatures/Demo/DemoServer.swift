@@ -387,14 +387,28 @@ struct DemoData {
         ]])
     }
 
-    static let badgeCatalogJSON = json(["badges": [
+    static let badgeCatalogJSON = json(["badges": badgeCatalog])
+
+    private static let badgeCatalog: [[String: Any]] = [
         ["key": "first_workout", "title": "Première séance", "description": "Termine ta première séance.", "tier": "bronze"],
         ["key": "streak_7", "title": "7 jours d'affilée", "description": "Note ta journée 7 jours de suite.", "tier": "bronze"],
         ["key": "workouts_25", "title": "25 séances", "description": "Termine 25 séances.", "tier": "silver"],
         ["key": "first_pr", "title": "Premier record", "description": "Bats un de tes records.", "tier": "bronze"],
         ["key": "workouts_100", "title": "100 séances", "description": "Termine 100 séances.", "tier": "gold"],
         ["key": "streak_30", "title": "30 jours d'affilée", "description": "Note ta journée 30 jours de suite.", "tier": "gold"],
-    ]])
+        ["key": "perfect_weeks_1", "title": "Sept sur sept", "description": "Renseigne les 7 jours d'une même semaine.",
+         "metric": "perfect_weeks", "ruleValue": 1, "tier": "bronze", "xpReward": 50],
+        ["key": "early_workouts_5", "title": "Lève-tôt", "description": "5 séances commencées avant 7 h.",
+         "metric": "early_workouts", "ruleValue": 5, "tier": "bronze", "xpReward": 50],
+        ["key": "workout_months_12", "title": "Tour du calendrier", "description": "Au moins une séance dans chacun des 12 mois.",
+         "metric": "workout_months", "ruleValue": 12, "tier": "gold", "xpReward": 250],
+        ["key": "workout_on_10_31", "title": "Séance d'enfer", "description": "Une séance le jour d'Halloween.",
+         "metric": "workout_on_10_31", "ruleValue": 1, "tier": "silver", "xpReward": 100, "secret": true],
+        ["key": "workout_on_12_25", "title": "Séance de Noël", "description": "Une séance le 25 décembre : le plus beau des cadeaux.",
+         "metric": "workout_on_12_25", "ruleValue": 1, "tier": "gold", "xpReward": 250, "secret": true],
+        ["key": "max_workouts_day", "title": "Doublé", "description": "Deux séances dans la même journée.",
+         "metric": "max_workouts_day", "ruleValue": 2, "tier": "silver", "xpReward": 100, "secret": true],
+    ]
 
     private var badgesMeJSON: String {
         Self.json(["badges": [
@@ -402,6 +416,8 @@ struct DemoData {
             earnedBadge("streak_7", "7 jours d'affilée", tier: "bronze", daysAgo: 60, "21:00"),
             earnedBadge("first_pr", "Premier record", tier: "bronze", daysAgo: 40, "18:45"),
             earnedBadge("workouts_25", "25 séances", tier: "silver", daysAgo: 2, "18:50"),
+            earnedBadge("perfect_weeks_1", "Sept sur sept", tier: "bronze", daysAgo: 55, "21:10"),
+            earnedBadge("workout_on_10_31", "Séance d'enfer", tier: "silver", daysAgo: 50, "19:20"),
         ]])
     }
 

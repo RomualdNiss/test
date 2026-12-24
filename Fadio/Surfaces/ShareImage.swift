@@ -23,7 +23,8 @@ enum ShareCardPalette {
     }
 }
 
-/// Le logo FADIO (asset `fadio-logo`) sur sa tuile blanche : lisible sur le dégradé, le clair et une photo.
+/// Le logo FADIO en 3D (celui de l'icône de l'app) sur sa tuile blanche : lisible sur le dégradé, le clair et une photo.
+/// L'ancien logo en aplat ne doit plus servir nulle part : `mascot-icon` est la seule image du logo.
 struct FadioLogoMark: View {
     var size: CGFloat = 34
     var showsName = true
@@ -31,7 +32,7 @@ struct FadioLogoMark: View {
 
     var body: some View {
         HStack(spacing: size * 0.28) {
-            Image("fadio-logo")
+            Image(MascotPose.icon.imageName)
                 .resizable()
                 .interpolation(.high)
                 .scaledToFit()

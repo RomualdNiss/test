@@ -131,6 +131,7 @@ public enum NotificationVisual: Equatable, Sendable {
 /// Ce que l'on garde du `payload` d'une notification pour l'afficher.
 public struct NotificationDetails: Equatable, Sendable {
     public var badgeName: String?
+    public var badgeKey: String?
     public var badgeTier: String?
     public var level: Int?
     public var objectiveTitle: String?
@@ -138,9 +139,10 @@ public struct NotificationDetails: Equatable, Sendable {
     public var excerpt: String?
     public var streakDays: Int?
 
-    public init(badgeName: String? = nil, badgeTier: String? = nil, level: Int? = nil, objectiveTitle: String? = nil,
+    public init(badgeName: String? = nil, badgeKey: String? = nil, badgeTier: String? = nil, level: Int? = nil, objectiveTitle: String? = nil,
                 reactionType: String? = nil, excerpt: String? = nil, streakDays: Int? = nil) {
         self.badgeName = badgeName
+        self.badgeKey = badgeKey
         self.badgeTier = badgeTier
         self.level = level
         self.objectiveTitle = objectiveTitle
@@ -175,12 +177,15 @@ public struct NotificationDetails: Equatable, Sendable {
         }
         // Un badge peut aussi venir imbriqué (`badge: { name, tier }`).
         var nestedBadgeName: String?
+        var nestedBadgeKey: String?
         var nestedBadgeTier: String?
         if case .object(let badge)? = object["badge"] {
             if case .string(let name)? = badge["name"] ?? badge["title"] { nestedBadgeName = name }
+            if case .string(let key)? = badge["key"] { nestedBadgeKey = key }
             if case .string(let tier)? = badge["tier"] { nestedBadgeTier = tier }
         }
         self.init(badgeName: text("badgeName", "badgeTitle") ?? nestedBadgeName,
+                  badgeKey: text("badgeKey") ?? nestedBadgeKey,
                   badgeTier: text("tier", "badgeTier") ?? nestedBadgeTier,
                   level: int("level", "newLevel"),
                   objectiveTitle: text("title", "objectiveTitle"),

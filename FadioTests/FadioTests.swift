@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 import UIKit
 import FadioFeatures
@@ -61,6 +62,49 @@ final class FadioTests: XCTestCase {
         }
         for pose in MascotPose.allCases {
             XCTAssertNotNil(UIImage(named: pose.imageName), pose.rawValue)
+        }
+    }
+
+    /// Un symbole inconnu d'iOS laisserait un badge vide, sans erreur.
+    func testEveryBadgeSymbolExists() {
+        for name in BadgeArt.allSymbols {
+            XCTAssertNotNil(UIImage(systemName: name), "symbole inconnu : \(name)")
+        }
+    }
+
+    /// L'ancien logo en aplat ne revient pas dans l'app.
+    func testFlatLogoIsGone() {
+        XCTAssertNil(UIImage(named: "fadio-logo"))
+        XCTAssertNotNil(UIImage(named: "mascot-icon"))
+    }
+
+    /// Les badges et le logo des partages, gardés en captures.
+    @MainActor
+    func testBadgeCaptures() {
+        let keys = ["perfect_weeks_1", "perfect_weeks_12", "workouts_100", "first_pr", "steps_day_20k", "volume_10t", "hydration_streak_30",
+                    "early_workouts_5", "late_workouts_25", "weekend_doubles_1", "regular_weeks_12", "workout_on_12_25", "workout_on_01_01",
+                    "workout_on_10_31", "friday13_workouts", "birthday_workouts"]
+        for scheme in [ColorScheme.light, .dark] {
+            let view = VStack(alignment: .leading, spacing: 12) {
+                FadioLogoMark(size: 36, nameColor: .fadioInk)
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(84)), count: 4), spacing: 12) {
+                    ForEach(Array(keys.enumerated()), id: \.offset) { index, key in
+                        BadgeMedal(art: .make(key: key), tier: BadgeTier.allCases[index % 5], count: index == 0 ? 12 : 1)
+                    }
+                    BadgeMedal(art: .make(key: "workouts_50"), look: .locked)
+                    BadgeMedal(art: .mystery, look: .mystery)
+                }
+            }
+            .padding(20)
+            .background(Color.fadioBackground)
+            .environment(\.colorScheme, scheme)
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 3
+            guard let image = renderer.uiImage else { return XCTFail("les badges ne se dessinent pas") }
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "badges-\(scheme == .dark ? "sombre" : "clair")"
+            attachment.lifetime = .keepAlways
+            add(attachment)
         }
     }
 

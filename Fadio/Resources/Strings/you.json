@@ -537,6 +537,58 @@
     "fr": "Verrouillé",
     "en": "Locked"
   },
+  "you.badges.section.unlocked": {
+    "fr": "Débloqués",
+    "en": "Unlocked"
+  },
+  "you.badges.section.locked": {
+    "fr": "À débloquer",
+    "en": "To unlock"
+  },
+  "you.badges.section.mystery": {
+    "fr": "Badges mystère",
+    "en": "Mystery badges"
+  },
+  "you.badges.section.mystery.note": {
+    "fr": "Ils se dévoilent quand tu les gagnes.",
+    "en": "They reveal themselves when you earn them."
+  },
+  "you.badges.mystery": {
+    "fr": "Mystère",
+    "en": "Mystery"
+  },
+  "you.badges.mystery.hint.day": {
+    "fr": "Un indice : tout est une question de date. Entraîne-toi un jour pas comme les autres.",
+    "en": "A hint: it is all about the date. Work out on a day like no other."
+  },
+  "you.badges.mystery.hint.other": {
+    "fr": "Un indice : continue tes séances, il finira par se dévoiler.",
+    "en": "A hint: keep working out and it will reveal itself."
+  },
+  "you.badges.unlockedOn %@": {
+    "fr": "Débloqué le %@",
+    "en": "Unlocked on %@"
+  },
+  "you.badges.tier.bronze": {
+    "fr": "Bronze",
+    "en": "Bronze"
+  },
+  "you.badges.tier.silver": {
+    "fr": "Argent",
+    "en": "Silver"
+  },
+  "you.badges.tier.gold": {
+    "fr": "Or",
+    "en": "Gold"
+  },
+  "you.badges.tier.platinum": {
+    "fr": "Platine",
+    "en": "Platinum"
+  },
+  "you.badges.tier.legendary": {
+    "fr": "Légendaire",
+    "en": "Legendary"
+  },
   "you.badges.recent.none": {
     "fr": "Aucun badge débloqué ces 30 derniers jours.",
     "en": "No badges unlocked in the last 30 days."

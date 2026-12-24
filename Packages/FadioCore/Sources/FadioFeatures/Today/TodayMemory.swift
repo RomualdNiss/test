@@ -69,8 +69,8 @@ public enum CelebrationPicker {
     /// Au tout premier passage, rien n'est célébré : on retient l'existant (pas d'avalanche de vieux badges).
     /// Ensuite, le plus ancien déblocage pas encore vu, s'il date de moins de `maxAgeDays` jours.
     public static func next(unlocks: [BadgeUnlock], seen: Set<String>, initialized: Bool, now: Date,
-                            maxAgeDays: Double = 7) -> (celebrate: BadgeUnlock?, markSeen: [String]) {
-        guard initialized else { return (nil, unlocks.map(\.id)) }
+                            maxAgeDays: Double = 7) -> (celebrate: BadgeUnlock?, markSeen: [String], others: Int) {
+        guard initialized else { return (nil, unlocks.map(\.id), 0) }
         let unseen = unlocks.filter { !seen.contains($0.id) }
         let fresh = unseen.filter { unlock in
             guard let date = unlock.unlockedAt.flatMap(parseDate) else { return true }
@@ -78,8 +78,31 @@ public enum CelebrationPicker {
         }
         let stale = unseen.filter { u in !fresh.contains { $0.id == u.id } }.map(\.id)
         let ordered = fresh.sorted { ($0.unlockedAt ?? "") < ($1.unlockedAt ?? "") }
-        guard let first = ordered.first else { return (nil, stale) }
-        return (first, stale + [first.id])
+        guard let first = ordered.first else { return (nil, stale, 0) }
+        // Une rafale (historique importé, nouveaux badges au catalogue) : une seule célébration pour toutes,
+        // la plus rare en vedette. En dessous, chaque déblocage garde son moment.
+        if let start = first.unlockedAt.flatMap(parseDate) {
+            let burst = ordered.filter { unlock in
+                guard let date = unlock.unlockedAt.flatMap(parseDate) else { return false }
+                return date.timeIntervalSince(start) <= burstSeconds
+            }
+            if burst.count > burstLimit {
+                let star = burst.enumerated().max { lhs, rhs in
+                    let a = rank(lhs.element), b = rank(rhs.element)
+                    return a != b ? a < b : lhs.offset > rhs.offset
+                }?.element ?? first
+                return (star, stale + burst.map(\.id), burst.count - 1)
+            }
+        }
+        return (first, stale + [first.id], 0)
+    }
+
+    /// Au-delà de ce nombre de déblocages dans la même minute, on les fête ensemble.
+    static let burstLimit = 3
+    static let burstSeconds: TimeInterval = 60
+
+    private static func rank(_ unlock: BadgeUnlock) -> Int {
+        unlock.tierValue.flatMap { BadgeTier.allCases.firstIndex(of: $0) } ?? -1
     }
 
     static func parseDate(_ text: String) -> Date? {

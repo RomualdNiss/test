@@ -209,19 +209,7 @@ private struct YouHome: View {
                                 ForEach(unlocks) { group in
                                     let unlock = group.unlock
                                     VStack(spacing: FadioSpacing.xxs) {
-                                        YouBadgeIcon(icon: unlock.badge?.icon, unlocked: true, symbol: unlock.symbol)
-                                            .overlay(alignment: .topTrailing) {
-                                                if group.count > 1 {
-                                                    Text("you.badges.times \(group.count)")
-                                                        .font(.caption2.weight(.heavy).monospacedDigit())
-                                                        .foregroundStyle(Color.white)
-                                                        .padding(.horizontal, 5)
-                                                        .padding(.vertical, 2)
-                                                        .background(Color.fadioViolet, in: Capsule())
-                                                        .fixedSize()
-                                                        .offset(x: 12, y: -4)
-                                                }
-                                            }
+                                        BadgeMedal(art: unlock.art, tier: unlock.tierValue, count: group.count)
                                         Text(verbatim: unlock.displayTitle)
                                             .font(.caption.weight(.semibold))
                                             .foregroundStyle(Color.fadioInk)

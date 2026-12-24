@@ -111,6 +111,8 @@ public struct GamificationSummary: Decodable, Equatable, Sendable {
 /// Un badge du catalogue ou débloqué.
 public struct Badge: Decodable, Equatable, Identifiable, Sendable {
     public var id: String
+    /// `workouts_100`, `workout_on_12_25`… : stable, contrairement à l'identifiant.
+    public var key: String?
     public var name: String?
     public var description: String?
     public var icon: String?
@@ -119,6 +121,12 @@ public struct Badge: Decodable, Equatable, Identifiable, Sendable {
     public var unlockedAt: String?
     /// Avancement vers le badge (0…1), si le serveur le donne.
     public var progress: Double?
+    /// Ce que le badge mesure (`workouts_completed`…) et le palier à atteindre.
+    public var metric: String?
+    public var ruleValue: Double?
+    public var xpReward: Double?
+    /// Un badge mystère : l'app cache son nom et sa condition tant qu'il n'est pas gagné.
+    public var isSecret: Bool
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LooseKey.self)
@@ -139,6 +147,11 @@ public struct Badge: Decodable, Equatable, Identifiable, Sendable {
         tier = c.loose(String.self, "tier", "rarity", "level")
         unlockedAt = c.loose(String.self, "unlockedAt", "earnedAt", "awardedAt")
         progress = c.looseDouble("progress")
+        key = c.loose(String.self, "key", "badgeKey")
+        metric = c.loose(String.self, "metric").flatMap { $0.isEmpty ? nil : $0 }
+        ruleValue = c.looseDouble("ruleValue").flatMap { $0 > 0 ? $0 : nil }
+        xpReward = c.looseDouble("xpReward")
+        isSecret = c.loose(Bool.self, "secret") ?? false
     }
 
     public var isUnlocked: Bool { unlockedAt != nil }
@@ -163,6 +176,9 @@ public struct BadgeUnlock: Decodable, Equatable, Identifiable, Sendable {
     public var kind: String?
     public var unlockedAt: String?
     public var xp: Double?
+    /// Ce que mesurait l'objectif atteint, et sa cible (absents des anciens déblocages).
+    public var metric: String?
+    public var target: Double?
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LooseKey.self)
@@ -177,6 +193,8 @@ public struct BadgeUnlock: Decodable, Equatable, Identifiable, Sendable {
         title = c.loose(String.self, "title")
         unlockedAt = c.loose(String.self, "unlockedAt", "at", "createdAt", "earnedAt")
         xp = c.looseDouble("xp", "xpAwarded")
+        metric = c.loose(String.self, "metric")
+        target = c.looseDouble("target")
     }
 
     public var content: Content {
