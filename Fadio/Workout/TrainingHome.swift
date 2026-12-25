@@ -414,22 +414,11 @@ struct LoadSummaryCard: View {
                                     .font(.subheadline.weight(.bold).monospacedDigit())
                             }
                         VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
-                            ForEach(load.muscles.prefix(3)) { muscle in
-                                HStack(spacing: FadioSpacing.xs) {
-                                    Text(verbatim: WorkoutText.muscle(muscle.muscle))
-                                        .font(.caption.weight(.semibold))
-                                        .frame(minWidth: 70, alignment: .leading)
-                                    FadioProgressBar(progress: load.intensity(of: muscle.muscle), color: .fadioCoral, height: 6)
-                                    Text(verbatim: Format.whole(muscle.sets ?? 0))
-                                        .font(.caption.monospacedDigit())
-                                        .foregroundStyle(Color.fadioInk2)
-                                }
-                            }
-                            if load.muscles.isEmpty {
-                                Text("workout.load.muscles.empty")
-                                    .font(.caption)
-                                    .foregroundStyle(Color.fadioInk2)
-                            }
+                            Text("workout.load.acute \(LoadText.value(load.acute, metric: .volume))")
+                                .font(.subheadline.monospacedDigit())
+                            Text("workout.load.chronic \(LoadText.value(load.chronic, metric: .volume))")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(Color.fadioInk2)
                         }
                     }
                 }

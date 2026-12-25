@@ -14,6 +14,12 @@ public final class TrainingHomeModel {
     /// Ce que chaque dernière séance a travaillé, lu après le reste.
     public private(set) var focus: [String: SessionFocus] = [:]
 
+    /// Les séances des six dernières semaines, avec leurs exercices : lues seulement par les écrans qui s'en servent.
+    public private(set) var history: Loadable<[WorkoutSession]> = .idle
+    /// Les 7 derniers jours par muscle ; nil tant que rien n'est lu.
+    public private(set) var muscleWeek: MuscleWeek?
+    public private(set) var stalls: [StalledExercise] = []
+
     /// Nombre de semaines de la courbe de volume.
     public static let volumeWeeks = 8
     public static let recentCount = 5
@@ -53,6 +59,19 @@ public final class TrainingHomeModel {
 
     public func loadFocus() async {
         focus.merge(await SessionFocus.load((recent.value ?? []).filter { focus[$0.id] == nil }, reader: context.reader)) { $1 }
+    }
+
+    public func loadHistory() async {
+        history.startLoading()
+        let day = today
+        let query = WorkoutSessionQuery(view: .full, status: .completed, from: day.adding(days: 1 - LoadTrend.windowDays), to: day,
+                                        limit: WorkoutSessionQuery.maximumLimit)
+        let page: Loadable<WorkoutSessionPage> = await context.reader.load(Endpoints.workoutSessions(query),
+                                                                          previous: history.map { WorkoutSessionPage(sessions: $0) })
+        history = page.map(\.sessions)
+        guard let sessions = history.value else { return }
+        muscleWeek = MuscleWeek(sessions: sessions, today: day)
+        stalls = StalledExercise.list(sessions, today: day)
     }
 
     /// Vrai si un bloc montre des données gardées (hors ligne).

@@ -274,6 +274,10 @@ private struct SetDetails: View {
                         }
                         .buttonStyle(LiveQuietStyle())
                         .accessibilityHint(Text(Self.hint(suggestion.reason)))
+                        if let trend = exercise.previous?.trend, suggestion.reason == .lighter || suggestion.reason == .comeBack {
+                            LoadTrendText(trend: trend)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                     if exercise.previous != nil {
                         Button("workout.live.applyPrevious") {
@@ -319,6 +323,8 @@ private struct SetDetails: View {
         case .topOfRange: return "workout.live.suggestion.heavier"
         case .addRep: return "workout.live.suggestion.addRep"
         case .repeatLast: return "workout.live.suggestion.repeat"
+        case .lighter: return "workout.live.suggestion.lighter"
+        case .comeBack: return "workout.live.suggestion.comeBack"
         }
     }
 

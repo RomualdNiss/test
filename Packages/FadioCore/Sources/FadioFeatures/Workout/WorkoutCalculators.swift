@@ -106,6 +106,10 @@ public struct LoadSuggestion: Equatable, Sendable {
         case addRep
         /// Rien à comparer : on reprend la dernière fois.
         case repeatLast
+        /// La charge ne monte plus : une séance plus légère.
+        case lighter
+        /// La séance plus légère est faite : on revient à la charge d'avant.
+        case comeBack
     }
 
     public var weightKg: Double
@@ -126,6 +130,18 @@ public struct LoadSuggestion: Equatable, Sendable {
             return LoadSuggestion(weightKg: ((weight + increment) * 100).rounded() / 100, reps: low, reason: .topOfRange)
         }
         return LoadSuggestion(weightKg: weight, reps: reps + 1, reason: .addRep)
+    }
+
+    /// La même, en tenant compte d'une charge qui bloque. Le haut de la fourchette atteint reste un progrès : on alourdit.
+    public static func next(after previous: LivePrevious, target: SetTarget?, increment: Double = 2.5) -> LoadSuggestion? {
+        let usual = next(lastWeightKg: previous.weightKg, lastReps: previous.reps, target: target, increment: increment)
+        guard let trend = previous.trend else { return usual }
+        switch trend.kind {
+        case .comeBack: return LoadSuggestion(weightKg: trend.nextKg, reps: trend.reps, reason: .comeBack)
+        case .stalled:
+            if usual?.reason == .topOfRange { return usual }
+            return LoadSuggestion(weightKg: trend.nextKg, reps: trend.reps, reason: .lighter)
+        }
     }
 }
 

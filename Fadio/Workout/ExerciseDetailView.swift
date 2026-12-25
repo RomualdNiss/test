@@ -199,6 +199,12 @@ private struct ExerciseProgressTab: View {
                 HStack(spacing: FadioSpacing.s) { tiles }
                 VStack(spacing: FadioSpacing.s) { tiles }
             }
+            if let trend = model.loadTrend {
+                FadioCard {
+                    FadioSectionHeader("workout.stall.title")
+                    LoadTrendText(trend: trend)
+                }
+            }
             if points.isEmpty {
                 FadioCard {
                     if model.progression.value == nil && model.progression.error == nil {

@@ -79,6 +79,9 @@ public final class ExerciseDetailModel {
         return ((last - first) * 10).rounded() / 10
     }
 
+    /// La charge qui bloque, ou à laquelle revenir.
+    public var loadTrend: LoadTrend? { progression.value?.loadTrend(today: context.today) }
+
     /// La séance d'un record (pour le marquer dans l'historique).
     public func record(forSession sessionId: String?) -> PersonalRecord? {
         guard let sessionId else { return nil }

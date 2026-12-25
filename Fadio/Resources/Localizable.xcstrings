@@ -36631,6 +36631,23 @@
         }
       }
     },
+    "workout.live.suggestion.comeBack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighter workout done: back to your usual weight."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séance plus légère faite : tu reviens à ta charge."
+          }
+        }
+      }
+    },
     "workout.live.suggestion.heavier": {
       "extractionState": "manual",
       "localizations": {
@@ -36644,6 +36661,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toutes tes séries étaient au haut de la fourchette : on alourdit."
+          }
+        }
+      }
+    },
+    "workout.live.suggestion.lighter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're stuck at this weight: go lighter once, then back up."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La charge ne monte plus : une séance plus légère, puis tu remontes."
           }
         }
       }
@@ -36852,23 +36886,6 @@
         }
       }
     },
-    "workout.load.muscles": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muscles worked (7 days)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muscles travaillés (7 jours)"
-          }
-        }
-      }
-    },
     "workout.load.muscles.empty": {
       "extractionState": "manual",
       "localizations": {
@@ -36899,47 +36916,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "7 derniers jours / 4 dernières semaines"
-          }
-        }
-      }
-    },
-    "workout.load.sets %lld": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld set"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld sets"
-                }
-              }
-            }
-          }
-        },
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld série"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld séries"
-                }
-              }
-            }
           }
         }
       }
@@ -39791,6 +39767,108 @@
         }
       }
     },
+    "workout.stall.comeBack %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighter workout done: go back to %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séance plus légère faite : reviens à %@."
+          }
+        }
+      }
+    },
+    "workout.stall.lighter %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try %@ for one workout, then go back up."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essaie %@ une séance, puis remonte."
+          }
+        }
+      }
+    },
+    "workout.stall.line %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld workouts at %2$@ without progress."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld séances à %2$@ sans progresser."
+          }
+        }
+      }
+    },
+    "workout.stall.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuck at the same weight"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge qui stagne"
+          }
+        }
+      }
+    },
+    "workout.stall.try %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayer %@"
+          }
+        }
+      }
+    },
+    "workout.stall.trying %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ today"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ aujourd'hui"
+          }
+        }
+      }
+    },
     "workout.summary.edit": {
       "extractionState": "manual",
       "localizations": {
@@ -41161,6 +41239,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "Charge de travail"
+          }
+        }
+      }
+    },
+    "workout.week.neglected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't forget"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À ne pas oublier"
+          }
+        }
+      }
+    },
+    "workout.week.never %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: nothing for over %2$lld weeks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : rien depuis plus de %2$lld semaines"
+          }
+        }
+      }
+    },
+    "workout.week.since %@ %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: nothing for %2$lld days"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ : rien depuis %2$lld jours"
+          }
+        }
+      }
+    },
+    "workout.week.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sets over the last 7 days"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séries des 7 derniers jours"
+          }
+        }
+      }
+    },
+    "workout.week.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week by muscle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta semaine par muscle"
           }
         }
       }

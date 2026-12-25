@@ -91,12 +91,14 @@ public enum MuscleFocus {
         shares(state.exercises.map { Item(sets: $0.completedSets, primary: $0.info?.primaryMuscles ?? [], secondary: $0.info?.secondaryMuscles ?? []) })
     }
 
-    public static func shares(_ session: WorkoutSession) -> [MuscleShare] {
-        shares(session.sortedExercises.map { item in
+    public static func shares(_ session: WorkoutSession) -> [MuscleShare] { shares(items(session)) }
+
+    static func items(_ session: WorkoutSession) -> [Item] {
+        session.sortedExercises.map { item in
             let info = item.exercise.map(LiveExerciseInfo.init)
             return Item(sets: (item.sets ?? []).filter { $0.completed != false }.count,
                         primary: info?.primaryMuscles ?? [], secondary: info?.secondaryMuscles ?? [])
-        })
+        }
     }
 }
 

@@ -64,6 +64,27 @@ enum WorkoutText {
         group == .other ? String(localized: "workout.category.other") : muscle(group.rawValue)
     }
 
+    /// « Jambes : rien depuis 9 jours ».
+    static func neglected(_ muscle: NeglectedMuscle) -> String {
+        guard let days = muscle.days else {
+            return String(localized: "workout.week.never \(muscleGroup(muscle.group)) \(LoadTrend.windowDays / 7)")
+        }
+        return String(localized: "workout.week.since \(muscleGroup(muscle.group)) \(days)")
+    }
+
+    /// « 3 séances à 80 kg sans progresser. »
+    static func stall(_ trend: LoadTrend) -> String {
+        String(localized: "workout.stall.line \(trend.sessions) \(Format.load(trend.stalledKg))")
+    }
+
+    /// Quoi faire : « Essaie 72,5 kg une séance, puis remonte. »
+    static func stallAdvice(_ trend: LoadTrend) -> String {
+        switch trend.kind {
+        case .stalled: return String(localized: "workout.stall.lighter \(Format.load(trend.lighterKg))")
+        case .comeBack: return String(localized: "workout.stall.comeBack \(Format.load(trend.stalledKg))")
+        }
+    }
+
     /// « 1,5 série ».
     static func halfSets(_ sets: Double) -> String {
         String(localized: "workout.muscles.share \(sets.formatted(.number.precision(.fractionLength(0...1))))")

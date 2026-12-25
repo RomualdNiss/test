@@ -532,6 +532,7 @@ struct TrainingLoadView: View {
         .task(id: app.syncGeneration) {
             if model == nil { model = TrainingHomeModel(context: context) }
             await model?.load()
+            await model?.loadHistory()
         }
     }
 
@@ -553,7 +554,7 @@ struct TrainingLoadView: View {
                 if let load = model.trainingLoad(metric: metric) {
                     LoadRatioCard(load: load, metric: metric)
                     WeeklyVolumeCard(series: model.weeklyVolume(metric: metric), metric: metric)
-                    MuscleLoadCard(load: load)
+                    MuscleWeekCard(model: model)
                     if !load.cardio.isEmpty {
                         FadioCard {
                             FadioSectionHeader("workout.load.cardio")
@@ -588,7 +589,10 @@ struct TrainingLoadView: View {
             }
             .padding()
         }
-        .refreshable { await model.load() }
+        .refreshable {
+            await model.load()
+            await model.loadHistory()
+        }
     }
 }
 
@@ -704,32 +708,104 @@ struct WeeklyVolumeCard: View {
     }
 }
 
-/// Les muscles travaillés sur 7 jours : séries de travail par muscle.
-struct MuscleLoadCard: View {
-    let load: TrainingLoad
+/// Les 7 derniers jours sur le mannequin, avec les muscles oubliés.
+struct MuscleWeekCard: View {
+    let model: TrainingHomeModel
 
     var body: some View {
-        FadioCard {
-            FadioSectionHeader("workout.load.muscles")
-            if load.muscles.isEmpty {
-                Text("workout.load.muscles.empty")
-                    .foregroundStyle(Color.fadioInk2)
-            }
-            ForEach(load.muscles) { muscle in
-                VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
-                    HStack {
-                        Text(verbatim: WorkoutText.muscle(muscle.muscle))
-                            .font(.subheadline.weight(.semibold))
-                        Spacer()
-                        Text("workout.load.sets \(Int(muscle.sets ?? 0))")
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(Color.fadioInk2)
-                    }
-                    FadioProgressBar(progress: load.intensity(of: muscle.muscle), color: .fadioCoral)
+        if let week = model.muscleWeek {
+            FadioCard {
+                VStack(alignment: .leading, spacing: 2) {
+                    FadioSectionHeader("workout.week.title")
+                    Text("workout.week.subtitle")
+                        .font(.footnote)
+                        .foregroundStyle(Color.fadioInk2)
                 }
-                .accessibilityElement(children: .combine)
+                if week.shares.isEmpty {
+                    Text("workout.load.muscles.empty")
+                        .foregroundStyle(Color.fadioInk2)
+                } else {
+                    BodyMapView(shares: week.shares)
+                        .frame(maxHeight: 230)
+                        .frame(maxWidth: .infinity)
+                    MuscleRows(shares: week.shares)
+                }
+                if !week.neglected.isEmpty {
+                    Divider().overlay(Color.fadioLine)
+                    Text("workout.week.neglected")
+                        .font(.subheadline.weight(.heavy))
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(week.neglected) { muscle in
+                        Label {
+                            Text(verbatim: WorkoutText.neglected(muscle))
+                                .fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            Image(systemName: "clock.arrow.circlepath")
+                                .foregroundStyle(Color.fadioAmberText)
+                                .accessibilityHidden(true)
+                        }
+                        .font(.subheadline)
+                    }
+                }
+            }
+        } else if model.history.error == nil {
+            FadioCard {
+                FadioSectionHeader("workout.week.title")
+                ProgressView().frame(maxWidth: .infinity, minHeight: 230)
             }
         }
+    }
+}
+
+/// Les exercices dont la charge ne monte plus, avec quoi essayer.
+struct StallsCard: View {
+    let stalls: [StalledExercise]
+
+    var body: some View {
+        if !stalls.isEmpty {
+            FadioCard {
+                FadioSectionHeader("workout.stall.title")
+                ForEach(stalls) { item in
+                    NavigationLink(value: WorkoutSheet.exercise(exerciseId: item.exerciseId, name: item.name)) {
+                        HStack(spacing: FadioSpacing.s) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: item.name)
+                                    .font(.subheadline.weight(.heavy))
+                                LoadTrendText(trend: item.trend)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(Color.fadioInk3)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+}
+
+/// « 3 séances à 80 kg sans progresser. Essaie 72,5 kg une séance, puis remonte. »
+struct LoadTrendText: View {
+    let trend: LoadTrend
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if trend.kind == .stalled {
+                Text(verbatim: WorkoutText.stall(trend))
+                    .foregroundStyle(Color.fadioInk2)
+            }
+            Text(verbatim: WorkoutText.stallAdvice(trend))
+                .fontWeight(.semibold)
+                .foregroundStyle(Color.fadioInk)
+        }
+        .font(.subheadline)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -763,6 +839,7 @@ struct ProgressionOverviewView: View {
         .task(id: app.syncGeneration) {
             if model == nil { model = TrainingHomeModel(context: context) }
             await model?.load()
+            await model?.loadHistory()
             await loadCurves()
         }
     }
@@ -792,6 +869,8 @@ struct ProgressionOverviewView: View {
                         .foregroundStyle(Color.fadioInk2)
                 }
                 if embedded {
+                    MuscleWeekCard(model: model)
+                    StallsCard(stalls: model.stalls)
                     LoadSummaryCard(model: model)
                     let series = model.weeklyVolume()
                     if series.contains(where: { $0.value > 0 }) {
@@ -855,6 +934,7 @@ struct ProgressionOverviewView: View {
         }
         .refreshable {
             await model.load()
+            await model.loadHistory()
             await loadCurves()
         }
     }

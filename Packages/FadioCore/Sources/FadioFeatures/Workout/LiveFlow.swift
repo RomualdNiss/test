@@ -57,9 +57,7 @@ public extension LiveWorkoutState {
 public extension LiveExercise {
     /// Le pas de charge des boutons − et + : fin aux petits haltères, 2,5 kg à la barre et aux machines.
     var loadStepKg: Double {
-        guard info?.equipment?.lowercased().contains("dumbbell") == true else { return 2.5 }
-        let weight = sets.compactMap(\.weightKg).max() ?? previous?.weightKg ?? 0
-        return weight > 0 && weight <= 10 ? 1 : 2
+        LoadStep.kg(equipment: info?.equipment, weightKg: sets.compactMap(\.weightKg).max() ?? previous?.weightKg ?? 0)
     }
 
     /// La pente ne se demande que pour ce qui se fait à pied (même règle que la webapp).
@@ -76,13 +74,15 @@ public extension LiveExercise {
 
 public extension LivePrevious {
     /// La dernière séance d'une progression, sans compter celle en cours.
-    init?(_ progression: ExerciseProgression, excluding sessionId: String?) {
+    init?(_ progression: ExerciseProgression, excluding sessionId: String?, today: DayKey) {
         let points = progression.points.filter { $0.sessionId == nil || $0.sessionId != sessionId }
         let oldest = DayKey("1970-01-01")!
         guard let last = points.max(by: { ($0.day ?? oldest) < ($1.day ?? oldest) }) ?? points.last else { return nil }
         let sets = (last.sets ?? []).filter { $0.isWarmup != true }.map {
             LivePreviousSet(weightKg: $0.weightKg, reps: $0.reps, durationSec: $0.durationSec, distanceKm: $0.distanceKm)
         }
-        self.init(weightKg: last.bestWeightKg, reps: last.bestReps, day: last.day, sets: sets.isEmpty ? nil : sets)
+        // Les répétitions de la série la plus lourde : `bestReps` peut venir d'une série bien plus légère.
+        self.init(weightKg: last.bestWeightKg, reps: LoadEffort(last)?.reps ?? last.bestReps, day: last.day, sets: sets.isEmpty ? nil : sets)
+        trend = progression.loadTrend(today: today, excluding: sessionId)
     }
 }

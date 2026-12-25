@@ -62,6 +62,7 @@ struct WorkoutPreviewView: View {
                     ForEach(Array(model.exercises.enumerated()), id: \.element.id) { item in
                         if item.offset > 0 { Divider().overlay(Color.fadioLine) }
                         row(item.element, index: item.offset)
+                        if !isEditing, let trend = model.stalls[item.element.id] { stall(trend, of: item.element) }
                     }
                 }
                 if let warmup = model.warmup, !isEditing {
@@ -139,6 +140,25 @@ struct WorkoutPreviewView: View {
             }
         }
         .padding(.vertical, 10)
+    }
+
+    /// Une charge qui bloque : la séance plus légère se prend d'un appui.
+    private func stall(_ trend: LoadTrend, of exercise: LiveExercise) -> some View {
+        let isLighter = model.isLighter(exercise)
+        return VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            LoadTrendText(trend: trend)
+            Button {
+                model.toggleLighter(exercise)
+                Haptics.selection()
+            } label: {
+                Text(isLighter ? LocalizedStringKey("workout.stall.trying \(Format.load(trend.lighterKg))")
+                               : LocalizedStringKey("workout.stall.try \(Format.load(trend.lighterKg))"))
+            }
+            .buttonStyle(.fadioSecondary)
+            .accessibilityAddTraits(isLighter ? .isSelected : [])
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, FadioSpacing.s)
     }
 
     private func editButton(symbol: String, _ label: LocalizedStringKey, isOn: Bool, action: @escaping () -> Void) -> some View {

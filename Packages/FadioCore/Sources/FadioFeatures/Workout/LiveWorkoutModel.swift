@@ -299,10 +299,10 @@ public final class LiveWorkoutModel {
         guard let exercises = state?.exercises else { return }
         for exercise in exercises where (exercise.previous == nil || exercise.info == nil) && !exercise.exerciseId.isEmpty {
             guard let fresh: Fresh<ExerciseProgression> = try? await context.reader.fetch(
-                Endpoints.exerciseProgression(exercise.exerciseId, limit: 5)) else { continue }
+                Endpoints.exerciseProgression(exercise.exerciseId, limit: LoadTrend.pointLimit)) else { continue }
             if let info = Self.catalogInfo(fresh.value.exercise, id: exercise.exerciseId, lookup: catalogLookup) { apply(info, to: exercise.id) }
             // La préparation a déjà donné la dernière fois ; il ne manquait que les muscles.
-            guard exercise.previous == nil, let previous = LivePrevious(fresh.value, excluding: state?.sessionId) else { continue }
+            guard exercise.previous == nil, let previous = LivePrevious(fresh.value, excluding: state?.sessionId, today: context.today) else { continue }
             applyPrevious(previous, to: exercise.id)
         }
         persist()
@@ -524,8 +524,7 @@ public final class LiveWorkoutModel {
     /// La charge suggérée pour l'exercice en cours, d'après la dernière fois et la cible.
     public func suggestion(for exercise: LiveExercise, increment: Double = 2.5) -> LoadSuggestion? {
         guard let previous = exercise.previous else { return nil }
-        return LoadSuggestion.next(lastWeightKg: previous.weightKg, lastReps: previous.reps,
-                                   target: exercise.target?.setTarget, increment: increment)
+        return LoadSuggestion.next(after: previous, target: exercise.target?.setTarget, increment: increment)
     }
 
     /// Applique une charge (suggestion) à la série en cours et aux séries restantes pas encore envoyées.

@@ -105,9 +105,13 @@ extension DemoData {
         "Jambes": [("ex-squat", 4, 6, 60), ("ex-rdl", 3, 10, 50), ("ex-lunge", 3, 12, 10)],
     ]
 
+    /// Le développé militaire ne monte pas : la démo montre une charge qui bloque.
+    private static let stalledStartKg = 22.5
+
     /// La charge d'une séance : +2,5 kg toutes les deux semaines sur les mouvements à la barre.
     private func workoutWeight(_ start: Double, on day: DayKey) -> Double {
         guard start > 0 else { return 0 }
+        if start == Self.stalledStartKg { return start }
         let weeks = max(0, 8 - sessionsWeeksAgo(day))
         let step = start >= 30 ? 2.5 : 1
         return start + Double(weeks / 2) * step
@@ -150,9 +154,12 @@ extension DemoData {
             // La séance prévue est un triset : la démo (et les captures) montrent le tour en entier.
             // Une séance faite finit par un superset (les deux derniers exercices).
             let isGrouped = !done || index > 0
-            return ["id": "\(session.id)-\(item.id)", "exerciseId": item.id, "name": name, "orderIndex": index,
-                    "targetSets": item.sets, "restSecDefault": done && index > 0 ? 90 : 120,
-                    "supersetGroup": isGrouped ? "A" as Any : NSNull() as Any, "sets": sets]
+            var object: [String: Any] = ["id": "\(session.id)-\(item.id)", "exerciseId": item.id, "name": name, "orderIndex": index,
+                                         "targetSets": item.sets, "restSecDefault": done && index > 0 ? 90 : 120,
+                                         "supersetGroup": isGrouped ? "A" as Any : NSNull() as Any, "sets": sets]
+            // Comme le serveur : la fiche du catalogue, pour les muscles travaillés.
+            if done, let info = Self.workoutCatalog.first(where: { ($0["id"] as? String) == item.id }) { object["exercise"] = info }
+            return object
         }
         // Le jour « Pull » finit par une course : du cardio dans une séance de musculation.
         if done, session.name == "Pull" {
