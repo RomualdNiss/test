@@ -3694,15 +3694,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld item(s) copied"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item copied"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items copied"
+                }
+              }
+            }
           }
         },
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld aliment(s) copié(s)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aliment copié"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aliments copiés"
+                }
+              }
+            }
           }
         }
       }
@@ -3711,15 +3735,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld item(s) copied · %@"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld item copied · %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld items copied · %2$@"
+                }
+              }
+            }
           }
         },
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld aliment(s) copié(s) · %@"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld aliment copié · %2$@"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld aliments copiés · %2$@"
+                }
+              }
+            }
           }
         }
       }
@@ -5411,15 +5459,39 @@
       "extractionState": "manual",
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld item(s)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld items"
+                }
+              }
+            }
           }
         },
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld aliment(s)"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aliment"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld aliments"
+                }
+              }
+            }
           }
         }
       }
@@ -6651,13 +6723,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You have %@ of %@ left: aim for them %@."
+            "value": "You have %@ of %@ left to aim for at your next meal: %@."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il te reste %@ de %@ : vise-les %@."
+            "value": "Il te reste %@ de %@, à viser sur ton prochain repas : %@."
           }
         }
       }
@@ -20612,13 +20684,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Training"
+            "value": "Workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entraînement"
+            "value": "Sport"
           }
         }
       }
@@ -23948,13 +24020,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rejected by the server"
+            "value": "Not saved"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refusés par le serveur"
+            "value": "Non enregistrés"
           }
         }
       }
@@ -23965,13 +24037,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "These items were not saved. Try again, or discard them to remove them from the screen."
+            "value": "The rest of your data is saved. Try again, or discard if you no longer need it."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ces gestes n'ont pas été enregistrés. Réessaie, ou abandonne-les pour les retirer de l'écran."
+            "value": "Le reste de tes données est bien enregistré. Réessaie, ou abandonne si tu n'en as plus besoin."
           }
         }
       }
@@ -24104,13 +24176,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld item rejected · review"
+                  "value": "%lld change not saved · view"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld items rejected · review"
+                  "value": "%lld changes not saved · view"
                 }
               }
             }
@@ -24122,16 +24194,67 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld envoi refusé · à vérifier"
+                  "value": "%lld changement non enregistré · voir"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld envois refusés · à vérifier"
+                  "value": "%lld changements non enregistrés · voir"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "sync.item.meal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meal change"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changement sur un repas"
+          }
+        }
+      }
+    },
+    "sync.item.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changement"
+          }
+        }
+      }
+    },
+    "sync.item.workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout change"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changement sur une séance"
           }
         }
       }
@@ -40270,6 +40393,23 @@
         }
       }
     },
+    "workout.totals.exercises": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercises"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exercices"
+          }
+        }
+      }
+    },
     "workout.totals.heart": {
       "extractionState": "manual",
       "localizations": {
@@ -40776,13 +40916,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Training"
+            "value": "Workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entraînement"
+            "value": "Sport"
           }
         }
       }

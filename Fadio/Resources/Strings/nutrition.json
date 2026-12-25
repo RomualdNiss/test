@@ -956,8 +956,8 @@
     "en": "Macro"
   },
   "nutrition.split.tip.slot %@ %@ %@": {
-    "fr": "Il te reste %@ de %@ : vise-les %@.",
-    "en": "You have %@ of %@ left: aim for them %@."
+    "fr": "Il te reste %@ de %@, à viser sur ton prochain repas : %@.",
+    "en": "You have %@ of %@ left to aim for at your next meal: %@."
   },
   "nutrition.split.tip %@ %@": {
     "fr": "Il te reste %@ de %@ pour la journée.",
@@ -1028,8 +1028,8 @@
     "en": "Nothing logged"
   },
   "nutrition.meal.items %lld": {
-    "fr": "%lld aliment(s)",
-    "en": "%lld item(s)"
+    "fr": { "one": "%lld aliment", "other": "%lld aliments" },
+    "en": { "one": "%lld item", "other": "%lld items" }
   },
   "nutrition.meal.available %@": {
     "fr": "%@ dispo",
@@ -1240,12 +1240,12 @@
     "en": "%@ added"
   },
   "nutrition.feedback.copiedKcal %lld %@": {
-    "fr": "%lld aliment(s) copié(s) · %@",
-    "en": "%lld item(s) copied · %@"
+    "fr": { "one": "%1$lld aliment copié · %2$@", "other": "%1$lld aliments copiés · %2$@" },
+    "en": { "one": "%1$lld item copied · %2$@", "other": "%1$lld items copied · %2$@" }
   },
   "nutrition.feedback.copied %lld": {
-    "fr": "%lld aliment(s) copié(s)",
-    "en": "%lld item(s) copied"
+    "fr": { "one": "%lld aliment copié", "other": "%lld aliments copiés" },
+    "en": { "one": "%lld item copied", "other": "%lld items copied" }
   },
   "nutrition.feedback.favoriteSaved %@": {
     "fr": "« %@ » enregistré en favori",

@@ -171,7 +171,7 @@ struct JournalColumnsSheet: View {
             .navigationTitle("you.journal.columns")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("action.done") { dismiss() }
                 }
             }

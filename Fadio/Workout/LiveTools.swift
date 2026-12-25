@@ -52,7 +52,7 @@ struct LiveToolSheet: View {
                 content
                     .navigationDestination(for: WorkoutSheet.self) { WorkoutRouteView(route: $0) }
                     .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
+                        ToolbarItem(placement: .cancellationAction) {
                             Button("action.done") { dismiss() }
                         }
                     }
@@ -101,7 +101,7 @@ struct LiveExerciseMenu: View {
             Button { open(.swap) } label: { Label("workout.live.swap", systemImage: "arrow.left.arrow.right") }
             if exercise.kind == .strength {
                 Button { open(.warmup) } label: { Label("workout.warmup.title", systemImage: "flame") }
-                Button { open(.plates) } label: { Label("workout.plates.title", systemImage: "circle.grid.2x1") }
+                Button { open(.plates) } label: { Label("workout.plates.title", image: "plate") }
             }
             if state.exercises.count > 1 {
                 Button { open(.superset) } label: {

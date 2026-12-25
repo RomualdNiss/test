@@ -631,6 +631,10 @@
     "fr": "Durée",
     "en": "Duration"
   },
+  "workout.totals.exercises": {
+    "fr": "Exercices",
+    "en": "Exercises"
+  },
   "workout.totals.sets": {
     "fr": "Séries",
     "en": "Sets"
@@ -716,8 +720,8 @@
     "en": "rest: %@ left"
   },
   "workout.training.title": {
-    "fr": "Entraînement",
-    "en": "Training"
+    "fr": "Sport",
+    "en": "Workout"
   },
   "workout.training.start": {
     "fr": "Démarrer",

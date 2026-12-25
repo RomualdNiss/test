@@ -118,13 +118,6 @@ private struct TodayHeader: View {
                 }
                 Spacer(minLength: FadioSpacing.xs)
                 Button {
-                    router.show(.search)
-                } label: {
-                    Image(systemName: "magnifyingglass")
-                }
-                .buttonStyle(.fadioIcon)
-                .accessibilityLabel(Text("search.title"))
-                Button {
                     router.showProfile()
                 } label: {
                     ProfileAvatar(person: app.youMe)

@@ -2,8 +2,8 @@
   "tab.today": { "fr": "Aujourd'hui", "en": "Today" },
   "sync.banner.hint": { "fr": "Affiche le détail de la synchronisation", "en": "Shows sync details" },
   "sync.failed %lld": {
-    "fr": { "one": "%lld envoi refusé · à vérifier", "other": "%lld envois refusés · à vérifier" },
-    "en": { "one": "%lld item rejected · review", "other": "%lld items rejected · review" }
+    "fr": { "one": "%lld changement non enregistré · voir", "other": "%lld changements non enregistrés · voir" },
+    "en": { "one": "%lld change not saved · view", "other": "%lld changes not saved · view" }
   },
   "sync.pending %lld": {
     "fr": { "one": "Envoi de %lld geste…", "other": "Envoi de %lld gestes…" },
@@ -16,8 +16,11 @@
   "sync.detail.pending": { "fr": "En attente d'envoi", "en": "Waiting to send" },
   "sync.detail.retryNow": { "fr": "Envoyer maintenant", "en": "Send now" },
   "sync.detail.allSent": { "fr": "Tout est envoyé", "en": "Everything is sent" },
-  "sync.detail.failed": { "fr": "Refusés par le serveur", "en": "Rejected by the server" },
-  "sync.detail.failed.footer": { "fr": "Ces gestes n'ont pas été enregistrés. Réessaie, ou abandonne-les pour les retirer de l'écran.", "en": "These items were not saved. Try again, or discard them to remove them from the screen." },
+  "sync.detail.failed": { "fr": "Non enregistrés", "en": "Not saved" },
+  "sync.detail.failed.footer": { "fr": "Le reste de tes données est bien enregistré. Réessaie, ou abandonne si tu n'en as plus besoin.", "en": "The rest of your data is saved. Try again, or discard if you no longer need it." },
+  "sync.item.workout": { "fr": "Changement sur une séance", "en": "Workout change" },
+  "sync.item.meal": { "fr": "Changement sur un repas", "en": "Meal change" },
+  "sync.item.other": { "fr": "Changement", "en": "Change" },
   "sync.detail.retry": { "fr": "Réessayer", "en": "Try again" },
   "sync.detail.discard": { "fr": "Abandonner", "en": "Discard" },
   "tab.training": {"fr": "Sport", "en": "Workout"},

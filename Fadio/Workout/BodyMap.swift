@@ -33,6 +33,31 @@ struct BodyMapView: View {
     }
 }
 
+/// Devant une séance passée : son mannequin, pour reconnaître « Jambes » et « Push » d'un coup d'œil. Une icône sinon (cardio, ou pas encore lu).
+struct SessionBadge: View {
+    let focus: SessionFocus?
+
+    private static let width: CGFloat = 48
+    private static let height: CGFloat = 42
+
+    var body: some View {
+        Group {
+            if let muscles = focus?.muscles, !muscles.isEmpty {
+                BodyMapView(shares: muscles)
+            } else {
+                FadioIconBadge(systemName: symbol, color: .fadioCoral, size: 40)
+            }
+        }
+        .frame(width: Self.width, height: Self.height)
+        .accessibilityHidden(true)
+    }
+
+    private var symbol: String {
+        if focus?.isCardio == true { return "figure.run" }
+        return "figure.strengthtraining.traditional"
+    }
+}
+
 /// Les tracés, lus une seule fois.
 private enum BodyMapShape {
     struct Part {
@@ -163,7 +188,7 @@ struct MusclesSheet: View {
             .navigationTitle("workout.muscles.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("workout.close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("workout.close") { dismiss() } }
             }
         }
         .presentationDetents([.medium, .large])

@@ -259,7 +259,7 @@ struct LiveInfoSheet: View {
             .navigationTitle("workout.info.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("workout.close") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("workout.close") { dismiss() } }
             }
         }
         .presentationDetents([.medium, .large])

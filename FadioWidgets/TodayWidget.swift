@@ -131,6 +131,8 @@ struct MetricLine: View {
                     .widgetAccentable()
                     .accessibilityHidden(true)
                 Text(titleKey)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(WidgetPalette.ink2)
                 Spacer(minLength: 4)
                 HStack(spacing: 3) {

@@ -21,6 +21,7 @@ struct WorkoutHistoryView: View {
         .task(id: app.syncGeneration) {
             if model == nil { model = WorkoutHistoryModel(context: context) }
             await model?.load()
+            await model?.loadFocus()
         }
     }
 
@@ -34,7 +35,7 @@ struct WorkoutHistoryView: View {
                 Section {
                     ForEach(group.sessions) { session in
                         NavigationLink(value: WorkoutSheet.session(id: session.id)) {
-                            SessionRow(session: session)
+                            SessionRow(session: session, focus: model.focus[session.id])
                         }
                         .listRowBackground(Color.fadioSurface)
                         .swipeActions {
@@ -43,7 +44,9 @@ struct WorkoutHistoryView: View {
                             }
                         }
                         .task {
-                            if session.id == model.sessions.last?.id { await model.loadMore() }
+                            guard session.id == model.sessions.last?.id else { return }
+                            await model.loadMore()
+                            await model.loadFocus()
                         }
                     }
                 } header: {
@@ -87,10 +90,11 @@ struct WorkoutHistoryView: View {
 
 private struct SessionRow: View {
     let session: WorkoutSession
+    let focus: SessionFocus?
 
     var body: some View {
         HStack(spacing: FadioSpacing.s) {
-            FadioIconBadge(systemName: "figure.strengthtraining.traditional", color: .fadioCoral, size: 40)
+            SessionBadge(focus: focus)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: session.name ?? String(localized: "workout.defaultName"))
                     .font(.body.weight(.semibold))
@@ -225,6 +229,9 @@ struct TotalsGrid: View {
                     tile("workout.totals.heart", String(localized: "workout.totals.heart.value \(Format.whole(avgHr))"), symbol: "heart.fill", color: .fadioCoral)
                 }
             }
+            if showsExercises {
+                tile("workout.totals.exercises", totals.exercises.formatted(), symbol: "list.bullet", color: .fadioViolet)
+            }
             if !totals.isCardioOnly {
                 tile("workout.totals.sets", totals.completedSets.formatted(), symbol: "square.stack.3d.up.fill", color: .fadioCoral)
             }
@@ -239,6 +246,15 @@ struct TotalsGrid: View {
                 tile("social.stat.calories", SocialFormat.kcal(calories), symbol: "flame.fill", color: .fadioAmber)
             }
         }
+    }
+
+    /// Les cartes vont par deux : le nombre d'exercices comble la place quand il en manque une.
+    private var showsExercises: Bool {
+        let shown = [
+            (duration ?? 0) > 0, (totals.cardio?.distanceKm ?? 0) > 0, totals.cardio?.paceSecPerKm != nil, totals.cardio?.avgHr != nil,
+            !totals.isCardioOnly, totals.reps > 0, totals.volumeKg > 0, totals.calories != nil,
+        ]
+        return totals.exercises > 0 && !shown.filter { $0 }.count.isMultiple(of: 2)
     }
 
     private func tile(_ title: LocalizedStringKey, _ value: String, symbol: String, color: Color) -> some View {
@@ -303,7 +319,7 @@ struct ExerciseProgressView: View {
                                 Text("workout.progress.best1rm")
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(Color.fadioInk2)
-                                Text(verbatim: Format.kg(best))
+                                Text(verbatim: Format.load(best))
                                     .font(.system(.largeTitle, design: .rounded).weight(.bold).monospacedDigit())
                                     .foregroundStyle(Color.fadioAmberText)
                                     .lineLimit(1)
@@ -383,6 +399,8 @@ struct ProgressChart: View {
             }
         }
         .chartYScale(domain: .automatic(includesZero: false))
+        // Les dates restent dans le cadre : la dernière était coupée au bord.
+        .chartXAxis { AxisMarks(preset: .aligned) }
         .chartLegend(.hidden)
         .accessibilityLabel(Text("workout.progress.chart"))
     }

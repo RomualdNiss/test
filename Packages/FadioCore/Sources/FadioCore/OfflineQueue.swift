@@ -85,6 +85,11 @@ public struct FailedWrite: Codable, Equatable, Identifiable, Sendable {
     public var failedAt: Date
 
     public var id: UUID { write.id }
+
+    /// Supprimer ce qui n'existe plus (404), ou n'a jamais été créé, a déjà le résultat voulu.
+    var isAlreadyDone: Bool {
+        write.request.method == .delete && (reason == .dependencyFailed || status == 404)
+    }
 }
 
 /// Ce que la file garde sur disque.
@@ -176,7 +181,10 @@ public actor OfflineQueue {
         self.store = store
         self.sender = sender
         self.now = now
-        self.state = try store.load() ?? QueueState()
+        var state = try store.load() ?? QueueState()
+        // Une version précédente gardait ces suppressions sans objet : elles n'ont rien à demander à personne.
+        state.failed.removeAll(where: \.isAlreadyDone)
+        self.state = state
     }
 
     public var pending: [PendingWrite] { state.pending }
@@ -282,7 +290,7 @@ public actor OfflineQueue {
         if let produces = write.produces {
             state.deadLocalIDs.insert(produces.localID.rawValue)
         }
-        state.failed.append(FailedWrite(
+        let failure = FailedWrite(
             write: write,
             reason: reason,
             status: error?.status,
@@ -290,7 +298,8 @@ public actor OfflineQueue {
             message: error?.payload?.message,
             requestId: error?.requestId,
             failedAt: now()
-        ))
+        )
+        if !failure.isAlreadyDone { state.failed.append(failure) }
         persist()
     }
 

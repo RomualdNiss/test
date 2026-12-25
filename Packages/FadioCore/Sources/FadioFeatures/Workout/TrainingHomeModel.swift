@@ -11,6 +11,8 @@ public final class TrainingHomeModel {
     public private(set) var recent: Loadable<[WorkoutSession]> = .idle
     public private(set) var records: Loadable<[PersonalRecord]> = .idle
     public private(set) var loadSummary: Loadable<LoadSummary> = .idle
+    /// Ce que chaque dernière séance a travaillé, lu après le reste.
+    public private(set) var focus: [String: SessionFocus] = [:]
 
     /// Nombre de semaines de la courbe de volume.
     public static let volumeWeeks = 8
@@ -47,6 +49,10 @@ public final class TrainingHomeModel {
         let prs: Loadable<PersonalRecordList> = await reader.load(Endpoints.personalRecords(limit: 30), previous: records.map { PersonalRecordList(records: $0) })
         records = prs.map(\.records)
         loadSummary = await reader.load(Endpoints.loadSummary(from: earliest, to: today), previous: loadSummary)
+    }
+
+    public func loadFocus() async {
+        focus.merge(await SessionFocus.load((recent.value ?? []).filter { focus[$0.id] == nil }, reader: context.reader)) { $1 }
     }
 
     /// Vrai si un bloc montre des données gardées (hors ligne).

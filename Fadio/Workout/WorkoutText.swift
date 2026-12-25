@@ -83,7 +83,7 @@ enum WorkoutText {
     }
 
     static func setLine(weightKg: Double?, reps: Int?) -> String {
-        let weight = weightKg.flatMap { $0 > 0 ? Format.kg($0) : nil }
+        let weight = weightKg.flatMap { $0 > 0 ? Format.load($0) : nil }
         let count = reps.flatMap { $0 > 0 ? $0 : nil }
         switch (weight, count) {
         case let (weight?, count?): return String(localized: "workout.set.line \(weight) \(String(count))")
@@ -324,7 +324,7 @@ enum WorkoutText {
         case .reps:
             return String(localized: "workout.record.reps \(Int(value))")
         case .weight, .oneRepMax, .volume, .other:
-            return record.unit == nil || record.unit == "kg" ? Format.kg(value) : Format.whole(value)
+            return record.unit == nil || record.unit == "kg" ? Format.load(value) : Format.whole(value)
         }
     }
 

@@ -182,6 +182,36 @@ final class OfflineQueueTests: XCTestCase {
         XCTAssertEqual(pending.first?.attempts, 0)
     }
 
+    func testDeletingSomethingAlreadyGoneIsNotAFailure() async throws {
+        let sender = ScriptedSender([.fail(APIError(kind: .notFound, status: 404)), .fail(APIError(kind: .forbidden, status: 403)),
+                                     .fail(APIError(kind: .notFound, status: 404))])
+        let queue = try OfflineQueue(store: MemoryQueueStore(), sender: sender)
+        try await queue.enqueue(.write(.delete, "/workouts/sessions/s1"))
+        // Jamais créée sur le serveur : il n'y a rien à supprimer.
+        try await queue.enqueue(.write(.delete, "/workouts/sessions/\(LocalID())"))
+        let refused = try await queue.enqueue(.write(.delete, "/workouts/sessions/s2"))
+        let edit = try await queue.enqueue(try .write(.patch, "/workouts/sessions/s3", json: ["name": "Push"]))
+
+        let outcome = await queue.flush()
+
+        XCTAssertEqual(outcome, .drained)
+        let failed = await queue.failed
+        XCTAssertEqual(failed.map(\.id), [refused.id, edit.id], "un vrai refus reste visible")
+    }
+
+    func testOldAlreadyDoneDeletionsLeaveTheScreenAtLaunch() async throws {
+        func failure(_ request: APIRequest, status: Int?) -> FailedWrite {
+            FailedWrite(write: PendingWrite(id: UUID(), request: request, createdAt: Date()), reason: status == nil ? .dependencyFailed : .rejected,
+                        status: status, failedAt: Date())
+        }
+        var state = QueueState()
+        let kept = failure(.write(.delete, "/workouts/sessions/s1"), status: 403)
+        state.failed = [failure(.write(.delete, "/workouts/sessions/s1"), status: 404), failure(.write(.delete, "/workouts/sessions/s2"), status: nil), kept]
+        let queue = try OfflineQueue(store: MemoryQueueStore(state), sender: ScriptedSender([]))
+        let failed = await queue.failed
+        XCTAssertEqual(failed, [kept])
+    }
+
     func testRetryAndDiscardFailed() async throws {
         let sender = ScriptedSender([.fail(APIError(kind: .forbidden, status: 403)), .ok("{}")])
         let queue = try OfflineQueue(store: MemoryQueueStore(), sender: sender)

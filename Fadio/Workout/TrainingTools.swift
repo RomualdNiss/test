@@ -26,7 +26,7 @@ struct PlateCalculatorView: View {
                     WeightStepper(valueKg: $targetKg, step: 2.5, range: 0...400)
                     Picker("workout.plates.bar", selection: $barKg) {
                         ForEach(PlateCalculator.bars, id: \.self) { bar in
-                            Text(verbatim: Format.kg(bar)).tag(bar)
+                            Text(verbatim: Format.load(bar)).tag(bar)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -42,13 +42,13 @@ struct PlateCalculatorView: View {
                         Text("workout.plates.emptyBar")
                             .foregroundStyle(Color.fadioInk2)
                     } else {
-                        Text(verbatim: loading.perSide.map(Format.kg).joined(separator: " + "))
+                        Text(verbatim: loading.perSide.map(Format.load).joined(separator: " + "))
                             .font(.title3.weight(.bold).monospacedDigit())
-                            .accessibilityLabel(Text("workout.plates.perSide.a11y \(loading.perSide.map(Format.kg).joined(separator: ", "))"))
+                            .accessibilityLabel(Text("workout.plates.perSide.a11y \(loading.perSide.map(Format.load).joined(separator: ", "))"))
                     }
                     if !loading.isExact {
                         Label {
-                            Text("workout.plates.closest \(Format.kg(loading.totalKg))")
+                            Text("workout.plates.closest \(Format.load(loading.totalKg))")
                         } icon: {
                             Image(systemName: "exclamationmark.triangle.fill")
                         }
@@ -61,7 +61,7 @@ struct PlateCalculatorView: View {
                     FadioSectionHeader("workout.plates.available")
                     ForEach(PlateCalculator.standardPlates, id: \.self) { plate in
                         Toggle(isOn: availability(plate)) {
-                            Text(verbatim: Format.kg(plate))
+                            Text(verbatim: Format.load(plate))
                                 .monospacedDigit()
                         }
                         .tint(Color.fadioViolet)
@@ -144,7 +144,7 @@ struct WeightStepper: View {
     var body: some View {
         HStack(spacing: FadioSpacing.s) {
             stepButton("minus", delta: -step)
-            Text(verbatim: Format.kg(valueKg))
+            Text(verbatim: Format.load(valueKg))
                 .font(.system(size: size, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -154,7 +154,7 @@ struct WeightStepper: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("workout.weight"))
-        .accessibilityValue(Text(verbatim: Format.kg(valueKg)))
+        .accessibilityValue(Text(verbatim: Format.load(valueKg)))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: change(step)
@@ -232,7 +232,7 @@ struct WarmupView: View {
                         Label("workout.warmup.then", systemImage: "flame.fill")
                             .foregroundStyle(Color.fadioCoralText)
                         Spacer()
-                        Text(verbatim: Format.kg(workingKg))
+                        Text(verbatim: Format.load(workingKg))
                             .font(.title3.weight(.bold).monospacedDigit())
                     }
                     .frame(minHeight: 44)
@@ -243,7 +243,7 @@ struct WarmupView: View {
                         .buttonStyle(.fadioPrimary)
                 }
                 NavigationLink(value: WorkoutSheet.plates(weightKg: workingKg)) {
-                    Label("workout.plates.title", systemImage: "circle.grid.2x1")
+                    Label("workout.plates.title", image: "plate")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.fadioSecondaryWide)
@@ -820,7 +820,7 @@ struct ProgressionOverviewView: View {
                                     ProgressChart(points: points)
                                         .frame(height: 140)
                                     if let best = points.compactMap(\.estimatedOneRepMaxKg).max() {
-                                        Text("workout.progression.best \(Format.kg(best))")
+                                        Text("workout.progression.best \(Format.load(best))")
                                             .font(.subheadline.monospacedDigit())
                                             .foregroundStyle(Color.fadioVioletText)
                                     }

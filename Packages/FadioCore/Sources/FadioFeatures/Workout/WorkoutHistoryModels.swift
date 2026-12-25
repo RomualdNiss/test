@@ -10,6 +10,8 @@ public final class WorkoutHistoryModel {
     public private(set) var hasMore = false
     public private(set) var isLoadingMore = false
     public private(set) var isStale = false
+    /// Ce que chaque séance a travaillé, lu après la liste.
+    public private(set) var focus: [String: SessionFocus] = [:]
 
     private let context: FadioContext
     private var nextCursor: String?
@@ -44,6 +46,10 @@ public final class WorkoutHistoryModel {
         nextCursor = page.nextCursor
     }
 
+    public func loadFocus() async {
+        focus.merge(await SessionFocus.load(sessions.filter { focus[$0.id] == nil }, reader: context.reader)) { $1 }
+    }
+
     /// Les séances groupées par mois (le plus récent d'abord), pour l'affichage.
     public var byMonth: [(month: String, sessions: [WorkoutSession])] {
         var order: [String] = []
@@ -63,6 +69,26 @@ public final class WorkoutHistoryModel {
 
     private func query(cursor: String?) -> WorkoutSessionQuery {
         WorkoutSessionQuery(view: .summary, status: .completed, limit: Self.pageSize, cursor: cursor)
+    }
+}
+
+/// Ce qu'une séance passée a travaillé, pour l'icône des listes.
+public struct SessionFocus: Equatable, Sendable {
+    public var muscles: [MuscleShare]
+    public var isCardio: Bool
+
+    /// La liste légère du serveur n'a pas les exercices : on relit les mêmes jours en entier, sans faire attendre la liste.
+    /// Hors ligne ou en cas d'échec, les séances gardent simplement leur icône.
+    static func load(_ sessions: [WorkoutSession], reader: CachingReader) async -> [String: SessionFocus] {
+        let days = sessions.compactMap(\.entryDay)
+        guard let from = days.min(), let to = days.max() else { return [:] }
+        let query = WorkoutSessionQuery(view: .full, status: .completed, from: from, to: to, limit: WorkoutSessionQuery.maximumLimit)
+        guard let page: Fresh<WorkoutSessionPage> = try? await reader.fetch(Endpoints.workoutSessions(query)) else { return [:] }
+        var result: [String: SessionFocus] = [:]
+        for session in page.value.sessions where session.exercises != nil {
+            result[session.id] = SessionFocus(muscles: MuscleFocus.shares(session), isCardio: WorkoutTotals(session: session).isCardioOnly)
+        }
+        return result
     }
 }
 

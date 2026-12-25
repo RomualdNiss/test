@@ -131,7 +131,7 @@ struct WorkoutPreviewView: View {
                 .accessibilityLabel(Text("workout.exercise.actions \(exercise.name)"))
             } else {
                 if let gain = model.increaseKg(of: exercise) {
-                    Text(verbatim: "+" + Format.kg(gain))
+                    Text(verbatim: "+" + Format.load(gain))
                         .font(.subheadline.weight(.heavy).monospacedDigit())
                         .foregroundStyle(Color.fadioSuccessText)
                 }
@@ -170,7 +170,7 @@ struct WorkoutPreviewView: View {
         }
         let target = WorkoutText.target(plan) ?? String(localized: "workout.target.sets \(exercise.sets.count)")
         if exercise.kind == .hold { return target }
-        if let weight = model.weightKg(of: exercise), weight > 0 { return target + ", " + Format.kg(weight) }
+        if let weight = model.weightKg(of: exercise), weight > 0 { return target + ", " + Format.load(weight) }
         let equipment = exercise.info?.equipment?.lowercased() ?? ""
         let isBodyweight = equipment.contains("body") || equipment == "none"
         return isBodyweight ? target + ", " + String(localized: "workout.exercise.unit.bodyweight").lowercased() : target

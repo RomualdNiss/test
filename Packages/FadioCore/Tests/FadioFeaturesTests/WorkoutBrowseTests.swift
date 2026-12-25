@@ -141,6 +141,28 @@ final class WorkoutBrowseTests: XCTestCase {
     }
 
     @MainActor
+    func testHistoryReadsWhatEachSessionTrained() async throws {
+        let sender = StubSender()
+        sender.respond("GET /workouts/sessions", json: #"{"sessions":[{"id":"a","entryDate":"2026-12-10"},{"id":"b","entryDate":"2026-11-28"}],"hasMore":false}"#)
+        let model = WorkoutHistoryModel(context: .stub(sender))
+        await model.load()
+        XCTAssertTrue(model.focus.isEmpty)
+
+        sender.respond("GET /workouts/sessions", json: #"{"sessions":[{"id":"a","exercises":[{"id":"e","exercise":{"id":"x","name":"Squat","category":"strength","primaryMuscles":["quads"]},"sets":[{"id":"1","reps":8,"weightKg":80,"completed":true}]}]},{"id":"b","exercises":[{"id":"f","sets":[{"id":"2","durationSec":1800,"distanceKm":5,"completed":true}]}]}]}"#)
+        await model.loadFocus()
+        XCTAssertEqual(sender.requests.last?.query["view"], "full")
+        XCTAssertEqual(sender.requests.last?.query["from"], "2026-11-28")
+        XCTAssertEqual(sender.requests.last?.query["to"], "2026-12-10")
+        XCTAssertEqual(model.focus["a"]?.muscles.map(\.group), [.quads])
+        XCTAssertEqual(model.focus["a"]?.isCardio, false)
+        XCTAssertEqual(model.focus["b"]?.isCardio, true)
+
+        let count = sender.requests.count
+        await model.loadFocus()
+        XCTAssertEqual(sender.requests.count, count, "déjà connu : rien à relire")
+    }
+
+    @MainActor
     func testSummaryReadsServerSessionAndItsRecords() async throws {
         let sender = StubSender()
         sender.respond("GET /workouts/sessions/s1", json: #"{"session":{"id":"s1","name":"Push","durationSec":3000,"exercises":[{"id":"e","sets":[{"id":"1","reps":8,"weightKg":80,"completed":true},{"id":"2","reps":10,"weightKg":20,"setType":"warmup","completed":true},{"id":"3","reps":8,"completed":false}]}]}}"#)

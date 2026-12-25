@@ -48,6 +48,7 @@ struct TrainingScreen: View {
         .task(id: app.syncGeneration) {
             if model == nil { model = TrainingHomeModel(context: context) }
             await model?.load()
+            await model?.loadFocus()
         }
     }
 }
@@ -461,7 +462,7 @@ private struct RecentSessionsCard: View {
             ForEach(sessions) { session in
                 NavigationLink(value: WorkoutSheet.session(id: session.id)) {
                     HStack(spacing: FadioSpacing.s) {
-                        FadioIconBadge(systemName: "figure.strengthtraining.traditional", color: .fadioCoral, size: 36)
+                        SessionBadge(focus: model.focus[session.id])
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: session.name ?? String(localized: "workout.defaultName"))
                                 .font(.subheadline.weight(.semibold))
@@ -501,16 +502,16 @@ private struct MoreTrainingCard: View {
     var body: some View {
         FadioCard {
             FadioSectionHeader("workout.training.tools")
-            row("workout.duo.title", symbol: "person.2.fill", route: .duo)
-            row("workout.plates.title", symbol: "circle.grid.2x1", route: .plates(weightKg: nil))
-            row("workout.warmup.title", symbol: "flame", route: .warmup(weightKg: nil))
+            row("workout.duo.title", icon: Image(systemName: "person.2.fill"), route: .duo)
+            row("workout.plates.title", icon: Image("plate"), route: .plates(weightKg: nil))
+            row("workout.warmup.title", icon: Image(systemName: "flame"), route: .warmup(weightKg: nil))
         }
     }
 
-    private func row(_ title: LocalizedStringKey, symbol: String, route: WorkoutSheet) -> some View {
+    private func row(_ title: LocalizedStringKey, icon: Image, route: WorkoutSheet) -> some View {
         NavigationLink(value: route) {
             HStack(spacing: FadioSpacing.s) {
-                Image(systemName: symbol)
+                icon
                     .foregroundStyle(Color.fadioVioletText)
                     .frame(width: 28)
                     .accessibilityHidden(true)

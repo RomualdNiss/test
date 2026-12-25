@@ -86,7 +86,7 @@ struct SettingsView: View {
             .navigationTitle(Text("settings.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("action.done") { dismiss() }
                 }
             }

@@ -162,7 +162,7 @@
   "surfaces.tour.progress %lld %lld": { "fr": "Étape %1$lld sur %2$lld", "en": "Step %1$lld of %2$lld" },
   "surfaces.section.type": { "fr": "Espace", "en": "Space" },
   "surfaces.section.today": { "fr": "Aujourd'hui", "en": "Today" },
-  "surfaces.section.training": { "fr": "Entraînement", "en": "Training" },
+  "surfaces.section.training": { "fr": "Sport", "en": "Workout" },
   "surfaces.section.nutrition": { "fr": "Nutrition", "en": "Nutrition" },
   "surfaces.section.social": { "fr": "Social", "en": "Social" },
   "surfaces.section.profile": { "fr": "Profil", "en": "Profile" },

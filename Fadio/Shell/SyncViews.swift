@@ -90,7 +90,7 @@ struct SyncDetailView: View {
             .navigationTitle("sync.detail.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("action.done") { dismiss() }
                 }
             }
@@ -106,13 +106,8 @@ private struct FailedWriteRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             // Un libellé de geste est une clé du catalogue (sinon il s'affiche tel quel).
-            Text(LocalizedStringKey(failed.write.label ?? failed.write.request.path))
+            Text(failed.write.label.map { LocalizedStringKey($0) } ?? fallbackTitle)
                 .font(.body.weight(.semibold))
-            if let message = failed.message, !message.isEmpty {
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
             Text(failed.failedAt, style: .relative)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -129,5 +124,13 @@ private struct FailedWriteRow: View {
             .frame(minHeight: 44)
         }
         .padding(.vertical, 4)
+    }
+
+    /// Un geste sans libellé dit de quoi il parle, jamais son adresse technique.
+    private var fallbackTitle: LocalizedStringKey {
+        let path = failed.write.request.path
+        if path.hasPrefix("/workouts") { return "sync.item.workout" }
+        if path.hasPrefix("/nutrition") { return "sync.item.meal" }
+        return "sync.item.other"
     }
 }

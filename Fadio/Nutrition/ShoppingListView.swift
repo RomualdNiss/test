@@ -98,7 +98,7 @@ struct ShoppingListView: View {
             .navigationTitle(Text("nutrition.shopping.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("action.done") { dismiss() }
                 }
                 ToolbarItemGroup(placement: .secondaryAction) {

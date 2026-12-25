@@ -184,7 +184,7 @@ struct WorkoutSummaryView: View {
     private func recordValue(_ record: PersonalRecord) -> String {
         if let weight = record.weightKg, let reps = record.reps { return WorkoutText.setLine(weightKg: weight, reps: reps) }
         if let e1rm = record.estimatedOneRepMaxKg { return Format.kg(e1rm) }
-        if let value = record.value { return Format.kg(value) }
+        if let value = record.value { return Format.load(value) }
         return "—"
     }
 

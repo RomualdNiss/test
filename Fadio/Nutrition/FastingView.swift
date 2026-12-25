@@ -40,7 +40,7 @@ struct FastingView: View {
             .navigationTitle(Text("nutrition.fasting.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("action.done") { dismiss() }
                 }
             }

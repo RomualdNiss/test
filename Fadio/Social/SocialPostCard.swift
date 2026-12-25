@@ -340,9 +340,9 @@ struct SocialWorkoutCard: View {
             }
             if let weight = exercise.topWeightKg, weight > 0 {
                 if let reps = exercise.topReps, reps > 0 {
-                    Text(verbatim: "· \(Format.kg(weight)) × \(SocialFormat.number(reps))")
+                    Text(verbatim: "· \(Format.load(weight)) × \(SocialFormat.number(reps))")
                 } else {
-                    Text(verbatim: "· \(Format.kg(weight))")
+                    Text(verbatim: "· \(Format.load(weight))")
                 }
             }
         }

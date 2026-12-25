@@ -8,6 +8,12 @@ enum Format {
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...1))))
     }
 
+    /// Une charge de salle, au quart de kilo : « 1,25 kg » (les disques), jamais « 1,2 kg ».
+    static func load(_ value: Double) -> String {
+        Measurement(value: value, unit: UnitMass.kilograms)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...2))))
+    }
+
     static func cm(_ value: Double) -> String {
         Measurement(value: value, unit: UnitLength.centimeters)
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))
