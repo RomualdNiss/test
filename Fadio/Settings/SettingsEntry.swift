@@ -84,16 +84,26 @@ struct SettingsDomain: ViewModifier {
             .task(id: app.profile?.id) { await syncHealthIfNeeded() }
             // Les rappels suivent la journée : un repas noté, une pesée ou une séance finie les retire.
             .task(id: app.syncGeneration) { ReminderCenter.shared.schedule(model: app) }
+            // Une séance finie, corrigée ou supprimée est arrivée au serveur : Santé suit. Quelques secondes
+            // d'attente regroupent les écritures rapprochées.
+            .task(id: app.syncGeneration) {
+                try? await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled else { return }
+                syncHealthWorkouts()
+            }
             .onChange(of: app.router.liveWorkout) { _, _ in ReminderCenter.shared.schedule(model: app) }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 Task { await syncHealthIfNeeded() }
+                syncHealthWorkouts()
                 ReminderCenter.shared.schedule(model: app)
                 RemotePushCenter.shared.refresh(model: app)
             }
             .onAppear { RemotePushCenter.shared.refresh(model: app) }
             .onChange(of: app.isOnline) { _, online in
-                if online { Task { await syncHealthIfNeeded() } }
+                guard online else { return }
+                Task { await syncHealthIfNeeded() }
+                syncHealthWorkouts()
             }
             // Des journées sont parties : les écrans relisent le serveur (pas, poids à jour), sans attendre
             // un vidage de la file d'écritures.
@@ -104,5 +114,10 @@ struct SettingsDomain: ViewModifier {
 
     private func syncHealthIfNeeded() async {
         await HealthSyncHub.syncIfNeeded(app: app)
+    }
+
+    /// Dans sa propre tâche : un changement d'écran ne doit pas couper une écriture dans Santé.
+    private func syncHealthWorkouts() {
+        Task { await HealthWorkoutsHub.syncIfNeeded(app: app) }
     }
 }

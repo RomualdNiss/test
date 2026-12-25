@@ -72,6 +72,7 @@ struct YouRouteContent: View {
         case .leaderboard: SocialLeaderboardScreen()
         case .challenges: SocialChallengesScreen()
         case .weightHistory: YouWeightHistoryView()
+        case .progressPhotos: ProgressPhotosView()
         case .recap: YouRecapView()
         case .monthGoals: YouMonthGoalsView()
         case .weeklyCoach: YouWeeklyCoachView()
@@ -112,6 +113,12 @@ private struct YouHome: View {
                         YouWeightCard(model: model, context: context)
                         YouStreakCard(model: model, context: context)
                         YouBodyCard(model: model, context: context)
+                        YouRowGroup {
+                            NavigationLink(value: YouSheet.progressPhotos) {
+                                YouRow(title: "you.progress.title", subtitle: Text("you.progress.subtitle"), symbol: "camera.fill", color: .fadioCoral)
+                            }
+                            .accessibilityIdentifier("you.profile.progressPhotos")
+                        }
                         YouWorkoutsCard(model: model, context: context)
                         badgesSection
                         monthSection

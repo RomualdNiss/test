@@ -10,6 +10,7 @@ public final class TodayHistoryModel {
     public private(set) var completedSessions: [WorkoutSession] = []
     public private(set) var tomorrowSessions: [WorkoutSession] = []
     public private(set) var gamification: GamificationSummary?
+    private var gamificationIsStale = false
     public private(set) var endDay: DayKey
 
     @ObservationIgnored public let context: FadioContext
@@ -38,7 +39,10 @@ public final class TodayHistoryModel {
         entries = await entriesResult.map(\.items)
         if let fresh = await sessionsResult { completedSessions = fresh.value.sessions.filter { $0.statusValue == .completed } }
         if let fresh = await tomorrowResult { tomorrowSessions = fresh.value.sessions }
-        if let fresh = await gamificationResult { gamification = fresh.value }
+        if let fresh = await gamificationResult {
+            gamification = fresh.value
+            gamificationIsStale = fresh.isStale
+        }
     }
 
     public var weights: [WeightPoint] { WeightPoint.from(entries: entries.value ?? []) }
@@ -72,7 +76,17 @@ public final class TodayHistoryModel {
         SleepPerformance.build(entries: entries.value ?? [], sessions: completedSessions, endingAt: endDay)
     }
 
-    public var streaks: [GamificationSummary.Streak] { TodayStreaks.ordered(gamification?.streaks ?? []) }
+    /// Une série perdue repart à zéro tout de suite (le serveur, lui, attend le prochain jour réussi).
+    public var streaks: [GamificationSummary.Streak] {
+        let list = gamification?.streaks ?? []
+        guard !gamificationIsStale else { return TodayStreaks.ordered(list) }
+        return TodayStreaks.ordered(list.map { streak in
+            guard StreakJoker.of(streak, today: endDay) == .lost else { return streak }
+            var ended = streak
+            ended.current = 0
+            return ended
+        })
+    }
 }
 
 // MARK: - Recherche

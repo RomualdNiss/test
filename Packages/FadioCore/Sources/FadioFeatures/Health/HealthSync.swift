@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 // Apple Santé → Fadio. L'iPhone lit les pas (cumul par jour) et le poids (dernière pesée du jour), puis les envoie
-// à `POST /integrations/apple-health/ingest` avec le jeton de l'utilisateur. Rien n'est écrit dans Santé.
+// à `POST /integrations/apple-health/ingest` avec le jeton de l'utilisateur. L'écriture des séances est à part (`HealthWorkouts.swift`).
 // HealthKit lui-même vit dans l'app (`Fadio/Settings/Health`) ; ici, la logique testable.
 
 /// Une pesée lue dans Santé.

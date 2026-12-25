@@ -202,7 +202,7 @@ struct DemoData {
             ("GET /gamification/summary", Self.json([
                 "xp": ["total": 1_450, "level": 7, "xpIntoLevel": 150, "xpForNextLevel": 300, "nextLevelXp": 1_600, "progress": 0.5] as [String: Any],
                 "lifetime": ["workoutsCompleted": 148, "firstWorkoutDate": today.adding(days: -420).rawValue] as [String: Any],
-                "streaks": [["streakType": "logging", "currentCount": 12, "bestCount": 21],
+                "streaks": [["streakType": "logging", "currentCount": 12, "bestCount": 21, "lastSuccessDate": today.rawValue],
                             ["streakType": "workouts", "currentCount": 3, "bestCount": 6]],
             ])),
             ("GET /gamification/badges/catalog", Self.badgeCatalogJSON),

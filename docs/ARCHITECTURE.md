@@ -102,3 +102,9 @@ Un domaine n'écrit que dans ses dossiers et son fragment de textes `Fadio/Resou
 - Tests du cœur : `swift test --package-path Packages/FadioCore --scratch-path <dossier à toi>` avec la chaîne Swift Linux (`/tmp/claude-0/s/884139641848/scratchpad/swift/swift-6.0.3-RELEASE-ubuntu24.04/usr/bin/swift`). Chaque agent utilise **son propre** `--scratch-path`.
 - L'app et l'extension ne compilent qu'en CI (macOS). Écrire du Swift prudent : API publiques iOS 17 stables, `@available(iOS 18, *)` pour le plus récent, pas d'API devinée.
 - Git : seuls les commits de l'intégrateur. Un agent ne lance ni `git commit`, ni `git push`, ni `git checkout`/`stash`/`reset`.
+
+## Santé, joker de série et photos de progression
+
+- **Séances vers Santé** (`Health/HealthWorkouts.swift`, `Fadio/Settings/Health/HealthKitWorkouts.swift`) : facultatif, désactivé par défaut. La liste des séances du serveur fait foi : l'app écrit les nouvelles, réécrit les corrigées et retire les supprimées, sur 30 jours et jamais avant le jour d'activation. L'identifiant de la séance est dans `HKMetadataKeyExternalUUID`. Fadio ne lit ni entraînement ni calories dans Santé.
+- **Joker** (`StreakJoker`) : la règle est celle du serveur (`evaluateStreakTransition`, un jour manqué pardonné tous les 14 jours). L'app ne fait que l'afficher.
+- **Photos de progression** (`You/ProgressPhotos.swift`, `Fadio/You/ProgressPhotosView.swift`) : dossier `photos-<compte>` de l'app, protégé quand l'iPhone est verrouillé et exclu de la sauvegarde. Aucun envoi au serveur.

@@ -22,6 +22,8 @@ public enum YouSheet: Hashable, Sendable {
     case challenges
     /// CONTRAT : poids et mensurations dans le temps.
     case weightHistory
+    /// Photos de progression, gardées sur l'iPhone.
+    case progressPhotos
 
     /// Mes stats : le récap de la semaine, du mois ou de l'année, à partager en image.
     case recap

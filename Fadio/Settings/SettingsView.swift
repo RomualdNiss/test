@@ -329,6 +329,7 @@ struct DeleteAccountSection: View {
             // Ce que la synchro Santé gardait pour ce compte part aussi.
             if let userID { UserDefaultsHealthMemoryStore().remove(userID: userID) }
             HealthSyncHub.controller.configure(userID: nil)
+            HealthWorkoutsHub.controller.configure(userID: nil)
             dismiss()
         } catch {
             deleteError = error.userMessage

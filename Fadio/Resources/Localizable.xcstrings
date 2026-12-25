@@ -12364,13 +12364,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio reads your steps and weight from Health and adds them to your log: when you open the app, and as soon as Health gets new data, even with the app closed. Nothing is written to Health."
+            "value": "Fadio reads your steps and weight from Health and adds them to your log: when you open the app, and as soon as Health gets new data, even with the app closed."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio lit tes pas et ton poids dans Santé et les ajoute à ton suivi : à l'ouverture de l'app, et dès que Santé reçoit une nouvelle donnée, même app fermée. Rien n'est écrit dans Santé."
+            "value": "Fadio lit tes pas et ton poids dans Santé et les ajoute à ton suivi : à l'ouverture de l'app, et dès que Santé reçoit une nouvelle donnée, même app fermée."
           }
         }
       }
@@ -12514,6 +12514,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "Santé n'est pas disponible sur cet appareil."
+          }
+        }
+      }
+    },
+    "settings.healthWorkouts.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health won't accept workouts. Allow Fadio in the Health app: your profile picture › Apps."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Santé refuse l'ajout des séances. Autorise Fadio dans l'app Santé : ta photo de profil › Apps."
+          }
+        }
+      }
+    },
+    "settings.healthWorkouts.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts you finish from today on go to Health, with their duration and calories. Editing or deleting a workout in Fadio updates it in Health. Fadio doesn't read these calories back, so nothing is counted twice. If your watch already records your workouts, leave this off."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes séances terminées à partir d'aujourd'hui vont dans Santé, avec leur durée et leurs calories. Corriger ou supprimer une séance dans Fadio la met à jour dans Santé. Fadio ne relit pas ces calories : rien n'est compté deux fois. Si ta montre enregistre déjà tes séances, laisse désactivé."
+          }
+        }
+      }
+    },
+    "settings.healthWorkouts.toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add my workouts to Health"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter mes séances à Santé"
+          }
+        }
+      }
+    },
+    "settings.healthWorkouts.written %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workout added to Health"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workouts added to Health"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld séance ajoutée à Santé"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld séances ajoutées à Santé"
+                }
+              }
+            }
           }
         }
       }
@@ -46773,6 +46865,489 @@
         }
       }
     },
+    "you.progress.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une photo"
+          }
+        }
+      }
+    },
+    "you.progress.after": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après"
+          }
+        }
+      }
+    },
+    "you.progress.before": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant"
+          }
+        }
+      }
+    },
+    "you.progress.choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose from Photos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir dans Photos"
+          }
+        }
+      }
+    },
+    "you.progress.date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "you.progress.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer la photo"
+          }
+        }
+      }
+    },
+    "you.progress.delete.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this photo? It only exists on this iPhone, so it can't be recovered."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette photo ? Elle n'existe que sur cet iPhone : impossible de la récupérer."
+          }
+        }
+      }
+    },
+    "you.progress.empty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take one a month, then compare before and after with a swipe. They stay on this iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prends-en une par mois, et compare avant et après d'un geste. Elles restent sur cet iPhone."
+          }
+        }
+      }
+    },
+    "you.progress.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta première photo"
+          }
+        }
+      }
+    },
+    "you.progress.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo problem"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo impossible"
+          }
+        }
+      }
+    },
+    "you.progress.error.camera": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow the camera for Fadio in Settings › Apps › Fadio App."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorise l'appareil photo pour Fadio dans Réglages › Apps › Fadio App."
+          }
+        }
+      }
+    },
+    "you.progress.error.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The photo couldn't be saved. Check the free space on your iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La photo n'a pas pu être enregistrée. Vérifie la place libre sur ton iPhone."
+          }
+        }
+      }
+    },
+    "you.progress.gap %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day apart"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days apart"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jour entre les deux"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jours entre les deux"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "you.progress.needTwo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With two photos in the same pose, the before / after comparison appears here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec deux photos dans la même pose, la comparaison avant / après s'affiche ici."
+          }
+        }
+      }
+    },
+    "you.progress.new": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle photo"
+          }
+        }
+      }
+    },
+    "you.progress.pose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pose"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pose"
+          }
+        }
+      }
+    },
+    "you.progress.pose.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos"
+          }
+        }
+      }
+    },
+    "you.progress.pose.front": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Front"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face"
+          }
+        }
+      }
+    },
+    "you.progress.pose.side": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil"
+          }
+        }
+      }
+    },
+    "you.progress.private": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These photos stay on this iPhone: never sent to Fadio, nor included in your iCloud backup. Before you switch phones or delete the app, share them to Photos to keep them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces photos restent sur cet iPhone : jamais envoyées à Fadio, ni mises dans la sauvegarde iCloud. Avant de changer de téléphone ou de supprimer l'app, partage-les vers Photos pour les garder."
+          }
+        }
+      }
+    },
+    "you.progress.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer"
+          }
+        }
+      }
+    },
+    "you.progress.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share or save"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager ou enregistrer"
+          }
+        }
+      }
+    },
+    "you.progress.slider": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before / after slider"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curseur avant / après"
+          }
+        }
+      }
+    },
+    "you.progress.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before / after, only on this iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant / après, seulement sur cet iPhone"
+          }
+        }
+      }
+    },
+    "you.progress.take": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a photo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre une photo"
+          }
+        }
+      }
+    },
+    "you.progress.tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same light, same distance, same pose: the comparison will tell you much more."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Même lumière, même distance, même pose : la comparaison sera bien plus parlante."
+          }
+        }
+      }
+    },
+    "you.progress.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress photos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos de progression"
+          }
+        }
+      }
+    },
     "you.reaction.count %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -47373,13 +47948,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A workout or a filled-in log keeps the streak alive."
+            "value": "A workout, a logged day or a planned rest day keeps the streak alive. The joker forgives one missed day every 14 days."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une séance ou un journal rempli garde la série en vie."
+            "value": "Une séance, une journée notée ou un repos prévu garde la série en vie. Le joker pardonne un jour manqué tous les 14 jours."
           }
         }
       }
@@ -47397,6 +47972,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hydratation"
+          }
+        }
+      }
+    },
+    "you.streak.joker.atStake": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday is missing. Keep going today and your joker saves the streak."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier manque. Continue aujourd'hui et ton joker sauve la série."
+          }
+        }
+      }
+    },
+    "you.streak.joker.lost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streak over: the next one can start today."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Série terminée : la prochaine commence dès aujourd'hui."
+          }
+        }
+      }
+    },
+    "you.streak.joker.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joker ready: one missed day won't break your streak."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joker prêt : un jour manqué ne casse pas ta série."
+          }
+        }
+      }
+    },
+    "you.streak.joker.used %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joker used. It's back on %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joker utilisé. Il revient le %@."
           }
         }
       }
@@ -47465,6 +48108,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "À venir"
+          }
+        }
+      }
+    },
+    "you.streak.state.joker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved by the joker"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvé par le joker"
           }
         }
       }

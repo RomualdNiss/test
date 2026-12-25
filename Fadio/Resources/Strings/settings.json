@@ -586,8 +586,8 @@
     "en": "Import from Apple Health"
   },
   "settings.health.footer": {
-    "fr": "Fadio lit tes pas et ton poids dans Santé et les ajoute à ton suivi : à l'ouverture de l'app, et dès que Santé reçoit une nouvelle donnée, même app fermée. Rien n'est écrit dans Santé.",
-    "en": "Fadio reads your steps and weight from Health and adds them to your log: when you open the app, and as soon as Health gets new data, even with the app closed. Nothing is written to Health."
+    "fr": "Fadio lit tes pas et ton poids dans Santé et les ajoute à ton suivi : à l'ouverture de l'app, et dès que Santé reçoit une nouvelle donnée, même app fermée.",
+    "en": "Fadio reads your steps and weight from Health and adds them to your log: when you open the app, and as soon as Health gets new data, even with the app closed."
   },
   "settings.health.lastFailure": {
     "fr": "Dernier essai échoué",
@@ -1238,5 +1238,27 @@
   "settings.credits.bodyMap": {
     "fr": "Silhouette des muscles",
     "en": "Muscle map"
+  },
+  "settings.healthWorkouts.toggle": {
+    "fr": "Ajouter mes séances à Santé",
+    "en": "Add my workouts to Health"
+  },
+  "settings.healthWorkouts.footer": {
+    "fr": "Tes séances terminées à partir d'aujourd'hui vont dans Santé, avec leur durée et leurs calories. Corriger ou supprimer une séance dans Fadio la met à jour dans Santé. Fadio ne relit pas ces calories : rien n'est compté deux fois. Si ta montre enregistre déjà tes séances, laisse désactivé.",
+    "en": "Workouts you finish from today on go to Health, with their duration and calories. Editing or deleting a workout in Fadio updates it in Health. Fadio doesn't read these calories back, so nothing is counted twice. If your watch already records your workouts, leave this off."
+  },
+  "settings.healthWorkouts.denied": {
+    "fr": "Santé refuse l'ajout des séances. Autorise Fadio dans l'app Santé : ta photo de profil › Apps.",
+    "en": "Health won't accept workouts. Allow Fadio in the Health app: your profile picture › Apps."
+  },
+  "settings.healthWorkouts.written %lld": {
+    "fr": {
+      "one": "%lld séance ajoutée à Santé",
+      "other": "%lld séances ajoutées à Santé"
+    },
+    "en": {
+      "one": "%lld workout added to Health",
+      "other": "%lld workouts added to Health"
+    }
   }
 }

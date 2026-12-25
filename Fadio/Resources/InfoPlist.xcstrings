@@ -24,13 +24,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio uses the camera to scan barcodes and take a photo of your plate."
+            "value": "Fadio uses the camera to scan barcodes, take a photo of your plate and take your progress photos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio utilise l'appareil photo pour lire les codes-barres et photographier ton assiette."
+            "value": "Fadio utilise l'appareil photo pour lire les codes-barres, photographier ton assiette et prendre tes photos de progression."
           }
         }
       }
@@ -58,13 +58,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio App reads your steps and weight for your personal log. This version does not request permission to write data to Health."
+            "value": "If you turn it on, Fadio adds your finished workouts to Health, with their duration and calories."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio App lit tes pas et ton poids pour ton suivi personnel. Cette version ne demande pas à écrire de données dans Santé."
+            "value": "Si tu l'actives, Fadio ajoute tes séances terminées à Santé, avec leur durée et leurs calories."
           }
         }
       }

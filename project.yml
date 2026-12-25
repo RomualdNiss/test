@@ -74,10 +74,10 @@ targets:
         FadioSupabaseURL: $(SUPABASE_URL)
         FadioSupabaseAnonKey: $(SUPABASE_ANON_KEY)
         # Valeurs par défaut ; les traductions viennent de InfoPlist.xcstrings (fragment Strings/InfoPlist.json).
-        NSCameraUsageDescription: "Fadio utilise l'appareil photo pour lire les codes-barres et photographier ton assiette."
+        NSCameraUsageDescription: "Fadio utilise l'appareil photo pour lire les codes-barres, photographier ton assiette et prendre tes photos de progression."
         NSMicrophoneUsageDescription: "Fadio utilise le micro quand tu touches le bouton de dictée, pour noter un repas, de l'eau ou une pesée à la voix."
         NSSpeechRecognitionUsageDescription: "Fadio transforme ta voix en texte pour remplir la barre de saisie. Rien n'est gardé."
-        NSHealthUpdateUsageDescription: "Fadio App lit tes pas et ton poids pour ton suivi personnel. Cette version ne demande pas à écrire de données dans Santé."
+        NSHealthUpdateUsageDescription: "Si tu l'actives, Fadio ajoute tes séances terminées à Santé, avec leur durée et leurs calories."
         NSHealthShareUsageDescription: "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie."
         NSPhotoLibraryAddUsageDescription: "Fadio enregistre dans Photos l'image de tes stats quand tu le demandes. L'app ne lit pas tes photos."
         NSSupportsLiveActivities: true

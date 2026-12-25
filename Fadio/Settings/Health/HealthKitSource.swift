@@ -2,7 +2,7 @@ import Foundation
 import HealthKit
 import FadioFeatures
 
-/// Santé, côté iPhone : pas (cumul par jour) et poids. Lecture seule : Fadio n'écrit rien dans Santé.
+/// Santé, côté iPhone : pas (cumul par jour) et poids. Lecture seule ; l'écriture des séances est dans `HealthKitWorkouts`.
 final class HealthKitSource: HealthDataSource, @unchecked Sendable {
     private let store = HKHealthStore()
     private let lock = NSLock()

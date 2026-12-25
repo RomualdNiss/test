@@ -1,7 +1,7 @@
 {
  "NSCameraUsageDescription": {
-  "fr": "Fadio utilise l'appareil photo pour lire les codes-barres et photographier ton assiette.",
-  "en": "Fadio uses the camera to scan barcodes and take a photo of your plate."
+  "fr": "Fadio utilise l'appareil photo pour lire les codes-barres, photographier ton assiette et prendre tes photos de progression.",
+  "en": "Fadio uses the camera to scan barcodes, take a photo of your plate and take your progress photos."
  },
  "NSHealthShareUsageDescription": {
   "fr": "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie.",
@@ -24,7 +24,7 @@
   "en": "Fadio App"
  },
  "NSHealthUpdateUsageDescription": {
-  "fr": "Fadio App lit tes pas et ton poids pour ton suivi personnel. Cette version ne demande pas à écrire de données dans Santé.",
-  "en": "Fadio App reads your steps and weight for your personal log. This version does not request permission to write data to Health."
+  "fr": "Si tu l'actives, Fadio ajoute tes séances terminées à Santé, avec leur durée et leurs calories.",
+  "en": "If you turn it on, Fadio adds your finished workouts to Health, with their duration and calories."
  }
 }

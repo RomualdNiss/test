@@ -7,6 +7,10 @@ public struct GamificationSummary: Decodable, Equatable, Sendable {
         public var key: String
         public var current: Int?
         public var best: Int?
+        /// Le dernier jour réussi (`YYYY-MM-DD`).
+        public var lastSuccessDate: String?
+        /// Quand le dernier jour manqué a été pardonné.
+        public var graceUsedAt: String?
 
         init(key: String, current: Int?, best: Int?) {
             self.key = key
@@ -19,6 +23,8 @@ public struct GamificationSummary: Decodable, Equatable, Sendable {
             key = c.loose(String.self, "key", "streakType", "type", "kind", "name") ?? ""
             current = c.looseInt("current", "currentCount", "currentStreak", "count", "days")
             best = c.looseInt("best", "bestCount", "longest", "bestStreak", "longestStreak")
+            lastSuccessDate = c.loose(String.self, "lastSuccessDate")
+            graceUsedAt = c.loose(String.self, "graceUsedAt")
         }
     }
 

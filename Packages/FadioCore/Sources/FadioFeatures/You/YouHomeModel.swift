@@ -96,7 +96,16 @@ public final class YouHomeModel {
     public var streakDays: [StreakDay] {
         let today = context.today
         return StreakCalendar.days(entries: entries, workoutDays: workoutDays, today: today,
-                                   weekStart: context.weekStart(containing: today))
+                                   weekStart: context.weekStart(containing: today),
+                                   jokerDay: mainStreak.flatMap { StreakJoker.savedDay($0, timeZone: context.timeZone()) })
+    }
+
+    /// Où en est le joker de la série affichée.
+    public var streakJoker: StreakJoker? {
+        guard let summary = gamification.value, !gamification.isStale else { return nil }
+        let today = context.today
+        if let main = mainStreak { return StreakJoker.of(main, today: today) }
+        return summary.streaks.contains { ($0.current ?? 0) > 1 && StreakJoker.of($0, today: today) == .lost } ? .lost : nil
     }
 
     /// La tendance du poids (moyenne sur 7 jours, écart sur 30 jours).
@@ -127,7 +136,12 @@ public final class YouHomeModel {
 
     /// La plus longue série en cours parmi celles que le serveur donne.
     public var mainStreak: GamificationSummary.Streak? {
-        gamification.value?.streaks.filter { ($0.current ?? 0) > 0 }.max { ($0.current ?? 0) < ($1.current ?? 0) }
+        let today = context.today
+        // Hors ligne, la date connue peut être en retard : on ne déclare rien perdu.
+        let checksLost = !gamification.isStale
+        return gamification.value?.streaks
+            .filter { ($0.current ?? 0) > 0 && !(checksLost && StreakJoker.of($0, today: today) == .lost) }
+            .max { ($0.current ?? 0) < ($1.current ?? 0) }
     }
 
     private func keep<Raw, Value>(_ loaded: Loadable<Raw>, as transform: (Raw) -> Value, previous: Loadable<Value>) -> Loadable<Value> {

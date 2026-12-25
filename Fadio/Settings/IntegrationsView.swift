@@ -15,6 +15,7 @@ struct IntegrationsView: View {
     @State private var confirmBridgeRevoke = false
 
     private var health: HealthSyncController { HealthSyncHub.controller }
+    private var healthWorkouts: HealthWorkoutsController { HealthWorkoutsHub.controller }
 
     init(focus: IntegrationsSection? = nil) {
         self.focus = focus
@@ -24,6 +25,7 @@ struct IntegrationsView: View {
         Form {
             if shows(.appleHealth) {
                 appleHealthSection
+                if healthWorkouts.isAvailable { healthWorkoutsSection }
                 bridgeSection
             }
             if let provider = focus?.provider {
@@ -159,6 +161,50 @@ struct IntegrationsView: View {
             Text("settings.health.footer")
         }
         .listRowBackground(Color.fadioSurface)
+    }
+
+    private var healthWorkoutsSection: some View {
+        Section {
+            Toggle(isOn: Binding(
+                get: { healthWorkouts.isEnabled },
+                set: { enabled in
+                    guard enabled else { return healthWorkouts.disable() }
+                    Task {
+                        healthWorkouts.configure(userID: app.userID)
+                        await healthWorkouts.enable(today: context.today, using: context.reader)
+                    }
+                }
+            )) {
+                Label("settings.healthWorkouts.toggle", systemImage: "dumbbell.fill")
+            }
+            .disabled(app.userID == nil || app.isDemo)
+            .accessibilityIdentifier("settings.healthWorkouts.toggle")
+            healthWorkoutsStatus
+        } footer: {
+            Text("settings.healthWorkouts.footer")
+        }
+        .listRowBackground(Color.fadioSurface)
+    }
+
+    @ViewBuilder
+    private var healthWorkoutsStatus: some View {
+        switch healthWorkouts.state {
+        case .denied:
+            Label("settings.healthWorkouts.denied", systemImage: "exclamationmark.triangle")
+                .foregroundStyle(Color.fadioCoralText)
+        case .failed(let error) where healthWorkouts.isEnabled:
+            Label {
+                Text(verbatim: error.userMessage)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+            }
+            .foregroundStyle(Color.fadioCoralText)
+        case .done(let written) where written > 0:
+            Label("settings.healthWorkouts.written \(written)", systemImage: "checkmark.circle")
+                .foregroundStyle(Color.fadioSuccessText)
+        default:
+            EmptyView()
+        }
     }
 
     @ViewBuilder

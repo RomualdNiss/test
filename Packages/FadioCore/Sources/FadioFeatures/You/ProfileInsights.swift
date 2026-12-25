@@ -99,6 +99,8 @@ public enum StreakDayState: String, Equatable, Sendable {
     case logged
     /// Un jour de repos prévu : il protège la série.
     case rest
+    /// Rien de noté, mais le joker a gardé la série.
+    case joker
     /// Rien de noté.
     case empty
     /// Pas encore arrivé.
@@ -114,7 +116,8 @@ public struct StreakDay: Equatable, Identifiable, Sendable {
 
 public enum StreakCalendar {
     /// Deux semaines du lundi au dimanche : la précédente et la semaine en cours.
-    public static func days(entries: [DayEntry], workoutDays: Set<DayKey>, today: DayKey, weekStart: DayKey) -> [StreakDay] {
+    public static func days(entries: [DayEntry], workoutDays: Set<DayKey>, today: DayKey, weekStart: DayKey,
+                            jokerDay: DayKey? = nil) -> [StreakDay] {
         var byDay: [DayKey: DayEntry] = [:]
         for entry in entries {
             if let day = entry.day { byDay[day] = entry }
@@ -131,11 +134,50 @@ public enum StreakCalendar {
                 state = .rest
             } else if let entry = byDay[day], EntryContent.hasContent(entry) {
                 state = .logged
+            } else if day == jokerDay {
+                state = .joker
             } else {
                 state = .empty
             }
             return StreakDay(day: day, state: state, isToday: day == today)
         }
+    }
+}
+
+// MARK: Joker
+
+/// Le joker de la série. C'est le serveur qui l'applique (`evaluateStreakTransition`) : un seul jour manqué entre deux
+/// jours réussis est pardonné, une fois tous les 14 jours. Ici, on ne fait que le montrer.
+public enum StreakJoker: Equatable, Sendable {
+    /// Prêt pour un jour manqué.
+    case ready
+    /// Hier manque : la série tient si elle continue aujourd'hui.
+    case atStake
+    /// Déjà servi ; de nouveau prêt ce jour-là.
+    case used(back: DayKey)
+    /// Trop de jours manqués : la série repartira à 1. Le serveur garde l'ancien nombre jusqu'au prochain jour réussi.
+    case lost
+
+    public static let cooldownDays = 14
+
+    /// Nil si le serveur ne dit pas quand la série a avancé.
+    public static func of(_ streak: GamificationSummary.Streak, today: DayKey) -> StreakJoker? {
+        guard let last = streak.lastSuccessDate.flatMap({ DayKey(String($0.prefix(10))) }) else { return nil }
+        // Même lecture que le serveur : le jour du joker est la date telle qu'il l'a écrite.
+        let back = streak.graceUsedAt.flatMap { DayKey(String($0.prefix(10))) }?.adding(days: cooldownDays)
+        let isReady = back.map { today >= $0 } ?? true
+        switch DayMath.days(from: last, to: today) {
+        case ...1:
+            guard !isReady, let back else { return .ready }
+            return .used(back: back)
+        case 2 where isReady: return .atStake
+        default: return .lost
+        }
+    }
+
+    /// Le jour pardonné : la veille du jour où le joker a servi.
+    public static func savedDay(_ streak: GamificationSummary.Streak, timeZone: TimeZone) -> DayKey? {
+        WorkoutDates.parse(streak.graceUsedAt).map { DayKey(date: $0, timeZone: timeZone).adding(days: -1) }
     }
 }
 

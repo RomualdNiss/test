@@ -1442,8 +1442,8 @@
     }
   },
   "you.streak.footer": {
-    "fr": "Une séance ou un journal rempli garde la série en vie.",
-    "en": "A workout or a filled-in log keeps the streak alive."
+    "fr": "Une séance, une journée notée ou un repos prévu garde la série en vie. Le joker pardonne un jour manqué tous les 14 jours.",
+    "en": "A workout, a logged day or a planned rest day keeps the streak alive. The joker forgives one missed day every 14 days."
   },
   "you.streak.state.workout": {
     "fr": "Séance",
@@ -1620,5 +1620,139 @@
   "you.reaction.fast": {
     "fr": "Rapide",
     "en": "Fast"
+  },
+  "you.streak.state.joker": {
+    "fr": "Sauvé par le joker",
+    "en": "Saved by the joker"
+  },
+  "you.streak.joker.ready": {
+    "fr": "Joker prêt : un jour manqué ne casse pas ta série.",
+    "en": "Joker ready: one missed day won't break your streak."
+  },
+  "you.streak.joker.atStake": {
+    "fr": "Hier manque. Continue aujourd'hui et ton joker sauve la série.",
+    "en": "Yesterday is missing. Keep going today and your joker saves the streak."
+  },
+  "you.streak.joker.used %@": {
+    "fr": "Joker utilisé. Il revient le %@.",
+    "en": "Joker used. It's back on %@."
+  },
+  "you.streak.joker.lost": {
+    "fr": "Série terminée : la prochaine commence dès aujourd'hui.",
+    "en": "Streak over: the next one can start today."
+  },
+  "you.progress.title": {
+    "fr": "Photos de progression",
+    "en": "Progress photos"
+  },
+  "you.progress.subtitle": {
+    "fr": "Avant / après, seulement sur cet iPhone",
+    "en": "Before / after, only on this iPhone"
+  },
+  "you.progress.add": {
+    "fr": "Ajouter une photo",
+    "en": "Add a photo"
+  },
+  "you.progress.take": {
+    "fr": "Prendre une photo",
+    "en": "Take a photo"
+  },
+  "you.progress.choose": {
+    "fr": "Choisir dans Photos",
+    "en": "Choose from Photos"
+  },
+  "you.progress.empty.title": {
+    "fr": "Ta première photo",
+    "en": "Your first photo"
+  },
+  "you.progress.empty.message": {
+    "fr": "Prends-en une par mois, et compare avant et après d'un geste. Elles restent sur cet iPhone.",
+    "en": "Take one a month, then compare before and after with a swipe. They stay on this iPhone."
+  },
+  "you.progress.needTwo": {
+    "fr": "Avec deux photos dans la même pose, la comparaison avant / après s'affiche ici.",
+    "en": "With two photos in the same pose, the before / after comparison appears here."
+  },
+  "you.progress.private": {
+    "fr": "Ces photos restent sur cet iPhone : jamais envoyées à Fadio, ni mises dans la sauvegarde iCloud. Avant de changer de téléphone ou de supprimer l'app, partage-les vers Photos pour les garder.",
+    "en": "These photos stay on this iPhone: never sent to Fadio, nor included in your iCloud backup. Before you switch phones or delete the app, share them to Photos to keep them."
+  },
+  "you.progress.before": {
+    "fr": "Avant",
+    "en": "Before"
+  },
+  "you.progress.after": {
+    "fr": "Après",
+    "en": "After"
+  },
+  "you.progress.gap %lld": {
+    "fr": {
+      "one": "%lld jour entre les deux",
+      "other": "%lld jours entre les deux"
+    },
+    "en": {
+      "one": "%lld day apart",
+      "other": "%lld days apart"
+    }
+  },
+  "you.progress.slider": {
+    "fr": "Curseur avant / après",
+    "en": "Before / after slider"
+  },
+  "you.progress.pose": {
+    "fr": "Pose",
+    "en": "Pose"
+  },
+  "you.progress.pose.front": {
+    "fr": "Face",
+    "en": "Front"
+  },
+  "you.progress.pose.side": {
+    "fr": "Profil",
+    "en": "Side"
+  },
+  "you.progress.pose.back": {
+    "fr": "Dos",
+    "en": "Back"
+  },
+  "you.progress.new": {
+    "fr": "Nouvelle photo",
+    "en": "New photo"
+  },
+  "you.progress.save": {
+    "fr": "Enregistrer",
+    "en": "Save"
+  },
+  "you.progress.date": {
+    "fr": "Date",
+    "en": "Date"
+  },
+  "you.progress.tip": {
+    "fr": "Même lumière, même distance, même pose : la comparaison sera bien plus parlante.",
+    "en": "Same light, same distance, same pose: the comparison will tell you much more."
+  },
+  "you.progress.share": {
+    "fr": "Partager ou enregistrer",
+    "en": "Share or save"
+  },
+  "you.progress.delete": {
+    "fr": "Supprimer la photo",
+    "en": "Delete photo"
+  },
+  "you.progress.delete.confirm": {
+    "fr": "Supprimer cette photo ? Elle n'existe que sur cet iPhone : impossible de la récupérer.",
+    "en": "Delete this photo? It only exists on this iPhone, so it can't be recovered."
+  },
+  "you.progress.error": {
+    "fr": "Photo impossible",
+    "en": "Photo problem"
+  },
+  "you.progress.error.save": {
+    "fr": "La photo n'a pas pu être enregistrée. Vérifie la place libre sur ton iPhone.",
+    "en": "The photo couldn't be saved. Check the free space on your iPhone."
+  },
+  "you.progress.error.camera": {
+    "fr": "Autorise l'appareil photo pour Fadio dans Réglages › Apps › Fadio App.",
+    "en": "Allow the camera for Fadio in Settings › Apps › Fadio App."
   }
 }

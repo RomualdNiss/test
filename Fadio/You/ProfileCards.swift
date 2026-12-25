@@ -246,11 +246,41 @@ struct YouStreakCard: View {
                         }
                     }
                 }
+                if let joker = model.streakJoker { jokerLine(joker) }
                 Text("you.streak.footer")
                     .font(.caption)
                     .foregroundStyle(Color.fadioInk2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    private func jokerLine(_ joker: StreakJoker) -> some View {
+        let isAtStake = joker == .atStake
+        let symbol: String = { if case .atStake = joker { return "exclamationmark.shield.fill" } else { return "shield.fill" } }()
+        return HStack(alignment: .firstTextBaseline, spacing: FadioSpacing.xs) {
+            Image(systemName: symbol)
+                .foregroundStyle(isAtStake ? Color.fadioAmberText : Color.fadioVioletText)
+                .accessibilityHidden(true)
+            jokerText(joker)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.fadioInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("you.streak.joker")
+    }
+
+    private func jokerText(_ joker: StreakJoker) -> Text {
+        switch joker {
+        case .ready: return Text("you.streak.joker.ready")
+        case .atStake: return Text("you.streak.joker.atStake")
+        case .used(let back):
+            var style = Date.FormatStyle.dateTime.day().month(.wide)
+            style.timeZone = context.timeZone()
+            return Text("you.streak.joker.used \(context.startOfDay(back).formatted(style))")
+        case .lost: return Text("you.streak.joker.lost")
         }
     }
 
@@ -300,6 +330,7 @@ struct YouStreakCard: View {
         case .workout: return .fadioCoral
         case .logged: return .fadioSuccess
         case .rest: return .fadioViolet
+        case .joker: return .fadioAmber
         case .empty, .future: return .fadioInk3
         }
     }
@@ -309,6 +340,7 @@ struct YouStreakCard: View {
         case .workout: return "flame.fill"
         case .logged: return "checkmark"
         case .rest: return "moon.fill"
+        case .joker: return "shield.fill"
         case .empty, .future: return nil
         }
     }
@@ -318,6 +350,7 @@ struct YouStreakCard: View {
         case .workout: return "you.streak.state.workout"
         case .logged: return "you.streak.state.logged"
         case .rest: return "you.streak.state.rest"
+        case .joker: return "you.streak.state.joker"
         case .empty: return "you.streak.state.empty"
         case .future: return "you.streak.state.future"
         }
