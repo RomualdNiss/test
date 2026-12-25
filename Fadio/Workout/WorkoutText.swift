@@ -77,10 +77,12 @@ enum WorkoutText {
         String(localized: "workout.stall.line \(trend.sessions) \(Format.load(trend.stalledKg))")
     }
 
-    /// Quoi faire : « Essaie 72,5 kg une séance, puis remonte. »
+    /// Quoi faire, selon ce que montrent les séances.
     static func stallAdvice(_ trend: LoadTrend) -> String {
         switch trend.kind {
-        case .stalled: return String(localized: "workout.stall.lighter \(Format.load(trend.lighterKg))")
+        case .push: return String(localized: "workout.stall.push \(trend.reps + 1) \(Format.load(trend.heavierKg))")
+        case .change: return String(localized: "workout.stall.change")
+        case .tired: return String(localized: "workout.stall.tired \(Format.load(trend.lighterKg))")
         case .comeBack: return String(localized: "workout.stall.comeBack \(Format.load(trend.stalledKg))")
         }
     }

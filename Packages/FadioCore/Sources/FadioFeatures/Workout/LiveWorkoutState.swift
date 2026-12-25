@@ -168,7 +168,7 @@ public struct LivePrevious: Codable, Equatable, Sendable {
     public var day: DayKey?
     /// Toutes les séries de cette fois-là, dans l'ordre (échauffements exclus).
     public var sets: [LivePreviousSet]?
-    /// La charge ne monte plus, ou il est temps d'y revenir (facultatif pour relire les séances gardées avant ce champ).
+    /// La charge ne monte plus, ou il est temps d'y revenir : lu après le reste (facultatif pour relire les séances gardées avant ce champ).
     public var trend: LoadTrend?
 
     public init(weightKg: Double? = nil, reps: Int? = nil, day: DayKey? = nil, sets: [LivePreviousSet]? = nil) {

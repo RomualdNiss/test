@@ -2249,10 +2249,6 @@
     "fr": "%1$lld séances à %2$@ sans progresser.",
     "en": "%1$lld workouts at %2$@ without progress."
   },
-  "workout.stall.lighter %@": {
-    "fr": "Essaie %@ une séance, puis remonte.",
-    "en": "Try %@ for one workout, then go back up."
-  },
   "workout.stall.comeBack %@": {
     "fr": "Séance plus légère faite : reviens à %@.",
     "en": "Lighter workout done: go back to %@."
@@ -2266,11 +2262,23 @@
     "en": "%@ today"
   },
   "workout.live.suggestion.lighter": {
-    "fr": "La charge ne monte plus : une séance plus légère, puis tu remontes.",
-    "en": "You're stuck at this weight: go lighter once, then back up."
+    "fr": "Fatigue possible : une séance plus légère, puis tu remontes.",
+    "en": "You may be tired: go lighter once, then back up."
   },
   "workout.live.suggestion.comeBack": {
     "fr": "Séance plus légère faite : tu reviens à ta charge.",
     "en": "Lighter workout done: back to your usual weight."
+  },
+  "workout.stall.push %lld %@": {
+    "fr": "Vise %1$lld répétitions sur ta première série, ou %2$@. Repose-toi 2 à 3 min entre les séries.",
+    "en": "Aim for %1$lld reps on your first set, or %2$@. Rest 2 to 3 min between sets."
+  },
+  "workout.stall.change": {
+    "fr": "Change un truc : une série de plus, ou plus lourd avec moins de répétitions. Pousse ta dernière série près de l'échec.",
+    "en": "Change something: one more set, or heavier with fewer reps. Take your last set close to failure."
+  },
+  "workout.stall.tired %@": {
+    "fr": "Fatigue possible : regarde ton sommeil et tes repas. Si ça continue, fais une séance à %@, puis remonte.",
+    "en": "You may be tired: check your sleep and meals. If it goes on, do one workout at %@, then go back up."
   }
 }

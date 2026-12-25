@@ -274,7 +274,7 @@ private struct SetDetails: View {
                         }
                         .buttonStyle(LiveQuietStyle())
                         .accessibilityHint(Text(Self.hint(suggestion.reason)))
-                        if let trend = exercise.previous?.trend, suggestion.reason == .lighter || suggestion.reason == .comeBack {
+                        if let trend = exercise.previous?.trend, suggestion.reason != .topOfRange {
                             LoadTrendText(trend: trend)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }

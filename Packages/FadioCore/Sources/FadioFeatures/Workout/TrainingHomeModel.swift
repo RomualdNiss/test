@@ -64,8 +64,7 @@ public final class TrainingHomeModel {
     public func loadHistory() async {
         history.startLoading()
         let day = today
-        let query = WorkoutSessionQuery(view: .full, status: .completed, from: day.adding(days: 1 - LoadTrend.windowDays), to: day,
-                                        limit: WorkoutSessionQuery.maximumLimit)
+        let query = LoadTrend.query(today: day)
         let page: Loadable<WorkoutSessionPage> = await context.reader.load(Endpoints.workoutSessions(query),
                                                                           previous: history.map { WorkoutSessionPage(sessions: $0) })
         history = page.map(\.sessions)

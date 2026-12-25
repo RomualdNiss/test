@@ -142,20 +142,22 @@ struct WorkoutPreviewView: View {
         .padding(.vertical, 10)
     }
 
-    /// Une charge qui bloque : la séance plus légère se prend d'un appui.
+    /// Une charge qui bloque, avec son conseil ; quand la fatigue se voit, la séance plus légère se prend d'un appui.
     private func stall(_ trend: LoadTrend, of exercise: LiveExercise) -> some View {
         let isLighter = model.isLighter(exercise)
         return VStack(alignment: .leading, spacing: FadioSpacing.xs) {
             LoadTrendText(trend: trend)
-            Button {
-                model.toggleLighter(exercise)
-                Haptics.selection()
-            } label: {
-                Text(isLighter ? LocalizedStringKey("workout.stall.trying \(Format.load(trend.lighterKg))")
-                               : LocalizedStringKey("workout.stall.try \(Format.load(trend.lighterKg))"))
+            if trend.kind == .tired {
+                Button {
+                    model.toggleLighter(exercise)
+                    Haptics.selection()
+                } label: {
+                    Text(isLighter ? LocalizedStringKey("workout.stall.trying \(Format.load(trend.lighterKg))")
+                                   : LocalizedStringKey("workout.stall.try \(Format.load(trend.lighterKg))"))
+                }
+                .buttonStyle(.fadioSecondary)
+                .accessibilityAddTraits(isLighter ? .isSelected : [])
             }
-            .buttonStyle(.fadioSecondary)
-            .accessibilityAddTraits(isLighter ? .isSelected : [])
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, FadioSpacing.s)

@@ -106,7 +106,7 @@ public struct LoadSuggestion: Equatable, Sendable {
         case addRep
         /// Rien à comparer : on reprend la dernière fois.
         case repeatLast
-        /// La charge ne monte plus : une séance plus légère.
+        /// La fatigue se voit : une séance plus légère.
         case lighter
         /// La séance plus légère est faite : on revient à la charge d'avant.
         case comeBack
@@ -136,11 +136,12 @@ public struct LoadSuggestion: Equatable, Sendable {
     public static func next(after previous: LivePrevious, target: SetTarget?, increment: Double = 2.5) -> LoadSuggestion? {
         let usual = next(lastWeightKg: previous.weightKg, lastReps: previous.reps, target: target, increment: increment)
         guard let trend = previous.trend else { return usual }
+        if trend.kind == .comeBack { return LoadSuggestion(weightKg: trend.stalledKg, reps: trend.reps, reason: .comeBack) }
+        if usual?.reason == .topOfRange { return usual }
         switch trend.kind {
-        case .comeBack: return LoadSuggestion(weightKg: trend.nextKg, reps: trend.reps, reason: .comeBack)
-        case .stalled:
-            if usual?.reason == .topOfRange { return usual }
-            return LoadSuggestion(weightKg: trend.nextKg, reps: trend.reps, reason: .lighter)
+        case .push: return LoadSuggestion(weightKg: trend.stalledKg, reps: trend.reps + 1, reason: .addRep)
+        case .tired: return LoadSuggestion(weightKg: trend.lighterKg, reps: trend.reps, reason: .lighter)
+        case .change, .comeBack: return usual
         }
     }
 }

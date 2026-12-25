@@ -84,7 +84,7 @@ public final class WorkoutPreviewModel {
     public private(set) var exercises: [LiveExercise] = []
     /// Les charges proposées, par exercice de la liste.
     public private(set) var suggestions: [String: LoadSuggestion] = [:]
-    /// Les charges qui bloquent : une séance plus légère, proposée mais jamais appliquée d'office.
+    /// Les charges qui bloquent, avec leur conseil. Une séance plus légère n'est jamais appliquée d'office.
     public private(set) var stalls: [String: LoadTrend] = [:]
     public var addsWarmup = false
 
@@ -94,6 +94,7 @@ public final class WorkoutPreviewModel {
     /// L'exercice d'origine de chaque ligne.
     private var sources: [String: (index: Int, exerciseId: String)] = [:]
     private var replaced: Set<String> = []
+    private var trends: [String: LoadTrend]?
 
     public init(context: FadioContext, start: WorkoutStart, catalogLookup: ((String) -> Exercise?)? = nil) {
         self.context = context
@@ -135,22 +136,37 @@ public final class WorkoutPreviewModel {
 
     private func loadPrevious() async {
         for exercise in exercises where exercise.previous == nil && !exercise.exerciseId.isEmpty {
-            guard let fresh: Fresh<ExerciseProgression> = try? await context.reader.fetch(Endpoints.exerciseProgression(exercise.exerciseId, limit: LoadTrend.pointLimit))
+            guard let fresh: Fresh<ExerciseProgression> = try? await context.reader.fetch(Endpoints.exerciseProgression(exercise.exerciseId, limit: 5))
             else { continue }
             guard let index = exercises.firstIndex(where: { $0.id == exercise.id }) else { continue }
             if exercises[index].info == nil { exercises[index].info = fresh.value.exercise.map(LiveExerciseInfo.init) }
-            guard let previous = LivePrevious(fresh.value, excluding: nil, today: context.today) else { continue }
+            guard let previous = LivePrevious(fresh.value, excluding: nil) else { continue }
             exercises[index].previous = previous
-            // Une charge prescrite (coach, séance préparée) passe avant notre proposition.
-            guard exercises[index].kind == .strength, !exercises[index].sets.contains(where: { $0.isPersisted && $0.weightKg != nil }) else { continue }
-            let next = LoadSuggestion.next(after: previous, target: exercises[index].target?.setTarget, increment: exercises[index].loadStepKg)
-            if next?.reason == .lighter {
-                stalls[exercise.id] = previous.trend
-                suggestions[exercise.id] = usual(exercises[index])
-            } else {
-                suggestions[exercise.id] = next
-            }
+            suggest(index)
         }
+        await loadTrends()
+    }
+
+    /// Les charges qui bloquent arrivent après : la liste s'affiche sans les attendre.
+    private func loadTrends() async {
+        guard exercises.contains(where: { $0.kind == .strength && $0.previous != nil && $0.previous?.trend == nil }) else { return }
+        if trends == nil { trends = await LoadTrend.load(reader: context.reader, today: context.today) }
+        for index in exercises.indices where exercises[index].previous?.trend == nil {
+            guard let trend = trends?[exercises[index].exerciseId], exercises[index].previous != nil else { continue }
+            exercises[index].previous?.trend = trend
+            suggest(index)
+        }
+    }
+
+    private func suggest(_ index: Int) {
+        let exercise = exercises[index]
+        // Une charge prescrite (coach, séance préparée) passe avant notre proposition.
+        guard let previous = exercise.previous, exercise.kind == .strength,
+              !exercise.sets.contains(where: { $0.isPersisted && $0.weightKg != nil }) else { return }
+        let next = LoadSuggestion.next(after: previous, target: exercise.target?.setTarget, increment: exercise.loadStepKg)
+        suggestions[exercise.id] = next?.reason == .lighter ? usual(exercise) : next
+        // Le haut de la fourchette est atteint : rien ne bloque, on alourdit.
+        if let trend = previous.trend, trend.kind != .comeBack, next?.reason != .topOfRange { stalls[exercise.id] = trend }
     }
 
     /// La proposition ordinaire, sans tenir compte du blocage.
@@ -163,9 +179,9 @@ public final class WorkoutPreviewModel {
 
     /// Prend la séance plus légère, ou y renonce.
     public func toggleLighter(_ exercise: LiveExercise) {
-        guard let trend = stalls[exercise.id] else { return }
+        guard let trend = stalls[exercise.id], trend.kind == .tired else { return }
         suggestions[exercise.id] = isLighter(exercise) ? usual(exercise)
-            : LoadSuggestion(weightKg: trend.nextKg, reps: trend.reps, reason: .lighter)
+            : LoadSuggestion(weightKg: trend.lighterKg, reps: trend.reps, reason: .lighter)
     }
 
     // MARK: Ajuster
@@ -287,7 +303,7 @@ public struct NextTimeSuggestion: Equatable, Identifiable, Sendable {
 
     /// Après la séance plus légère, la prochaine revient à la charge d'avant.
     private static func afterLighter(_ exercise: LiveExercise, best: LiveSet) -> LoadSuggestion? {
-        guard let trend = exercise.previous?.trend, trend.kind == .stalled, let weight = best.weightKg,
+        guard let trend = exercise.previous?.trend, trend.kind == .tired, let weight = best.weightKg,
               weight < trend.stalledKg, weight >= trend.stalledKg * 0.75 else { return nil }
         return LoadSuggestion(weightKg: trend.stalledKg, reps: trend.reps, reason: .comeBack)
     }

@@ -789,13 +789,13 @@ struct StallsCard: View {
     }
 }
 
-/// « 3 séances à 80 kg sans progresser. Essaie 72,5 kg une séance, puis remonte. »
+/// « 3 séances à 80 kg sans progresser. », puis le conseil adapté.
 struct LoadTrendText: View {
     let trend: LoadTrend
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if trend.kind == .stalled {
+            if trend.kind != .comeBack {
                 Text(verbatim: WorkoutText.stall(trend))
                     .foregroundStyle(Color.fadioInk2)
             }

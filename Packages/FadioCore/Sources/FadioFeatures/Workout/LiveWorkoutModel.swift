@@ -38,6 +38,7 @@ public final class LiveWorkoutModel {
     /// Ce qu'on a enregistré avec la dernière séance terminée (pour le bilan).
     public private(set) var lastCompletion: WorkoutCompletion?
 
+    @ObservationIgnored private var trends: (sessionId: String, byExercise: [String: LoadTrend])?
     private let context: FadioContext
     private let store: LiveWorkoutStoring
     private let resolver: LocalIDResolving?
@@ -299,11 +300,28 @@ public final class LiveWorkoutModel {
         guard let exercises = state?.exercises else { return }
         for exercise in exercises where (exercise.previous == nil || exercise.info == nil) && !exercise.exerciseId.isEmpty {
             guard let fresh: Fresh<ExerciseProgression> = try? await context.reader.fetch(
-                Endpoints.exerciseProgression(exercise.exerciseId, limit: LoadTrend.pointLimit)) else { continue }
+                Endpoints.exerciseProgression(exercise.exerciseId, limit: 5)) else { continue }
             if let info = Self.catalogInfo(fresh.value.exercise, id: exercise.exerciseId, lookup: catalogLookup) { apply(info, to: exercise.id) }
             // La préparation a déjà donné la dernière fois ; il ne manquait que les muscles.
-            guard exercise.previous == nil, let previous = LivePrevious(fresh.value, excluding: state?.sessionId, today: context.today) else { continue }
+            guard exercise.previous == nil, let previous = LivePrevious(fresh.value, excluding: state?.sessionId) else { continue }
             applyPrevious(previous, to: exercise.id)
+        }
+        persist()
+        await loadTrends()
+    }
+
+    /// Les charges qui bloquent, lues une fois par séance, sans retarder les valeurs de la dernière fois.
+    private func loadTrends() async {
+        guard let sessionId = state?.sessionId,
+              state?.exercises.contains(where: { $0.kind == .strength && $0.previous != nil && $0.previous?.trend == nil }) == true else { return }
+        if trends?.sessionId != sessionId {
+            guard let byExercise = await LoadTrend.load(reader: context.reader, today: context.today) else { return }
+            trends = (sessionId: sessionId, byExercise: byExercise)
+        }
+        guard let known = trends?.byExercise, !known.isEmpty, state?.sessionId == sessionId else { return }
+        for e in state?.exercises.indices ?? 0..<0 {
+            guard let exercise = state?.exercises[e], exercise.previous?.trend == nil, let trend = known[exercise.exerciseId] else { continue }
+            state?.exercises[e].previous?.trend = trend
         }
         persist()
     }

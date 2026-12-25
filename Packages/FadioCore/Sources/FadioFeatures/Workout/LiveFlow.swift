@@ -74,7 +74,7 @@ public extension LiveExercise {
 
 public extension LivePrevious {
     /// La dernière séance d'une progression, sans compter celle en cours.
-    init?(_ progression: ExerciseProgression, excluding sessionId: String?, today: DayKey) {
+    init?(_ progression: ExerciseProgression, excluding sessionId: String?) {
         let points = progression.points.filter { $0.sessionId == nil || $0.sessionId != sessionId }
         let oldest = DayKey("1970-01-01")!
         guard let last = points.max(by: { ($0.day ?? oldest) < ($1.day ?? oldest) }) ?? points.last else { return nil }
@@ -83,6 +83,5 @@ public extension LivePrevious {
         }
         // Les répétitions de la série la plus lourde : `bestReps` peut venir d'une série bien plus légère.
         self.init(weightKg: last.bestWeightKg, reps: LoadEffort(last)?.reps ?? last.bestReps, day: last.day, sets: sets.isEmpty ? nil : sets)
-        trend = progression.loadTrend(today: today, excluding: sessionId)
     }
 }

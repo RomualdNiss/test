@@ -36671,13 +36671,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You're stuck at this weight: go lighter once, then back up."
+            "value": "You may be tired: go lighter once, then back up."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La charge ne monte plus : une séance plus légère, puis tu remontes."
+            "value": "Fatigue possible : une séance plus légère, puis tu remontes."
           }
         }
       }
@@ -39767,6 +39767,23 @@
         }
       }
     },
+    "workout.stall.change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change something: one more set, or heavier with fewer reps. Take your last set close to failure."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change un truc : une série de plus, ou plus lourd avec moins de répétitions. Pousse ta dernière série près de l'échec."
+          }
+        }
+      }
+    },
     "workout.stall.comeBack %@": {
       "extractionState": "manual",
       "localizations": {
@@ -39784,23 +39801,6 @@
         }
       }
     },
-    "workout.stall.lighter %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try %@ for one workout, then go back up."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Essaie %@ une séance, puis remonte."
-          }
-        }
-      }
-    },
     "workout.stall.line %lld %@": {
       "extractionState": "manual",
       "localizations": {
@@ -39814,6 +39814,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld séances à %2$@ sans progresser."
+          }
+        }
+      }
+    },
+    "workout.stall.push %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aim for %1$lld reps on your first set, or %2$@. Rest 2 to 3 min between sets."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vise %1$lld répétitions sur ta première série, ou %2$@. Repose-toi 2 à 3 min entre les séries."
+          }
+        }
+      }
+    },
+    "workout.stall.tired %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You may be tired: check your sleep and meals. If it goes on, do one workout at %@, then go back up."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatigue possible : regarde ton sommeil et tes repas. Si ça continue, fais une séance à %@, puis remonte."
           }
         }
       }

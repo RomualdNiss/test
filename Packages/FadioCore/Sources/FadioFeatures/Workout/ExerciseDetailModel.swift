@@ -41,6 +41,7 @@ public final class ExerciseDetailModel {
         } else if let list: Fresh<PersonalRecordList> = try? await context.reader.fetch(Endpoints.personalRecords(exerciseId: exerciseId, limit: 20)) {
             records = list.value.records
         }
+        if let trends = await LoadTrend.load(reader: context.reader, today: context.today) { loadTrend = trends[exerciseId] }
     }
 
     /// L'exercice le plus complet connu : celui de la progression (avec consignes), sinon le catalogue.
@@ -80,7 +81,7 @@ public final class ExerciseDetailModel {
     }
 
     /// La charge qui bloque, ou à laquelle revenir.
-    public var loadTrend: LoadTrend? { progression.value?.loadTrend(today: context.today) }
+    public private(set) var loadTrend: LoadTrend?
 
     /// La séance d'un record (pour le marquer dans l'historique).
     public func record(forSession sessionId: String?) -> PersonalRecord? {

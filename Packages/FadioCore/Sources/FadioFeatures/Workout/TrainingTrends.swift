@@ -8,6 +8,12 @@ public enum LoadStep {
         guard equipment?.lowercased().contains("dumbbell") == true else { return 2.5 }
         return weightKg > 0 && weightKg <= 10 ? 1 : 2
     }
+
+    /// Le plus petit ajout : 1,25 kg sur une barre, sinon le pas de l'appareil ou de l'haltère.
+    static func smallestKg(equipment: String?, weightKg: Double) -> Double {
+        let name = equipment?.lowercased() ?? ""
+        return name.contains("bar") || name.contains("smith") ? 1.25 : kg(equipment: equipment, weightKg: weightKg)
+    }
 }
 
 /// La meilleure série d'un exercice, un jour donné.
@@ -15,41 +21,49 @@ public struct LoadEffort: Equatable, Sendable {
     public var day: DayKey
     public var weightKg: Double
     public var reps: Int
+    /// L'effort le plus haut noté à cette charge, sur 10.
+    public var rpe: Double?
 
-    public init(day: DayKey, weightKg: Double, reps: Int) {
+    public init(day: DayKey, weightKg: Double, reps: Int, rpe: Double? = nil) {
         self.day = day
         self.weightKg = weightKg
         self.reps = reps
+        self.rpe = rpe
     }
 
     static func isWeaker(_ a: LoadEffort, _ b: LoadEffort) -> Bool { (a.weightKg, a.reps) < (b.weightKg, b.reps) }
 
     /// La série la plus lourde, puis la plus longue. Nil sans charge (poids du corps, cardio).
-    static func best(_ sets: [(weightKg: Double?, reps: Int?)], day: DayKey) -> LoadEffort? {
-        sets.compactMap { set in
-            guard let weight = set.weightKg, weight > 0, let reps = set.reps, reps > 0 else { return nil }
-            return LoadEffort(day: day, weightKg: weight, reps: reps)
-        }.max(by: isWeaker)
+    static func best(_ sets: [LoadEffort]) -> LoadEffort? {
+        let loaded = sets.filter { $0.weightKg > 0 && $0.reps > 0 }
+        guard var best = loaded.max(by: isWeaker) else { return nil }
+        best.rpe = loaded.filter { $0.weightKg == best.weightKg }.compactMap(\.rpe).max()
+        return best
+    }
+
+    init?(_ item: SessionExercise, day: DayKey) {
+        let sets = (item.sets ?? []).filter { $0.isCompleted && $0.setTypeValue != .warmup }
+        guard let best = Self.best(sets.map { LoadEffort(day: day, weightKg: $0.weightKg ?? 0, reps: $0.reps ?? 0, rpe: $0.rpe) }) else { return nil }
+        self = best
     }
 
     init?(_ point: ProgressionPoint) {
         guard let day = point.day else { return nil }
-        let sets: [(weightKg: Double?, reps: Int?)]
-        if let known = point.sets, !known.isEmpty {
-            sets = known.filter { $0.isWarmup != true }.map { (weightKg: $0.weightKg, reps: $0.reps) }
-        } else {
-            sets = [(weightKg: point.bestWeightKg, reps: point.bestReps)]
-        }
-        guard let best = Self.best(sets, day: day) else { return nil }
+        let sets = (point.sets ?? []).filter { $0.isWarmup != true }
+        guard let best = Self.best(sets.map { LoadEffort(day: day, weightKg: $0.weightKg ?? 0, reps: $0.reps ?? 0) }) else { return nil }
         self = best
     }
 }
 
-/// Une charge qui ne monte plus, et comment en sortir : une séance plus légère, puis on revient.
+/// Une charge qui ne monte plus, et le conseil qui va avec. Redescendre n'est proposé que si la fatigue se voit.
 public struct LoadTrend: Codable, Equatable, Sendable {
     public enum Kind: String, Codable, Sendable {
-        /// Au moins trois séances à la même charge, sans une répétition de plus.
-        case stalled
+        /// Trois ou quatre séances stables : une répétition ou un petit disque de plus.
+        case push
+        /// Cinq séances et plus : changer quelque chose dans l'entraînement.
+        case change
+        /// Les répétitions baissent, ou l'effort est au maximum à chaque fois : récupérer, puis alléger une séance.
+        case tired
         /// La séance plus légère est faite : on revient à la charge d'avant.
         case comeBack
     }
@@ -58,17 +72,18 @@ public struct LoadTrend: Codable, Equatable, Sendable {
     /// Le nombre de séances sans progrès.
     public var sessions: Int
     public var stalledKg: Double
+    /// La charge de la séance allégée.
     public var lighterKg: Double
+    /// Le plus petit cran au-dessus.
+    public var heavierKg: Double
+    /// Le mieux fait à cette charge.
     public var reps: Int
 
-    /// La charge à prendre à la prochaine séance.
-    public var nextKg: Double { kind == .stalled ? lighterKg : stalledKg }
-
-    /// Six semaines, partout : la fiche, l'aperçu et Progression comptent les mêmes séances.
+    /// Six semaines, partout : la fiche, l'aperçu, la séance et Progression comptent les mêmes séances.
     public static let windowDays = 42
     public static let minimumSessions = 3
-    /// Assez de points pour couvrir la fenêtre.
-    static let pointLimit = 30
+    static let changeSessions = 5
+    static let hardEffort: Double = 9
 
     public static func read(_ efforts: [LoadEffort], equipment: String?, today: DayKey) -> LoadTrend? {
         // Une machine d'assistance s'allège quand on progresse : la règle y serait fausse.
@@ -81,8 +96,8 @@ public struct LoadTrend: Codable, Equatable, Sendable {
         }
         let recent = byDay.values.sorted { $0.day < $1.day }
         if let trend = stall(recent, equipment: equipment) { return trend }
-        // Une séance allégée juste après un blocage (jusqu'à un quart de moins).
-        guard let last = recent.last, var trend = stall(Array(recent.dropLast()), equipment: equipment),
+        // La séance allégée qu'on avait conseillée (jusqu'à un quart de moins).
+        guard let last = recent.last, var trend = stall(Array(recent.dropLast()), equipment: equipment), trend.kind == .tired,
               last.weightKg < trend.stalledKg, last.weightKg >= trend.stalledKg * 0.75 else { return nil }
         trend.kind = .comeBack
         return trend
@@ -99,12 +114,26 @@ public struct LoadTrend: Codable, Equatable, Sendable {
         while run.count >= minimumSessions {
             let reps = run[0].reps
             if run.dropFirst().allSatisfy({ $0.reps <= reps }) {
-                guard let lighter = lighterKg(than: last.weightKg, equipment: equipment) else { return nil }
-                return LoadTrend(kind: .stalled, sessions: run.count, stalledKg: last.weightKg, lighterKg: lighter, reps: reps)
+                let lighter = lighterKg(than: last.weightKg, equipment: equipment)
+                let kind: Kind
+                if lighter != nil, isTired(Array(run.suffix(minimumSessions))) {
+                    kind = .tired
+                } else {
+                    kind = run.count >= changeSessions ? .change : .push
+                }
+                return LoadTrend(kind: kind, sessions: run.count, stalledKg: last.weightKg, lighterKg: lighter ?? last.weightKg,
+                                 heavierKg: last.weightKg + LoadStep.smallestKg(equipment: equipment, weightKg: last.weightKg), reps: reps)
             }
             run.removeFirst()
         }
         return nil
+    }
+
+    /// Au moins deux répétitions perdues sans jamais remonter (une seule, c'est un jour sans), ou un effort de 9 ou 10 noté à chaque fois.
+    private static func isTired(_ last: [LoadEffort]) -> Bool {
+        let falls = zip(last, last.dropFirst()).allSatisfy { $1.reps <= $0.reps }
+        if falls, let first = last.first, let end = last.last, first.reps - end.reps >= 2 { return true }
+        return last.allSatisfy { ($0.rpe ?? 0) >= hardEffort }
     }
 
     /// Environ 10 % de moins, au pas de charge près.
@@ -114,17 +143,22 @@ public struct LoadTrend: Codable, Equatable, Sendable {
         let lighter = rounded < weight ? rounded : weight - step
         return lighter > 0 ? lighter : nil
     }
-}
 
-public extension ExerciseProgression {
-    /// La charge qui bloque sur cet exercice, s'il y en a une.
-    func loadTrend(today: DayKey, excluding sessionId: String? = nil) -> LoadTrend? {
-        let kept = points.filter { $0.sessionId == nil || $0.sessionId != sessionId }
-        return LoadTrend.read(kept.compactMap { LoadEffort($0) }, equipment: exercise?.equipment, today: today)
+    /// Les séances à lire : terminées, avec leurs exercices, sur toute la fenêtre.
+    static func query(today: DayKey) -> WorkoutSessionQuery {
+        WorkoutSessionQuery(view: .full, status: .completed, from: today.adding(days: 1 - windowDays), to: today,
+                            limit: WorkoutSessionQuery.maximumLimit)
+    }
+
+    /// Les charges à surveiller, par exercice. Nil si les séances n'ont pas pu être lues.
+    static func load(reader: CachingReader, today: DayKey) async -> [String: LoadTrend]? {
+        guard let page: Fresh<WorkoutSessionPage> = try? await reader.fetch(Endpoints.workoutSessions(query(today: today))) else { return nil }
+        let all = StalledExercise.all(page.value.sessions, today: today)
+        return Dictionary(all.map { ($0.exerciseId, $0.trend) }, uniquingKeysWith: { first, _ in first })
     }
 }
 
-/// Un exercice dont la charge ne monte plus.
+/// Un exercice dont la charge est à surveiller.
 public struct StalledExercise: Equatable, Identifiable, Sendable {
     public var exerciseId: String
     public var name: String
@@ -134,28 +168,28 @@ public struct StalledExercise: Equatable, Identifiable, Sendable {
 
     /// Les exercices bloqués, le plus ancien blocage d'abord.
     public static func list(_ sessions: [WorkoutSession], today: DayKey, limit: Int = 3) -> [StalledExercise] {
+        let sorted = all(sessions, today: today).filter { $0.trend.kind != .comeBack && !$0.name.isEmpty }.sorted { a, b in
+            a.trend.sessions == b.trend.sessions ? a.name < b.name : a.trend.sessions > b.trend.sessions
+        }
+        return Array(sorted.prefix(limit))
+    }
+
+    static func all(_ sessions: [WorkoutSession], today: DayKey) -> [StalledExercise] {
         var efforts: [String: [LoadEffort]] = [:]
         var details: [String: (day: DayKey, name: String, equipment: String?)] = [:]
         for session in sessions {
             guard let day = session.entryDay else { continue }
             for item in session.exercises ?? [] {
-                guard let id = item.exerciseId ?? item.exercise?.id else { continue }
-                let sets = (item.sets ?? []).filter { $0.isCompleted && $0.setTypeValue != .warmup }
-                guard let best = LoadEffort.best(sets.map { (weightKg: $0.weightKg, reps: $0.reps) }, day: day) else { continue }
+                guard let id = item.exerciseId ?? item.exercise?.id, let best = LoadEffort(item, day: day) else { continue }
                 efforts[id, default: []].append(best)
                 if let known = details[id], known.day >= day { continue }
                 details[id] = (day: day, name: item.exercise?.displayName ?? item.name ?? "", equipment: item.exercise?.equipment)
             }
         }
-        let stalled = efforts.compactMap { id, list -> StalledExercise? in
-            guard let detail = details[id], !detail.name.isEmpty,
-                  let trend = LoadTrend.read(list, equipment: detail.equipment, today: today), trend.kind == .stalled else { return nil }
+        return efforts.compactMap { id, list -> StalledExercise? in
+            guard let detail = details[id], let trend = LoadTrend.read(list, equipment: detail.equipment, today: today) else { return nil }
             return StalledExercise(exerciseId: id, name: detail.name, trend: trend)
         }
-        let sorted = stalled.sorted { a, b in
-            a.trend.sessions == b.trend.sessions ? a.name < b.name : a.trend.sessions > b.trend.sessions
-        }
-        return Array(sorted.prefix(limit))
     }
 }
 
