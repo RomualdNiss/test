@@ -1,8 +1,8 @@
 import Foundation
 
 // Repères d'un produit scanné : Nutri-Score estimé et alertes douces. Le serveur ne rend pas le Nutri-Score
-// officiel : on l'estime à partir des valeurs pour 100 g (méthode « aliments solides », sans la part de fruits et
-// légumes, inconnue). L'écran le dit (« estimé »).
+// officiel : on l'estime à partir des valeurs pour 100 g (barème 2023 des aliments solides, sans la part de fruits et
+// légumes, inconnue ; boissons, huiles et viandes rouges ont chacune leur règle, qu'on n'applique pas). L'écran le dit (« estimé »).
 
 public enum NutriScoreGrade: String, CaseIterable, Sendable {
     case a, b, c, d, e
@@ -13,11 +13,11 @@ public enum NutriScoreGrade: String, CaseIterable, Sendable {
 public enum NutriScore {
     /// Les seuils (strictement au-dessus = un point de plus).
     static let energyKJ: [Double] = [335, 670, 1005, 1340, 1675, 2010, 2345, 2680, 3015, 3350]
-    static let sugars: [Double] = [4.5, 9, 13.5, 18, 22.5, 27, 31, 36, 40, 45]
+    static let sugars: [Double] = [3.4, 6.8, 10, 14, 17, 20, 24, 27, 31, 34, 37, 41, 44, 48, 51]
     static let saturatedFat: [Double] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    static let sodiumMg: [Double] = [90, 180, 270, 360, 450, 540, 630, 720, 810, 900]
-    static let fiber: [Double] = [0.9, 1.9, 2.8, 3.7, 4.7]
-    static let protein: [Double] = [1.6, 3.2, 4.8, 6.4, 8.0]
+    static let salt: [Double] = [0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3, 3.2, 3.4, 3.6, 3.8, 4]
+    static let fiber: [Double] = [3, 4.1, 5.2, 6.3, 7.4]
+    static let protein: [Double] = [2.4, 4.8, 7.2, 9.6, 12, 14, 17]
 
     static func points(_ value: Double, _ thresholds: [Double]) -> Int {
         thresholds.filter { value > $0 }.count
@@ -28,18 +28,18 @@ public enum NutriScore {
         guard let kcal = food.kcalPer100g,
               food.sugarPer100g != nil || food.saturatedFatPer100g != nil || food.sodiumMgPer100g != nil else { return nil }
         let negative = points(kcal * 4.184, energyKJ) + points(food.sugarPer100g ?? 0, sugars)
-            + points(food.saturatedFatPer100g ?? 0, saturatedFat) + points(food.sodiumMgPer100g ?? 0, sodiumMg)
+            + points(food.saturatedFatPer100g ?? 0, saturatedFat) + points((food.sodiumMgPer100g ?? 0) * 2.5 / 1000, salt)
         let fiberPoints = points(food.fiberPer100g ?? 0, fiber)
         let proteinPoints = points(food.proteinPer100g ?? 0, protein)
-        // Au-delà de 11 points négatifs, les protéines ne comptent plus (fruits et légumes inconnus : 0).
+        // À partir de 11 points négatifs, les protéines ne comptent plus (fruits et légumes inconnus : 0).
         return negative >= 11 ? negative - fiberPoints : negative - fiberPoints - proteinPoints
     }
 
     public static func grade(of food: Food) -> NutriScoreGrade? {
         guard let score = score(of: food) else { return nil }
         switch score {
-        case ..<0: return .a
-        case 0...2: return .b
+        case ...0: return .a
+        case 1...2: return .b
         case 3...10: return .c
         case 11...18: return .d
         default: return .e

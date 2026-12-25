@@ -5825,13 +5825,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nutri-Score estimated from the values per 100 g (without the fruit and vegetable share). Alerts flag a high level, nothing is forbidden."
+            "value": "Nutri-Score estimated with the 2023 scale, from the values per 100 g (without the fruit and vegetable share). Less reliable for drinks and oils. Alerts flag a high level, nothing is forbidden."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nutri-Score estimé d'après les valeurs pour 100 g (sans la part de fruits et légumes). Les alertes signalent un taux élevé, rien d'interdit."
+            "value": "Nutri-Score estimé avec le barème 2023, d'après les valeurs pour 100 g (sans la part de fruits et légumes). Moins fiable pour les boissons et les huiles. Les alertes signalent un taux élevé, rien d'interdit."
           }
         }
       }

@@ -2,7 +2,7 @@ import UIKit
 import UserNotifications
 import FadioFeatures
 
-/// Les notifications envoyées par le serveur : réactions, commentaires, demandes d'amis, bilan de la semaine.
+/// Les notifications envoyées par le serveur : réactions, commentaires, demandes d'amis.
 ///
 /// Éteint tant que `FadioRemotePush` vaut `false` dans Info.plist : il faut d'abord activer « Push Notifications »
 /// sur l'identifiant de l'app chez Apple et donner sa clé au serveur (voir docs/notifications.md).
@@ -12,8 +12,6 @@ final class RemotePushCenter {
 
     static let isAvailable = Bundle.main.object(forInfoDictionaryKey: "FadioRemotePush") as? Bool ?? false
 
-    /// Le serveur a inscrit cet iPhone et sait envoyer : le bilan de la semaine viendra de lui.
-    private(set) var isActive = false
     private var token: String?
     /// La dernière inscription réussie, pour ne pas la renvoyer à chaque retour dans l'app.
     private var registered: (device: PushDevice, account: String)?
@@ -41,10 +39,7 @@ final class RemotePushCenter {
 
     /// Avant la déconnexion, tant que le compte peut encore parler au serveur.
     func unregister(model: AppModel) async {
-        defer {
-            registered = nil
-            isActive = false
-        }
+        defer { registered = nil }
         guard Self.isAvailable, registered != nil, let token, let request = try? Endpoints.unregisterPush(token: token) else { return }
         _ = try? await model.api.send(request)
     }
@@ -52,7 +47,8 @@ final class RemotePushCenter {
     private func send(model: AppModel) async {
         guard let token, let account = model.userID, model.phase == .ready else { return }
         let settings = DeviceProfileModel(store: UserDefaultsDeviceProfileStore(userID: account)).reminders
-        let kinds = PushDevice.Kinds(friends: settings.isOn(.friends), reports: settings.isOn(.reports))
+        // Le bilan de la semaine est programmé sur l'iPhone (`ReminderPlanner`) : demandé ici aussi, il arriverait deux fois.
+        let kinds = PushDevice.Kinds(friends: settings.isOn(.friends), reports: false)
         #if DEBUG
         let isSandbox = true
         #else
@@ -62,10 +58,8 @@ final class RemotePushCenter {
                                 locale: Bundle.main.preferredLocalizations.first ?? "fr", kinds: kinds)
         if let registered, registered.device == device, registered.account == account { return }
         guard let request = try? Endpoints.registerPush(device),
-              let answer: PushRegistration = try? await model.api.send(request) else { return }
+              let _: PushRegistration = try? await model.api.send(request) else { return }
         guard model.userID == account else { return }
         registered = (device, account)
-        isActive = answer.configured
-        ReminderCenter.shared.schedule(model: model)
     }
 }

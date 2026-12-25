@@ -135,9 +135,8 @@ public enum ReminderPlanner {
         return liters >= goal * 0.75
     }
 
-    /// `serverSendsReports` : le bilan de la semaine arrive déjà par le serveur.
     public static func plan(settings: ReminderSettings, vacation: VacationSettings = .init(), facts: ReminderFacts,
-                            serverSendsReports: Bool = false, now: Date, timeZone: TimeZone) -> [PlannedReminder] {
+                            now: Date, timeZone: TimeZone) -> [PlannedReminder] {
         var result: [PlannedReminder] = []
         var lastWeighIn = facts.lastWeighIn
         for offset in 0..<horizonDays {
@@ -159,7 +158,7 @@ public enum ReminderPlanner {
                add(.weighIn, at: settings.minutes(for: .weighIn)) {
                 lastWeighIn = day
             }
-            if settings.isOn(.reports), !serverSendsReports, weekday == 1 { _ = add(.weeklyReport, at: weeklyReportMinutes) }
+            if settings.isOn(.reports), weekday == 1 { _ = add(.weeklyReport, at: weeklyReportMinutes) }
             if settings.isOn(.meals) {
                 if !(isToday && facts.hasLunch) { _ = add(.lunch, at: settings.minutes(for: .lunch)) }
                 if !(isToday && facts.hasDinner) { _ = add(.dinner, at: settings.minutes(for: .dinner)) }

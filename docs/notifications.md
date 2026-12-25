@@ -29,8 +29,8 @@ Pour refaire l'installation (nouvel identifiant d'app, nouvelle clé), dans l'or
 4. Dans `project.yml`, ajouter à l'app le droit `aps-environment: production` et passer `FadioRemotePush` à `true`.
 5. Refaire un build TestFlight, puis vérifier avec `POST /api/v2/push/test`.
 
-Une fois l'iPhone inscrit, le bilan du lundi vient du serveur et n'est plus programmé sur l'iPhone. Il faut donc
-que la planification de `.github/workflows/reminders.yml` (dépôt du serveur) soit active, sinon il n'arrive plus.
+Le bilan du lundi reste programmé par l'iPhone, même inscrit : l'app s'inscrit avec `reports: false`, pour que le
+serveur ne l'envoie pas une deuxième fois. Aucune planification du serveur n'est nécessaire.
 
 Toucher une notification du serveur ouvre l'écran d'après son `type` (`NotificationLink`), jamais d'après son
 adresse, qui est celle du site web.

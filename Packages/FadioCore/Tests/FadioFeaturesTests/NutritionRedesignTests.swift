@@ -250,7 +250,7 @@ final class NutritionRedesignTests: XCTestCase {
         granola.saturatedFatPer100g = 6
         granola.sodiumMgPer100g = 100
         granola.fiberPer100g = 6
-        XCTAssertEqual(NutriScore.score(of: granola), 11, "16 points à limiter − 5 de fibres (protéines ignorées)")
+        XCTAssertEqual(NutriScore.score(of: granola), 14, "17 points à limiter − 3 de fibres (protéines ignorées)")
         XCTAssertEqual(NutriScore.grade(of: granola), .d)
         XCTAssertEqual(FoodAlert.alerts(for: granola), [.sugar, .saturatedFat])
 
@@ -259,7 +259,24 @@ final class NutritionRedesignTests: XCTestCase {
         lentils.saturatedFatPer100g = 0.1
         lentils.sodiumMgPer100g = 2
         lentils.fiberPer100g = 8
+        XCTAssertEqual(NutriScore.score(of: lentils), -7, "1 point d'énergie − 5 de fibres − 3 de protéines")
         XCTAssertEqual(NutriScore.grade(of: lentils), .a)
+
+        // Le barème 2023 est plus strict sur le sucre et le sel : l'ancien donnait C.
+        var cereals = Food(name: "Céréales", kcalPer100g: 380, proteinPer100g: 8)
+        cereals.sugarPer100g = 25
+        cereals.saturatedFatPer100g = 1.5
+        cereals.sodiumMgPer100g = 300
+        cereals.fiberPer100g = 5
+        XCTAssertEqual(NutriScore.score(of: cereals), 13)
+        XCTAssertEqual(NutriScore.grade(of: cereals), .d)
+
+        var neutral = Food(name: "Neutre", kcalPer100g: 50)
+        neutral.sugarPer100g = 1
+        XCTAssertEqual(NutriScore.grade(of: neutral), .a, "0 point : A depuis 2023")
+        var salty = Food(name: "Bouillon", kcalPer100g: 50)
+        salty.sodiumMgPer100g = 2000
+        XCTAssertEqual(NutriScore.score(of: salty), 20, "le sel compte jusqu'à 20 points")
         XCTAssertNil(NutriScore.grade(of: Food(name: "Inconnu", kcalPer100g: 100)), "sans nutriments à limiter : pas d'estimation")
         XCTAssertEqual(FoodAlert.salt.grams(in: NutritionValues(sodiumMg: 400)), 1, accuracy: 0.0001)
     }

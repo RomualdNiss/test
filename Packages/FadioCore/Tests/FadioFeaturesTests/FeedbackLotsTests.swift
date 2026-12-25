@@ -49,10 +49,9 @@ final class WorkoutAlertPlanTests: XCTestCase {
 final class ReminderPlannerTests: XCTestCase {
     private let today = DayKey("2026-12-17")!
 
-    private func plan(_ settings: ReminderSettings, facts: ReminderFacts? = nil, vacation: VacationSettings = .init(),
-                      server: Bool = false) -> [PlannedReminder] {
+    private func plan(_ settings: ReminderSettings, facts: ReminderFacts? = nil, vacation: VacationSettings = .init()) -> [PlannedReminder] {
         ReminderPlanner.plan(settings: settings, vacation: vacation, facts: facts ?? ReminderFacts(today: today),
-                             serverSendsReports: server, now: noon, timeZone: paris)
+                             now: noon, timeZone: paris)
     }
 
     func testReferenceDateIsNoonInParis() {
@@ -88,10 +87,10 @@ final class ReminderPlannerTests: XCTestCase {
         XCTAssertTrue(plan(settings, facts: ReminderFacts(today: today, didWorkoutToday: true)).isEmpty)
     }
 
-    func testWeeklyReportMondayUnlessServerSendsIt() {
+    func testWeeklyReportComesOnMonday() {
         let settings = ReminderSettings(enabled: [.reports])
         XCTAssertEqual(plan(settings).map(\.day.rawValue), ["2026-12-21"])
-        XCTAssertTrue(plan(settings, server: true).isEmpty)
+        XCTAssertTrue(plan(ReminderSettings(enabled: [])).isEmpty)
     }
 
     func testWeighInEveryThreeDays() {

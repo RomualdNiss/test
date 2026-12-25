@@ -70,7 +70,7 @@ final class ReminderCenter {
         guard !Task.isCancelled, model.userID == account else { return }
         let zone = context.timeZone()
         let reminders = ReminderPlanner.plan(settings: device.reminders, vacation: device.vacation, facts: facts,
-                                             serverSendsReports: RemotePushCenter.shared.isActive, now: context.now(), timeZone: zone)
+                                             now: context.now(), timeZone: zone)
         await Self.replace(with: reminders.compactMap { Self.request($0, timeZone: zone) })
     }
 
