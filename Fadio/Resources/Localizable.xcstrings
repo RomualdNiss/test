@@ -7635,6 +7635,142 @@
         }
       }
     },
+    "onboarding.health.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fadio and your iPhone's Health app keep each other up to date on their own."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout se met à jour tout seul entre Fadio et l'app Santé de ton iPhone."
+          }
+        }
+      }
+    },
+    "onboarding.health.connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Health"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relier Santé"
+          }
+        }
+      }
+    },
+    "onboarding.health.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        }
+      }
+    },
+    "onboarding.health.measures": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My steps and weight in Fadio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes pas et mon poids dans Fadio"
+          }
+        }
+      }
+    },
+    "onboarding.health.measures.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No need to type them in."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus besoin de les saisir."
+          }
+        }
+      }
+    },
+    "onboarding.health.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Health"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relie Santé"
+          }
+        }
+      }
+    },
+    "onboarding.health.workouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My workouts in Health"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes séances dans Santé"
+          }
+        }
+      }
+    },
+    "onboarding.health.workouts.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration and calories of every finished workout. Turn off if your watch already records them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée et calories de chaque séance terminée. À couper si ta montre les enregistre déjà."
+          }
+        }
+      }
+    },
     "onboarding.intro.friends.body": {
       "extractionState": "manual",
       "localizations": {

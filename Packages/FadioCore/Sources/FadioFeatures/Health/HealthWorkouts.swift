@@ -91,6 +91,20 @@ public struct HealthWorkoutRecord: Equatable, Sendable {
     }
 }
 
+/// Ce qu'il reste à proposer pour relier Santé ; nil s'il n'y a rien à demander.
+public struct HealthOffer: Equatable, Sendable {
+    /// Lire les pas et le poids.
+    public var asksMeasures: Bool
+    /// Ajouter les séances.
+    public var asksWorkouts: Bool
+
+    public init?(isAvailable: Bool, wasOffered: Bool, importsMeasures: Bool, exportsWorkouts: Bool) {
+        guard isAvailable, !wasOffered, !(importsMeasures && exportsWorkouts) else { return nil }
+        asksMeasures = !importsMeasures
+        asksWorkouts = !exportsWorkouts
+    }
+}
+
 /// Ce que Santé sait écrire pour Fadio (HealthKit dans l'app, un faux dans les tests).
 public protocol HealthWorkoutWriting: Sendable {
     var isAvailable: Bool { get }

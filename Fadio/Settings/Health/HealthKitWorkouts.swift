@@ -79,6 +79,16 @@ final class HealthKitWorkoutWriter: HealthWorkoutWriting, @unchecked Sendable {
     }
 }
 
+/// La demande d'accès groupée du premier lancement : iOS n'ouvre qu'une fenêtre pour tout.
+enum HealthAccess {
+    static func request(measures: Bool, workouts: Bool) async {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        let share: Set<HKSampleType> = workouts ? [HKObjectType.workoutType(), HKQuantityType(.activeEnergyBurned)] : []
+        let read: Set<HKObjectType> = measures ? [HKQuantityType(.stepCount), HKQuantityType(.bodyMass)] : []
+        try? await HKHealthStore().requestAuthorization(toShare: share, read: read)
+    }
+}
+
 /// L'envoi des séances vers Santé (un seul, partagé par la racine et l'écran Intégrations).
 @MainActor
 enum HealthWorkoutsHub {

@@ -472,5 +472,37 @@
   "signin.reset.save": {
     "fr": "Enregistrer et me connecter",
     "en": "Save and sign in"
+  },
+  "onboarding.health.title": {
+    "fr": "Relie Santé",
+    "en": "Connect Health"
+  },
+  "onboarding.health.body": {
+    "fr": "Tout se met à jour tout seul entre Fadio et l'app Santé de ton iPhone.",
+    "en": "Fadio and your iPhone's Health app keep each other up to date on their own."
+  },
+  "onboarding.health.workouts": {
+    "fr": "Mes séances dans Santé",
+    "en": "My workouts in Health"
+  },
+  "onboarding.health.workouts.detail": {
+    "fr": "Durée et calories de chaque séance terminée. À couper si ta montre les enregistre déjà.",
+    "en": "Duration and calories of every finished workout. Turn off if your watch already records them."
+  },
+  "onboarding.health.measures": {
+    "fr": "Mes pas et mon poids dans Fadio",
+    "en": "My steps and weight in Fadio"
+  },
+  "onboarding.health.measures.detail": {
+    "fr": "Plus besoin de les saisir.",
+    "en": "No need to type them in."
+  },
+  "onboarding.health.connect": {
+    "fr": "Relier Santé",
+    "en": "Connect Health"
+  },
+  "onboarding.health.later": {
+    "fr": "Plus tard",
+    "en": "Later"
   }
 }

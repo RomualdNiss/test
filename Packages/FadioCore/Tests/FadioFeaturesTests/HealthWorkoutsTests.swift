@@ -143,6 +143,18 @@ final class HealthWorkoutsTests: XCTestCase {
         XCTAssertNil(store.memories["u1"])
     }
 
+    func testHealthIsOfferedOnceAndOnlyForWhatIsMissing() async {
+        func offer(available: Bool = true, offered: Bool = false, measures: Bool = false, workouts: Bool = false) -> HealthOffer? {
+            HealthOffer(isAvailable: available, wasOffered: offered, importsMeasures: measures, exportsWorkouts: workouts)
+        }
+        XCTAssertEqual(offer()?.asksMeasures, true)
+        XCTAssertEqual(offer()?.asksWorkouts, true)
+        XCTAssertEqual(offer(measures: true)?.asksMeasures, false, "déjà relié : on ne propose que les séances")
+        XCTAssertNil(offer(offered: true))
+        XCTAssertNil(offer(measures: true, workouts: true))
+        XCTAssertNil(offer(available: false))
+    }
+
     func testEachAccountHasItsOwnSwitch() async throws {
         let (controller, _, _, sender, reader) = make()
         respond(sender, [])

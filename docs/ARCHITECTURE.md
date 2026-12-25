@@ -105,6 +105,6 @@ Un domaine n'écrit que dans ses dossiers et son fragment de textes `Fadio/Resou
 
 ## Santé, joker de série et photos de progression
 
-- **Séances vers Santé** (`Health/HealthWorkouts.swift`, `Fadio/Settings/Health/HealthKitWorkouts.swift`) : facultatif, désactivé par défaut. La liste des séances du serveur fait foi : l'app écrit les nouvelles, réécrit les corrigées et retire les supprimées, sur 30 jours et jamais avant le jour d'activation. L'identifiant de la séance est dans `HKMetadataKeyExternalUUID`. Fadio ne lit ni entraînement ni calories dans Santé.
+- **Séances vers Santé** (`Health/HealthWorkouts.swift`, `Fadio/Settings/Health/HealthKitWorkouts.swift`) : facultatif, proposé une fois par compte avant l'accueil (`HealthOfferGate`), puis réglable dans Intégrations. La liste des séances du serveur fait foi : l'app écrit les nouvelles, réécrit les corrigées et retire les supprimées, sur 30 jours et jamais avant le jour d'activation. L'identifiant de la séance est dans `HKMetadataKeyExternalUUID`. Fadio ne lit ni entraînement ni calories dans Santé.
 - **Joker** (`StreakJoker`) : la règle est celle du serveur (`evaluateStreakTransition`, un jour manqué pardonné tous les 14 jours). L'app ne fait que l'afficher.
 - **Photos de progression** (`You/ProgressPhotos.swift`, `Fadio/You/ProgressPhotosView.swift`) : dossier `photos-<compte>` de l'app, protégé quand l'iPhone est verrouillé et exclu de la sauvegarde. Aucun envoi au serveur.
