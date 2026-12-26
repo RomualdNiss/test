@@ -271,6 +271,23 @@ public final class TodayModel {
         }
     }
 
+    /// Le sommeil seul, dit dans la barre. Le ressenti (courbatures, humeur) reste à noter : le bilan le demande encore.
+    @discardableResult
+    public func logSleep(hours: Double, on day: DayKey? = nil) async -> Bool {
+        let target = day ?? context.today
+        guard BarParser.sleepRange.contains(hours) else { return false }
+        do {
+            let log = QuickLog.recovery(sleepHours: hours, sleepQuality: nil, restingHr: nil, hrv: nil, soreness: nil,
+                                        mood: nil, restDay: nil, on: target)
+            try await context.writer.enqueue(Endpoints.quickLog(log), label: "recovery")
+            writeError = nil
+            return true
+        } catch {
+            writeError = error as? APIError ?? APIError(kind: .transport)
+            return false
+        }
+    }
+
     @discardableResult
     public func logRecovery(_ values: RecoveryValues, on day: DayKey? = nil) async -> Bool {
         let target = day ?? self.day

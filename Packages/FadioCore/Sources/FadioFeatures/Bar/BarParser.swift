@@ -28,6 +28,13 @@ public enum BarIntent: Equatable, Hashable, Sendable {
     case startWorkout
     /// Démarrer un jour de programme précis.
     case startProgramDay(BarProgramDay)
+    /// Le sommeil de la nuit, en heures.
+    case sleep(hours: Double)
+    /// Commencer ou finir un jeûne.
+    case startFast
+    case endFast
+    /// Le repas habituel d'un moment (proposé, jamais tapé).
+    case usualMeal(slotKey: String, name: String, kcal: Double?)
     /// Un nombre seul : plusieurs lectures possibles, l'utilisateur choisit.
     case choose(number: Double, options: [BarIntent])
     /// Tout le reste : un aliment ou un repas en texte libre (recherche, puis analyse IA).
@@ -47,6 +54,7 @@ public enum BarParser {
     /// Au-delà, ce n'est plus une prise d'eau plausible.
     public static let maxWaterLiters = 5.0
     public static let stepsRange: ClosedRange<Double> = 100...100_000
+    public static let sleepRange: ClosedRange<Double> = 0.5...16
 
     private static let waterWords: Set<String> = ["eau", "water", "boire", "bu", "drink", "drank", "hydratation", "hydration"]
     private static let glassWords: Set<String> = ["verre", "verres", "glass", "glasses", "tasse", "tasses", "cup", "cups"]
@@ -54,7 +62,10 @@ public enum BarParser {
     private static let weightWords: Set<String> = ["poids", "pesee", "weight", "weigh", "pese", "peser", "balance"]
     private static let stepWords: Set<String> = ["pas", "steps", "step", "marche"]
     private static let workoutWords: Set<String> = ["seance", "workout", "entrainement", "training", "muscu", "sport", "go", "gym"]
-    private static let fillerWords: Set<String> = ["de", "d", "du", "des", "a", "j", "jai", "qu", "of", "i", "ai", "+", "un", "une", "la", "le", "l", "mon", "ma", "my", "start", "demarrer", "lancer", "commencer",
+    private static let sleepWords: Set<String> = ["dormi", "dormir", "dors", "sommeil", "nuit", "slept", "sleep"]
+    private static let hourWords: Set<String> = ["h", "heure", "heures", "hour", "hours", "hr", "hrs"]
+    private static let minuteWords: Set<String> = ["min", "mn", "minute", "minutes"]
+    static let fillerWords: Set<String> = ["de", "d", "du", "des", "a", "j", "jai", "qu", "of", "i", "ai", "+", "un", "une", "la", "le", "l", "mon", "ma", "my", "start", "demarrer", "lancer", "commencer",
                                                    // Ce qu'on dit en dictant : « je pèse… », « j'ai fait… », « ce matin », « aujourd'hui ».
                                                    "je", "me", "suis", "est", "fais", "fait", "ce", "cet", "matin", "midi", "soir", "aujourd", "hui",
                                                    "aujourdhui", "maintenant", "today", "this", "morning", "im", "am", "did", "walked"]
@@ -68,6 +79,8 @@ public enum BarParser {
         let tokens = tokenize(text)
         guard !tokens.isEmpty else { return .empty }
 
+        if let intent = fast(tokens) { return intent }
+        if let intent = sleep(tokens) { return intent }
         if let intent = workout(tokens, programs: programs) { return intent }
         if let intent = water(tokens) { return intent }
         if let intent = weight(tokens) { return intent }
@@ -77,6 +90,37 @@ public enum BarParser {
     }
 
     // MARK: Lectures
+
+    /// « Commencer un jeûne », « fin du jeûne ». Le mot seul ne suffit pas : on ne sait pas dans quel sens.
+    private static func fast(_ tokens: [Token]) -> BarIntent? {
+        let words = tokens.compactMap(\.word)
+        guard words.count == tokens.count, words.contains(where: { ["jeune", "jeuner", "fast", "fasting"].contains($0) }) else { return nil }
+        let starts: Set<String> = ["commencer", "commence", "demarrer", "demarre", "debut", "debuter", "lancer", "lance", "start", "begin"]
+        let ends: Set<String> = ["fin", "finir", "fini", "arreter", "arrete", "stop", "end", "terminer", "termine", "rompre", "rompu", "casser", "break"]
+        let known = words.allSatisfy { ["jeune", "jeuner", "fast", "fasting", "mes"].contains($0) || starts.contains($0) || ends.contains($0) || fillerWords.contains($0) }
+        let isStart = words.contains { starts.contains($0) }, isEnd = words.contains { ends.contains($0) }
+        guard known, isStart != isEnd else { return nil }
+        return isStart ? .startFast : .endFast
+    }
+
+    /// « Dormi 7h30 », « 7 heures et demie de sommeil », « nuit 8 h ».
+    private static func sleep(_ tokens: [Token]) -> BarIntent? {
+        let words = tokens.compactMap(\.word), numbers = tokens.compactMap(\.number)
+        guard words.contains(where: { sleepWords.contains($0) }), let first = numbers.first, numbers.count <= 2 else { return nil }
+        let half = words.contains { ["demi", "demie", "half"].contains($0) }
+        let extra: Set<String> = ["cette", "bien", "mal", "environ", "et", "demi", "demie", "half", "and", "last", "night", "for", "about", "pendant"]
+        guard words.allSatisfy({ sleepWords.contains($0) || hourWords.contains($0) || minuteWords.contains($0) || extra.contains($0) || fillerWords.contains($0) }) else { return nil }
+        let onlyMinutes = words.contains { minuteWords.contains($0) } && !words.contains { hourWords.contains($0) }
+        var hours = onlyMinutes ? first / 60 : first
+        if numbers.count == 2 {
+            guard !onlyMinutes, !half, (0..<60).contains(numbers[1]) else { return nil }
+            hours += numbers[1] / 60
+        } else if half {
+            hours += 0.5
+        }
+        guard sleepRange.contains(hours) else { return nil }
+        return .sleep(hours: rounded(hours, places: 2))
+    }
 
     private static func workout(_ tokens: [Token], programs: [BarProgramDay]) -> BarIntent? {
         let words = tokens.compactMap(\.word).filter { !fillerWords.contains($0) }
@@ -110,6 +154,8 @@ public enum BarParser {
                 && volumeFactor($0) == nil && $0 != "demi" && $0 != "et" && $0 != "half"
         }
         guard unknown.isEmpty, numbers.count <= 1 else { return nil }
+        // « 500 ml et un verre » : deux prises, pas une (voir `BarPhrase`). « Et » n'a ici de sens qu'avec « demi ».
+        if words.contains("et"), !words.contains("demi") { return nil }
         // « un litre », « une bouteille » : un ; « un litre et demi » : 1,5 ; « un demi-litre » : 0,5.
         let saysOne = words.contains("un") || words.contains("une")
         var count = numbers.first ?? (saysOne ? 1 : nil)

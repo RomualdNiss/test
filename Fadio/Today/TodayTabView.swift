@@ -367,7 +367,7 @@ struct TodayUndoToast: View {
                     Image(systemName: TodayText.intentSymbol(pending.intent))
                         .foregroundStyle(.fadioSkyText)
                         .accessibilityHidden(true)
-                    Text(verbatim: TodayText.sent(pending.intent))
+                    Text(verbatim: TodayText.sent(pending))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.fadioInk)
                         .contentTransition(.numericText())

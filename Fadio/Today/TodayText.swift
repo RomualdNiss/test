@@ -39,8 +39,33 @@ enum TodayText {
         case .startProgramDay(let day): return String(localized: "bar.intent.program \(day.name)")
         case .choose: return String(localized: "bar.intent.choose")
         case .food(let query): return String(localized: "bar.intent.food \(query)")
+        case .sleep, .startFast, .endFast, .usualMeal: return line(intent)
         case .empty: return ""
         }
+    }
+
+    /// Une ligne de « Fadio va noter » : « Pesée : 82 kg », « Eau : 500 ml ».
+    static func line(_ intent: BarIntent) -> String {
+        switch intent {
+        case .water(let liters): return String(localized: "bar.line.water \(volume(liters))")
+        case .weight(let kg): return String(localized: "bar.line.weight \(Format.kg(kg))")
+        case .steps(let count): return String(localized: "bar.line.steps \(Format.whole(Double(count)))")
+        case .sleep(let hours): return String(localized: "bar.line.sleep \(sleepDuration(hours))")
+        case .startFast: return String(localized: "bar.line.startFast")
+        case .endFast: return String(localized: "bar.line.endFast")
+        case .usualMeal(_, let name, _): return name
+        case .startWorkout, .startProgramDay, .choose, .food, .empty: return TodayText.intent(intent)
+        }
+    }
+
+    /// « 500 ml » sous le litre, « 1,5 l » au-dessus.
+    static func volume(_ liters: Double) -> String {
+        liters < 1 ? Format.milliliters(liters * 1000) : Format.liters(liters)
+    }
+
+    /// Tout ce qui vient de partir, en une phrase.
+    static func sent(_ action: BarPendingAction) -> String {
+        action.lines.count > 1 ? String(localized: "bar.sent.several \(action.lines.count)") : sent(action.intent)
     }
 
     /// L'accusé après envoi.
@@ -49,30 +74,11 @@ enum TodayText {
         case .water(let liters): return String(localized: "bar.sent.water \(Format.liters(liters))")
         case .weight(let kg): return String(localized: "bar.sent.weight \(Format.kg(kg))")
         case .steps(let steps): return String(localized: "bar.sent.steps \(Format.whole(Double(steps)))")
-        default: return ""
-        }
-    }
-
-    static func suggestion(_ suggestion: BarSuggestion, slotLabel: (String) -> String?) -> String {
-        switch suggestion {
-        case .logMeal(let slot): return slotName(slot, label: slotLabel(slot))
-        case .water(let liters): return String(localized: "bar.suggest.water \(Format.liters(liters))")
-        case .weighIn: return String(localized: "bar.suggest.weighIn")
-        case .startPlanned(_, let name):
-            return name.map { String(localized: "bar.suggest.startNamed \($0)") } ?? String(localized: "bar.suggest.start")
-        case .resume: return String(localized: "bar.suggest.resume")
-        case .camera: return String(localized: "bar.suggest.camera")
-        }
-    }
-
-    static func suggestionSymbol(_ suggestion: BarSuggestion) -> String {
-        switch suggestion {
-        case .logMeal: return "fork.knife"
-        case .water: return "drop.fill"
-        case .weighIn: return "scalemass"
-        case .startPlanned: return "figure.strengthtraining.traditional"
-        case .resume: return "play.fill"
-        case .camera: return "camera"
+        case .sleep(let hours): return String(localized: "bar.sent.sleep \(sleepDuration(hours))")
+        case .startFast: return String(localized: "bar.sent.startFast")
+        case .endFast: return String(localized: "bar.sent.endFast")
+        case .usualMeal: return String(localized: "bar.sent.usualMeal")
+        case .startWorkout, .startProgramDay, .choose, .food, .empty: return ""
         }
     }
 
@@ -82,10 +88,51 @@ enum TodayText {
         case .weight: return "scalemass"
         case .steps: return "figure.walk"
         case .startWorkout, .startProgramDay: return "figure.strengthtraining.traditional"
-        case .food: return "magnifyingglass"
+        case .sleep: return "bed.double.fill"
+        case .startFast, .endFast: return "timer"
+        case .food, .usualMeal: return "fork.knife"
         case .choose: return "questionmark.circle"
-        case .empty: return "sparkles"
+        case .empty: return "square.and.pencil"
         }
+    }
+
+    static func intentColor(_ intent: BarIntent) -> Color {
+        switch intent {
+        case .water, .sleep: return .fadioSky
+        case .food, .usualMeal, .startWorkout, .startProgramDay: return .fadioCoral
+        case .steps: return .fadioSuccess
+        case .weight, .startFast, .endFast, .choose, .empty: return .fadioViolet
+        }
+    }
+
+    /// « Hier soir, vendredi 25 » : ce qui a été dit en violet, puis la date pour vérifier.
+    static func lineDay(_ line: BarLine, context: FadioContext) -> AttributedString {
+        guard line.day != context.today else { return AttributedString(String(localized: "today.title.today")) }
+        let isYesterday = line.day == context.today.adding(days: -1)
+        var said = isYesterday ? String(localized: "today.title.yesterday")
+            : format(line.day, context: context, .dateTime.weekday(.wide)).localizedCapitalized
+        if let moment = line.moment { said += " " + momentName(moment) }
+        var result = AttributedString(said)
+        result.swiftUI.foregroundColor = Color.fadioVioletText
+        let date = isYesterday ? format(line.day, context: context, .dateTime.weekday(.wide).day())
+            : format(line.day, context: context, .dateTime.day().month(.wide))
+        return result + AttributedString(", " + date)
+    }
+
+    private static func momentName(_ moment: BarMoment) -> String {
+        switch moment {
+        case .morning: return String(localized: "bar.moment.morning")
+        case .noon: return String(localized: "bar.moment.noon")
+        case .evening: return String(localized: "bar.moment.evening")
+        }
+    }
+
+    /// Un jour passé, court : « hier », « lundi », « 14 déc. ».
+    static func pastDay(_ day: DayKey, context: FadioContext) -> String {
+        if day == context.today { return String(localized: "today.title.today").localizedLowercase }
+        if day == context.today.adding(days: -1) { return String(localized: "today.title.yesterday").localizedLowercase }
+        if day < context.today, day > context.today.adding(days: -7) { return format(day, context: context, .dateTime.weekday(.wide)) }
+        return format(day, context: context, .dateTime.day().month(.abbreviated))
     }
 
     /// La date d'un jour, en clair (« jeudi 17 décembre »).

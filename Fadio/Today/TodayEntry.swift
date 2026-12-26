@@ -14,9 +14,11 @@ struct WeekScreen: View {
     var body: some View { WeekTabView() }
 }
 
-/// La barre Fadio, en bas de chaque onglet.
+/// La barre Fadio, en tête du panneau d'actions. `intercept` : rend vrai si l'écran répond déjà à « Envoyer ».
 struct FadioBar: View {
-    var body: some View { FadioBarView() }
+    var intercept: @MainActor () -> Bool = { false }
+
+    var body: some View { FadioBarView(intercept: intercept) }
 }
 
 struct TodaySheetView: View {

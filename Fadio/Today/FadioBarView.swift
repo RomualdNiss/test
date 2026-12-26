@@ -2,10 +2,9 @@ import SwiftUI
 import FadioFeatures
 
 /// La barre Fadio : une phrase ou un chiffre, tapés ou dictés. Comprise sur l'iPhone, sans attendre le réseau.
-/// La photo a son geste rapide dans le panneau. Un seul bouton, au bout du champ : micro, envoyer ou arrêter.
+/// Ce qui est compris et trouvé s'affiche dessous (`BarResults`). Un seul bouton, au bout du champ : micro, envoyer ou arrêter.
 struct FadioBarView: View {
     @Environment(FadioBarModel.self) private var bar
-    @Environment(TodayModel.self) private var today
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @FocusState private var focused: Bool
@@ -15,13 +14,14 @@ struct FadioBarView: View {
     @ScaledMetric(relativeTo: .body) private var buttonSize: CGFloat = 40
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var intercept: @MainActor () -> Bool = { false }
 
     var body: some View {
         @Bindable var bar = bar
         VStack(spacing: 8) {
             if let pending = bar.pending {
-                PendingBanner(text: TodayText.sent(pending.intent), symbol: TodayText.intentSymbol(pending.intent)) {
+                PendingBanner(text: TodayText.sent(pending), symbol: TodayText.intentSymbol(pending.intent)) {
                     bar.undo()
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -40,19 +40,6 @@ struct FadioBarView: View {
                 .font(.footnote)
                 .foregroundStyle(.fadioCoralText)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            if !bar.choices.isEmpty {
-                ChoiceChips(options: bar.choices) { option in
-                    Task { await bar.handle(option) }
-                } dismiss: {
-                    bar.dismissChoices()
-                }
-            } else if focused || (bar.text.isEmpty && !typeSize.isAccessibilitySize) {
-                // Aux tailles d'accessibilité, les puces n'apparaissent qu'en écrivant : elles mangeraient l'écran.
-                SuggestionChips(suggestions: bar.suggestions, slotLabel: { today.label(forSlot: $0) }) { suggestion in
-                    Task { await bar.perform(suggestion) }
-                }
             }
 
             HStack(spacing: 6) {
@@ -94,18 +81,6 @@ struct FadioBarView: View {
             .background(.fadioSurface, in: Capsule())
             .overlay(Capsule().strokeBorder(focused || voice.isActive ? Color.fadioViolet : Color.fadioLine,
                                             lineWidth: focused || voice.isActive ? 2 : 1))
-
-            if focused, !bar.text.isEmpty, bar.preview != .empty {
-                Label {
-                    Text(verbatim: TodayText.intent(bar.preview))
-                } icon: {
-                    Image(systemName: TodayText.intentSymbol(bar.preview))
-                }
-                .font(.footnote)
-                .foregroundStyle(.fadioInk2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel(Text("bar.preview \(TodayText.intent(bar.preview))"))
-            }
         }
         .animation(reduceMotion ? nil : .snappy, value: bar.pending)
         .animation(reduceMotion ? nil : .snappy, value: voice.phase)
@@ -129,7 +104,7 @@ struct FadioBarView: View {
         .onChange(of: voiceOver) { _, on in bar.undoWindow = on ? 10 : 4 }
         .onChange(of: bar.pending?.id) { _, id in
             guard voiceOver, id != nil, let pending = bar.pending else { return }
-            AccessibilityNotification.Announcement(String(localized: "bar.a11y.pending \(TodayText.sent(pending.intent))")).post()
+            AccessibilityNotification.Announcement(String(localized: "bar.a11y.pending \(TodayText.sent(pending))")).post()
         }
     }
 }
@@ -162,6 +137,10 @@ extension FadioBarView {
 
     /// La touche Envoyer du clavier et la flèche font la même chose.
     private func send() {
+        if intercept() {
+            focused = false
+            return
+        }
         Task {
             await bar.submit()
             if bar.choices.isEmpty { focused = false }
@@ -196,77 +175,6 @@ private struct PendingBanner: View {
         .background(.fadioSurface, in: Capsule())
         .fadioShadow(0.8)
         .accessibilityElement(children: .contain)
-    }
-}
-
-private struct SuggestionChips: View {
-    let suggestions: [BarSuggestion]
-    let slotLabel: (String) -> String?
-    let action: (BarSuggestion) -> Void
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(suggestions, id: \.self) { suggestion in
-                    Button {
-                        action(suggestion)
-                    } label: {
-                        Label {
-                            Text(verbatim: TodayText.suggestion(suggestion, slotLabel: slotLabel))
-                        } icon: {
-                            Image(systemName: TodayText.suggestionSymbol(suggestion))
-                        }
-                        .font(.footnote.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 36)
-                        .background(.fadioSurface2, in: Capsule())
-                        .foregroundStyle(.fadioInk)
-                    }
-                    .buttonStyle(.plain)
-                    .contentShape(Capsule())
-                    .frame(minHeight: 44)
-                }
-            }
-        }
-    }
-}
-
-private struct ChoiceChips: View {
-    let options: [BarIntent]
-    let pick: (BarIntent) -> Void
-    let dismiss: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("bar.choose")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.fadioInk2)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(options, id: \.self) { option in
-                        Button {
-                            pick(option)
-                        } label: {
-                            Label {
-                                Text(verbatim: TodayText.intent(option))
-                            } icon: {
-                                Image(systemName: TodayText.intentSymbol(option))
-                            }
-                            .font(.footnote.weight(.semibold))
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 44)
-                            .background(Color.fadioViolet.opacity(0.15), in: Capsule())
-                            .foregroundStyle(.fadioVioletText)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Button("action.cancel", action: dismiss)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.fadioInk2)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-            }
-        }
     }
 }
 

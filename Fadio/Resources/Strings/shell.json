@@ -26,7 +26,7 @@
   "tab.training": {"fr": "Sport", "en": "Workout"},
   "tab.nutrition": {"fr": "Nutrition", "en": "Nutrition"},
   "tab.social": {"fr": "Social", "en": "Social"},
-  "shell.accessory.prompt": {"fr": "Dis ou ajoute…", "en": "Say or add…"},
+  "shell.accessory.prompt": {"fr": "Note, cherche, demande…", "en": "Log, search, ask…"},
   "shell.accessory.label": {"fr": "Ajouter", "en": "Add"},
   "shell.accessory.hint": {"fr": "Ouvre les gestes rapides et la barre Fadio", "en": "Opens quick actions and the Fadio bar"},
   "actions.title": {"fr": "Ajouter", "en": "Add"},
@@ -44,5 +44,9 @@
   "search.badges": {"fr": "Badges", "en": "Badges"},
   "search.objectives": {"fr": "Objectifs", "en": "Goals"},
   "search.profile": {"fr": "Mon profil", "en": "My profile"},
-  "search.settings": {"fr": "Réglages", "en": "Settings"}
+  "search.settings": {"fr": "Réglages", "en": "Settings"},
+  "search.month": {
+    "fr": "Mon mois",
+    "en": "My month"
+  }
 }

@@ -94,13 +94,14 @@ public final class TodayHistoryModel {
 /// Un résultat de recherche venu des données (les raccourcis de l'app sont rangés par la vue).
 public enum SearchHit: Equatable, Hashable, Identifiable, Sendable {
     case exercise(id: String, name: String, detail: String?)
-    case session(id: String, name: String, day: DayKey?)
+    /// `with` : l'exercice de la séance qui répond à la recherche, quand ce n'est pas son nom.
+    case session(id: String, name: String, day: DayKey?, with: String?)
     case routine(id: String, name: String)
 
     public var id: String {
         switch self {
         case .exercise(let id, _, _): return "exercise-\(id)"
-        case .session(let id, _, _): return "session-\(id)"
+        case .session(let id, _, _, _): return "session-\(id)"
         case .routine(let id, _): return "routine-\(id)"
         }
     }
@@ -150,6 +151,8 @@ public final class GlobalSearchModel {
     /// Chaque exercice n'est préparé pour la recherche qu'une fois.
     @ObservationIgnored private var searchEntries: [String: ExerciseSearch.Entry] = [:]
     public private(set) var sessions: [WorkoutSession] = []
+    /// La meilleure série de la dernière séance de chaque exercice.
+    public private(set) var lastSets: [String: WorkoutSet] = [:]
     public private(set) var routines: [Routine] = []
     public private(set) var isLoading = false
     public private(set) var isStale = false
@@ -177,10 +180,26 @@ public final class GlobalSearchModel {
             searchEntries = [:]
             exercises = e.value.exercises.filter { !$0.isArchived }
         }
-        if let s { sessions = s.value.sessions }
+        if let s {
+            sessions = s.value.sessions.sorted { ($0.entryDate ?? "") > ($1.entryDate ?? "") }
+            lastSets = Self.lastSets(in: sessions)
+        }
         if let r { routines = r.value.routines.filter { !$0.isArchived } }
         isStale = (e?.isStale ?? false) || (s?.isStale ?? false)
         loaded = e != nil || s != nil || r != nil
+    }
+
+    /// `sessions` : les plus récentes d'abord.
+    static func lastSets(in sessions: [WorkoutSession]) -> [String: WorkoutSet] {
+        var result: [String: WorkoutSet] = [:]
+        for session in sessions {
+            for exercise in session.exercises ?? [] {
+                guard let id = exercise.exerciseId, result[id] == nil else { continue }
+                let done = (exercise.sets ?? []).filter { $0.completed != false && $0.isWarmup != true && $0.setType != "warmup" && ($0.reps ?? 0) > 0 }
+                result[id] = done.max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }
+            }
+        }
+        return result
     }
 
     private func entry(_ exercise: Exercise) -> ExerciseSearch.Entry {
@@ -190,18 +209,34 @@ public final class GlobalSearchModel {
         return entry
     }
 
-    public var exerciseHits: [SearchHit] {
+    public var exerciseHits: [SearchHit] { exerciseHits(for: query) }
+    public var sessionHits: [SearchHit] { sessionHits(for: query) }
+    public var routineHits: [SearchHit] { routineHits(for: query) }
+
+    /// Les mêmes résultats pour l'onglet Recherche et pour le champ « Noter quelque chose ».
+    public func exerciseHits(for query: String) -> [SearchHit] {
         ExerciseSearch.rank(exercises, query: ExerciseSearch.Query(query), limit: 8, prepared: { entry($0) }).map { (exercise: Exercise) -> SearchHit in
             let detail = [exercise.equipment, exercise.primaryMuscle].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             return SearchHit.exercise(id: exercise.id, name: exercise.displayName ?? "", detail: detail.isEmpty ? nil : detail)
         }
     }
 
-    public var sessionHits: [SearchHit] {
-        SearchMatcher.rank(sessions, query: query, limit: 5) { $0.name ?? "" }.map { SearchHit.session(id: $0.id, name: $0.name ?? "", day: $0.entryDay) }
+    /// Les séances dont le nom correspond, puis celles qui contiennent un exercice trouvé, les plus récentes d'abord.
+    public func sessionHits(for query: String) -> [SearchHit] {
+        let limit = 5
+        let named = SearchMatcher.rank(sessions, query: query, limit: limit) { $0.name ?? "" }
+        var hits = named.map { SearchHit.session(id: $0.id, name: $0.name ?? "", day: $0.entryDay, with: nil) }
+        // Une ou deux lettres se trouvent dans presque toutes les séances.
+        guard hits.count < limit, SearchMatcher.normalize(query).count >= 3 else { return hits }
+        let known = Set(named.map(\.id))
+        for session in sessions where !known.contains(session.id) && hits.count < limit {
+            let match = session.sortedExercises.compactMap(\.name).first { (SearchMatcher.score($0, query: query) ?? 0) >= 2 }
+            if let match { hits.append(.session(id: session.id, name: session.name ?? "", day: session.entryDay, with: match)) }
+        }
+        return hits
     }
 
-    public var routineHits: [SearchHit] {
+    public func routineHits(for query: String) -> [SearchHit] {
         SearchMatcher.rank(routines, query: query, limit: 5) { $0.name ?? "" }.map { SearchHit.routine(id: $0.id, name: $0.name ?? "") }
     }
 

@@ -198,23 +198,37 @@ public enum CatchUp {
         let keys = slotKeys.isEmpty ? MealSlots.defaultKeys : slotKeys
         guard let missing = keys.last(where: { mainSlots.contains($0) && !logged.contains($0) }),
               !dismissed.contains(key(day: yesterday, slotKey: missing)) else { return nil }
-        let past = meals.filter { $0.mealSlotKey == missing && $0.day != nil && $0.day! < yesterday }
+        let usual = UsualMeal.find(slotKey: missing, before: yesterday, meals: meals)?.meal
+        return CatchUpSuggestion(day: yesterday, slotKey: missing, usual: usual)
+    }
+
+    public static func key(day: DayKey, slotKey: String) -> String { "\(day.rawValue)|\(slotKey)" }
+}
+
+/// Le repas mangé le plus souvent à un moment de la journée.
+public struct UsualMeal: Equatable, Sendable {
+    public let meal: MealIdea
+    /// Le nombre de fois où le même repas a été noté.
+    public let count: Int
+
+    /// `minimum` : le nombre de fois à partir duquel c'est une habitude.
+    public static func find(slotKey: String, before day: DayKey, meals: [Meal], minimum: Int = 1) -> UsualMeal? {
+        let past = meals.filter { meal in meal.mealSlotKey == slotKey && (meal.day.map { $0 < day } ?? false) }
         var counts: [String: (count: Int, meal: Meal)] = [:]
         for meal in past {
             let signature = meal.items.compactMap(\.name).map(FoodSearchRanking.normalize).sorted().joined(separator: ",")
             guard !signature.isEmpty else { continue }
             let current = counts[signature]
             // Le plus récent des repas identiques représente le groupe.
-            let newest = current.map { ($0.meal.day ?? yesterday) > (meal.day ?? yesterday) ? $0.meal : meal } ?? meal
+            let newest = current.map { ($0.meal.day ?? day) > (meal.day ?? day) ? $0.meal : meal } ?? meal
             counts[signature] = ((current?.count ?? 0) + 1, newest)
         }
-        let usual = counts.values.sorted { a, b in
-            a.count != b.count ? a.count > b.count : (a.meal.day ?? yesterday) > (b.meal.day ?? yesterday)
-        }.first.flatMap { MealIdea.from(meal: $0.meal) }
-        return CatchUpSuggestion(day: yesterday, slotKey: missing, usual: usual)
+        let ranked = counts.values.sorted { a, b in
+            a.count != b.count ? a.count > b.count : (a.meal.day ?? day) > (b.meal.day ?? day)
+        }
+        guard let best = ranked.first, best.count >= minimum, let idea = MealIdea.from(meal: best.meal) else { return nil }
+        return UsualMeal(meal: idea, count: best.count)
     }
-
-    public static func key(day: DayKey, slotKey: String) -> String { "\(day.rawValue)|\(slotKey)" }
 }
 
 // MARK: - La semaine en macros
