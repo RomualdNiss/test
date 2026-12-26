@@ -24,24 +24,24 @@
     "en": "Try again"
   },
   "activity.active": {
-    "fr": "Actif",
-    "en": "Active"
+    "fr": "Actif debout",
+    "en": "Active on your feet"
   },
   "activity.athlete": {
-    "fr": "Très actif",
-    "en": "Very active"
+    "fr": "Métier physique",
+    "en": "Physical job"
   },
   "activity.light": {
-    "fr": "Peu actif",
-    "en": "Lightly active"
+    "fr": "Debout par moments",
+    "en": "On your feet at times"
   },
   "activity.moderate": {
-    "fr": "Modérément actif",
-    "en": "Moderately active"
+    "fr": "Debout la plupart du temps",
+    "en": "On your feet most of the time"
   },
   "activity.sedentary": {
-    "fr": "Sédentaire",
-    "en": "Sedentary"
+    "fr": "Assis presque toute la journée",
+    "en": "Sitting almost all day"
   },
   "config.missing.message": {
     "fr": "Remplis Config/Secrets.xcconfig (à partir de Secrets.example.xcconfig), puis relance l'app. Il manque :",
@@ -83,18 +83,6 @@
     "fr": "Certaines valeurs ne sont pas acceptées. Vérifie et réessaie.",
     "en": "Some values aren't accepted. Check them and try again."
   },
-  "goal.gain": {
-    "fr": "Prendre",
-    "en": "Gain"
-  },
-  "goal.lose": {
-    "fr": "Perdre",
-    "en": "Lose"
-  },
-  "goal.maintain": {
-    "fr": "Maintenir",
-    "en": "Maintain"
-  },
   "home.kcal.bonus %@": {
     "fr": "+%@ kcal gagnées par ton activité",
     "en": "+%@ kcal earned by your activity"
@@ -116,8 +104,8 @@
     "en": "Protein"
   },
   "onboarding.body.activity": {
-    "fr": "Activité au quotidien",
-    "en": "Daily activity"
+    "fr": "Au travail ou en cours",
+    "en": "At work or in class"
   },
   "onboarding.body.birthDate": {
     "fr": "Date de naissance",
@@ -131,14 +119,6 @@
     "fr": "Sexe",
     "en": "Sex"
   },
-  "onboarding.body.sex.choose": {
-    "fr": "Choisir",
-    "en": "Choose"
-  },
-  "onboarding.body.title": {
-    "fr": "Ton corps",
-    "en": "Your body"
-  },
   "onboarding.body.trainingDays": {
     "fr": "Séances par semaine",
     "en": "Workouts per week"
@@ -146,18 +126,6 @@
   "onboarding.body.weight": {
     "fr": "Poids",
     "en": "Weight"
-  },
-  "onboarding.body.why": {
-    "fr": "Ces informations servent uniquement à calculer ta dépense et ton plan.",
-    "en": "This is only used to estimate your energy needs and build your plan."
-  },
-  "onboarding.goal.pace": {
-    "fr": "Rythme par semaine",
-    "en": "Pace per week"
-  },
-  "onboarding.goal.save": {
-    "fr": "C'est parti",
-    "en": "Let's go"
   },
   "onboarding.goal.steps": {
     "fr": "Pas par jour",
@@ -168,8 +136,8 @@
     "en": "Target weight"
   },
   "onboarding.goal.title": {
-    "fr": "Ton cap",
-    "en": "Your goal"
+    "fr": "Quel est ton objectif ?",
+    "en": "What is your goal?"
   },
   "onboarding.goal.type": {
     "fr": "Objectif",
@@ -179,21 +147,9 @@
     "fr": "Calcul de ton plan…",
     "en": "Working out your plan…"
   },
-  "onboarding.plan.footer": {
-    "fr": "Calculé par FitTrack à partir de tes réponses. Tu pourras l'ajuster plus tard.",
-    "en": "Calculated by FitTrack from your answers. You can adjust it later."
-  },
-  "onboarding.plan.title": {
-    "fr": "Ton plan",
-    "en": "Your plan"
-  },
   "plan.carbs": {
     "fr": "Glucides",
     "en": "Carbs"
-  },
-  "plan.eta": {
-    "fr": "Objectif atteint vers le",
-    "en": "Goal reached around"
   },
   "plan.fat": {
     "fr": "Lipides",
@@ -218,10 +174,6 @@
   "sex.other": {
     "fr": "Autre",
     "en": "Other"
-  },
-  "signin.checkEmail": {
-    "fr": "Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.",
-    "en": "Check your inbox to confirm your address, then sign in."
   },
   "signin.createAccount": {
     "fr": "Créer mon compte",
@@ -248,12 +200,12 @@
     "en": "Your fitness and your goal, in one place."
   },
   "signin.switchToCreate": {
-    "fr": "Pas encore de compte ? Créer un compte",
-    "en": "No account yet? Create one"
+    "fr": "Créer un compte",
+    "en": "Create an account"
   },
   "signin.switchToSignIn": {
-    "fr": "Déjà un compte ? Se connecter",
-    "en": "Already have an account? Sign in"
+    "fr": "J'ai déjà un compte",
+    "en": "I already have an account"
   },
   "signin.title": {
     "fr": "Fadio",
@@ -281,81 +233,9 @@
       "other": "Offline · %lld items waiting"
     }
   },
-  "onboarding.goal.pace.perWeek %@": {
-    "fr": "%@ par semaine",
-    "en": "%@ per week"
-  },
-  "onboarding.intro.welcome.title": {
-    "fr": "Bienvenue sur FADIO",
-    "en": "Welcome to FADIO"
-  },
-  "onboarding.intro.welcome.body": {
-    "fr": "Tes séances, tes repas et ta forme au même endroit, avec un coach qui connaît tes données.",
-    "en": "Your workouts, meals and fitness in one place, with a coach who knows your data."
-  },
-  "onboarding.intro.log.title": {
-    "fr": "Note en un geste",
-    "en": "Log in one gesture"
-  },
-  "onboarding.intro.log.body": {
-    "fr": "Une phrase, une photo ou un code-barres : FADIO s'occupe du reste.",
-    "en": "A sentence, a photo or a barcode: FADIO does the rest."
-  },
-  "onboarding.intro.friends.title": {
-    "fr": "Progresse avec tes amis",
-    "en": "Progress with your friends"
-  },
-  "onboarding.intro.friends.body": {
-    "fr": "Partage tes séances, réagis aux leurs, compare-toi au classement.",
-    "en": "Share your workouts, react to theirs, compare yourself on the leaderboard."
-  },
-  "onboarding.skipIntro": {
-    "fr": "Passer",
-    "en": "Skip"
-  },
   "onboarding.progress %lld %lld": {
     "fr": "Étape %1$lld sur %2$lld",
     "en": "Step %1$lld of %2$lld"
-  },
-  "onboarding.changeLater": {
-    "fr": "Tu pourras le changer quand tu veux.",
-    "en": "You can change it whenever you like."
-  },
-  "onboarding.goal.lose.detail": {
-    "fr": "À ton rythme, sans perdre de muscle",
-    "en": "At your pace, without losing muscle"
-  },
-  "onboarding.goal.maintain.detail": {
-    "fr": "Et gagner en forme",
-    "en": "And get fitter"
-  },
-  "onboarding.goal.gain.detail": {
-    "fr": "Avec un léger surplus",
-    "en": "With a slight surplus"
-  },
-  "onboarding.end.title": {
-    "fr": "Ton plan est prêt",
-    "en": "Your plan is ready"
-  },
-  "onboarding.end.kcal": {
-    "fr": "Ton apport du jour",
-    "en": "Your daily intake"
-  },
-  "onboarding.end.kcalValue %@": {
-    "fr": "%@ kcal",
-    "en": "%@ kcal"
-  },
-  "onboarding.end.protein %@": {
-    "fr": "%@ de protéines",
-    "en": "%@ of protein"
-  },
-  "onboarding.end.firstSteps": {
-    "fr": "Premiers pas : note un repas, une pesée et ta première séance.",
-    "en": "First steps: log a meal, a weigh-in and your first workout."
-  },
-  "onboarding.letsGo": {
-    "fr": "C'est parti",
-    "en": "Let's go"
   },
   "signin.google": {
     "fr": "Continuer avec Google",
@@ -536,5 +416,491 @@
   "onboarding.notifications.later": {
     "fr": "Plus tard",
     "en": "Later"
+  },
+  "signin.create.title": {
+    "fr": "Crée ton compte",
+    "en": "Create your account"
+  },
+  "signin.create.subtitle": {
+    "fr": "Note tes repas et tes séances en une phrase, une photo ou un scan.",
+    "en": "Log your meals and workouts with a sentence, a photo or a scan."
+  },
+  "signin.password.rule": {
+    "fr": "6 caractères minimum",
+    "en": "At least 6 characters"
+  },
+  "signin.mail.title": {
+    "fr": "Regarde ta boîte mail",
+    "en": "Check your inbox"
+  },
+  "signin.mail.body %@": {
+    "fr": "On vient d'écrire à %@. Ouvre le lien reçu pour confirmer ton adresse, puis reviens ici.",
+    "en": "We just wrote to %@. Open the link to confirm your address, then come back here."
+  },
+  "signin.mail.spam": {
+    "fr": "Rien reçu ? Regarde aussi dans les indésirables.",
+    "en": "Nothing yet? Check your spam folder too."
+  },
+  "signin.mail.confirmed": {
+    "fr": "J'ai confirmé, continuer",
+    "en": "I've confirmed, continue"
+  },
+  "signin.mail.resend": {
+    "fr": "Renvoyer l'e-mail",
+    "en": "Send the email again"
+  },
+  "signin.mail.resent": {
+    "fr": "Un nouvel e-mail vient de partir.",
+    "en": "A new email is on its way."
+  },
+  "signin.mail.change": {
+    "fr": "Changer d'adresse",
+    "en": "Use another address"
+  },
+  "activity.sedentary.detail": {
+    "fr": "Bureau, télétravail, études",
+    "en": "Desk job, remote work, studies"
+  },
+  "activity.light.detail": {
+    "fr": "Bureau avec déplacements",
+    "en": "Desk job with some moving around"
+  },
+  "activity.moderate.detail": {
+    "fr": "Enseignant, caisse, accueil",
+    "en": "Teaching, checkout, front desk"
+  },
+  "activity.active.detail": {
+    "fr": "Serveur, infirmier, livraison, vente",
+    "en": "Waiting tables, nursing, delivery, retail"
+  },
+  "activity.athlete.detail": {
+    "fr": "Chantier, manutention, agriculture",
+    "en": "Construction, warehouse, farming"
+  },
+  "onboarding.plan.yours %@": {
+    "fr": "%@, voici ton plan",
+    "en": "%@, here is your plan"
+  },
+  "onboarding.confirm %@": {
+    "fr": "C'est bien %@",
+    "en": "Yes, %@"
+  },
+  "onboarding.start": {
+    "fr": "Commencer",
+    "en": "Get started"
+  },
+  "onboarding.start.steps %@": {
+    "fr": "%@ pas",
+    "en": "%@ steps"
+  },
+  "onboarding.fromHealth": {
+    "fr": "Repris de Santé",
+    "en": "From Health"
+  },
+  "onboarding.name.title": {
+    "fr": "Comment on t'appelle ?",
+    "en": "What should we call you?"
+  },
+  "onboarding.name.subtitle": {
+    "fr": "C'est ce que tes amis verront.",
+    "en": "This is what your friends will see."
+  },
+  "onboarding.name.first": {
+    "fr": "Prénom",
+    "en": "First name"
+  },
+  "onboarding.name.username": {
+    "fr": "Pseudo",
+    "en": "Username"
+  },
+  "onboarding.name.username.help": {
+    "fr": "Tes amis te trouvent avec ce pseudo. Tu pourras le changer.",
+    "en": "Your friends can find you with it. You can change it later."
+  },
+  "onboarding.name.available": {
+    "fr": "Disponible",
+    "en": "Available"
+  },
+  "onboarding.name.taken": {
+    "fr": "Déjà pris. Essaie autre chose.",
+    "en": "Already taken. Try another one."
+  },
+  "onboarding.name.checking": {
+    "fr": "Vérification…",
+    "en": "Checking…"
+  },
+  "onboarding.healthStep.title": {
+    "fr": "Santé peut répondre à ta place",
+    "en": "Health can answer for you"
+  },
+  "onboarding.healthStep.subtitle": {
+    "fr": "Si l'app Santé connaît ces informations, on les remplit pour toi.",
+    "en": "If the Health app knows these details, we fill them in for you."
+  },
+  "onboarding.healthStep.measures": {
+    "fr": "Mon profil, mon poids et mes pas",
+    "en": "My profile, weight and steps"
+  },
+  "onboarding.healthStep.measures.detail": {
+    "fr": "Pour préparer ton plan et le suivre",
+    "en": "To prepare your plan and keep up with it"
+  },
+  "onboarding.healthStep.workouts": {
+    "fr": "Mes séances vers Santé",
+    "en": "My workouts to Health"
+  },
+  "onboarding.healthStep.workouts.detail": {
+    "fr": "À couper si ta montre les enregistre déjà",
+    "en": "Turn off if your watch already records them"
+  },
+  "onboarding.health.manual": {
+    "fr": "Je remplis moi-même",
+    "en": "I'll fill it in myself"
+  },
+  "onboarding.sex.title": {
+    "fr": "Quel est ton sexe ?",
+    "en": "What is your sex?"
+  },
+  "onboarding.sex.subtitle": {
+    "fr": "Il change le calcul des calories que ton corps brûle au repos.",
+    "en": "It changes how we estimate the calories your body burns at rest."
+  },
+  "onboarding.birthDate.title": {
+    "fr": "Ta date de naissance ?",
+    "en": "Your date of birth?"
+  },
+  "onboarding.height.title": {
+    "fr": "Combien mesures-tu ?",
+    "en": "How tall are you?"
+  },
+  "onboarding.weight.title": {
+    "fr": "Combien pèses-tu ?",
+    "en": "How much do you weigh?"
+  },
+  "onboarding.weight.subtitle": {
+    "fr": "Ce sera ta première pesée.",
+    "en": "This will be your first weigh-in."
+  },
+  "onboarding.job.title": {
+    "fr": "Au travail, tu es plutôt…",
+    "en": "At work, you are mostly…"
+  },
+  "onboarding.job.subtitle": {
+    "fr": "Ou en cours, si tu étudies. Le sport, on en parle à part.",
+    "en": "Or in class, if you study. Exercise is a separate question."
+  },
+  "onboarding.sessions.title": {
+    "fr": "Combien de séances par semaine ?",
+    "en": "How many workouts per week?"
+  },
+  "onboarding.sessions.subtitle": {
+    "fr": "En moyenne, en ce moment.",
+    "en": "On average, these days."
+  },
+  "onboarding.steps.title": {
+    "fr": "Combien de pas par jour ?",
+    "en": "How many steps per day?"
+  },
+  "onboarding.steps.subtitle": {
+    "fr": "En moyenne. Ton téléphone les compte déjà.",
+    "en": "On average. Your phone already counts them."
+  },
+  "onboarding.steps.average %@": {
+    "fr": "Santé : %@ pas en moyenne",
+    "en": "Health: %@ steps on average"
+  },
+  "onboarding.target.title": {
+    "fr": "Où veux-tu arriver ?",
+    "en": "Where do you want to get to?"
+  },
+  "onboarding.target.today": {
+    "fr": "Aujourd'hui",
+    "en": "Today"
+  },
+  "wheel.sessions": {
+    "fr": "séances",
+    "en": "workouts"
+  },
+  "wheel.steps": {
+    "fr": "pas",
+    "en": "steps"
+  },
+  "wheel.kcal": {
+    "fr": "kcal",
+    "en": "kcal"
+  },
+  "wheel.tenths": {
+    "fr": "Dixièmes",
+    "en": "Tenths"
+  },
+  "wheel.type": {
+    "fr": "Écrire au clavier",
+    "en": "Type it instead"
+  },
+  "wheel.useWheel": {
+    "fr": "Revenir à la roulette",
+    "en": "Back to the wheel"
+  },
+  "wheel.outOfRange %@ %@": {
+    "fr": "Entre un nombre de %1$@ à %2$@.",
+    "en": "Enter a number from %1$@ to %2$@."
+  },
+  "plan.goal.lose": {
+    "fr": "Perdre du poids",
+    "en": "Lose weight"
+  },
+  "plan.goal.lose.detail": {
+    "fr": "Doucement, en gardant tes muscles",
+    "en": "Gently, while keeping your muscle"
+  },
+  "plan.goal.maintain": {
+    "fr": "Rester en forme",
+    "en": "Stay in shape"
+  },
+  "plan.goal.maintain.detail": {
+    "fr": "Garder ton poids et progresser",
+    "en": "Keep your weight and make progress"
+  },
+  "plan.goal.gain": {
+    "fr": "Prendre du muscle",
+    "en": "Build muscle"
+  },
+  "plan.goal.gain.detail": {
+    "fr": "Manger un peu plus que ta dépense",
+    "en": "Eat a little more than you burn"
+  },
+  "plan.sex.other.detail": {
+    "fr": "On prend une moyenne entre les deux calculs",
+    "en": "We use the average of both formulas"
+  },
+  "plan.birthDate.hint": {
+    "fr": "Fais tourner la roue pour choisir ta date.",
+    "en": "Turn the wheel to choose your date."
+  },
+  "plan.toFill": {
+    "fr": "À renseigner",
+    "en": "To fill in"
+  },
+  "plan.target.title": {
+    "fr": "Quel poids vises-tu ?",
+    "en": "What weight are you aiming for?"
+  },
+  "plan.target.tooLow": {
+    "fr": "C'est trop bas pour ta taille.",
+    "en": "That is too low for your height."
+  },
+  "plan.target.tooLow.detail %@ %@": {
+    "fr": "Pour %1$@, le minimum est %2$@.",
+    "en": "For %1$@, the minimum is %2$@."
+  },
+  "plan.target.useMinimum %@": {
+    "fr": "Mettre %@",
+    "en": "Use %@"
+  },
+  "plan.target.aboveCurrent": {
+    "fr": "Pour perdre du poids, vise moins que ton poids actuel.",
+    "en": "To lose weight, aim below your current weight."
+  },
+  "plan.target.belowCurrent": {
+    "fr": "Pour prendre du muscle, vise plus que ton poids actuel.",
+    "en": "To build muscle, aim above your current weight."
+  },
+  "plan.minor": {
+    "fr": "Avant 18 ans, on ne propose pas de perdre du poids.",
+    "en": "We don't offer weight loss before 18."
+  },
+  "plan.minor.detail": {
+    "fr": "Tu grandis encore. Si ton poids t'inquiète, parles-en à un médecin.",
+    "en": "You are still growing. If your weight worries you, talk to a doctor."
+  },
+  "plan.maintainInstead": {
+    "fr": "Choisir « Rester en forme »",
+    "en": "Choose “Stay in shape”"
+  },
+  "plan.noRoom": {
+    "fr": "Ton poids est déjà au plus bas conseillé.",
+    "en": "Your weight is already at the lowest we recommend."
+  },
+  "plan.noRoom.detail": {
+    "fr": "En perdre encore serait trop peu pour ta taille.",
+    "en": "Losing more would be too little for your height."
+  },
+  "plan.pace.title": {
+    "fr": "À quel rythme ?",
+    "en": "At what pace?"
+  },
+  "plan.pace.easy": {
+    "fr": "Tranquille",
+    "en": "Gentle"
+  },
+  "plan.pace.steady": {
+    "fr": "Soutenu",
+    "en": "Steady"
+  },
+  "plan.pace.current": {
+    "fr": "Ton rythme actuel",
+    "en": "Your current pace"
+  },
+  "plan.pace.detail %@ %@": {
+    "fr": "%1$@ par semaine · %2$@ kcal",
+    "en": "%1$@ per week · %2$@ kcal"
+  },
+  "plan.pace.arrival %@ %@": {
+    "fr": "%1$@ vers le %2$@",
+    "en": "%1$@ around %2$@"
+  },
+  "plan.pace.noFaster": {
+    "fr": "On ne te propose pas plus rapide : il faudrait manger trop peu.",
+    "en": "We don't offer a faster pace: you would have to eat too little."
+  },
+  "plan.pace.none": {
+    "fr": "Aucun rythme ne convient.",
+    "en": "No pace works here."
+  },
+  "plan.pace.none.detail": {
+    "fr": "Même doucement, il faudrait manger trop peu.",
+    "en": "Even gently, you would have to eat too little."
+  },
+  "plan.intake": {
+    "fr": "À manger par jour",
+    "en": "To eat per day"
+  },
+  "plan.details.show": {
+    "fr": "Voir le calcul",
+    "en": "See the maths"
+  },
+  "plan.details.hide": {
+    "fr": "Masquer le calcul",
+    "en": "Hide the maths"
+  },
+  "plan.line.rest": {
+    "fr": "Ton corps au repos",
+    "en": "Your body at rest"
+  },
+  "plan.line.gestures": {
+    "fr": "Les petits gestes du quotidien",
+    "en": "Small everyday movements"
+  },
+  "plan.line.job": {
+    "fr": "Ton travail ou tes cours",
+    "en": "Your job or classes"
+  },
+  "plan.line.steps %@": {
+    "fr": "Tes %@ pas",
+    "en": "Your %@ steps"
+  },
+  "plan.line.sessions %@ %@": {
+    "fr": "%1$@ séances de %2$@ kcal, sur 7 jours",
+    "en": "%1$@ workouts of %2$@ kcal, over 7 days"
+  },
+  "plan.line.oneSession %@": {
+    "fr": "1 séance de %@ kcal, sur 7 jours",
+    "en": "1 workout of %@ kcal, over 7 days"
+  },
+  "plan.line.activity": {
+    "fr": "Ton activité",
+    "en": "Your activity"
+  },
+  "plan.line.adjustment": {
+    "fr": "L'écart mesuré sur tes pesées",
+    "en": "The gap measured from your weigh-ins"
+  },
+  "plan.line.digestion": {
+    "fr": "La digestion",
+    "en": "Digestion"
+  },
+  "plan.line.spent": {
+    "fr": "Tu dépenses",
+    "en": "You burn"
+  },
+  "plan.line.lose %@": {
+    "fr": "Pour perdre %@ par semaine",
+    "en": "To lose %@ per week"
+  },
+  "plan.line.gain %@": {
+    "fr": "Pour prendre %@ par semaine",
+    "en": "To gain %@ per week"
+  },
+  "plan.line.gap": {
+    "fr": "Écart avec ta dépense",
+    "en": "Difference from what you burn"
+  },
+  "plan.footer.arrival %@ %@": {
+    "fr": "%1$@ vers le **%2$@**. Ce sont des estimations : tu pourras les ajuster.",
+    "en": "%1$@ around **%2$@**. These are estimates: you can adjust them later."
+  },
+  "plan.footer": {
+    "fr": "Ce sont des estimations : tu pourras les ajuster.",
+    "en": "These are estimates: you can adjust them later."
+  },
+  "plan.problem.body": {
+    "fr": "Il manque une information sur ton corps.",
+    "en": "Some details about your body are missing."
+  },
+  "plan.problem.dateNeedsTarget": {
+    "fr": "Choisis un poids visé pour cette date.",
+    "en": "Choose a target weight for this date."
+  },
+  "plan.problem.pace": {
+    "fr": "Choisis un rythme.",
+    "en": "Choose a pace."
+  },
+  "plan.problem.tooFast": {
+    "fr": "Ce rythme est trop rapide. Choisis une date plus lointaine ou un rythme plus doux.",
+    "en": "This pace is too fast. Choose a later date or a gentler pace."
+  },
+  "plan.problem.steps": {
+    "fr": "L'objectif de pas doit être d'au moins 1 000.",
+    "en": "The step goal must be at least 1,000."
+  },
+  "plan.problem.calories": {
+    "fr": "Cet apport est trop bas.",
+    "en": "This intake is too low."
+  },
+  "plan.problem.sessions": {
+    "fr": "Le nombre de séances n'est pas valable.",
+    "en": "The number of workouts is not valid."
+  },
+  "plan.problem.other": {
+    "fr": "Un réglage avancé du site bloque ce plan. Ouvre-le sur le site pour le corriger.",
+    "en": "An advanced setting on the website blocks this plan. Open it there to fix it."
+  },
+  "plan.notice.floor": {
+    "fr": "Ton apport est au minimum conseillé : ce sera plus lent que le rythme choisi.",
+    "en": "Your intake is at the recommended minimum: it will be slower than the pace you chose."
+  },
+  "plan.notice.contradicts": {
+    "fr": "L'apport que tu fixes va dans l'autre sens que ton objectif.",
+    "en": "The intake you set goes against your goal."
+  },
+  "plan.notice.unbalanced": {
+    "fr": "L'apport que tu fixes ne garde pas ton poids stable.",
+    "en": "The intake you set won't keep your weight stable."
+  },
+  "plan.notice.macros": {
+    "fr": "Tes minimums de macros dépassent ton apport.",
+    "en": "Your macro minimums exceed your intake."
+  },
+  "plan.notice.reached": {
+    "fr": "Tu es déjà à ton poids visé.",
+    "en": "You are already at your target weight."
+  },
+  "plan.notice.far": {
+    "fr": "L'arrivée est lointaine : un objectif plus proche aide à tenir.",
+    "en": "It is a long way off: a closer goal is easier to stick to."
+  },
+  "plan.notice.aggressive": {
+    "fr": "C'est un rythme rapide pour ton poids.",
+    "en": "This is a fast pace for your weight."
+  },
+  "onboarding.start.sessions %lld": {
+    "fr": {
+      "one": "%lld séance",
+      "other": "%lld séances"
+    },
+    "en": {
+      "one": "%lld workout",
+      "other": "%lld workouts"
+    }
   }
 }

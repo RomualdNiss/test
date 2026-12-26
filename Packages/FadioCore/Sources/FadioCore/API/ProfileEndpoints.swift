@@ -9,6 +9,11 @@ public extension Endpoints {
         try .write(.patch, "/users/me", json: patch)
     }
 
+    /// Ce pseudo est-il libre ? Réponse : `UsernameAvailability`.
+    static func usernameAvailability(_ username: String) -> APIRequest {
+        .get("/users/username-availability", query: ["username": username])
+    }
+
     /// Mes données privées (notes médicales, clé OpenAI). En ligne seulement.
     static func privateData() -> APIRequest { .get("/users/me/private") }
 

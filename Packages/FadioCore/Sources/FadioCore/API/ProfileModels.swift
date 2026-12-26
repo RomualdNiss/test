@@ -198,6 +198,11 @@ public struct ProfilePatch: Encodable, Equatable, Sendable {
     }
 }
 
+/// `GET /users/username-availability`.
+public struct UsernameAvailability: Decodable, Equatable, Sendable {
+    public let available: Bool
+}
+
 /// `GET /users/me/private` : données chiffrées au repos.
 public struct PrivateData: Decodable, Equatable, Sendable {
     public var medicalNotes: String?

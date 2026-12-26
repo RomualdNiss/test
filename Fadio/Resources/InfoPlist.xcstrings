@@ -41,13 +41,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio reads your steps and weight from Health to add them to your log, without typing."
+            "value": "Fadio reads your steps and weight from Health for your log. At sign-up, your sex, date of birth and height pre-fill your plan."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie."
+            "value": "Fadio lit tes pas et ton poids dans Santé pour ton suivi. À l'inscription, ton sexe, ta date de naissance et ta taille préremplissent ton plan."
           }
         }
       }

@@ -14,11 +14,16 @@ public struct MealSlot: Codable, Equatable, Hashable, Sendable {
 /// Le plan d'énergie (`goalPlan` des réglages, `energyPlan` du brouillon de plan).
 /// Fusionné clé par clé côté serveur : n'envoyer que ce qui change.
 public struct EnergyPlan: Codable, Equatable, Hashable, Sendable {
+    /// Les macros conseillées au poids et au cap, recalculées avec le plan.
+    public static let suggestedMacros = "suggested"
+    /// Pour revenir à la répartition en % : une chaîne vide, car un champ `nil` ne part pas.
+    public static let percentMacros = ""
+
     /// `beginner` | `intermediate` | … (liste non documentée : on garde le texte).
     public var level: String?
     /// `adaptive` (l'activité en plus s'ajoute) | `fixed`.
     public var kcalInMode: String?
-    /// `floors` (minimums) | … (liste non documentée).
+    /// `suggested` (conseillées) | `floors` (minimums) | rien (en %).
     public var macroMode: String?
     public var proteinFloor: Double?
     /// `g/kg` | `g`.
@@ -331,17 +336,20 @@ public struct GoalPlanPreview: Decodable, Equatable, Sendable {
     public struct Pace: Decodable, Equatable, Sendable {
         public var weeklyKg: Double?
         public var dailyKcal: Double?
+        /// Le jour d'arrivée au rythme demandé (`targetDate` du serveur).
         public var etaDate: String?
         public var errors: [JSONValue]?
+        public var warnings: [String]?
 
-        private enum CodingKeys: String, CodingKey { case weeklyKg, dailyKcal, etaDate, errors }
+        private enum CodingKeys: String, CodingKey { case weeklyKg, dailyKcal, targetDate, etaDate, errors, warnings }
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             weeklyKg = c.lenientDouble(.weeklyKg)
             dailyKcal = c.lenientDouble(.dailyKcal)
-            etaDate = c.lenientString(.etaDate)
+            etaDate = c.lenientString(.targetDate) ?? c.lenientString(.etaDate)
             errors = c.lenient([JSONValue].self, .errors)
+            warnings = c.lenient([String].self, .warnings)
         }
 
         public var etaDay: DayKey? { etaDate.flatMap { DayKey(String($0.prefix(10))) } }
@@ -364,18 +372,74 @@ public struct GoalPlanPreview: Decodable, Equatable, Sendable {
         }
     }
 
+    /// La dépense, terme à terme (`plan.energy`).
+    public struct Energy: Decodable, Equatable, Sendable {
+        public var bmr: Double?
+        /// Le poste et les petits gestes ensemble.
+        public var dailyMovement: Double?
+        public var jobKcal: Double?
+        public var gesturesKcal: Double?
+        public var stepGoal: Double?
+        public var stepsKcal: Double?
+        public var sessionsPerWeek: Double?
+        public var kcalPerSession: Double?
+        /// Les séances lissées sur 7 jours.
+        public var sessionsKcal: Double?
+        public var activeKcal: Double?
+        public var measuredAdjustment: Double?
+        /// Niveau Facile : toute l'activité d'un bloc.
+        public var napKcal: Double?
+
+        private enum CodingKeys: String, CodingKey {
+            case bmr, dailyMovement, jobKcal, gesturesKcal, stepGoal, stepsKcal, sessionsPerWeek, kcalPerSession
+            case sessionsKcal, activeKcal, measuredAdjustment, napKcal
+        }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            bmr = c.lenientDouble(.bmr)
+            dailyMovement = c.lenientDouble(.dailyMovement)
+            jobKcal = c.lenientDouble(.jobKcal)
+            gesturesKcal = c.lenientDouble(.gesturesKcal)
+            stepGoal = c.lenientDouble(.stepGoal)
+            stepsKcal = c.lenientDouble(.stepsKcal)
+            sessionsPerWeek = c.lenientDouble(.sessionsPerWeek)
+            kcalPerSession = c.lenientDouble(.kcalPerSession)
+            sessionsKcal = c.lenientDouble(.sessionsKcal)
+            activeKcal = c.lenientDouble(.activeKcal)
+            measuredAdjustment = c.lenientDouble(.measuredAdjustment)
+            napKcal = c.lenientDouble(.napKcal)
+        }
+    }
+
     public struct Plan: Decodable, Equatable, Sendable {
         public var kcalInGoal: Double?
         public var tdee: Double?
         public var settingsPatch: Targets?
+        public var energy: Energy?
+        /// La digestion de l'apport visé, déjà dans `tdee`.
+        public var tef: Double?
+        /// Le rythme et l'arrivée que l'apport retenu donne vraiment.
+        public var effectiveWeeklyKg: Double?
+        public var effectiveTargetDate: String?
+        public var warnings: [String]?
 
-        private enum CodingKeys: String, CodingKey { case kcalInGoal, tdee, settingsPatch }
+        private enum CodingKeys: String, CodingKey {
+            case kcalInGoal, tdee, settingsPatch, energy, tef, effectiveWeeklyKg, effectiveTargetDate, warnings
+        }
+
+        public var effectiveTargetDay: DayKey? { effectiveTargetDate.flatMap { DayKey(String($0.prefix(10))) } }
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             kcalInGoal = c.lenientDouble(.kcalInGoal)
             tdee = c.lenientDouble(.tdee)
             settingsPatch = c.lenient(Targets.self, .settingsPatch)
+            energy = c.lenient(Energy.self, .energy)
+            tef = c.lenientDouble(.tef)
+            effectiveWeeklyKg = c.lenientDouble(.effectiveWeeklyKg)
+            effectiveTargetDate = c.lenientString(.effectiveTargetDate)
+            warnings = c.lenient([String].self, .warnings)
         }
     }
 

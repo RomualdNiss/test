@@ -1,7 +1,8 @@
 import SwiftUI
 import FadioFeatures
 
-/// Objectif et plan : chaque réglage est recalculé par le serveur (aperçu en ligne), puis enregistré d'un coup.
+/// Objectif et plan : le plan en haut, avec son calcul, puis les mêmes questions qu'à l'inscription. Chaque réponse
+/// est recalculée par le serveur (aperçu en ligne) ; rien n'est enregistré avant « Enregistrer le plan ».
 struct GoalPlanView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.fadioContext) private var context
@@ -33,32 +34,21 @@ private struct GoalPlanForm: View {
     @Bindable var model: GoalPlanEditorModel
     @Environment(NutritionMemory.self) private var nutrition: NutritionMemory?
     @State private var savedMessage = false
-
-    private var timeZone: TimeZone { context.timeZone() }
+    @State private var paces = PaceOffersModel()
 
     var body: some View {
         Form {
+            planSection
             goalSection
-            Section {
-                Stepper(value: $model.form.stepGoal, in: GoalPlanEditorModel.stepRange, step: 500) {
-                    LabeledContent("onboarding.goal.steps") { Text(model.form.stepGoal, format: .number) }
-                }
-                issue(.stepGoal)
-            }
-            .listRowBackground(Color.fadioSurface)
+            activitySection
+            bodySection
             caloriesSection
             if let nutrition { perMealSection(nutrition) }
-            previewSection
             refreshSection
             Section {
                 NavigationLink { GoalHistoryView() } label: {
                     Label("settings.goalPlan.history", systemImage: "clock.arrow.circlepath")
                 }
-                NavigationLink { ProfileEditView() } label: {
-                    Label("settings.goalPlan.body", systemImage: "figure.stand")
-                }
-            } footer: {
-                Text("settings.goalPlan.body.footer")
             }
             .listRowBackground(Color.fadioSurface)
         }
@@ -85,42 +75,65 @@ private struct GoalPlanForm: View {
         }
     }
 
+    // MARK: Plan
+
+    private var planSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: FadioSpacing.s) {
+                if model.neverPlanned {
+                    Label("settings.goalPlan.neverPlanned", systemImage: "info.circle")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.fadioAmberText)
+                }
+                planContent
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+    }
+
+    @ViewBuilder
+    private var planContent: some View {
+        switch model.preview {
+        case .idle:
+            if model.issues.isEmpty {
+                PlanComputing()
+            } else {
+                Text("settings.goalPlan.fixFirst").foregroundStyle(Color.fadioInk2)
+            }
+        case .loading:
+            PlanComputing()
+        case .offline:
+            Label("settings.goalPlan.offline", systemImage: "wifi.slash").foregroundStyle(Color.fadioInk2)
+        case .failed(let error):
+            PlanFailure(error: error) { await model.refreshPreview(using: context.reader) }
+        case .loaded(let preview):
+            PlanSummary(preview: preview, goal: model.form.goalType, targetKg: model.form.targetWeightKg, today: model.today, foldsDetails: true)
+            if !preview.canSave { PlanProblems(problems: preview.problems) }
+        }
+    }
+
     // MARK: Cap
 
     private var goalSection: some View {
         Section {
-            Picker("onboarding.goal.type", selection: $model.form.goalType) {
-                ForEach(GoalType.allCases, id: \.self) { goal in
-                    Text(goal.settingsTitleKey).tag(goal)
-                }
-            }
-            .pickerStyle(.segmented)
-            .onChange(of: model.form.goalType) { model.goalTypeChanged() }
-
+            QuestionRow(title: "onboarding.goal.type", answer: PlanText.goal(model.form.goalType), question: "onboarding.goal.title",
+                        value: goalBinding) { GoalQuestion(goal: $0) }
+            issue(.goalType)
             if model.form.goalType != .maintain {
-                Stepper(value: $model.form.targetWeightKg, in: GoalPlanEditorModel.weightRange, step: 0.5) {
-                    LabeledContent("onboarding.goal.target") { Text(verbatim: Format.kg(model.form.targetWeightKg)) }
+                QuestionRow(title: "onboarding.goal.target", answer: Format.kg(model.form.targetWeightKg), question: "plan.target.title",
+                            value: $model.form.targetWeightKg.asOptional, isValid: isValidTarget) {
+                    TargetWheel(goal: model.form.goalType, currentKg: model.form.currentWeightKg, heightCm: model.form.heightCm, target: $0)
                 }
-                .accessibilityValue(Text(verbatim: Format.kg(model.form.targetWeightKg)))
                 issue(.targetWeightKg)
-
-                Picker("settings.goalPlan.paceMode", selection: $model.form.paceMode) {
-                    Text("settings.goalPlan.paceMode.weekly").tag(GoalPlanEditorModel.PaceMode.weekly)
-                    Text("settings.goalPlan.paceMode.date").tag(GoalPlanEditorModel.PaceMode.date)
+                QuestionRow(title: "settings.goalPlan.paceMode", answer: paceAnswer, question: "plan.pace.title",
+                            value: paceBinding, isValid: { $0.isComplete }) { choice in
+                    PaceQuestion(choice: choice, model: model, paces: paces, reader: context.reader)
                 }
-                switch model.form.paceMode {
-                case .weekly:
-                    Picker("onboarding.goal.pace", selection: $model.form.weeklyKg) {
-                        ForEach(GoalPlanEditorModel.paceOptions(including: model.form.weeklyKg), id: \.self) { kg in
-                            Text("settings.goalPlan.perWeek \(Format.kg(kg))").tag(kg)
-                        }
-                    }
-                    issue(.weeklyKg)
-                case .date:
-                    DatePicker("settings.goalPlan.targetDate", selection: targetDateBinding,
-                               in: dateRange, displayedComponents: .date)
-                    issue(.targetDate)
-                }
+                issue(.weeklyKg)
+                issue(.targetDate)
             }
         } header: {
             Text("settings.goalPlan.goal")
@@ -128,15 +141,65 @@ private struct GoalPlanForm: View {
         .listRowBackground(Color.fadioSurface)
     }
 
-    private var targetDateBinding: Binding<Date> {
+    private var goalBinding: Binding<GoalType?> {
         Binding(
-            get: { (model.form.targetDate ?? context.today.adding(days: 90)).settingsDate(in: timeZone) },
-            set: { model.form.targetDate = DayKey(date: $0, timeZone: timeZone) }
+            get: { model.form.goalType },
+            set: { goal in
+                guard let goal, goal != model.form.goalType else { return }
+                model.form.goalType = goal
+                model.goalTypeChanged()
+            }
         )
     }
 
-    private var dateRange: ClosedRange<Date> {
-        context.today.adding(days: 7).settingsDate(in: timeZone)...context.today.adding(days: 3 * 365).settingsDate(in: timeZone)
+    private func isValidTarget(_ target: Double?) -> Bool {
+        guard let target else { return false }
+        return PlanRules.targetProblem(goal: model.form.goalType, targetKg: target, currentKg: model.form.currentWeightKg,
+                                       heightCm: model.form.heightCm) == nil
+    }
+
+    private var paceAnswer: String? {
+        switch model.form.paceMode {
+        case .weekly: return String(localized: "settings.goalPlan.perWeek \(Format.weeklyKg(model.form.weeklyKg))")
+        case .date: return model.form.targetDate.map { String(localized: "settings.goalPlan.forDay \(PlanText.day($0, today: model.today))") }
+        }
+    }
+
+    private var paceBinding: Binding<PaceChoice> {
+        Binding(
+            get: { PaceChoice(mode: model.form.paceMode, weeklyKg: model.form.weeklyKg, targetDate: model.form.targetDate) },
+            set: { choice in
+                model.form.paceMode = choice.mode
+                if let weekly = choice.weeklyKg { model.form.weeklyKg = weekly }
+                if choice.mode == .date { model.form.targetDate = choice.targetDate }
+            }
+        )
+    }
+
+    // MARK: Activité et corps
+
+    private var activitySection: some View {
+        Section {
+            ActivityQuestionRows(job: $model.form.activityLevel, sessions: $model.form.sessionsPerWeek)
+            QuestionRow(title: "onboarding.goal.steps", answer: model.form.stepGoal.formatted(), question: "onboarding.steps.title",
+                        subtitle: "onboarding.steps.subtitle", value: $model.form.stepGoal.asDouble, isValid: { $0 != nil }) {
+                NumberWheel(spec: .steps, value: $0, start: WheelStart.steps)
+            }
+            issue(.stepGoal)
+        } header: {
+            Text("settings.goalPlan.activity")
+        }
+        .listRowBackground(Color.fadioSurface)
+    }
+
+    private var bodySection: some View {
+        Section {
+            BodyQuestionRows(sex: $model.form.sex, birthDate: $model.form.birthDate, heightCm: $model.form.heightCm,
+                             weightKg: $model.form.currentWeightKg, weightFollowsJournal: model.weightFollowsJournal, today: model.today)
+        } header: {
+            Text("settings.goalPlan.body")
+        }
+        .listRowBackground(Color.fadioSurface)
     }
 
     // MARK: Protéines par repas
@@ -164,56 +227,23 @@ private struct GoalPlanForm: View {
                 Text("settings.goalPlan.calorieMode.manual").tag(CalorieMode.manual)
             }
             if model.form.calorieMode == .manual {
-                Stepper(value: $model.form.manualKcalIn, in: GoalPlanEditorModel.kcalRange, step: 50) {
-                    LabeledContent("settings.goalPlan.manualKcal") {
-                        Text("settings.kcal \(Format.whole(model.form.manualKcalIn))")
-                    }
+                QuestionRow(title: "settings.goalPlan.manualKcal", answer: String(localized: "settings.kcal \(Format.whole(model.form.manualKcalIn))"),
+                            question: "settings.goalPlan.manualKcal.title", value: $model.form.manualKcalIn.asOptional, isValid: { $0 != nil }) {
+                    NumberWheel(spec: .calories, value: $0, start: 2_000)
                 }
                 issue(.manualKcalIn)
             }
+            Toggle(isOn: $model.form.suggestedMacros) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("settings.goalPlan.suggestedMacros")
+                    Text("settings.goalPlan.suggestedMacros.detail")
+                        .font(.footnote)
+                        .foregroundStyle(Color.fadioInk2)
+                }
+            }
+            .tint(.fadioViolet)
         } footer: {
             Text(model.form.calorieMode == .auto ? LocalizedStringKey("settings.goalPlan.calorieMode.auto.footer") : "settings.goalPlan.calorieMode.manual.footer")
-        }
-        .listRowBackground(Color.fadioSurface)
-    }
-
-    // MARK: Aperçu
-
-    private var previewSection: some View {
-        Section {
-            switch model.preview {
-            case .idle:
-                if !model.issues.isEmpty {
-                    Text("settings.goalPlan.fixFirst").foregroundStyle(.secondary)
-                } else {
-                    HStack {
-                        ProgressView()
-                        Text("onboarding.plan.computing").foregroundStyle(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            case .loading:
-                HStack {
-                    ProgressView()
-                    Text("onboarding.plan.computing").foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-            case .offline:
-                Label("settings.goalPlan.offline", systemImage: "wifi.slash")
-                    .foregroundStyle(.secondary)
-            case .failed(let error):
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(verbatim: error.userMessage)
-                    Button("action.retry") { Task { await model.refreshPreview(using: context.reader) } }
-                        .frame(minHeight: 44)
-                }
-            case .loaded(let preview):
-                PlanFigures(preview: preview, context: context)
-            }
-        } header: {
-            Text("onboarding.plan.title")
-        } footer: {
-            Text("onboarding.plan.footer")
         }
         .listRowBackground(Color.fadioSurface)
     }
@@ -316,40 +346,72 @@ private struct GoalPlanForm: View {
     }
 }
 
-/// Les chiffres du plan, tels que le serveur les donne.
-private struct PlanFigures: View {
-    let preview: GoalPlanPreview
-    let context: FadioContext
+/// Le rythme choisi : tant par semaine, ou une date à tenir.
+struct PaceChoice: Equatable {
+    var mode: GoalPlanEditorModel.PaceMode
+    var weeklyKg: Double?
+    var targetDate: DayKey?
+
+    var isComplete: Bool { mode == .weekly ? weeklyKg != nil : targetDate != nil }
+}
+
+/// Les cartes de rythme de l'inscription, avec en plus « Pour une date ».
+private struct PaceQuestion: View {
+    @Binding var choice: PaceChoice
+    let model: GoalPlanEditorModel
+    let paces: PaceOffersModel
+    let reader: CachingReader
+    @Environment(\.dismiss) private var dismiss
+
+    private static let utc = TimeZone(identifier: "UTC") ?? .current
 
     var body: some View {
-        if let kcal = preview.plan?.settingsPatch?.kcalInGoal ?? preview.plan?.kcalInGoal {
-            LabeledContent("plan.kcal") { Text("settings.kcal \(Format.whole(kcal))") }
-        }
-        if let targets = preview.plan?.settingsPatch {
-            if let protein = targets.proteinGoal { LabeledContent("plan.protein") { Text(verbatim: Format.grams(protein)) } }
-            if let carbs = targets.carbsGoal { LabeledContent("plan.carbs") { Text(verbatim: Format.grams(carbs)) } }
-            if let fat = targets.fatGoal { LabeledContent("plan.fat") { Text(verbatim: Format.grams(fat)) } }
-        }
-        if let tdee = preview.plan?.tdee {
-            LabeledContent("settings.goalPlan.tdee") { Text("settings.kcal \(Format.whole(tdee))") }
-        }
-        if let weekly = preview.pace?.weeklyKg {
-            LabeledContent("onboarding.goal.pace") { Text("settings.goalPlan.perWeek \(Format.kg(abs(weekly)))") }
-        }
-        if let eta = preview.pace?.etaDay {
-            LabeledContent("plan.eta") {
-                context.dayText(eta.settingsDate(in: context.timeZone()), .dateTime.day().month(.wide).year())
+        VStack(alignment: .leading, spacing: FadioSpacing.s) {
+            PaceCards(paces: paces, weeklyKg: weekly, targetKg: model.form.targetWeightKg, today: model.today, retry: load) {
+                model.form.goalType = .maintain
+                model.goalTypeChanged()
+                dismiss()
+            }
+            ChoiceCard("settings.goalPlan.paceMode.date", detail: Text("settings.goalPlan.paceMode.date.detail"), isSelected: choice.mode == .date) {
+                choice.mode = .date
+                if choice.targetDate == nil { choice.targetDate = model.today.adding(days: 90) }
+            }
+            if choice.mode == .date {
+                FadioCard(padding: FadioSpacing.s) {
+                    DatePicker("settings.goalPlan.targetDate", selection: day, in: range, displayedComponents: .date)
+                        .datePickerStyle(.wheel)
+                        .labelsHidden()
+                        .environment(\.timeZone, Self.utc)
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
-        ForEach(Array(preview.issueMessages().enumerated()), id: \.offset) { item in
-            Label {
-                Text(verbatim: item.element.message)
-            } icon: {
-                Image(systemName: "exclamationmark.circle").foregroundStyle(Color.fadioCoralText)
-            }
-        }
-        if !preview.canSave && preview.issueMessages().isEmpty {
-            Text("settings.goalPlan.cannotSave").foregroundStyle(.secondary)
+        .task { await load() }
+    }
+
+    /// Aucune carte n'est cochée quand on vise une date.
+    private var weekly: Binding<Double?> {
+        Binding(
+            get: { choice.mode == .weekly ? choice.weeklyKg : nil },
+            set: { choice.mode = .weekly; choice.weeklyKg = $0 }
+        )
+    }
+
+    private var day: Binding<Date> {
+        Binding(
+            get: { (choice.targetDate ?? model.today.adding(days: 90)).settingsDate(in: Self.utc) },
+            set: { choice.targetDate = DayKey(date: $0, timeZone: Self.utc) }
+        )
+    }
+
+    private var range: ClosedRange<Date> {
+        model.today.adding(days: 7).settingsDate(in: Self.utc)...model.today.adding(days: 3 * 365).settingsDate(in: Self.utc)
+    }
+
+    private func load() async {
+        let options = GoalPlanEditorModel.paceOptions(including: model.form.weeklyKg)
+        await paces.load(paces: options, draft: { model.draft(weekly: $0) }) { draft in
+            try await reader.fetchLive(Endpoints.goalPlanPreview(draft))
         }
     }
 }

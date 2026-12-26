@@ -3,7 +3,7 @@ import Observation
 
 /// L'objectif et le plan : le cap (perdre, maintenir, prendre), le rythme, les pas, les calories.
 /// Chaque réglage est montré tel que le serveur le calcule (`/goal-plan/preview`, en ligne) ; rien n'est recalculé ici.
-/// Le corps vient du profil enregistré (il s'édite dans l'écran Profil).
+/// Le corps et l'activité s'y règlent aussi, avec les mêmes questions qu'à l'inscription : tout part ensemble.
 @MainActor
 @Observable
 public final class GoalPlanEditorModel {
@@ -18,15 +18,28 @@ public final class GoalPlanEditorModel {
         public var stepGoal: Int = 8000
         public var calorieMode: CalorieMode = .auto
         public var manualKcalIn: Double = 2000
+        /// Les macros au poids et au cap ; sinon, la répartition déjà enregistrée.
+        public var suggestedMacros = false
+        // Le corps et l'activité (`nil` = pas renseigné).
+        public var sex: Sex?
+        public var birthDate: DayKey?
+        public var heightCm: Double?
+        public var currentWeightKg: Double?
+        public var activityLevel: ActivityLevel?
+        public var sessionsPerWeek: Int?
 
         public init() {}
     }
 
-    public enum Field: String, Sendable { case targetWeightKg, weeklyKg, targetDate, stepGoal, manualKcalIn }
+    public enum Field: String, Sendable { case goalType, targetWeightKg, weeklyKg, targetDate, stepGoal, manualKcalIn }
 
     public enum Issue: String, Equatable, Sendable {
         /// Perdre vers un poids plus haut, ou prendre vers un poids plus bas.
         case targetWrongSide
+        /// Sous le poids minimum pour sa taille (`minimumTargetKg`).
+        case targetTooLow
+        /// Pas de perte de poids avant 18 ans.
+        case tooYoungToLose
         case outOfRange
         case dateInPast
     }
@@ -51,21 +64,25 @@ public final class GoalPlanEditorModel {
         case failed(APIError)
     }
 
-    public static let paceOptions: [Double] = [0.25, 0.5, 0.75, 1.0]
+    public static let paceOptions: [Double] = PlanRules.paces
 
-    /// Les rythmes proposés, avec celui déjà choisi ailleurs (0,3 kg sur le site) : sans lui, la ligne restait vide.
+    /// Les rythmes proposés, avec celui déjà choisi ailleurs (0,3 kg sur le site) : on ne le retire pas.
     public static func paceOptions(including current: Double) -> [Double] {
         paceOptions.contains(current) ? paceOptions : (paceOptions + [current]).sorted()
     }
 
     public static let weightRange: ClosedRange<Double> = 30...300
-    public static let stepRange: ClosedRange<Int> = 0...50_000
+    public static let stepRange: ClosedRange<Int> = PlanRules.stepRange.lowerBound...50_000
     public static let kcalRange: ClosedRange<Double> = 1000...6000
 
     public var form = Form()
     public private(set) var original = Form()
-    /// Le poids actuel connu (profil), pour vérifier le sens de l'objectif.
-    public private(set) var currentWeightKg: Double?
+    /// Le poids actuel connu, pour vérifier le sens de l'objectif.
+    public var currentWeightKg: Double? { form.currentWeightKg }
+    /// Vrai quand le poids suit la dernière pesée : il se change en se pesant, pas ici.
+    public let weightFollowsJournal: Bool
+    /// Vrai pour un compte dont les calories n'ont jamais été calculées (3 200 kcal d'usine, aucune macro).
+    public private(set) var neverPlanned = false
     public private(set) var settings: Loadable<UserSettings> = .idle
     public private(set) var history: Loadable<GoalHistory> = .idle
     public private(set) var preview: PreviewState = .idle
@@ -73,14 +90,20 @@ public final class GoalPlanEditorModel {
     public private(set) var isSaving = false
     public private(set) var saveErrors = ServerFormErrors()
     public private(set) var lastSaved: GoalPlanSaveResult?
-    private let today: DayKey
+    public let today: DayKey
 
     public init(profile: UserProfile?, today: DayKey) {
         self.today = today
         var form = Form()
         // Un poids à 0 en base n'est pas un poids (il fausserait « cible du mauvais côté »).
         let current = MeasuredValues.present(profile?.currentWeightKg)
-        currentWeightKg = current
+        form.currentWeightKg = current
+        if let value = profile?.sexValue, value != .unknown { form.sex = value }
+        form.birthDate = profile?.birthDay
+        form.heightCm = MeasuredValues.present(profile?.heightCm)
+        form.activityLevel = profile?.activityLevelValue
+        form.sessionsPerWeek = profile?.trainingDaysPerWeek
+        weightFollowsJournal = profile?.weightFollowsJournal ?? false
         if let goal = profile?.goalTypeValue { form.goalType = goal }
         form.targetWeightKg = MeasuredValues.present(profile?.targetWeightKg) ?? current ?? 70
         if let weekly = profile?.weeklyTargetKg, weekly != 0 { form.weeklyKg = abs(weekly) }
@@ -98,12 +121,25 @@ public final class GoalPlanEditorModel {
         settings = await reader.load(Endpoints.settings(), previous: settings)
         if let value = settings.value, form == original {
             if let steps = value.stepGoal { form.stepGoal = Int(steps.rounded()) }
+            form.suggestedMacros = value.goalPlan?.macroMode == EnergyPlan.suggestedMacros
             if value.autoKcalGoal == false {
                 form.calorieMode = .manual
                 if let kcal = value.kcalInGoal { form.manualKcalIn = kcal }
             }
             original = form
+            neverPlanned = Self.isUntouched(value)
+            if neverPlanned {
+                // Le vrai plan est proposé tout de suite : il reste à l'enregistrer.
+                form.calorieMode = .auto
+                form.suggestedMacros = true
+            }
         }
+    }
+
+    /// L'apport d'usine et pas une macro : personne n'a choisi ça, l'ancienne inscription l'a laissé.
+    static func isUntouched(_ settings: UserSettings) -> Bool {
+        settings.autoKcalGoal == false && settings.kcalInGoal == 3_200
+            && [settings.proteinGoal, settings.carbsGoal, settings.fatGoal].allSatisfy { ($0 ?? 0) == 0 }
     }
 
     public func loadHistory(using reader: CachingReader) async {
@@ -115,9 +151,21 @@ public final class GoalPlanEditorModel {
 
     public var hasChanges: Bool { form != original }
 
-    /// Le brouillon envoyé au serveur : le cap complet ; le corps est pris dans le profil enregistré.
-    public var draft: GoalPlanDraft {
-        let f = form
+    /// Le brouillon envoyé au serveur : le cap complet, et du corps seulement ce qui a changé.
+    public var draft: GoalPlanDraft { draft(for: form) }
+
+    /// Le même brouillon à un autre rythme, pour comparer les cartes.
+    public func draft(weekly: Double) -> GoalPlanDraft? {
+        guard form.goalType != .maintain, issues[.targetWeightKg] == nil, issues[.goalType] == nil else { return nil }
+        var other = form
+        other.paceMode = .weekly
+        other.weeklyKg = weekly
+        // Les cartes disent l'apport calculé, même quand la personne fixe le sien.
+        other.calorieMode = .auto
+        return draft(for: other)
+    }
+
+    private func draft(for f: Form) -> GoalPlanDraft {
         var draft = GoalPlanDraft(goalType: f.goalType, stepGoal: f.stepGoal, calorieMode: f.calorieMode)
         if f.goalType != .maintain {
             draft.targetWeightKg = f.targetWeightKg
@@ -127,18 +175,33 @@ public final class GoalPlanEditorModel {
             }
         }
         if f.calorieMode == .manual { draft.manualKcalIn = f.manualKcalIn }
+        if f.suggestedMacros != original.suggestedMacros {
+            draft.energyPlan = EnergyPlan(macroMode: f.suggestedMacros ? EnergyPlan.suggestedMacros : EnergyPlan.percentMacros)
+        }
+        var body = GoalPlanDraft.Body()
+        if f.sex != original.sex { body.sex = f.sex }
+        if f.birthDate != original.birthDate { body.birthDate = f.birthDate }
+        if f.heightCm != original.heightCm { body.heightCm = f.heightCm }
+        if !weightFollowsJournal, f.currentWeightKg != original.currentWeightKg { body.currentWeightKg = f.currentWeightKg }
+        if f.activityLevel != original.activityLevel { body.activityLevel = f.activityLevel }
+        if f.sessionsPerWeek != original.sessionsPerWeek { body.trainingDaysPerWeek = f.sessionsPerWeek }
+        if body != GoalPlanDraft.Body() { draft.body = body }
         return draft
     }
+
+    /// Le poids le plus bas qu'on accepte de viser pour sa taille.
+    public var minimumTargetKg: Double? { PlanRules.minimumTargetKg(heightCm: form.heightCm) }
 
     public var issues: [Field: Issue] {
         var issues: [Field: Issue] = [:]
         let f = form
         if f.goalType != .maintain {
-            if !Self.weightRange.contains(f.targetWeightKg) {
-                issues[.targetWeightKg] = .outOfRange
-            } else if let current = currentWeightKg {
-                if f.goalType == .lose, f.targetWeightKg >= current { issues[.targetWeightKg] = .targetWrongSide }
-                if f.goalType == .gain, f.targetWeightKg <= current { issues[.targetWeightKg] = .targetWrongSide }
+            if f.goalType == .lose, PlanRules.isMinor(birthDate: f.birthDate, today: today) { issues[.goalType] = .tooYoungToLose }
+            switch PlanRules.targetProblem(goal: f.goalType, targetKg: f.targetWeightKg, currentKg: f.currentWeightKg, heightCm: f.heightCm) {
+            case .outOfRange: issues[.targetWeightKg] = .outOfRange
+            case .wrongSide: issues[.targetWeightKg] = .targetWrongSide
+            case .tooLow: issues[.targetWeightKg] = .targetTooLow
+            case nil: break
             }
             switch f.paceMode {
             case .weekly:
@@ -160,8 +223,8 @@ public final class GoalPlanEditorModel {
     public func goalTypeChanged() {
         guard let current = currentWeightKg else { return }
         switch form.goalType {
-        case .lose where form.targetWeightKg >= current: form.targetWeightKg = max(Self.weightRange.lowerBound, current - 5)
-        case .gain where form.targetWeightKg <= current: form.targetWeightKg = min(Self.weightRange.upperBound, current + 5)
+        case .lose where form.targetWeightKg >= current, .gain where form.targetWeightKg <= current:
+            form.targetWeightKg = PlanRules.startingTargetKg(goal: form.goalType, currentKg: current, heightCm: form.heightCm)
         case .maintain: form.targetWeightKg = current
         default: break
         }
@@ -205,6 +268,7 @@ public final class GoalPlanEditorModel {
             let result: GoalPlanSaveResult = try await reader.fetchLive(Endpoints.saveGoalPlan(draft))
             lastSaved = result
             original = form
+            neverPlanned = false
             return true
         } catch {
             saveErrors = ServerFormErrors(error.settingsAPIError)

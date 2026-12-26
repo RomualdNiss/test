@@ -76,6 +76,10 @@ final class DemoSender: APISending, @unchecked Sendable {
         if request.method == .get, let json = data.socialPeopleJSON(path: request.path, query: request.query) {
             return HTTPResponse(status: 200, headers: [:], body: Data(json.utf8))
         }
+        // L'aperçu du plan suit le rythme demandé, comme le vrai serveur.
+        if request.method == .post, request.path == "/goal-plan/preview" {
+            return HTTPResponse(status: 200, headers: [:], body: Data(data.goalPlanPreviewJSON(request.body).utf8))
+        }
         let response = try await base.send(request)
         if request.method == .get, request.path == "/entries",
            let json = data.recapEntriesJSON(matching: request.query, base: response.body) {

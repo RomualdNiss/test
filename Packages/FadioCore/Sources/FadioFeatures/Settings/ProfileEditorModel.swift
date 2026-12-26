@@ -51,7 +51,7 @@ public final class ProfileEditorModel {
     public static let heightRange: ClosedRange<Double> = 100...250
     public static let weightRange: ClosedRange<Double> = 30...300
     public static let bodyFatRange: ClosedRange<Double> = 3...70
-    public static let trainingDaysRange: ClosedRange<Int> = 0...7
+    public static let trainingDaysRange: ClosedRange<Int> = PlanRules.sessionsRange
     public static let maxNameLength = 60
     public static let maxBioLength = 280
 
@@ -110,13 +110,8 @@ public final class ProfileEditorModel {
         return issues
     }
 
-    /// 3 à 30 caractères : lettres, chiffres, `_`, `.` ou `-`.
-    public static func isValidUsername(_ name: String) -> Bool {
-        guard (3...30).contains(name.count) else { return false }
-        return name.unicodeScalars.allSatisfy { scalar in
-            (scalar.isASCII && CharacterSet.alphanumerics.contains(scalar)) || "_.-".unicodeScalars.contains(scalar)
-        }
-    }
+    /// La règle du serveur, qui met lui-même en minuscules.
+    public static func isValidUsername(_ name: String) -> Bool { UsernameRules.isValid(name.lowercased()) }
 
     /// L'erreur du serveur pour un champ, s'il y en a une.
     public func serverError(for field: Field) -> String? { serverErrors.byField[field.rawValue] }

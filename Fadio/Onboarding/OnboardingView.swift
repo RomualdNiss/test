@@ -1,529 +1,476 @@
 import SwiftUI
-import FadioCore
 import FadioFeatures
 
-/// L'onboarding (prototype : `obHTML`) : trois écrans d'accueil avec la mascotte, le corps, le cap, puis
-/// « Ton plan est prêt ». Les champs envoyés à l'API sont ceux d'`OnboardingModel` (profil, puis plan).
+/// L'inscription : une question par écran, jamais de réponse décidée à la place de la personne, puis le plan
+/// avec son calcul. Les questions sont celles des réglages (`Fadio/Plan`).
 struct OnboardingView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var model = OnboardingModel()
+    @State private var model = OnboardingModel(today: DayKey(date: .now, timeZone: .current),
+                                               healthAvailable: HealthSyncHub.controller.isAvailable)
     @State private var didPrefill = false
+    /// Au clavier, la valeur de départ de la roulette n'est plus proposée.
+    @State private var isTyping = false
+    @State private var isAskingHealth = false
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                OnboardingProgress(step: model.stepNumber, count: OnboardingModel.stepCount)
-                    .padding(.horizontal, FadioSpacing.l)
-                    .padding(.top, FadioSpacing.xs)
-                Group {
-                    switch model.step {
-                    case .welcome:
-                        IntroPage(pose: .hello, titleKey: "onboarding.intro.welcome.title", bodyKey: "onboarding.intro.welcome.body")
-                    case .logging:
-                        IntroPage(pose: .letsgo, titleKey: "onboarding.intro.log.title", bodyKey: "onboarding.intro.log.body")
-                    case .friends:
-                        IntroPage(pose: .celebrate, titleKey: "onboarding.intro.friends.title", bodyKey: "onboarding.intro.friends.body")
-                    case .body:
-                        BodyStep(model: model)
-                    case .goal:
-                        GoalStep(model: model)
-                    case .done:
-                        DoneStep(model: model)
-                    }
-                }
-                .id(model.step)
-                .transition(stepTransition)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        VStack(spacing: 0) {
+            topBar
+            ScrollView {
+                VStack(alignment: .leading, spacing: FadioSpacing.m) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(FadioSpacing.l)
             }
-            .background(Color.fadioBackground)
-            .toolbar(.hidden, for: .navigationBar)
-            .safeAreaInset(edge: .bottom) { bottomBar }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
+            .id(model.step)
+            .transition(stepTransition)
         }
+        .background(Color.fadioBackground.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) { bottomBar }
         .onAppear {
-            // Une seule fois : revenir sur l'écran ne doit pas effacer ce qui a été réglé.
+            // Une seule fois : revenir sur l'écran ne doit pas effacer ce qui a été répondu.
             guard !didPrefill else { return }
             didPrefill = true
-            model.prefill(from: app.profile)
+            model.prefill(from: app.profile, appleFirstName: AppleGivenName.value)
         }
     }
 
     private var stepTransition: AnyTransition {
-        if reduceMotion { return AnyTransition.opacity }
-        return AnyTransition.asymmetric(insertion: AnyTransition.move(edge: .trailing).combined(with: AnyTransition.opacity),
-                                        removal: AnyTransition.opacity)
+        if reduceMotion { return .opacity }
+        return .asymmetric(insertion: .move(edge: model.isGoingBack ? .leading : .trailing).combined(with: .opacity), removal: .opacity)
+    }
+
+    // MARK: En-tête
+
+    private var topBar: some View {
+        HStack(spacing: FadioSpacing.xs) {
+            Button {
+                move { model.back() }
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.headline.weight(.heavy))
+                    .foregroundStyle(Color.fadioVioletText)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(Text("action.back"))
+            .opacity(model.isFirstStep ? 0 : 1)
+            .disabled(model.isFirstStep || model.isWorking)
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.fadioTrack)
+                    Capsule().fill(Color.fadioViolet).frame(width: proxy.size.width * model.progress)
+                }
+            }
+            .frame(height: 6)
+            .animation(reduceMotion ? nil : FadioMotion.smooth, value: model.progress)
+            .accessibilityElement()
+            .accessibilityLabel(Text("onboarding.progress \((model.path.firstIndex(of: model.step) ?? 0) + 1) \(model.path.count)"))
+        }
+        .padding(.leading, FadioSpacing.xs)
+        .padding(.trailing, FadioSpacing.l)
+    }
+
+    // MARK: Questions
+
+    @ViewBuilder
+    private var content: some View {
+        switch model.step {
+        case .name:
+            NameStep(model: model)
+        case .goal:
+            QuestionHeader("onboarding.goal.title")
+            GoalQuestion(goal: $model.answers.goalType)
+        case .health:
+            HealthStep(model: model, isAsking: isAskingHealth)
+        case .sex:
+            QuestionHeader("onboarding.sex.title", subtitle: "onboarding.sex.subtitle")
+            healthTag(.sex)
+            SexQuestion(sex: $model.answers.sex)
+        case .birthDate:
+            QuestionHeader("onboarding.birthDate.title")
+            healthTag(.birthDate)
+            BirthDateWheel(birthDate: $model.answers.birthDate, today: model.today)
+            if model.answers.isTooYoungToLose(today: model.today) {
+                PlanGuard(title: "plan.minor", detail: Text("plan.minor.detail"), button: Text("plan.maintainInstead")) { model.switchToMaintain() }
+            }
+        case .height:
+            QuestionHeader("onboarding.height.title")
+            healthTag(.height)
+            NumberWheel(spec: .height, value: $model.answers.heightCm, start: startValue ?? 170) { isTyping = $0 }
+        case .weight:
+            QuestionHeader("onboarding.weight.title", subtitle: "onboarding.weight.subtitle")
+            healthTag(.weight)
+            if model.answers.weightFollowsJournal {
+                // Déjà pesé : le poids se change dans le journal.
+                Text(verbatim: model.answers.weightKg.map { Format.kg($0) } ?? "—").font(.largeTitle.weight(.black))
+                Text("settings.profile.weightFromJournal").font(.footnote).foregroundStyle(Color.fadioInk2)
+            } else {
+                NumberWheel(spec: .weight, value: $model.answers.weightKg, start: startValue ?? 70) { isTyping = $0 }
+            }
+        case .job:
+            QuestionHeader("onboarding.job.title", subtitle: "onboarding.job.subtitle")
+            JobQuestion(job: $model.answers.job)
+        case .sessions:
+            QuestionHeader("onboarding.sessions.title", subtitle: "onboarding.sessions.subtitle")
+            NumberWheel(spec: .sessions, value: $model.answers.sessionsPerWeek.asDouble, start: WheelStart.sessions)
+        case .steps:
+            QuestionHeader("onboarding.steps.title", subtitle: "onboarding.steps.subtitle")
+            healthTag(.steps)
+            NumberWheel(spec: .steps, value: $model.answers.stepGoal.asDouble, start: WheelStart.steps) { isTyping = $0 }
+            if let average = model.answers.healthAverageSteps {
+                Text("onboarding.steps.average \(average.formatted())")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.fadioInk2)
+                    .frame(maxWidth: .infinity)
+            }
+        case .target:
+            TargetStep(model: model)
+        case .plan:
+            PlanStep(model: model)
+        }
     }
 
     @ViewBuilder
+    private func healthTag(_ field: OnboardingAnswers.HealthField) -> some View {
+        if model.answers.fromHealth.contains(field) {
+            Label("onboarding.fromHealth", systemImage: "heart.fill")
+                .font(.footnote.weight(.heavy))
+                .foregroundStyle(Color.fadioCoralText)
+                .padding(.horizontal, FadioSpacing.s)
+                .padding(.vertical, 6)
+                .background(Color.fadioCoral.opacity(0.14), in: Capsule())
+        }
+    }
+
+    // MARK: Bas d'écran
+
     private var bottomBar: some View {
         VStack(spacing: FadioSpacing.xs) {
-            if let error = model.saveError {
-                Text(verbatim: error)
+            if let error = model.error {
+                Text(verbatim: error.userMessage)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.fadioCoralText)
                     .multilineTextAlignment(.center)
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: FadioSpacing.xs) { buttons }
-                VStack(spacing: FadioSpacing.xs) { buttons }
+            Button {
+                Task { await primaryAction() }
+            } label: {
+                if model.isWorking || isAskingHealth {
+                    ProgressView().tint(.white).accessibilityLabel(Text("state.loading"))
+                } else {
+                    primaryTitle
+                }
+            }
+            .buttonStyle(.fadioPrimary)
+            .disabled(!primaryEnabled)
+            .accessibilityIdentifier("onboarding.continue")
+            if model.step == .health {
+                Button("onboarding.health.manual") {
+                    model.healthChoice = .init(measures: false, workouts: false)
+                    move { model.advance() }
+                }
+                .buttonStyle(.fadioSecondaryWide)
+                .disabled(isAskingHealth)
             }
         }
         .padding(.horizontal, FadioSpacing.l)
-        .padding(.top, FadioSpacing.s)
+        .padding(.top, FadioSpacing.xs)
         .padding(.bottom, FadioSpacing.xs)
         .background(Color.fadioBackground)
     }
 
-    @ViewBuilder
-    private var buttons: some View {
-        if model.step == .welcome {
-            Button("onboarding.skipIntro") { move { model.skipIntro() } }
-                .buttonStyle(.fadioSecondary)
-        } else if model.step != .done {
-            Button("action.back") { move { model.back() } }
-                .buttonStyle(.fadioSecondary)
-                .disabled(model.isSaving)
-        }
-        Button {
-            Task { await primaryAction() }
-        } label: {
-            Group {
-                if model.isSaving {
-                    ProgressView()
-                        .tint(.white)
-                        .accessibilityLabel(Text("state.loading"))
-                } else {
-                    Text(primaryKey)
-                }
-            }
-        }
-        .buttonStyle(.fadioPrimary)
-        .disabled(!primaryEnabled)
-    }
-
-    private var primaryKey: LocalizedStringKey {
+    private var primaryTitle: Text {
+        if let startLabel { return Text("onboarding.confirm \(startLabel)") }
         switch model.step {
-        case .goal: return "onboarding.goal.save"
-        case .done: return "onboarding.letsGo"
-        default: return "action.continue"
+        case .health: return Text("onboarding.health.connect")
+        case .plan: return Text("onboarding.start")
+        default: return Text("action.continue")
         }
     }
 
     private var primaryEnabled: Bool {
+        if isAskingHealth { return false }
+        if model.step == .health { return model.healthChoice.map { $0.measures || $0.workouts } ?? true }
+        return model.canContinue || (startLabel != nil && !model.isWorking)
+    }
+
+    /// La valeur sur laquelle la roulette s'est ouverte, tant qu'on n'y a pas touché.
+    private var startValue: Double? {
         switch model.step {
-        case .body: return model.bodyIsComplete
-        case .goal: return model.canSave
-        default: return !model.isSaving
+        case .height: WheelStart.height(model.answers.sex)
+        case .weight: WheelStart.weight(model.answers.sex)
+        case .sessions: WheelStart.sessions
+        case .steps: WheelStart.steps
+        default: nil
+        }
+    }
+
+    /// Roulette pas touchée : le bouton dit la valeur (« C'est bien 170 cm »), pour qu'elle ne passe jamais en silence.
+    private var startLabel: String? {
+        guard !isTyping, let startValue else { return nil }
+        switch model.step {
+        case .height where model.answers.heightCm == nil: return Format.cm(startValue)
+        case .weight where model.answers.weightKg == nil: return Format.kg(startValue)
+        case .sessions where model.answers.sessionsPerWeek == nil: return String(localized: "onboarding.start.sessions \(Int(startValue))")
+        case .steps where model.answers.stepGoal == nil: return String(localized: "onboarding.start.steps \(Int(startValue).formatted())")
+        default: return nil
         }
     }
 
     private func primaryAction() async {
-        switch model.step {
-        case .goal:
-            if await model.save(api: app.api) {
-                Haptics.success()
-            } else {
-                Haptics.warning()
+        guard let context = app.context else { return }
+        if startLabel != nil, let startValue {
+            switch model.step {
+            case .height: model.answers.heightCm = startValue
+            case .weight: model.answers.weightKg = startValue
+            case .sessions: model.answers.sessionsPerWeek = Int(startValue)
+            case .steps: model.answers.stepGoal = Int(startValue)
+            default: break
             }
-        case .done:
-            // La visite guidée suivra, une seule fois, à l'arrivée sur l'accueil.
-            GuidedTourCenter.tour.scheduleAfterOnboarding()
-            await app.onboardingFinished()
+        }
+        switch model.step {
+        case .name:
+            await model.saveName(using: context.reader, timeZone: .current, language: Locale.current.language.languageCode?.identifier)
+            if model.error != nil || model.step == .name { Haptics.warning() }
+        case .health:
+            await connectHealth()
+        case .plan:
+            await finish(context)
         default:
             move { model.advance() }
         }
     }
 
+    private func connectHealth() async {
+        guard !isAskingHealth else { return }
+        isAskingHealth = true
+        defer { isAskingHealth = false }
+        let choice = model.healthChoice ?? .init(measures: true, workouts: true)
+        model.healthChoice = choice
+        await HealthAccess.request(measures: choice.measures, workouts: choice.workouts, profile: choice.measures)
+        if choice.measures {
+            model.answers.apply(await HealthAccess.readProfile(today: model.today), today: model.today)
+        }
+        move { model.advance() }
+    }
+
+    private func finish(_ context: FadioContext) async {
+        let saved = await model.finish(using: context.reader) { request in
+            _ = try await app.enqueue(request, label: "weight")
+        }
+        guard saved else {
+            Haptics.warning()
+            return
+        }
+        Haptics.success()
+        AppleGivenName.value = nil
+        // La question Santé vient d'être posée : l'accueil ne la repose pas.
+        if model.healthChoice != nil { HealthOfferMemory.setOffered(app.userID) }
+        // La visite guidée suivra, une seule fois, à l'arrivée sur l'accueil.
+        GuidedTourCenter.tour.scheduleAfterOnboarding()
+        let choice = model.healthChoice
+        await app.onboardingFinished()
+        // La synchro ne démarre qu'ici : pendant les questions, elle aurait écrit un poids avant la réponse.
+        if let choice { HealthAccess.activate(measures: choice.measures, workouts: choice.workouts, app: app) }
+    }
+
     private func move(_ change: () -> Void) {
         Haptics.selection()
+        isTyping = false
         withAnimation(reduceMotion ? nil : FadioMotion.smooth) { change() }
     }
 }
 
-/// La barre d'étapes en haut (une capsule par étape).
-private struct OnboardingProgress: View {
-    let step: Int
-    let count: Int
-
-    var body: some View {
-        HStack(spacing: 5) {
-            ForEach(1...count, id: \.self) { index in
-                Capsule()
-                    .fill(index <= step ? Color.fadioViolet : Color.fadioTrack)
-                    .frame(height: 4)
-            }
-        }
-        .padding(.vertical, FadioSpacing.xs)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("onboarding.progress \(step) \(count)"))
+/// Le prénom que donne Apple à la toute première connexion, gardé jusqu'à la fin de l'inscription.
+enum AppleGivenName {
+    private static let key = "appleGivenName"
+    static var value: String? {
+        get { UserDefaults.standard.string(forKey: key) }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
     }
 }
 
-/// Un écran d'accueil : la mascotte, un titre, une phrase.
-private struct IntroPage: View {
-    let pose: MascotPose
-    let titleKey: LocalizedStringKey
-    let bodyKey: LocalizedStringKey
-    @ScaledMetric(relativeTo: .largeTitle) private var mascotSize: CGFloat = 200
+// MARK: Prénom et pseudo
+
+private struct NameStep: View {
+    @Environment(AppModel.self) private var app
+    let model: OnboardingModel
+    @State private var firstName = ""
+    @State private var username = ""
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: FadioSpacing.m) {
-                MascotView(pose: pose, size: min(mascotSize, 260))
-                    .padding(.top, FadioSpacing.xl)
-                Text(titleKey)
-                    .font(.largeTitle.weight(.black))
-                    .foregroundStyle(.fadioInk)
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                Text(bodyKey)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.fadioInk2)
-                    .multilineTextAlignment(.center)
-            }
+        QuestionHeader("onboarding.name.title", subtitle: "onboarding.name.subtitle")
+        VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            Text("onboarding.name.first")
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(Color.fadioInk)
+            TextField("onboarding.name.first", text: $firstName)
+                .textContentType(.givenName)
+                .submitLabel(.next)
+                .modifier(SignInFieldStyle())
+                .onChange(of: firstName) { _, name in
+                    if name != model.answers.firstName { model.setFirstName(name) }
+                }
+        }
+        VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            Text("onboarding.name.username")
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(Color.fadioInk)
+            TextField("onboarding.name.username", text: $username)
+                .textContentType(.username)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .modifier(SignInFieldStyle())
+                .onChange(of: username) { _, typed in
+                    let name = UsernameRules.normalized(typed)
+                    if name != typed { username = name }
+                    if name != model.answers.username { model.setUsername(name) }
+                }
+            state
+                .font(.footnote.weight(.semibold))
+            Text("onboarding.name.username.help")
+                .font(.footnote)
+                .foregroundStyle(Color.fadioInk2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .onChange(of: model.answers.username) { _, name in
+            if name != username { username = name }
+        }
+        .onAppear(perform: copyAnswers)
+        .onChange(of: model.answers.firstName) { copyAnswers() }
+        .task(id: model.answers.username) {
+            // On attend la fin de la frappe avant de demander au serveur.
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled, let reader = app.context?.reader else { return }
+            await model.checkUsername(using: reader)
+        }
+    }
+
+    private func copyAnswers() {
+        if firstName != model.answers.firstName { firstName = model.answers.firstName }
+        if username != model.answers.username { username = model.answers.username }
+    }
+
+    @ViewBuilder
+    private var state: some View {
+        switch model.usernameState {
+        case .available:
+            Label("onboarding.name.available", systemImage: "checkmark.circle.fill").foregroundStyle(Color.fadioSuccessText)
+        case .taken:
+            Label("onboarding.name.taken", systemImage: "exclamationmark.circle").foregroundStyle(Color.fadioCoralText)
+        case .checking:
+            Text("onboarding.name.checking").foregroundStyle(Color.fadioInk2)
+        case .incomplete, .unknown:
+            Text("settings.issue.username").foregroundStyle(Color.fadioInk2)
+        }
+    }
+}
+
+// MARK: Santé
+
+private struct HealthStep: View {
+    let model: OnboardingModel
+    let isAsking: Bool
+    @ScaledMetric(relativeTo: .largeTitle) private var mascotSize: CGFloat = 130
+
+    private var choice: Binding<OnboardingModel.HealthChoice> {
+        Binding(get: { model.healthChoice ?? .init(measures: true, workouts: true) }, set: { model.healthChoice = $0 })
+    }
+
+    var body: some View {
+        MascotView(pose: .thumbs, size: min(mascotSize, 180))
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, FadioSpacing.l)
+        QuestionHeader("onboarding.healthStep.title", subtitle: "onboarding.healthStep.subtitle")
+        FadioCard {
+            HealthToggle(title: "onboarding.healthStep.measures", detail: "onboarding.healthStep.measures.detail", symbol: "figure.walk",
+                         isOn: choice.measures)
+            Divider().overlay(Color.fadioLine)
+            HealthToggle(title: "onboarding.healthStep.workouts", detail: "onboarding.healthStep.workouts.detail", symbol: "dumbbell.fill",
+                         isOn: choice.workouts)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .disabled(isAsking)
     }
 }
 
-/// Une réponse à choisir (carte blanche, contour violet une fois choisie).
-private struct OnboardingChoice: View {
-    let titleKey: LocalizedStringKey
-    var detailKey: LocalizedStringKey?
-    let isSelected: Bool
-    let action: () -> Void
+// MARK: Poids visé et rythme
 
-    private var checkSymbol: String { isSelected ? "checkmark.circle.fill" : "circle" }
-
-    var body: some View {
-        Button {
-            Haptics.selection()
-            action()
-        } label: {
-            HStack(spacing: FadioSpacing.s) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(titleKey)
-                        .font(.headline)
-                        .foregroundStyle(.fadioInk)
-                    if let detailKey {
-                        Text(detailKey)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.fadioInk2)
-                    }
-                }
-                Spacer(minLength: FadioSpacing.xs)
-                Image(systemName: checkSymbol)
-                    .font(.title3)
-                    .foregroundStyle(isSelected ? Color.fadioViolet : Color.fadioInk3)
-                    .accessibilityHidden(true)
-            }
-            .padding(FadioSpacing.m)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(isSelected ? Color.fadioViolet.opacity(0.08) : Color.fadioSurface,
-                        in: RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous)
-                    .strokeBorder(isSelected ? Color.fadioViolet : Color.clear, lineWidth: 2)
-            }
-            .fadioShadow()
-            .contentShape(RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-    }
-}
-
-/// Un titre d'étape et sa phrase.
-private struct StepHeader: View {
-    let titleKey: LocalizedStringKey
-    let subtitleKey: LocalizedStringKey
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
-            Text(titleKey)
-                .font(.largeTitle.weight(.black))
-                .foregroundStyle(.fadioInk)
-                .accessibilityAddTraits(.isHeader)
-            Text(subtitleKey)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.fadioInk2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Une ligne de réglage dans une carte : libellé et valeur, puis le contrôle (Stepper, Picker…).
-private struct SettingRow<Value: View>: View {
-    let titleKey: LocalizedStringKey
-    @ViewBuilder let value: () -> Value
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack {
-                Text(titleKey).foregroundStyle(.fadioInk)
-                Spacer(minLength: FadioSpacing.xs)
-                value()
-            }
-            VStack(alignment: .leading, spacing: FadioSpacing.xxs) {
-                Text(titleKey).foregroundStyle(.fadioInk)
-                value()
-            }
-        }
-        .font(.body.weight(.semibold))
-        .frame(minHeight: 44)
-    }
-}
-
-private struct BodyStep: View {
-    @Bindable var model: OnboardingModel
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: FadioSpacing.m) {
-                StepHeader(titleKey: "onboarding.body.title", subtitleKey: "onboarding.changeLater")
-
-                FadioSectionHeader("onboarding.body.sex")
-                VStack(spacing: FadioSpacing.xs) {
-                    OnboardingChoice(titleKey: "sex.female", isSelected: model.sex == .female) { model.sex = .female }
-                    OnboardingChoice(titleKey: "sex.male", isSelected: model.sex == .male) { model.sex = .male }
-                    OnboardingChoice(titleKey: "sex.other", isSelected: model.sex == .other) { model.sex = .other }
-                }
-
-                FadioCard {
-                    DatePicker("onboarding.body.birthDate", selection: $model.birthDate, in: model.birthDateRange, displayedComponents: .date)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.fadioInk)
-                        .frame(minHeight: 44)
-                    Divider().overlay(Color.fadioLine)
-                    Stepper(value: $model.heightCm, in: OnboardingModel.heightRange, step: 1) {
-                        SettingRow(titleKey: "onboarding.body.height") {
-                            Text(verbatim: Format.cm(model.heightCm)).monospacedDigit().foregroundStyle(.fadioVioletText)
-                        }
-                    }
-                    Divider().overlay(Color.fadioLine)
-                    Stepper(value: $model.weightKg, in: OnboardingModel.weightRange, step: 0.5) {
-                        SettingRow(titleKey: "onboarding.body.weight") {
-                            Text(verbatim: Format.kg(model.weightKg)).monospacedDigit().foregroundStyle(.fadioVioletText)
-                        }
-                    }
-                }
-
-                FadioCard {
-                    SettingRow(titleKey: "onboarding.body.activity") {
-                        Picker("onboarding.body.activity", selection: $model.activity) {
-                            ForEach(ActivityLevel.allCases, id: \.self) { level in
-                                Text(level.titleKey).tag(level)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .tint(Color.fadioVioletText)
-                    }
-                    Divider().overlay(Color.fadioLine)
-                    Stepper(value: $model.trainingDaysPerWeek, in: 0...7) {
-                        SettingRow(titleKey: "onboarding.body.trainingDays") {
-                            Text(model.trainingDaysPerWeek, format: .number).monospacedDigit().foregroundStyle(.fadioVioletText)
-                        }
-                    }
-                }
-
-                Text("onboarding.body.why")
-                    .font(.footnote)
-                    .foregroundStyle(.fadioInk2)
-            }
-            .padding(FadioSpacing.l)
-        }
-    }
-}
-
-private struct GoalStep: View {
+private struct TargetStep: View {
     @Environment(AppModel.self) private var app
     @Bindable var model: OnboardingModel
 
+    private var goal: GoalType { model.answers.goalType ?? .maintain }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: FadioSpacing.m) {
-                StepHeader(titleKey: "onboarding.goal.title", subtitleKey: "onboarding.changeLater")
-
-                VStack(spacing: FadioSpacing.xs) {
-                    OnboardingChoice(titleKey: "goal.lose", detailKey: "onboarding.goal.lose.detail",
-                                     isSelected: model.goalType == .lose) { select(.lose) }
-                    OnboardingChoice(titleKey: "goal.maintain", detailKey: "onboarding.goal.maintain.detail",
-                                     isSelected: model.goalType == .maintain) { select(.maintain) }
-                    OnboardingChoice(titleKey: "goal.gain", detailKey: "onboarding.goal.gain.detail",
-                                     isSelected: model.goalType == .gain) { select(.gain) }
+        QuestionHeader("onboarding.target.title")
+        if model.canLose() {
+            FadioCard {
+                HStack {
+                    Text("onboarding.target.today").foregroundStyle(Color.fadioInk)
+                    Spacer(minLength: FadioSpacing.xs)
+                    Text(verbatim: model.answers.weightKg.map { Format.kg($0) } ?? "—")
+                        .fontWeight(.heavy)
+                        .foregroundStyle(Color.fadioInk2)
                 }
-
-                FadioCard {
-                    if model.goalType != .maintain {
-                        Stepper(value: $model.targetWeightKg, in: OnboardingModel.weightRange, step: 0.5) {
-                            SettingRow(titleKey: "onboarding.goal.target") {
-                                Text(verbatim: Format.kg(model.targetWeightKg)).monospacedDigit().foregroundStyle(.fadioVioletText)
-                            }
-                        }
-                        Divider().overlay(Color.fadioLine)
-                        SettingRow(titleKey: "onboarding.goal.pace") {
-                            Picker("onboarding.goal.pace", selection: $model.weeklyKg) {
-                                ForEach(GoalPlanEditorModel.paceOptions(including: model.weeklyKg), id: \.self) { kg in
-                                    Text("onboarding.goal.pace.perWeek \(Format.kg(kg))").tag(kg)
-                                }
-                            }
-                            .pickerStyle(.menu)
-                            .tint(Color.fadioVioletText)
-                        }
-                        Divider().overlay(Color.fadioLine)
-                    }
-                    Stepper(value: $model.stepGoal, in: 2000...30000, step: 500) {
-                        SettingRow(titleKey: "onboarding.goal.steps") {
-                            Text(model.stepGoal, format: .number).monospacedDigit().foregroundStyle(.fadioVioletText)
-                        }
-                    }
+                .frame(minHeight: 44)
+                .accessibilityElement(children: .combine)
+                Divider().overlay(Color.fadioLine)
+                QuestionRow(title: "onboarding.goal.target", answer: model.answers.targetWeightKg.map { Format.kg($0) },
+                            question: "plan.target.title", value: $model.answers.targetWeightKg, isValid: isValid) {
+                    TargetWheel(goal: goal, currentKg: model.answers.weightKg, heightCm: model.answers.heightCm, target: $0)
                 }
-
-                FadioSectionHeader("onboarding.plan.title")
-                FadioCard(style: .tinted(.fadioViolet)) {
-                    PlanPreviewView(state: model.preview) {
-                        await model.refreshPreview(api: app.api)
-                    }
-                }
-                Text("onboarding.plan.footer")
-                    .font(.footnote)
-                    .foregroundStyle(.fadioInk2)
             }
-            .padding(FadioSpacing.l)
+            if model.answers.targetWeightKg != nil {
+                FadioSectionHeader("plan.pace.title")
+                PaceCards(paces: model.paces, weeklyKg: $model.answers.weeklyKg, targetKg: model.answers.targetWeightKg,
+                          today: model.today, retry: load, onMaintain: { model.switchToMaintain() })
+            }
+        } else {
+            PlanGuard(title: "plan.noRoom", detail: Text("plan.noRoom.detail"), button: Text("plan.maintainInstead")) { model.switchToMaintain() }
         }
-        // Le plan suit chaque réglage ; on attend que la personne s'arrête un instant.
-        .task(id: model.draft) {
-            try? await Task.sleep(for: .milliseconds(400))
-            guard !Task.isCancelled else { return }
-            await model.refreshPreview(api: app.api)
-        }
+        // Une vue sans taille porte le calcul : il suit le poids visé.
+        Color.clear
+            .frame(height: 0)
+            .task(id: model.answers.targetWeightKg) { await load() }
     }
 
-    private func select(_ goal: GoalType) {
-        model.goalType = goal
-        model.goalChanged()
+    private func isValid(_ target: Double?) -> Bool {
+        guard let target else { return false }
+        return PlanRules.targetProblem(goal: goal, targetKg: target, currentKg: model.answers.weightKg, heightCm: model.answers.heightCm) == nil
+    }
+
+    private func load() async {
+        guard let reader = app.context?.reader else { return }
+        await model.loadPaces(using: reader)
     }
 }
 
-private struct PlanPreviewView: View {
-    let state: OnboardingModel.PreviewState
-    let retry: () async -> Void
+// MARK: Le plan
 
-    var body: some View {
-        switch state {
-        case .idle, .loading:
-            HStack(spacing: FadioSpacing.xs) {
-                ProgressView()
-                Text("onboarding.plan.computing").foregroundStyle(.fadioInk2)
-            }
-            .frame(minHeight: 44)
-            .accessibilityElement(children: .combine)
-        case .failed(let message):
-            VStack(alignment: .leading, spacing: FadioSpacing.xs) {
-                Text(verbatim: message).foregroundStyle(.fadioInk)
-                Button("action.retry") { Task { await retry() } }
-                    .buttonStyle(.fadioSecondary)
-            }
-        case .loaded(let preview):
-            if let kcal = preview.plan?.settingsPatch?.kcalInGoal ?? preview.plan?.kcalInGoal {
-                PlanLine(titleKey: "plan.kcal", value: Format.whole(kcal), emphasized: true)
-            }
-            if let targets = preview.plan?.settingsPatch {
-                if let protein = targets.proteinGoal { PlanLine(titleKey: "plan.protein", value: Format.grams(protein)) }
-                if let carbs = targets.carbsGoal { PlanLine(titleKey: "plan.carbs", value: Format.grams(carbs)) }
-                if let fat = targets.fatGoal { PlanLine(titleKey: "plan.fat", value: Format.grams(fat)) }
-            }
-            if let eta = preview.pace?.etaDate.flatMap(DayKey.init), let date = Calendar.current.date(from: DateComponents(year: eta.year, month: eta.month, day: eta.day)) {
-                LabeledContent("plan.eta") { Text(date, format: .dateTime.day().month(.wide).year()) }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.fadioInk)
-            }
-            ForEach(Array(preview.issueMessages().enumerated()), id: \.offset) { item in
-                Label {
-                    Text(verbatim: item.element.message).foregroundStyle(.fadioInk)
-                } icon: {
-                    Image(systemName: "exclamationmark.circle").foregroundStyle(Color.fadioCoralText)
-                }
-                .font(.subheadline)
-            }
-        }
-    }
-}
-
-private struct PlanLine: View {
-    let titleKey: LocalizedStringKey
-    let value: String
-    var emphasized = false
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(titleKey)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.fadioInk2)
-            Spacer(minLength: FadioSpacing.xs)
-            Text(verbatim: value)
-                .font(emphasized ? .title2.weight(.black) : .headline)
-                .monospacedDigit()
-                .foregroundStyle(emphasized ? Color.fadioVioletText : Color.fadioInk)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// La fin : « Ton plan est prêt », la mascotte qui célèbre, l'apport du jour et les premiers pas.
-private struct DoneStep: View {
+private struct PlanStep: View {
+    @Environment(AppModel.self) private var app
     let model: OnboardingModel
-    @ScaledMetric(relativeTo: .largeTitle) private var mascotSize: CGFloat = 160
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: FadioSpacing.m) {
-                MascotView(pose: .celebrate, size: min(mascotSize, 220))
-                    .padding(.top, FadioSpacing.l)
-                Text("onboarding.end.title")
-                    .font(.largeTitle.weight(.black))
-                    .foregroundStyle(.fadioInk)
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                if let kcal = model.savedPreview?.plan?.settingsPatch?.kcalInGoal ?? model.savedPreview?.plan?.kcalInGoal {
-                    FadioCard {
-                        Text("onboarding.end.kcal")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.fadioInk2)
-                        Text("onboarding.end.kcalValue \(Format.whole(kcal))")
-                            .font(.system(.largeTitle, design: .rounded).weight(.black))
-                            .monospacedDigit()
-                            .foregroundStyle(.fadioInk)
-                        if let protein = model.savedPreview?.plan?.settingsPatch?.proteinGoal {
-                            Text("onboarding.end.protein \(Format.grams(protein))")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.fadioInk2)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                Text("onboarding.end.firstSteps")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.fadioInk2)
-                    .multilineTextAlignment(.center)
+        QuestionHeader("onboarding.plan.yours \(model.answers.trimmedFirstName)")
+        // Une pile et pas un `Group` : la tâche y resterait attachée à chaque état et repartirait sans fin.
+        VStack(alignment: .leading, spacing: FadioSpacing.m) {
+            switch model.plan {
+            case .idle, .loading:
+                PlanComputing()
+            case .failed(let error):
+                PlanFailure(error: error, retry: load)
+            case .loaded(let preview):
+                PlanSummary(preview: preview, goal: model.answers.goalType ?? .maintain, targetKg: model.answers.targetWeightKg, today: model.today)
+                if !preview.canSave { PlanProblems(problems: preview.problems) }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, FadioSpacing.l)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .task { await load() }
     }
-}
 
-extension ActivityLevel {
-    var titleKey: LocalizedStringKey {
-        switch self {
-        case .sedentary: "activity.sedentary"
-        case .light: "activity.light"
-        case .moderate: "activity.moderate"
-        case .active: "activity.active"
-        case .athlete: "activity.athlete"
-        }
+    private func load() async {
+        guard let reader = app.context?.reader else { return }
+        await model.loadPlan(using: reader)
     }
 }

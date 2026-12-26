@@ -32,26 +32,6 @@ extension SocialVisibility {
     }
 }
 
-extension Sex {
-    var settingsTitleKey: LocalizedStringKey {
-        switch self {
-        case .female: "sex.female"
-        case .male: "sex.male"
-        case .other, .unknown: "sex.other"
-        }
-    }
-}
-
-extension GoalType {
-    var settingsTitleKey: LocalizedStringKey {
-        switch self {
-        case .lose: "goal.lose"
-        case .maintain: "goal.maintain"
-        case .gain: "goal.gain"
-        }
-    }
-}
-
 extension ProfileEditorModel.Issue {
     var settingsMessageKey: LocalizedStringKey {
         switch self {
@@ -67,6 +47,8 @@ extension GoalPlanEditorModel.Issue {
     var settingsMessageKey: LocalizedStringKey {
         switch self {
         case .targetWrongSide: "settings.plan.issue.wrongSide"
+        case .targetTooLow: "plan.target.tooLow"
+        case .tooYoungToLose: "plan.minor.detail"
         case .outOfRange: "settings.issue.outOfRange"
         case .dateInPast: "settings.plan.issue.dateInPast"
         }

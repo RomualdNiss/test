@@ -4,8 +4,8 @@
   "en": "Fadio uses the camera to scan barcodes, take a photo of your plate and take your progress photos."
  },
  "NSHealthShareUsageDescription": {
-  "fr": "Fadio lit tes pas et ton poids dans Santé pour les ajouter à ton suivi, sans saisie.",
-  "en": "Fadio reads your steps and weight from Health to add them to your log, without typing."
+  "fr": "Fadio lit tes pas et ton poids dans Santé pour ton suivi. À l'inscription, ton sexe, ta date de naissance et ta taille préremplissent ton plan.",
+  "en": "Fadio reads your steps and weight from Health for your log. At sign-up, your sex, date of birth and height pre-fill your plan."
  },
  "NSMicrophoneUsageDescription": {
   "fr": "Fadio utilise le micro quand tu touches le bouton de dictée, pour noter un repas, de l'eau ou une pesée à la voix.",

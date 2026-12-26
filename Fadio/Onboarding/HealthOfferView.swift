@@ -1,8 +1,8 @@
 import SwiftUI
 import FadioFeatures
 
-/// Avant l'accueil : propose de relier Santé, une seule fois par compte sur cet iPhone. Un nouveau compte le voit
-/// à la fin de l'inscription ; un compte existant, à la première ouverture qui suit la mise à jour.
+/// Avant l'accueil : propose de relier Santé, une seule fois par compte sur cet iPhone. Un nouveau compte y a déjà
+/// répondu pendant l'inscription ; un compte existant le voit à la première ouverture qui suit la mise à jour.
 struct HealthOfferGate<Content: View>: View {
     @State private var offer: HealthOffer?
     private let content: Content
@@ -78,15 +78,16 @@ private struct HealthOfferView: View {
                     .multilineTextAlignment(.center)
                 FadioCard {
                     if offer.asksWorkouts {
-                        choice("onboarding.health.workouts", detail: "onboarding.health.workouts.detail", symbol: "dumbbell.fill",
-                               isOn: $exportsWorkouts)
+                        HealthToggle(title: "onboarding.health.workouts", detail: "onboarding.health.workouts.detail", symbol: "dumbbell.fill",
+                                     isOn: $exportsWorkouts)
                     }
                     if offer.asksWorkouts && offer.asksMeasures { Divider().overlay(Color.fadioLine) }
                     if offer.asksMeasures {
-                        choice("onboarding.health.measures", detail: "onboarding.health.measures.detail", symbol: "figure.walk",
-                               isOn: $importsMeasures)
+                        HealthToggle(title: "onboarding.health.measures", detail: "onboarding.health.measures.detail", symbol: "figure.walk",
+                                     isOn: $importsMeasures)
                     }
                 }
+                .disabled(isAsking)
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, FadioSpacing.l)
@@ -111,8 +112,31 @@ private struct HealthOfferView: View {
         }
     }
 
-    private func choice(_ title: LocalizedStringKey, detail: LocalizedStringKey, symbol: String, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
+    /// Une seule fenêtre d'Apple pour tout, puis l'app s'ouvre : la première synchro se fait derrière.
+    private func connect() async {
+        guard !isAsking else { return }
+        isAsking = true
+        let measures = importsMeasures, workouts = exportsWorkouts, app = app
+        await HealthAccess.request(measures: measures, workouts: workouts)
+        HealthAccess.activate(measures: measures, workouts: workouts, app: app)
+        finish()
+    }
+
+    private func finish() {
+        HealthOfferMemory.setOffered(app.userID)
+        onDone()
+    }
+}
+
+/// Un interrupteur de Santé : icône, titre, précision.
+struct HealthToggle: View {
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+    let symbol: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
             HStack(spacing: FadioSpacing.s) {
                 FadioIconBadge(systemName: symbol, color: .fadioCoral, size: 32)
                 VStack(alignment: .leading, spacing: 2) {
@@ -127,31 +151,5 @@ private struct HealthOfferView: View {
             }
         }
         .tint(Color.fadioViolet)
-        .disabled(isAsking)
-    }
-
-    /// Une seule fenêtre d'Apple pour tout, puis l'app s'ouvre : la première synchro se fait derrière.
-    private func connect() async {
-        guard !isAsking else { return }
-        isAsking = true
-        let measures = importsMeasures, workouts = exportsWorkouts, app = app
-        await HealthAccess.request(measures: measures, workouts: workouts)
-        Task { @MainActor in
-            guard let context = app.context, let profile = app.profile else { return }
-            // L'accès est déjà demandé : ces activations n'ouvrent plus de fenêtre.
-            if workouts {
-                await HealthWorkoutsHub.controller.enable(today: context.today, using: context.reader)
-            }
-            if measures {
-                await HealthSyncHub.controller.enable(timeZone: profile.timeZone, using: context.reader)
-                if HealthSyncHub.controller.isEnabled { HealthSyncHub.startObserving(app: app) }
-            }
-        }
-        finish()
-    }
-
-    private func finish() {
-        HealthOfferMemory.setOffered(app.userID)
-        onDone()
     }
 }

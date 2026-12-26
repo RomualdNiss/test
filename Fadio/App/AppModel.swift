@@ -100,6 +100,7 @@ final class AppModel {
             return
         }
         prepareQueue(for: session.user.id.uuidString)
+        SignInMemory.hasSignedIn = true
         do {
             let status: OnboardingStatus = try await api.send(Endpoints.onboardingStatus())
             OnboardingMemory.setCompleted(status.completed, for: session.user.id.uuidString)

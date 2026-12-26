@@ -14,6 +14,9 @@ enum Format {
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0...2))))
     }
 
+    /// Un rythme au quart de kilo : « 0,25 kg », que `kg` arrondirait au dixième.
+    static func weeklyKg(_ value: Double) -> String { load(value) }
+
     static func cm(_ value: Double) -> String {
         Measurement(value: value, unit: UnitLength.centimeters)
             .formatted(.measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(0))))

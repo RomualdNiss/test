@@ -158,47 +158,12 @@ private struct ProfileForm: View {
 
     private var bodySection: some View {
         Section {
-            Picker("onboarding.body.sex", selection: $model.form.sex) {
-                Text("onboarding.body.sex.choose").tag(Sex?.none)
-                ForEach([Sex.female, .male, .other], id: \.self) { sex in
-                    Text(sex.settingsTitleKey).tag(Sex?.some(sex))
-                }
-            }
-            if model.form.birthDate != nil {
-                DatePicker("onboarding.body.birthDate", selection: birthDateBinding, in: birthDateRange, displayedComponents: .date)
-            } else {
-                Button("settings.profile.addBirthDate") {
-                    model.form.birthDate = DayKey(date: Calendar.current.date(byAdding: .year, value: -30, to: .now) ?? .now,
-                                                  timeZone: context.timeZone())
-                }
-                .frame(minHeight: 44)
-            }
-            numberField("onboarding.body.height", value: $model.form.heightCm, unit: "settings.unit.cm", field: .heightCm)
-            if model.weightFollowsJournal {
-                LabeledContent("onboarding.body.weight") {
-                    // Pas encore de pesée dans le journal : « — », jamais « 0 kg ».
-                    Text(verbatim: MeasuredValues.present(model.form.currentWeightKg).map(Format.kg) ?? "—")
-                }
-                Text("settings.profile.weightFromJournal")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            } else {
-                numberField("onboarding.body.weight", value: $model.form.currentWeightKg, unit: "settings.unit.kg", field: .currentWeightKg)
-            }
+            BodyQuestionRows(sex: $model.form.sex, birthDate: $model.form.birthDate, heightCm: $model.form.heightCm,
+                             weightKg: $model.form.currentWeightKg, weightFollowsJournal: model.weightFollowsJournal, today: context.today)
+            message(.heightCm)
+            message(.currentWeightKg)
             numberField("settings.profile.bodyFat", value: $model.form.bodyFatPercent, unit: "settings.unit.percent", field: .bodyFatPercent)
-            Picker("onboarding.body.activity", selection: $model.form.activityLevel) {
-                if model.form.activityLevel == nil {
-                    Text("settings.profile.notSet").tag(ActivityLevel?.none)
-                }
-                ForEach(ActivityLevel.allCases, id: \.self) { level in
-                    Text(level.titleKey).tag(ActivityLevel?.some(level))
-                }
-            }
-            Stepper(value: trainingDaysBinding, in: ProfileEditorModel.trainingDaysRange) {
-                LabeledContent("onboarding.body.trainingDays") {
-                    Text(model.form.trainingDaysPerWeek ?? 0, format: .number)
-                }
-            }
+            ActivityQuestionRows(job: $model.form.activityLevel, sessions: $model.form.trainingDaysPerWeek)
             message(.trainingDaysPerWeek)
         } header: {
             Text("settings.profile.section.body")
@@ -226,23 +191,6 @@ private struct ProfileForm: View {
     @ViewBuilder
     private func message(_ field: Field) -> some View {
         SettingsFieldMessage(issue: model.issues[field]?.settingsMessageKey, serverRefused: model.serverError(for: field) != nil)
-    }
-
-    private var birthDateBinding: Binding<Date> {
-        let zone = context.timeZone()
-        return Binding(
-            get: { model.form.birthDate?.settingsDate(in: zone) ?? .now },
-            set: { model.form.birthDate = DayKey(date: $0, timeZone: zone) }
-        )
-    }
-
-    private var birthDateRange: ClosedRange<Date> {
-        let calendar = Calendar.current
-        return (calendar.date(byAdding: .year, value: -110, to: .now) ?? .distantPast)...(calendar.date(byAdding: .year, value: -13, to: .now) ?? .now)
-    }
-
-    private var trainingDaysBinding: Binding<Int> {
-        Binding(get: { model.form.trainingDaysPerWeek ?? 0 }, set: { model.form.trainingDaysPerWeek = $0 })
     }
 }
 

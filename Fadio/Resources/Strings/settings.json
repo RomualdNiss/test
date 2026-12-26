@@ -156,8 +156,8 @@
     "en": "Too long."
   },
   "settings.issue.username": {
-    "fr": "3 à 30 caractères : lettres, chiffres, « _ », « . » ou « - ».",
-    "en": "3 to 30 characters: letters, digits, “_”, “.” or “-”."
+    "fr": "3 à 20 caractères : lettres sans accent, chiffres ou « _ ».",
+    "en": "3 to 20 characters: unaccented letters, digits or “_”."
   },
   "settings.issue.outOfRange": {
     "fr": "Valeur hors limites.",
@@ -251,10 +251,6 @@
     "fr": "Masse grasse",
     "en": "Body fat"
   },
-  "settings.profile.addBirthDate": {
-    "fr": "Ajouter ma date de naissance",
-    "en": "Add my date of birth"
-  },
   "settings.profile.weightFromJournal": {
     "fr": "Ton poids suit ta dernière pesée du journal.",
     "en": "Your weight follows your latest weigh-in in the journal."
@@ -319,10 +315,6 @@
     "fr": "Rythme",
     "en": "Pace"
   },
-  "settings.goalPlan.paceMode.weekly": {
-    "fr": "Par semaine",
-    "en": "Per week"
-  },
   "settings.goalPlan.paceMode.date": {
     "fr": "Pour une date",
     "en": "By a date"
@@ -359,10 +351,6 @@
     "fr": "Apport par jour",
     "en": "Daily intake"
   },
-  "settings.goalPlan.tdee": {
-    "fr": "Dépense estimée",
-    "en": "Estimated energy use"
-  },
   "settings.goalPlan.offline": {
     "fr": "L'aperçu du plan demande le réseau. Tes réglages sont gardés en attendant.",
     "en": "The plan preview needs a connection. Your settings are kept meanwhile."
@@ -370,10 +358,6 @@
   "settings.goalPlan.fixFirst": {
     "fr": "Corrige les réglages en rouge pour voir le plan.",
     "en": "Fix the settings in red to see the plan."
-  },
-  "settings.goalPlan.cannotSave": {
-    "fr": "Ce plan ne peut pas être enregistré tel quel.",
-    "en": "This plan can't be saved as is."
   },
   "settings.goalPlan.save": {
     "fr": "Enregistrer le plan",
@@ -432,10 +416,6 @@
   "settings.goalPlan.body": {
     "fr": "Mon corps",
     "en": "My body"
-  },
-  "settings.goalPlan.body.footer": {
-    "fr": "Le plan utilise le corps de ton profil (taille, poids, activité).",
-    "en": "The plan uses the body in your profile (height, weight, activity)."
   },
   "settings.plan.issue.wrongSide": {
     "fr": "La cible doit aller dans le sens de ton objectif.",
@@ -1280,5 +1260,33 @@
   "settings.notifications.off": {
     "fr": "Les notifications sont coupées dans FADIO : aucun rappel ne sonnera.",
     "en": "Notifications are off in FADIO: no reminder will ring."
+  },
+  "settings.goalPlan.neverPlanned": {
+    "fr": "Tes calories n'avaient jamais été calculées. Voici ton vrai plan : enregistre-le pour l'utiliser.",
+    "en": "Your calories had never been calculated. Here is your real plan: save it to use it."
+  },
+  "settings.goalPlan.activity": {
+    "fr": "Mon activité",
+    "en": "My activity"
+  },
+  "settings.goalPlan.forDay %@": {
+    "fr": "Pour le %@",
+    "en": "By %@"
+  },
+  "settings.goalPlan.paceMode.date.detail": {
+    "fr": "On calcule l'apport pour y arriver ce jour-là.",
+    "en": "We work out the intake to get there on that day."
+  },
+  "settings.goalPlan.manualKcal.title": {
+    "fr": "Combien de kcal par jour ?",
+    "en": "How many kcal per day?"
+  },
+  "settings.goalPlan.suggestedMacros": {
+    "fr": "Macros conseillées",
+    "en": "Suggested macros"
+  },
+  "settings.goalPlan.suggestedMacros.detail": {
+    "fr": "Protéines et lipides suivent ton poids et ton objectif.",
+    "en": "Protein and fat follow your weight and goal."
   }
 }

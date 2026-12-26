@@ -228,13 +228,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Active"
+            "value": "Active on your feet"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actif"
+            "value": "Actif debout"
+          }
+        }
+      }
+    },
+    "activity.active.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting tables, nursing, delivery, retail"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur, infirmier, livraison, vente"
           }
         }
       }
@@ -245,13 +262,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Very active"
+            "value": "Physical job"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Très actif"
+            "value": "Métier physique"
+          }
+        }
+      }
+    },
+    "activity.athlete.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Construction, warehouse, farming"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chantier, manutention, agriculture"
           }
         }
       }
@@ -262,13 +296,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lightly active"
+            "value": "On your feet at times"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Peu actif"
+            "value": "Debout par moments"
+          }
+        }
+      }
+    },
+    "activity.light.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk job with some moving around"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bureau avec déplacements"
           }
         }
       }
@@ -279,13 +330,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moderately active"
+            "value": "On your feet most of the time"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modérément actif"
+            "value": "Debout la plupart du temps"
+          }
+        }
+      }
+    },
+    "activity.moderate.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teaching, checkout, front desk"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enseignant, caisse, accueil"
           }
         }
       }
@@ -296,13 +364,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sedentary"
+            "value": "Sitting almost all day"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sédentaire"
+            "value": "Assis presque toute la journée"
+          }
+        }
+      }
+    },
+    "activity.sedentary.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk job, remote work, studies"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bureau, télétravail, études"
           }
         }
       }
@@ -2313,57 +2398,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Certaines valeurs ne sont pas acceptées. Vérifie et réessaie."
-          }
-        }
-      }
-    },
-    "goal.gain": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gain"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prendre"
-          }
-        }
-      }
-    },
-    "goal.lose": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lose"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Perdre"
-          }
-        }
-      }
-    },
-    "goal.maintain": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintain"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenir"
           }
         }
       }
@@ -8455,19 +8489,36 @@
         }
       }
     },
+    "onboarding.birthDate.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your date of birth?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta date de naissance ?"
+          }
+        }
+      }
+    },
     "onboarding.body.activity": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daily activity"
+            "value": "At work or in class"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activité au quotidien"
+            "value": "Au travail ou en cours"
           }
         }
       }
@@ -8523,40 +8574,6 @@
         }
       }
     },
-    "onboarding.body.sex.choose": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisir"
-          }
-        }
-      }
-    },
-    "onboarding.body.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your body"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ton corps"
-          }
-        }
-      }
-    },
     "onboarding.body.trainingDays": {
       "extractionState": "manual",
       "localizations": {
@@ -8591,223 +8608,36 @@
         }
       }
     },
-    "onboarding.body.why": {
+    "onboarding.confirm %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This is only used to estimate your energy needs and build your plan."
+            "value": "Yes, %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ces informations servent uniquement à calculer ta dépense et ton plan."
+            "value": "C'est bien %@"
           }
         }
       }
     },
-    "onboarding.changeLater": {
+    "onboarding.fromHealth": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You can change it whenever you like."
+            "value": "From Health"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu pourras le changer quand tu veux."
-          }
-        }
-      }
-    },
-    "onboarding.end.firstSteps": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "First steps: log a meal, a weigh-in and your first workout."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premiers pas : note un repas, une pesée et ta première séance."
-          }
-        }
-      }
-    },
-    "onboarding.end.kcal": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your daily intake"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ton apport du jour"
-          }
-        }
-      }
-    },
-    "onboarding.end.kcalValue %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ kcal"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ kcal"
-          }
-        }
-      }
-    },
-    "onboarding.end.protein %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ of protein"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ de protéines"
-          }
-        }
-      }
-    },
-    "onboarding.end.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your plan is ready"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ton plan est prêt"
-          }
-        }
-      }
-    },
-    "onboarding.goal.gain.detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "With a slight surplus"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avec un léger surplus"
-          }
-        }
-      }
-    },
-    "onboarding.goal.lose.detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "At your pace, without losing muscle"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À ton rythme, sans perdre de muscle"
-          }
-        }
-      }
-    },
-    "onboarding.goal.maintain.detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "And get fitter"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Et gagner en forme"
-          }
-        }
-      }
-    },
-    "onboarding.goal.pace": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pace per week"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rythme par semaine"
-          }
-        }
-      }
-    },
-    "onboarding.goal.pace.perWeek %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ per week"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ par semaine"
-          }
-        }
-      }
-    },
-    "onboarding.goal.save": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Let's go"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C'est parti"
+            "value": "Repris de Santé"
           }
         }
       }
@@ -8852,13 +8682,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your goal"
+            "value": "What is your goal?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ton cap"
+            "value": "Quel est ton objectif ?"
           }
         }
       }
@@ -8927,6 +8757,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plus tard"
+          }
+        }
+      }
+    },
+    "onboarding.health.manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'll fill it in myself"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je remplis moi-même"
           }
         }
       }
@@ -9016,121 +8863,291 @@
         }
       }
     },
-    "onboarding.intro.friends.body": {
+    "onboarding.healthStep.measures": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share your workouts, react to theirs, compare yourself on the leaderboard."
+            "value": "My profile, weight and steps"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partage tes séances, réagis aux leurs, compare-toi au classement."
+            "value": "Mon profil, mon poids et mes pas"
           }
         }
       }
     },
-    "onboarding.intro.friends.title": {
+    "onboarding.healthStep.measures.detail": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Progress with your friends"
+            "value": "To prepare your plan and keep up with it"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Progresse avec tes amis"
+            "value": "Pour préparer ton plan et le suivre"
           }
         }
       }
     },
-    "onboarding.intro.log.body": {
+    "onboarding.healthStep.subtitle": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sentence, a photo or a barcode: FADIO does the rest."
+            "value": "If the Health app knows these details, we fill them in for you."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une phrase, une photo ou un code-barres : FADIO s'occupe du reste."
+            "value": "Si l'app Santé connaît ces informations, on les remplit pour toi."
           }
         }
       }
     },
-    "onboarding.intro.log.title": {
+    "onboarding.healthStep.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log in one gesture"
+            "value": "Health can answer for you"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Note en un geste"
+            "value": "Santé peut répondre à ta place"
           }
         }
       }
     },
-    "onboarding.intro.welcome.body": {
+    "onboarding.healthStep.workouts": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your workouts, meals and fitness in one place, with a coach who knows your data."
+            "value": "My workouts to Health"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tes séances, tes repas et ta forme au même endroit, avec un coach qui connaît tes données."
+            "value": "Mes séances vers Santé"
           }
         }
       }
     },
-    "onboarding.intro.welcome.title": {
+    "onboarding.healthStep.workouts.detail": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welcome to FADIO"
+            "value": "Turn off if your watch already records them"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bienvenue sur FADIO"
+            "value": "À couper si ta montre les enregistre déjà"
           }
         }
       }
     },
-    "onboarding.letsGo": {
+    "onboarding.height.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Let's go"
+            "value": "How tall are you?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "C'est parti"
+            "value": "Combien mesures-tu ?"
+          }
+        }
+      }
+    },
+    "onboarding.job.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or in class, if you study. Exercise is a separate question."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou en cours, si tu étudies. Le sport, on en parle à part."
+          }
+        }
+      }
+    },
+    "onboarding.job.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At work, you are mostly…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au travail, tu es plutôt…"
+          }
+        }
+      }
+    },
+    "onboarding.name.available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disponible"
+          }
+        }
+      }
+    },
+    "onboarding.name.checking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
+          }
+        }
+      }
+    },
+    "onboarding.name.first": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First name"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prénom"
+          }
+        }
+      }
+    },
+    "onboarding.name.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is what your friends will see."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est ce que tes amis verront."
+          }
+        }
+      }
+    },
+    "onboarding.name.taken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already taken. Try another one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà pris. Essaie autre chose."
+          }
+        }
+      }
+    },
+    "onboarding.name.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What should we call you?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment on t'appelle ?"
+          }
+        }
+      }
+    },
+    "onboarding.name.username": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Username"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pseudo"
+          }
+        }
+      }
+    },
+    "onboarding.name.username.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your friends can find you with it. You can change it later."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes amis te trouvent avec ce pseudo. Tu pourras le changer."
           }
         }
       }
@@ -9288,36 +9305,19 @@
         }
       }
     },
-    "onboarding.plan.footer": {
+    "onboarding.plan.yours %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calculated by FitTrack from your answers. You can adjust it later."
+            "value": "%@, here is your plan"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calculé par FitTrack à partir de tes réponses. Tu pourras l'ajuster plus tard."
-          }
-        }
-      }
-    },
-    "onboarding.plan.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your plan"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ton plan"
+            "value": "%@, voici ton plan"
           }
         }
       }
@@ -9339,19 +9339,281 @@
         }
       }
     },
-    "onboarding.skipIntro": {
+    "onboarding.sessions.subtitle": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skip"
+            "value": "On average, these days."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passer"
+            "value": "En moyenne, en ce moment."
+          }
+        }
+      }
+    },
+    "onboarding.sessions.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many workouts per week?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien de séances par semaine ?"
+          }
+        }
+      }
+    },
+    "onboarding.sex.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It changes how we estimate the calories your body burns at rest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il change le calcul des calories que ton corps brûle au repos."
+          }
+        }
+      }
+    },
+    "onboarding.sex.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What is your sex?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel est ton sexe ?"
+          }
+        }
+      }
+    },
+    "onboarding.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get started"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
+          }
+        }
+      }
+    },
+    "onboarding.start.sessions %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workout"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workouts"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld séance"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld séances"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "onboarding.start.steps %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pas"
+          }
+        }
+      }
+    },
+    "onboarding.steps.average %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health: %@ steps on average"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Santé : %@ pas en moyenne"
+          }
+        }
+      }
+    },
+    "onboarding.steps.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On average. Your phone already counts them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En moyenne. Ton téléphone les compte déjà."
+          }
+        }
+      }
+    },
+    "onboarding.steps.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many steps per day?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien de pas par jour ?"
+          }
+        }
+      }
+    },
+    "onboarding.target.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where do you want to get to?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où veux-tu arriver ?"
+          }
+        }
+      }
+    },
+    "onboarding.target.today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd'hui"
+          }
+        }
+      }
+    },
+    "onboarding.weight.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This will be your first weigh-in."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce sera ta première pesée."
+          }
+        }
+      }
+    },
+    "onboarding.weight.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much do you weigh?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien pèses-tu ?"
+          }
+        }
+      }
+    },
+    "plan.birthDate.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn the wheel to choose your date."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fais tourner la roue pour choisir ta date."
           }
         }
       }
@@ -9373,19 +9635,36 @@
         }
       }
     },
-    "plan.eta": {
+    "plan.details.hide": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goal reached around"
+            "value": "Hide the maths"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Objectif atteint vers le"
+            "value": "Masquer le calcul"
+          }
+        }
+      }
+    },
+    "plan.details.show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the maths"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir le calcul"
           }
         }
       }
@@ -9407,6 +9686,159 @@
         }
       }
     },
+    "plan.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These are estimates: you can adjust them later."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce sont des estimations : tu pourras les ajuster."
+          }
+        }
+      }
+    },
+    "plan.footer.arrival %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ around **%2$@**. These are estimates: you can adjust them later."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vers le **%2$@**. Ce sont des estimations : tu pourras les ajuster."
+          }
+        }
+      }
+    },
+    "plan.goal.gain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build muscle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre du muscle"
+          }
+        }
+      }
+    },
+    "plan.goal.gain.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eat a little more than you burn"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manger un peu plus que ta dépense"
+          }
+        }
+      }
+    },
+    "plan.goal.lose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lose weight"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perdre du poids"
+          }
+        }
+      }
+    },
+    "plan.goal.lose.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gently, while keeping your muscle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doucement, en gardant tes muscles"
+          }
+        }
+      }
+    },
+    "plan.goal.maintain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay in shape"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rester en forme"
+          }
+        }
+      }
+    },
+    "plan.goal.maintain.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your weight and make progress"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder ton poids et progresser"
+          }
+        }
+      }
+    },
+    "plan.intake": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To eat per day"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À manger par jour"
+          }
+        }
+      }
+    },
     "plan.kcal": {
       "extractionState": "manual",
       "localizations": {
@@ -9424,6 +9856,720 @@
         }
       }
     },
+    "plan.line.activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your activity"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton activité"
+          }
+        }
+      }
+    },
+    "plan.line.adjustment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The gap measured from your weigh-ins"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'écart mesuré sur tes pesées"
+          }
+        }
+      }
+    },
+    "plan.line.digestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digestion"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La digestion"
+          }
+        }
+      }
+    },
+    "plan.line.gain %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To gain %@ per week"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour prendre %@ par semaine"
+          }
+        }
+      }
+    },
+    "plan.line.gap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Difference from what you burn"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écart avec ta dépense"
+          }
+        }
+      }
+    },
+    "plan.line.gestures": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small everyday movements"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les petits gestes du quotidien"
+          }
+        }
+      }
+    },
+    "plan.line.job": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your job or classes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton travail ou tes cours"
+          }
+        }
+      }
+    },
+    "plan.line.lose %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To lose %@ per week"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour perdre %@ par semaine"
+          }
+        }
+      }
+    },
+    "plan.line.oneSession %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 workout of %@ kcal, over 7 days"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 séance de %@ kcal, sur 7 jours"
+          }
+        }
+      }
+    },
+    "plan.line.rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your body at rest"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton corps au repos"
+          }
+        }
+      }
+    },
+    "plan.line.sessions %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ workouts of %2$@ kcal, over 7 days"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ séances de %2$@ kcal, sur 7 jours"
+          }
+        }
+      }
+    },
+    "plan.line.spent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You burn"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu dépenses"
+          }
+        }
+      }
+    },
+    "plan.line.steps %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your %@ steps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes %@ pas"
+          }
+        }
+      }
+    },
+    "plan.maintainInstead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose “Stay in shape”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir « Rester en forme »"
+          }
+        }
+      }
+    },
+    "plan.minor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We don't offer weight loss before 18."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant 18 ans, on ne propose pas de perdre du poids."
+          }
+        }
+      }
+    },
+    "plan.minor.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are still growing. If your weight worries you, talk to a doctor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu grandis encore. Si ton poids t'inquiète, parles-en à un médecin."
+          }
+        }
+      }
+    },
+    "plan.noRoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your weight is already at the lowest we recommend."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton poids est déjà au plus bas conseillé."
+          }
+        }
+      }
+    },
+    "plan.noRoom.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Losing more would be too little for your height."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En perdre encore serait trop peu pour ta taille."
+          }
+        }
+      }
+    },
+    "plan.notice.aggressive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a fast pace for your weight."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est un rythme rapide pour ton poids."
+          }
+        }
+      }
+    },
+    "plan.notice.contradicts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The intake you set goes against your goal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'apport que tu fixes va dans l'autre sens que ton objectif."
+          }
+        }
+      }
+    },
+    "plan.notice.far": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is a long way off: a closer goal is easier to stick to."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'arrivée est lointaine : un objectif plus proche aide à tenir."
+          }
+        }
+      }
+    },
+    "plan.notice.floor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your intake is at the recommended minimum: it will be slower than the pace you chose."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton apport est au minimum conseillé : ce sera plus lent que le rythme choisi."
+          }
+        }
+      }
+    },
+    "plan.notice.macros": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your macro minimums exceed your intake."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes minimums de macros dépassent ton apport."
+          }
+        }
+      }
+    },
+    "plan.notice.reached": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are already at your target weight."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu es déjà à ton poids visé."
+          }
+        }
+      }
+    },
+    "plan.notice.unbalanced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The intake you set won't keep your weight stable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'apport que tu fixes ne garde pas ton poids stable."
+          }
+        }
+      }
+    },
+    "plan.pace.arrival %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ around %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vers le %2$@"
+          }
+        }
+      }
+    },
+    "plan.pace.current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your current pace"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton rythme actuel"
+          }
+        }
+      }
+    },
+    "plan.pace.detail %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ per week · %2$@ kcal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ par semaine · %2$@ kcal"
+          }
+        }
+      }
+    },
+    "plan.pace.easy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquille"
+          }
+        }
+      }
+    },
+    "plan.pace.noFaster": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We don't offer a faster pace: you would have to eat too little."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On ne te propose pas plus rapide : il faudrait manger trop peu."
+          }
+        }
+      }
+    },
+    "plan.pace.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pace works here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun rythme ne convient."
+          }
+        }
+      }
+    },
+    "plan.pace.none.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even gently, you would have to eat too little."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Même doucement, il faudrait manger trop peu."
+          }
+        }
+      }
+    },
+    "plan.pace.steady": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steady"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soutenu"
+          }
+        }
+      }
+    },
+    "plan.pace.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At what pace?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À quel rythme ?"
+          }
+        }
+      }
+    },
+    "plan.problem.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some details about your body are missing."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il manque une information sur ton corps."
+          }
+        }
+      }
+    },
+    "plan.problem.calories": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This intake is too low."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet apport est trop bas."
+          }
+        }
+      }
+    },
+    "plan.problem.dateNeedsTarget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a target weight for this date."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis un poids visé pour cette date."
+          }
+        }
+      }
+    },
+    "plan.problem.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An advanced setting on the website blocks this plan. Open it there to fix it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un réglage avancé du site bloque ce plan. Ouvre-le sur le site pour le corriger."
+          }
+        }
+      }
+    },
+    "plan.problem.pace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a pace."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis un rythme."
+          }
+        }
+      }
+    },
+    "plan.problem.sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The number of workouts is not valid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nombre de séances n'est pas valable."
+          }
+        }
+      }
+    },
+    "plan.problem.steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The step goal must be at least 1,000."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'objectif de pas doit être d'au moins 1 000."
+          }
+        }
+      }
+    },
+    "plan.problem.tooFast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This pace is too fast. Choose a later date or a gentler pace."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce rythme est trop rapide. Choisis une date plus lointaine ou un rythme plus doux."
+          }
+        }
+      }
+    },
     "plan.protein": {
       "extractionState": "manual",
       "localizations": {
@@ -9437,6 +10583,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "Protéines"
+          }
+        }
+      }
+    },
+    "plan.sex.other.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We use the average of both formulas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On prend une moyenne entre les deux calculs"
+          }
+        }
+      }
+    },
+    "plan.target.aboveCurrent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To lose weight, aim below your current weight."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour perdre du poids, vise moins que ton poids actuel."
+          }
+        }
+      }
+    },
+    "plan.target.belowCurrent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To build muscle, aim above your current weight."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour prendre du muscle, vise plus que ton poids actuel."
+          }
+        }
+      }
+    },
+    "plan.target.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What weight are you aiming for?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel poids vises-tu ?"
+          }
+        }
+      }
+    },
+    "plan.target.tooLow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That is too low for your height."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est trop bas pour ta taille."
+          }
+        }
+      }
+    },
+    "plan.target.tooLow.detail %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For %1$@, the minimum is %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour %1$@, le minimum est %2$@."
+          }
+        }
+      }
+    },
+    "plan.target.useMinimum %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre %@"
+          }
+        }
+      }
+    },
+    "plan.toFill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To fill in"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À renseigner"
           }
         }
       }
@@ -13324,6 +14606,23 @@
         }
       }
     },
+    "settings.goalPlan.activity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My activity"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon activité"
+          }
+        }
+      }
+    },
     "settings.goalPlan.body": {
       "extractionState": "manual",
       "localizations": {
@@ -13337,23 +14636,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mon corps"
-          }
-        }
-      }
-    },
-    "settings.goalPlan.body.footer": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The plan uses the body in your profile (height, weight, activity)."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le plan utilise le corps de ton profil (taille, poids, activité)."
           }
         }
       }
@@ -13443,23 +14725,6 @@
         }
       }
     },
-    "settings.goalPlan.cannotSave": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This plan can't be saved as is."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce plan ne peut pas être enregistré tel quel."
-          }
-        }
-      }
-    },
     "settings.goalPlan.fixFirst": {
       "extractionState": "manual",
       "localizations": {
@@ -13473,6 +14738,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Corrige les réglages en rouge pour voir le plan."
+          }
+        }
+      }
+    },
+    "settings.goalPlan.forDay %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour le %@"
           }
         }
       }
@@ -13603,6 +14885,40 @@
         }
       }
     },
+    "settings.goalPlan.manualKcal.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many kcal per day?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien de kcal par jour ?"
+          }
+        }
+      }
+    },
+    "settings.goalPlan.neverPlanned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your calories had never been calculated. Here is your real plan: save it to use it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes calories n'avaient jamais été calculées. Voici ton vrai plan : enregistre-le pour l'utiliser."
+          }
+        }
+      }
+    },
     "settings.goalPlan.offline": {
       "extractionState": "manual",
       "localizations": {
@@ -13654,19 +14970,19 @@
         }
       }
     },
-    "settings.goalPlan.paceMode.weekly": {
+    "settings.goalPlan.paceMode.date.detail": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per week"
+            "value": "We work out the intake to get there on that day."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Par semaine"
+            "value": "On calcule l'apport pour y arriver ce jour-là."
           }
         }
       }
@@ -13824,6 +15140,40 @@
         }
       }
     },
+    "settings.goalPlan.suggestedMacros": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested macros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macros conseillées"
+          }
+        }
+      }
+    },
+    "settings.goalPlan.suggestedMacros.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protein and fat follow your weight and goal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protéines et lipides suivent ton poids et ton objectif."
+          }
+        }
+      }
+    },
     "settings.goalPlan.targetDate": {
       "extractionState": "manual",
       "localizations": {
@@ -13837,23 +15187,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Date visée"
-          }
-        }
-      }
-    },
-    "settings.goalPlan.tdee": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimated energy use"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dépense estimée"
           }
         }
       }
@@ -14878,13 +16211,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 to 30 characters: letters, digits, “_”, “.” or “-”."
+            "value": "3 to 20 characters: unaccented letters, digits or “_”."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 à 30 caractères : lettres, chiffres, « _ », « . » ou « - »."
+            "value": "3 à 20 caractères : lettres sans accent, chiffres ou « _ »."
           }
         }
       }
@@ -15429,23 +16762,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enregistré même hors ligne : envoyé dès que le réseau revient."
-          }
-        }
-      }
-    },
-    "settings.profile.addBirthDate": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add my date of birth"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter ma date de naissance"
           }
         }
       }
@@ -17014,19 +18330,36 @@
         }
       }
     },
-    "signin.checkEmail": {
+    "signin.create.subtitle": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check your inbox to confirm your address, then sign in."
+            "value": "Log your meals and workouts with a sentence, a photo or a scan."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi."
+            "value": "Note tes repas et tes séances en une phrase, une photo ou un scan."
+          }
+        }
+      }
+    },
+    "signin.create.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your account"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crée ton compte"
           }
         }
       }
@@ -17388,6 +18721,125 @@
         }
       }
     },
+    "signin.mail.body %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We just wrote to %@. Open the link to confirm your address, then come back here."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On vient d'écrire à %@. Ouvre le lien reçu pour confirmer ton adresse, puis reviens ici."
+          }
+        }
+      }
+    },
+    "signin.mail.change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use another address"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer d'adresse"
+          }
+        }
+      }
+    },
+    "signin.mail.confirmed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I've confirmed, continue"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'ai confirmé, continuer"
+          }
+        }
+      }
+    },
+    "signin.mail.resend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send the email again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renvoyer l'e-mail"
+          }
+        }
+      }
+    },
+    "signin.mail.resent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new email is on its way."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nouvel e-mail vient de partir."
+          }
+        }
+      }
+    },
+    "signin.mail.spam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing yet? Check your spam folder too."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien reçu ? Regarde aussi dans les indésirables."
+          }
+        }
+      }
+    },
+    "signin.mail.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your inbox"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarde ta boîte mail"
+          }
+        }
+      }
+    },
     "signin.or": {
       "extractionState": "manual",
       "localizations": {
@@ -17418,6 +18870,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mot de passe"
+          }
+        }
+      }
+    },
+    "signin.password.rule": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least 6 characters"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 caractères minimum"
           }
         }
       }
@@ -17632,13 +19101,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No account yet? Create one"
+            "value": "Create an account"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas encore de compte ? Créer un compte"
+            "value": "Créer un compte"
           }
         }
       }
@@ -17649,13 +19118,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Already have an account? Sign in"
+            "value": "I already have an account"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déjà un compte ? Se connecter"
+            "value": "J'ai déjà un compte"
           }
         }
       }
@@ -33880,6 +35349,125 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir la séance"
+          }
+        }
+      }
+    },
+    "wheel.kcal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kcal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kcal"
+          }
+        }
+      }
+    },
+    "wheel.outOfRange %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a number from %1$@ to %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre un nombre de %1$@ à %2$@."
+          }
+        }
+      }
+    },
+    "wheel.sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "workouts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "séances"
+          }
+        }
+      }
+    },
+    "wheel.steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "steps"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas"
+          }
+        }
+      }
+    },
+    "wheel.tenths": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenths"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dixièmes"
+          }
+        }
+      }
+    },
+    "wheel.type": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type it instead"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrire au clavier"
+          }
+        }
+      }
+    },
+    "wheel.useWheel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to the wheel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir à la roulette"
           }
         }
       }

@@ -59,7 +59,8 @@ final class ProfileEditorTests: XCTestCase {
         XCTAssertEqual(model.issues[.timezone], .unknownTimeZone)
         XCTAssertEqual(model.issues[.bio], .tooLong)
         XCTAssertFalse(model.canSave)
-        XCTAssertTrue(ProfileEditorModel.isValidUsername("romu_42.x"))
+        XCTAssertTrue(ProfileEditorModel.isValidUsername("Romu_42"))
+        XCTAssertFalse(ProfileEditorModel.isValidUsername("romu.42"), "le serveur refuse le point")
         XCTAssertFalse(ProfileEditorModel.isValidUsername("ro"))
         XCTAssertFalse(ProfileEditorModel.isValidUsername("rômu"))
     }
@@ -104,8 +105,8 @@ final class GoalPlanEditorTests: XCTestCase {
     /// Un rythme choisi sur le site (0,3 kg) garde sa ligne ; un rythme de la liste ne la double pas.
     @MainActor
     func testPaceOptionsKeepTheCurrentPace() async {
-        XCTAssertEqual(GoalPlanEditorModel.paceOptions(including: 0.3), [0.25, 0.3, 0.5, 0.75, 1.0])
-        XCTAssertEqual(GoalPlanEditorModel.paceOptions(including: 0.5), [0.25, 0.5, 0.75, 1.0])
+        XCTAssertEqual(GoalPlanEditorModel.paceOptions(including: 0.3), [0.25, 0.3, 0.5])
+        XCTAssertEqual(GoalPlanEditorModel.paceOptions(including: 0.5), [0.25, 0.5])
     }
 
     @MainActor
@@ -143,7 +144,7 @@ final class GoalPlanEditorTests: XCTestCase {
         model.form.targetWeightKg = 90 // perdre vers plus lourd
         XCTAssertEqual(model.issues[.targetWeightKg], .targetWrongSide)
         model.goalTypeChanged()
-        XCTAssertEqual(model.form.targetWeightKg, 77.4)
+        XCTAssertEqual(model.form.targetWeightKg, 78)
         XCTAssertNil(model.issues[.targetWeightKg])
 
         model.form.calorieMode = .manual
@@ -161,6 +162,63 @@ final class GoalPlanEditorTests: XCTestCase {
         XCTAssertEqual(model.form.calorieMode, .manual)
         XCTAssertEqual(model.form.manualKcalIn, 2150)
         XCTAssertFalse(model.hasChanges)
+    }
+
+    /// Le corps et l'activité partent avec le plan, et seulement ce qui a changé.
+    @MainActor
+    func testBodyChangesGoWithThePlan() async throws {
+        let model = GoalPlanEditorModel(profile: sampleProfile, today: today)
+        XCTAssertNil(model.draft.body)
+        model.form.activityLevel = .sedentary
+        model.form.sessionsPerWeek = 4
+        XCTAssertEqual(model.draft.body, .init(activityLevel: .sedentary, trainingDaysPerWeek: 4))
+        XCTAssertEqual(model.draft(weekly: 0.25)?.pace?.weeklyKg, 0.25)
+        XCTAssertEqual(model.draft(weekly: 0.25)?.body, model.draft.body)
+
+        let weighed = GoalPlanEditorModel(profile: profile(#"{"id":"u1","currentWeightKg":82,"currentWeightSource":"journal"}"#), today: today)
+        weighed.form.currentWeightKg = 80
+        XCTAssertTrue(weighed.weightFollowsJournal)
+        XCTAssertNil(weighed.draft.body)
+    }
+
+    @MainActor
+    func testGuardRailsBlockTheSave() async {
+        let model = GoalPlanEditorModel(profile: sampleProfile, today: today)
+        XCTAssertEqual(model.minimumTargetKg, 60)
+        model.form.targetWeightKg = 59.5
+        XCTAssertEqual(model.issues[.targetWeightKg], .targetTooLow)
+        XCTAssertNil(model.draft(weekly: 0.25), "pas de carte de rythme vers un poids refusé")
+        model.form.targetWeightKg = 60
+        XCTAssertNil(model.issues[.targetWeightKg])
+        model.form.birthDate = DayKey("2010-01-01")
+        XCTAssertEqual(model.issues[.goalType], .tooYoungToLose)
+        model.form.goalType = .maintain
+        XCTAssertTrue(model.issues.isEmpty)
+    }
+
+    /// Un compte créé par l'ancienne inscription : 3 200 kcal, aucune macro. Le vrai plan est proposé.
+    @MainActor
+    func testNeverPlannedAccountGetsARealPlan() async {
+        let sender = StubSender()
+        sender.respond("GET /settings", json: #"{"stepGoal":8000,"autoKcalGoal":false,"kcalInGoal":3200,"proteinGoal":0,"carbsGoal":0,"fatGoal":0}"#)
+        let model = GoalPlanEditorModel(profile: sampleProfile, today: today)
+        await model.load(using: FadioContext.stub(sender).reader)
+        XCTAssertTrue(model.neverPlanned)
+        XCTAssertTrue(model.hasChanges)
+        XCTAssertEqual(model.draft.calorieMode, .auto)
+        XCTAssertEqual(model.draft.energyPlan?.macroMode, "suggested")
+    }
+
+    @MainActor
+    func testSuggestedMacrosToggleIsSentOnlyWhenChanged() async {
+        let sender = StubSender()
+        sender.respond("GET /settings", json: #"{"autoKcalGoal":true,"kcalInGoal":2100,"goalPlan":{"macroMode":"suggested"}}"#)
+        let model = GoalPlanEditorModel(profile: sampleProfile, today: today)
+        await model.load(using: FadioContext.stub(sender).reader)
+        XCTAssertTrue(model.form.suggestedMacros)
+        XCTAssertNil(model.draft.energyPlan)
+        model.form.suggestedMacros = false
+        XCTAssertEqual(model.draft.energyPlan?.macroMode, "")
     }
 
     @MainActor
