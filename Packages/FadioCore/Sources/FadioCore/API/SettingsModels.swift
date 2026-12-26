@@ -422,10 +422,12 @@ public struct GoalPlanPreview: Decodable, Equatable, Sendable {
         /// Le rythme et l'arrivée que l'apport retenu donne vraiment.
         public var effectiveWeeklyKg: Double?
         public var effectiveTargetDate: String?
+        /// Le plancher d'un apport fixé à la main, pour cette personne.
+        public var minManualKcalIn: Double?
         public var warnings: [String]?
 
         private enum CodingKeys: String, CodingKey {
-            case kcalInGoal, tdee, settingsPatch, energy, tef, effectiveWeeklyKg, effectiveTargetDate, warnings
+            case kcalInGoal, tdee, settingsPatch, energy, tef, effectiveWeeklyKg, effectiveTargetDate, minManualKcalIn, warnings
         }
 
         public var effectiveTargetDay: DayKey? { effectiveTargetDate.flatMap { DayKey(String($0.prefix(10))) } }
@@ -439,6 +441,7 @@ public struct GoalPlanPreview: Decodable, Equatable, Sendable {
             tef = c.lenientDouble(.tef)
             effectiveWeeklyKg = c.lenientDouble(.effectiveWeeklyKg)
             effectiveTargetDate = c.lenientString(.effectiveTargetDate)
+            minManualKcalIn = c.lenientDouble(.minManualKcalIn)
             warnings = c.lenient([String].self, .warnings)
         }
     }

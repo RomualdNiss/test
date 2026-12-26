@@ -100,6 +100,20 @@ struct PlanMessage: View {
     }
 }
 
+/// Ce qu'il vaut mieux savoir, sans rien bloquer.
+struct PlanAdvice: View {
+    private let text: Text
+    init(_ key: LocalizedStringKey) { text = Text(key) }
+
+    var body: some View {
+        Label { text } icon: { Image(systemName: "info.circle") }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Color.fadioAmberText)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// Un garde-fou : l'encadré jaune dit pourquoi, le bouton donne la sortie.
 struct PlanGuard: View {
     let title: LocalizedStringKey
@@ -240,6 +254,9 @@ struct TargetWheel: View {
             case .outOfRange, nil:
                 EmptyView()
             }
+            if problem == nil, let target, PlanRules.isHighTarget(goal: goal, targetKg: target, heightCm: heightCm) {
+                PlanAdvice(PlanNotice.targetHigh.messageKey)
+            }
         }
         // La roulette s'ouvre sur un poids proposé, déjà posé : il reste à valider l'écran.
         .onAppear { if target == nil { target = start } }
@@ -247,6 +264,33 @@ struct TargetWheel: View {
 
     private func tooLowDetail(_ minimum: Double) -> Text {
         Text("plan.target.tooLow.detail \(PlanText.meters(heightCm ?? 0)) \(Format.kg(minimum))")
+    }
+}
+
+/// Les calories fixées à la main, jamais sous le minimum de la personne.
+struct ManualCaloriesQuestion: View {
+    /// Le plancher donné par le serveur ; `nil` tant qu'on ne le connaît pas.
+    let minimum: Double?
+    @Binding var kcal: Double?
+
+    var body: some View {
+        VStack(spacing: FadioSpacing.s) {
+            NumberWheel(spec: .calories, value: $kcal, start: max(2_000, minimum ?? 0))
+            if let kcal, let minimum, kcal < minimum {
+                CaloriesGuard(minimum: minimum) { self.kcal = minimum }
+            }
+        }
+    }
+}
+
+struct CaloriesGuard: View {
+    let minimum: Double
+    let action: () -> Void
+
+    var body: some View {
+        let value = String(localized: "settings.kcal \(Format.whole(minimum))")
+        PlanGuard(title: "plan.calories.tooLow", detail: Text("plan.calories.tooLow.detail \(value)"),
+                  button: Text("plan.target.useMinimum \(value)"), action: action)
     }
 }
 

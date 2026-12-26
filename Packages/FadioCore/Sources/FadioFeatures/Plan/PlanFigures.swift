@@ -81,6 +81,7 @@ public enum PlanProblem: String, CaseIterable, Sendable {
     case paceTooFast = "pace-too-fast"
     case stepsTooLow = "steps-min"
     case caloriesTooLow = "kcal-min"
+    case caloriesTooHigh = "kcal-max"
     case sessionsOutOfBounds = "sessions-bounds"
     /// Un réglage avancé du site, ou un code que cette version ne connaît pas.
     case other
@@ -94,6 +95,7 @@ public enum PlanNotice: String, CaseIterable, Sendable {
     case macrosExceed = "macro-floors-exceed"
     case targetReached = "target-reached"
     case targetFar = "target-far"
+    case targetHigh = "target-high"
     case paceAggressive = "pace-aggressive"
 }
 
@@ -117,6 +119,9 @@ extension GoalPlanPreview {
 
     /// Le jour d'arrivée que l'apport retenu donne vraiment.
     public var arrival: DayKey? { plan?.effectiveTargetDay ?? pace?.etaDay }
+
+    /// Le plus bas qu'on peut fixer à la main, aux 50 kcal du dessus (le pas de la roulette).
+    public var minimumManualKcal: Double? { plan?.minManualKcalIn.map { ($0 / 50).rounded(.up) * 50 } }
 
     public var kcalIn: Double? { plan?.settingsPatch?.kcalInGoal ?? plan?.kcalInGoal }
 }
@@ -180,7 +185,7 @@ public final class PaceOffersModel {
             for (pace, draft) in drafts {
                 let preview = try await fetch(draft)
                 if let offer = PaceOffer(weeklyKg: pace, preview: preview) { found.append(offer) }
-                if preview.notices.contains(.intakeFloor) { tooFast = true }
+                if preview.notices.contains(.intakeFloor) || preview.problems.contains(.paceTooFast) { tooFast = true }
                 if !preview.canSave, blocking == nil { blocking = preview.problems.first ?? .other }
             }
             // Une réponse pour des réglages dépassés ne remplace pas les bonnes.

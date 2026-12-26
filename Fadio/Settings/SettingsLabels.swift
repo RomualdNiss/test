@@ -51,6 +51,8 @@ extension GoalPlanEditorModel.Issue {
         case .tooYoungToLose: "plan.minor.detail"
         case .outOfRange: "settings.issue.outOfRange"
         case .dateInPast: "settings.plan.issue.dateInPast"
+        case .tooFast: "settings.plan.issue.tooFast"
+        case .dateTooSoon: "settings.plan.issue.dateTooSoon"
         }
     }
 }

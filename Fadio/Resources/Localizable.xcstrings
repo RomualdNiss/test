@@ -9618,6 +9618,40 @@
         }
       }
     },
+    "plan.calories.tooLow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's too little for your body."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est trop peu pour ton corps."
+          }
+        }
+      }
+    },
+    "plan.calories.tooLow.detail %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For you, the minimum is %@ per day."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour toi, le minimum est de %@ par jour."
+          }
+        }
+      }
+    },
     "plan.carbs": {
       "extractionState": "manual",
       "localizations": {
@@ -10230,6 +10264,23 @@
         }
       }
     },
+    "plan.notice.high": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's above a BMI of 30 for your height. Possible with a lot of muscle; otherwise, aim for a closer step."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est au-dessus d'un IMC de 30 pour ta taille. Possible avec beaucoup de muscle ; sinon, vise une étape plus proche."
+          }
+        }
+      }
+    },
     "plan.notice.macros": {
       "extractionState": "manual",
       "localizations": {
@@ -10332,6 +10383,23 @@
         }
       }
     },
+    "plan.pace.earliest %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ at the earliest: that's already %2$@ per week."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au plus tôt le %1$@ : c'est déjà %2$@ par semaine."
+          }
+        }
+      }
+    },
     "plan.pace.easy": {
       "extractionState": "manual",
       "localizations": {
@@ -10355,13 +10423,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We don't offer a faster pace: you would have to eat too little."
+            "value": "We don't offer a faster pace: it would be too much for your body."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "On ne te propose pas plus rapide : il faudrait manger trop peu."
+            "value": "On ne te propose pas plus rapide : ce serait trop pour ton corps."
           }
         }
       }
@@ -10464,6 +10532,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cet apport est trop bas."
+          }
+        }
+      }
+    },
+    "plan.problem.caloriesHigh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That intake is too high: 6,000 kcal per day at most."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet apport est trop haut : 6 000 kcal par jour au maximum."
           }
         }
       }
@@ -16728,6 +16813,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisis une date à venir."
+          }
+        }
+      }
+    },
+    "settings.plan.issue.dateTooSoon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This date is too soon. Open “Pace”: the app suggests the closest possible one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette date est trop proche. Ouvre « Rythme » : l'app propose la plus proche possible."
+          }
+        }
+      }
+    },
+    "settings.plan.issue.tooFast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This pace is too fast for your weight. Choose a gentler one."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce rythme est trop rapide pour ton poids. Choisis-en un plus doux."
           }
         }
       }

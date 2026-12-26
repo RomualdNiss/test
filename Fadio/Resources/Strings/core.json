@@ -681,6 +681,18 @@
     "fr": "À renseigner",
     "en": "To fill in"
   },
+  "plan.calories.tooLow": {
+    "fr": "C'est trop peu pour ton corps.",
+    "en": "That's too little for your body."
+  },
+  "plan.calories.tooLow.detail %@": {
+    "fr": "Pour toi, le minimum est de %@ par jour.",
+    "en": "For you, the minimum is %@ per day."
+  },
+  "plan.pace.earliest %@ %@": {
+    "fr": "Au plus tôt le %1$@ : c'est déjà %2$@ par semaine.",
+    "en": "%1$@ at the earliest: that's already %2$@ per week."
+  },
   "plan.target.title": {
     "fr": "Quel poids vises-tu ?",
     "en": "What weight are you aiming for?"
@@ -750,8 +762,8 @@
     "en": "%1$@ around %2$@"
   },
   "plan.pace.noFaster": {
-    "fr": "On ne te propose pas plus rapide : il faudrait manger trop peu.",
-    "en": "We don't offer a faster pace: you would have to eat too little."
+    "fr": "On ne te propose pas plus rapide : ce serait trop pour ton corps.",
+    "en": "We don't offer a faster pace: it would be too much for your body."
   },
   "plan.pace.none": {
     "fr": "Aucun rythme ne convient.",
@@ -857,6 +869,10 @@
     "fr": "Cet apport est trop bas.",
     "en": "This intake is too low."
   },
+  "plan.problem.caloriesHigh": {
+    "fr": "Cet apport est trop haut : 6 000 kcal par jour au maximum.",
+    "en": "That intake is too high: 6,000 kcal per day at most."
+  },
   "plan.problem.sessions": {
     "fr": "Le nombre de séances n'est pas valable.",
     "en": "The number of workouts is not valid."
@@ -888,6 +904,10 @@
   "plan.notice.far": {
     "fr": "L'arrivée est lointaine : un objectif plus proche aide à tenir.",
     "en": "It is a long way off: a closer goal is easier to stick to."
+  },
+  "plan.notice.high": {
+    "fr": "C'est au-dessus d'un IMC de 30 pour ta taille. Possible avec beaucoup de muscle ; sinon, vise une étape plus proche.",
+    "en": "That's above a BMI of 30 for your height. Possible with a lot of muscle; otherwise, aim for a closer step."
   },
   "plan.notice.aggressive": {
     "fr": "C'est un rythme rapide pour ton poids.",

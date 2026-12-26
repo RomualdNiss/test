@@ -42,6 +42,10 @@ public final class GoalPlanEditorModel {
         case tooYoungToLose
         case outOfRange
         case dateInPast
+        /// Plus vite que ce qui est accepté (`PlanRules.maximumWeeklyKg`).
+        case tooFast
+        /// Avant le jour le plus proche possible (`earliestTargetDay`).
+        case dateTooSoon
     }
 
     /// L'aperçu calculé par le serveur.
@@ -86,6 +90,8 @@ public final class GoalPlanEditorModel {
     public private(set) var settings: Loadable<UserSettings> = .idle
     public private(set) var history: Loadable<GoalHistory> = .idle
     public private(set) var preview: PreviewState = .idle
+    /// Le plancher d'un apport fixé à la main, tel que le serveur l'a donné. Gardé pendant un nouveau calcul.
+    public private(set) var minimumManualKcal: Double?
     public private(set) var refresh: RefreshState = .idle
     public private(set) var isSaving = false
     public private(set) var saveErrors = ServerFormErrors()
@@ -192,6 +198,20 @@ public final class GoalPlanEditorModel {
     /// Le poids le plus bas qu'on accepte de viser pour sa taille.
     public var minimumTargetKg: Double? { PlanRules.minimumTargetKg(heightCm: form.heightCm) }
 
+    /// Le rythme le plus rapide accepté pour ce cap et ce poids.
+    public var maximumWeeklyKg: Double { PlanRules.maximumWeeklyKg(goal: form.goalType, currentKg: form.currentWeightKg) }
+
+    /// Le jour d'arrivée le plus proche possible.
+    public var earliestTargetDay: DayKey? {
+        PlanRules.earliestTargetDay(goal: form.goalType, targetKg: form.targetWeightKg, currentKg: form.currentWeightKg, today: today)
+    }
+
+    /// Vrai quand l'apport fixé à la main passe sous le plancher de la personne.
+    public var isManualTooLow: Bool {
+        guard form.calorieMode == .manual, let minimum = minimumManualKcal else { return false }
+        return form.manualKcalIn < minimum
+    }
+
     public var issues: [Field: Issue] {
         var issues: [Field: Issue] = [:]
         let f = form
@@ -205,10 +225,18 @@ public final class GoalPlanEditorModel {
             }
             switch f.paceMode {
             case .weekly:
-                if !(0.1...1.5).contains(f.weeklyKg) { issues[.weeklyKg] = .outOfRange }
+                if f.weeklyKg < 0.05 {
+                    issues[.weeklyKg] = .outOfRange
+                } else if f.weeklyKg > maximumWeeklyKg {
+                    issues[.weeklyKg] = .tooFast
+                }
             case .date:
                 if let date = f.targetDate {
-                    if date <= today { issues[.targetDate] = .dateInPast }
+                    if date <= today {
+                        issues[.targetDate] = .dateInPast
+                    } else if issues[.targetWeightKg] == nil, let earliest = earliestTargetDay, date < earliest {
+                        issues[.targetDate] = .dateTooSoon
+                    }
                 } else {
                     issues[.targetDate] = .outOfRange
                 }
@@ -244,6 +272,7 @@ public final class GoalPlanEditorModel {
             let result: GoalPlanPreview = try await reader.fetchLive(Endpoints.goalPlanPreview(draft))
             guard !Task.isCancelled, draft == self.draft else { return }
             preview = .loaded(result)
+            minimumManualKcal = result.minimumManualKcal ?? minimumManualKcal
         } catch {
             // Une réponse pour un brouillon dépassé ne doit pas effacer l'aperçu du brouillon courant.
             guard !Task.isCancelled, draft == self.draft else { return }

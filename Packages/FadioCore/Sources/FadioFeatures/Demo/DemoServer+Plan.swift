@@ -21,7 +21,7 @@ extension DemoData {
                                      "stepsKcal": steps, "sessionsPerWeek": 3, "kcalPerSession": 250, "sessionsKcal": 107,
                                      "activeKcal": steps + 107, "tef": 180, "tdee": spent]
         var plan: [String: Any] = ["kcalInGoal": intake, "tdee": spent, "bmr": 1_392, "tef": 180, "energy": energy,
-                                   "effectiveWeeklyKg": weekly, "warnings": [String](), "settingsPatch": settings]
+                                   "effectiveWeeklyKg": weekly, "minManualKcalIn": 1_253, "warnings": [String](), "settingsPatch": settings]
         if weekly > 0 {
             let days = Int((abs(66.8 - target) / weekly * 7).rounded(.up))
             plan["effectiveTargetDate"] = today.adding(days: days).rawValue

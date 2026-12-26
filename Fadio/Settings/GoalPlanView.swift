@@ -129,7 +129,7 @@ private struct GoalPlanForm: View {
                 }
                 issue(.targetWeightKg)
                 QuestionRow(title: "settings.goalPlan.paceMode", answer: paceAnswer, question: "plan.pace.title",
-                            value: paceBinding, isValid: { $0.isComplete }) { choice in
+                            value: paceBinding, isValid: isValidPace) { choice in
                     PaceQuestion(choice: choice, model: model, paces: paces, reader: context.reader)
                 }
                 issue(.weeklyKg)
@@ -156,6 +156,16 @@ private struct GoalPlanForm: View {
         guard let target else { return false }
         return PlanRules.targetProblem(goal: model.form.goalType, targetKg: target, currentKg: model.form.currentWeightKg,
                                        heightCm: model.form.heightCm) == nil
+    }
+
+    private func isValidPace(_ choice: PaceChoice) -> Bool {
+        guard choice.isComplete else { return false }
+        switch choice.mode {
+        case .weekly: return (choice.weeklyKg ?? 0) <= model.maximumWeeklyKg
+        case .date:
+            guard let day = choice.targetDate, let earliest = model.earliestTargetDay else { return true }
+            return day >= earliest
+        }
     }
 
     private var paceAnswer: String? {
@@ -228,8 +238,12 @@ private struct GoalPlanForm: View {
             }
             if model.form.calorieMode == .manual {
                 QuestionRow(title: "settings.goalPlan.manualKcal", answer: String(localized: "settings.kcal \(Format.whole(model.form.manualKcalIn))"),
-                            question: "settings.goalPlan.manualKcal.title", value: $model.form.manualKcalIn.asOptional, isValid: { $0 != nil }) {
-                    NumberWheel(spec: .calories, value: $0, start: 2_000)
+                            question: "settings.goalPlan.manualKcal.title", value: $model.form.manualKcalIn.asOptional, isValid: isValidIntake) {
+                    ManualCaloriesQuestion(minimum: model.minimumManualKcal, kcal: $0)
+                }
+                if model.isManualTooLow, let minimum = model.minimumManualKcal {
+                    CaloriesGuard(minimum: minimum) { model.form.manualKcalIn = minimum }
+                        .padding(.vertical, FadioSpacing.xs)
                 }
                 issue(.manualKcalIn)
             }
@@ -246,6 +260,11 @@ private struct GoalPlanForm: View {
             Text(model.form.calorieMode == .auto ? LocalizedStringKey("settings.goalPlan.calorieMode.auto.footer") : "settings.goalPlan.calorieMode.manual.footer")
         }
         .listRowBackground(Color.fadioSurface)
+    }
+
+    private func isValidIntake(_ kcal: Double?) -> Bool {
+        guard let kcal else { return false }
+        return kcal >= (model.minimumManualKcal ?? 0)
     }
 
     // MARK: Rafraîchir
@@ -374,7 +393,7 @@ private struct PaceQuestion: View {
             }
             ChoiceCard("settings.goalPlan.paceMode.date", detail: Text("settings.goalPlan.paceMode.date.detail"), isSelected: choice.mode == .date) {
                 choice.mode = .date
-                if choice.targetDate == nil { choice.targetDate = model.today.adding(days: 90) }
+                keepDatePossible()
             }
             if choice.mode == .date {
                 FadioCard(padding: FadioSpacing.s) {
@@ -384,10 +403,25 @@ private struct PaceQuestion: View {
                         .environment(\.timeZone, Self.utc)
                         .frame(maxWidth: .infinity)
                 }
+                if let earliest = model.earliestTargetDay {
+                    Text("plan.pace.earliest \(PlanText.day(earliest, today: model.today)) \(Format.weeklyKg(model.maximumWeeklyKg))")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.fadioInk2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
+        .onAppear { if choice.mode == .date { keepDatePossible() } }
         .task { await load() }
     }
+
+    /// La date proposée au départ, ou la plus proche possible quand celle choisie ne tient plus.
+    private func keepDatePossible() {
+        let day = choice.targetDate ?? model.today.adding(days: 90)
+        choice.targetDate = max(day, firstDay)
+    }
+
+    private var firstDay: DayKey { max(model.today.adding(days: 7), model.earliestTargetDay ?? model.today) }
 
     /// Aucune carte n'est cochée quand on vise une date.
     private var weekly: Binding<Double?> {
@@ -405,7 +439,9 @@ private struct PaceQuestion: View {
     }
 
     private var range: ClosedRange<Date> {
-        model.today.adding(days: 7).settingsDate(in: Self.utc)...model.today.adding(days: 3 * 365).settingsDate(in: Self.utc)
+        // Un gros écart peut demander plus de trois ans : la fin de la roulette suit.
+        let last = max(model.today.adding(days: 3 * 365), firstDay.adding(days: 365))
+        return firstDay.settingsDate(in: Self.utc)...last.settingsDate(in: Self.utc)
     }
 
     private func load() async {

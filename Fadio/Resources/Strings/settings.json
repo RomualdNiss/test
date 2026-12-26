@@ -421,6 +421,14 @@
     "fr": "La cible doit aller dans le sens de ton objectif.",
     "en": "The target must match your goal's direction."
   },
+  "settings.plan.issue.tooFast": {
+    "fr": "Ce rythme est trop rapide pour ton poids. Choisis-en un plus doux.",
+    "en": "This pace is too fast for your weight. Choose a gentler one."
+  },
+  "settings.plan.issue.dateTooSoon": {
+    "fr": "Cette date est trop proche. Ouvre « Rythme » : l'app propose la plus proche possible.",
+    "en": "This date is too soon. Open “Pace”: the app suggests the closest possible one."
+  },
   "settings.plan.issue.dateInPast": {
     "fr": "Choisis une date à venir.",
     "en": "Pick a future date."

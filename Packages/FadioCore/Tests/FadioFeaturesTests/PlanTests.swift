@@ -70,6 +70,57 @@ final class PlanRulesTests: XCTestCase {
         XCTAssertNil(problem(.maintain, 45))
     }
 
+    func testFastestPaceFollowsTheWeight() {
+        XCTAssertEqual(PlanRules.maximumWeeklyKg(goal: .lose, currentKg: 85), 0.85, accuracy: 0.0001)
+        XCTAssertEqual(PlanRules.maximumWeeklyKg(goal: .lose, currentKg: 62), 0.65, accuracy: 0.0001)
+        XCTAssertEqual(PlanRules.maximumWeeklyKg(goal: .lose, currentKg: 130), 1)
+        XCTAssertEqual(PlanRules.maximumWeeklyKg(goal: .gain, currentKg: 130), 0.5)
+        // 5 kg à 0,85 kg par semaine : 42 jours, comme le serveur.
+        XCTAssertEqual(PlanRules.earliestTargetDay(goal: .lose, targetKg: 80, currentKg: 85, today: today), today.adding(days: 42))
+        XCTAssertNil(PlanRules.earliestTargetDay(goal: .maintain, targetKg: 80, currentKg: 85, today: today))
+        XCTAssertNil(PlanRules.earliestTargetDay(goal: .lose, targetKg: 80, currentKg: nil, today: today))
+    }
+
+    func testHighTargetOnlyWarnsWhenGaining() {
+        XCTAssertFalse(PlanRules.isHighTarget(goal: .gain, targetKg: 97, heightCm: 180))
+        XCTAssertTrue(PlanRules.isHighTarget(goal: .gain, targetKg: 98, heightCm: 180))
+        XCTAssertFalse(PlanRules.isHighTarget(goal: .lose, targetKg: 98, heightCm: 180))
+        XCTAssertNil(PlanRules.targetProblem(goal: .gain, targetKg: 98, currentKg: 90, heightCm: 180), "on prévient, on ne bloque pas")
+    }
+
+    @MainActor
+    func testEditorRefusesTooFastPacesAndDates() async {
+        let model = GoalPlanEditorModel(profile: nil, today: today)
+        model.form.goalType = .lose
+        model.form.currentWeightKg = 85
+        model.form.targetWeightKg = 80
+        model.form.weeklyKg = 0.9
+        XCTAssertEqual(model.issues[.weeklyKg], .tooFast)
+        model.form.weeklyKg = 0.5
+        XCTAssertNil(model.issues[.weeklyKg])
+        model.form.paceMode = .date
+        model.form.targetDate = today.adding(days: 41)
+        XCTAssertEqual(model.issues[.targetDate], .dateTooSoon)
+        model.form.targetDate = model.earliestTargetDay
+        XCTAssertNil(model.issues[.targetDate])
+    }
+
+    @MainActor
+    func testManualIntakeKeepsThePersonsFloor() async {
+        let sender = StubSender()
+        sender.respond("POST /goal-plan/preview", json: #"{"canSave":false,"issues":{"calories":"kcal-min"},"plan":{"kcalInGoal":1000,"tdee":2034,"minManualKcalIn":1215}}"#)
+        let model = GoalPlanEditorModel(profile: nil, today: today)
+        model.form.calorieMode = .manual
+        model.form.manualKcalIn = 1_000
+        XCTAssertFalse(model.isManualTooLow, "le plancher vient du serveur")
+        await model.refreshPreview(using: FadioContext.stub(sender).reader)
+        XCTAssertEqual(model.minimumManualKcal, 1_250, "au pas de la roulette, jamais dessous")
+        XCTAssertTrue(model.isManualTooLow)
+        XCTAssertFalse(model.canSave)
+        model.form.manualKcalIn = 1_250
+        XCTAssertFalse(model.isManualTooLow)
+    }
+
     func testStartingTargetStaysReasonable() {
         XCTAssertEqual(PlanRules.startingTargetKg(goal: .lose, currentKg: 62, heightCm: 165), 59)
         XCTAssertEqual(PlanRules.startingTargetKg(goal: .lose, currentKg: 51, heightCm: 165), 50.5)

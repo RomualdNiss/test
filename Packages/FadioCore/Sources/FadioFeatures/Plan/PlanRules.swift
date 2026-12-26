@@ -14,6 +14,29 @@ public enum PlanRules {
     public static let minimumBMI = 18.5
     /// Les rythmes proposés (kg par semaine) : tranquille, puis soutenu.
     public static let paces: [Double] = [0.25, 0.5]
+    /// Au-dessus de cet IMC, un poids visé en prise demande beaucoup de muscle : on prévient, sans bloquer.
+    public static let highBMI = 30.0
+
+    /// Le rythme le plus rapide accepté : 1 % du poids par semaine en perte (1 kg au plus), 0,5 kg en prise.
+    public static func maximumWeeklyKg(goal: GoalType, currentKg: Double?) -> Double {
+        guard goal != .gain else { return 0.5 }
+        guard let currentKg, currentKg > 0 else { return 1 }
+        // Arrondi aux 50 g du dessus, comme le serveur : la limite ne bouge pas à chaque pesée.
+        return min(1, (currentKg * 0.2 - 1e-6).rounded(.up) / 20)
+    }
+
+    /// Le jour le plus proche où le poids visé peut être atteint sans dépasser ce rythme.
+    public static func earliestTargetDay(goal: GoalType, targetKg: Double, currentKg: Double?, today: DayKey) -> DayKey? {
+        guard goal != .maintain, let currentKg, targetKg != currentKg else { return nil }
+        let weeks = abs(targetKg - currentKg) / maximumWeeklyKg(goal: goal, currentKg: currentKg)
+        return today.adding(days: Int((weeks * 7 - 1e-6).rounded(.up)))
+    }
+
+    public static func isHighTarget(goal: GoalType, targetKg: Double, heightCm: Double?) -> Bool {
+        guard goal == .gain, let heightCm, heightCm > 0 else { return false }
+        let meters = heightCm / 100
+        return targetKg > highBMI * meters * meters
+    }
 
     /// Le poids le plus bas qu'on accepte de viser, au demi-kilo du dessus : 1,65 m → 50,5 kg.
     public static func minimumTargetKg(heightCm: Double?) -> Double? {

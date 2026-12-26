@@ -213,6 +213,7 @@ extension PlanProblem {
         case .paceTooFast: "plan.problem.tooFast"
         case .stepsTooLow: "plan.problem.steps"
         case .caloriesTooLow: "plan.problem.calories"
+        case .caloriesTooHigh: "plan.problem.caloriesHigh"
         case .sessionsOutOfBounds: "plan.problem.sessions"
         case .other: "plan.problem.other"
         }
@@ -228,6 +229,7 @@ extension PlanNotice {
         case .macrosExceed: "plan.notice.macros"
         case .targetReached: "plan.notice.reached"
         case .targetFar: "plan.notice.far"
+        case .targetHigh: "plan.notice.high"
         case .paceAggressive: "plan.notice.aggressive"
         }
     }
