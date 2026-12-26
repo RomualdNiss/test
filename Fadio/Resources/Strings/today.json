@@ -55,6 +55,14 @@
     "en": "Clear",
     "fr": "Effacer"
   },
+  "bar.send": {
+    "en": "Send",
+    "fr": "Envoyer"
+  },
+  "bar.send.hint": {
+    "en": "Logs what you wrote.",
+    "fr": "Note ce que tu as écrit."
+  },
   "bar.hint": {
     "en": "Type an amount, a weight, steps, a program or what you ate.",
     "fr": "Écris une quantité, un poids, un nombre de pas, un programme ou ce que tu as mangé."
@@ -88,8 +96,8 @@
     "fr": "démarrer ta séance"
   },
   "bar.placeholder": {
-    "en": "Log anything… (e.g. 500 ml, 82.4 kg, push)",
-    "fr": "Note, mange, pèse… (ex. 500 ml, 82,4 kg, push)"
+    "en": "500 ml, 82.4 kg, push…",
+    "fr": "500 ml, 82,4 kg, push…"
   },
   "bar.preview %@": {
     "en": "Fadio will: %@",

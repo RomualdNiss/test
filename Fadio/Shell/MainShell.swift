@@ -205,8 +205,6 @@ private struct BottomAccessory: View {
                 router.present(.today(.actions))
             } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: "sparkle")
-                        .foregroundStyle(.fadioViolet)
                     Text("shell.accessory.prompt")
                         .foregroundStyle(.secondary)
                         .lineLimit(1)

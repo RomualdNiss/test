@@ -2,7 +2,7 @@ import SwiftUI
 import FadioFeatures
 
 /// La barre Fadio : une phrase ou un chiffre, tapés ou dictés. Comprise sur l'iPhone, sans attendre le réseau.
-/// La photo a son geste rapide dans le panneau ; le bouton de la barre est le micro.
+/// La photo a son geste rapide dans le panneau. Un seul bouton, au bout du champ : micro, envoyer ou arrêter.
 struct FadioBarView: View {
     @Environment(FadioBarModel.self) private var bar
     @Environment(TodayModel.self) private var today
@@ -12,7 +12,7 @@ struct FadioBarView: View {
     @State private var voice = VoiceInput()
     /// Le texte du champ avant la dictée, rendu si on l'annule.
     @State private var textBeforeVoice = ""
-    @ScaledMetric(relativeTo: .body) private var buttonSize = 44
+    @ScaledMetric(relativeTo: .body) private var buttonSize: CGFloat = 40
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -55,67 +55,45 @@ struct FadioBarView: View {
                 }
             }
 
-            HStack(spacing: 8) {
-                HStack(spacing: 6) {
-                    if voice.isActive {
-                        ListeningBars(level: voice.level, animated: !reduceMotion)
-                            .accessibilityHidden(true)
-                    } else {
-                        Image(systemName: "sparkles")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(.fadioViolet)
-                            .accessibilityHidden(true)
-                    }
-                    TextField(voice.isActive ? "bar.voice.listening" : "bar.placeholder", text: $bar.text)
-                        .focused($focused)
-                        .submitLabel(.send)
-                        .autocorrectionDisabled(false)
-                        .onSubmit {
-                            Task {
-                                await bar.submit()
-                                if bar.choices.isEmpty { focused = false }
-                            }
-                        }
-                        .accessibilityHint(Text("bar.hint"))
-                    if voice.isActive {
-                        Button {
-                            voice.cancel()
-                            bar.text = textBeforeVoice
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.fadioInk2)
-                                .frame(minWidth: 32, minHeight: 44)
-                        }
-                        .accessibilityLabel(Text("bar.voice.cancel"))
-                    } else if !bar.text.isEmpty {
-                        Button {
-                            bar.text = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.fadioInk2)
-                                .frame(minWidth: 32, minHeight: 44)
-                        }
-                        .accessibilityLabel(Text("bar.clear"))
-                    }
+            HStack(spacing: 6) {
+                if voice.isActive {
+                    ListeningBars(level: voice.level, animated: !reduceMotion)
+                        .accessibilityHidden(true)
                 }
-                .padding(.horizontal, 14)
-                .frame(minHeight: 48)
-                .background(.fadioSurface, in: Capsule())
-                .overlay(Capsule().strokeBorder(focused || voice.isActive ? Color.fadioViolet : Color.fadioLine,
-                                                lineWidth: focused || voice.isActive ? 2 : 1))
-
-                MicButton(phase: voice.phase, level: voice.level, size: buttonSize, animated: !reduceMotion) {
-                    if voice.phase == .listening {
-                        voice.finish()
-                    } else if voice.phase == .idle {
-                        Haptics.tap()
-                        focused = false
-                        bar.dismissChoices()
-                        textBeforeVoice = bar.text
-                        Task { await voice.start() }
+                TextField(voice.isActive ? "bar.voice.listening" : "bar.placeholder", text: $bar.text)
+                    .focused($focused)
+                    .submitLabel(.send)
+                    .autocorrectionDisabled(false)
+                    .onSubmit(send)
+                    .accessibilityHint(Text("bar.hint"))
+                if voice.isActive {
+                    Button {
+                        voice.cancel()
+                        bar.text = textBeforeVoice
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.fadioInk2)
+                            .frame(minWidth: 32, minHeight: 44)
                     }
+                    .accessibilityLabel(Text("bar.voice.cancel"))
+                } else if !bar.text.isEmpty {
+                    Button {
+                        bar.text = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.fadioInk2)
+                            .frame(minWidth: 32, minHeight: 44)
+                    }
+                    .accessibilityLabel(Text("bar.clear"))
                 }
+                BarButton(role: buttonRole, level: voice.level, size: buttonSize, animated: !reduceMotion, action: buttonTapped)
             }
+            .padding(.leading, 16)
+            .padding([.trailing, .vertical], 2)
+            .frame(minHeight: 48)
+            .background(.fadioSurface, in: Capsule())
+            .overlay(Capsule().strokeBorder(focused || voice.isActive ? Color.fadioViolet : Color.fadioLine,
+                                            lineWidth: focused || voice.isActive ? 2 : 1))
 
             if focused, !bar.text.isEmpty, bar.preview != .empty {
                 Label {
@@ -152,6 +130,41 @@ struct FadioBarView: View {
         .onChange(of: bar.pending?.id) { _, id in
             guard voiceOver, id != nil, let pending = bar.pending else { return }
             AccessibilityNotification.Announcement(String(localized: "bar.a11y.pending \(TodayText.sent(pending.intent))")).post()
+        }
+    }
+}
+
+extension FadioBarView {
+    /// Le bouton suit le moment : dicter quand le champ est vide, envoyer dès qu'il y a du texte, arrêter pendant l'écoute.
+    private var buttonRole: BarButton.Role {
+        switch voice.phase {
+        case .listening: return .stop
+        case .starting, .finishing: return .waiting
+        case .idle:
+            let isBlank = bar.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            return isBlank ? .dictate : .send
+        }
+    }
+
+    private func buttonTapped() {
+        switch buttonRole {
+        case .stop: voice.finish()
+        case .send: send()
+        case .waiting: break
+        case .dictate:
+            Haptics.tap()
+            focused = false
+            bar.dismissChoices()
+            textBeforeVoice = bar.text
+            Task { await voice.start() }
+        }
+    }
+
+    /// La touche Envoyer du clavier et la flèche font la même chose.
+    private func send() {
+        Task {
+            await bar.submit()
+            if bar.choices.isEmpty { focused = false }
         }
     }
 }
@@ -257,35 +270,53 @@ private struct ChoiceChips: View {
     }
 }
 
-/// Le micro de la barre : violet plein au repos ; pendant l'écoute, il respire avec la voix et
-/// devient « Terminer ».
-private struct MicButton: View {
-    let phase: VoiceInput.Phase
+/// Le bouton au bout du champ, violet plein : micro, flèche d'envoi, ou carré pour arrêter la dictée.
+/// Pendant l'écoute, il respire avec la voix.
+private struct BarButton: View {
+    enum Role: Equatable { case dictate, send, stop, waiting }
+
+    let role: Role
     let level: Double
     let size: CGFloat
     let animated: Bool
     let action: () -> Void
 
-    private var listening: Bool { phase == .listening }
     private var symbol: String {
-        switch phase {
-        case .idle: return "mic.fill"
-        case .listening: return "stop.fill"
-        case .starting, .finishing: return "ellipsis"
+        switch role {
+        case .dictate: return "mic.fill"
+        case .send: return "arrow.up"
+        case .stop: return "stop.fill"
+        case .waiting: return "ellipsis"
+        }
+    }
+
+    private var label: LocalizedStringKey {
+        switch role {
+        case .send: return "bar.send"
+        case .stop: return "bar.voice.stop"
+        case .dictate, .waiting: return "bar.voice.start"
+        }
+    }
+
+    private var hint: LocalizedStringKey {
+        switch role {
+        case .send: return "bar.send.hint"
+        case .stop: return "bar.voice.stop.hint"
+        case .dictate, .waiting: return "bar.voice.start.hint"
         }
     }
 
     var body: some View {
         Button(action: action) {
             ZStack {
-                if listening {
+                if role == .stop {
                     Circle()
                         .fill(Color.fadioViolet.opacity(0.22))
-                        .scaleEffect(animated ? 1 + 0.45 * level : 1.15)
+                        .scaleEffect(animated ? 1 + 0.25 * level : 1.1)
                         .animation(.easeOut(duration: 0.12), value: level)
                 }
                 Image(systemName: symbol)
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.bold))
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: size, height: size)
                     .background(Color.fadioVioletFill, in: Circle())
@@ -293,10 +324,14 @@ private struct MicButton: View {
                     .foregroundStyle(Color.white)
             }
             .frame(width: size, height: size)
+            // Dessiné à 40 pt dans le champ, mais toujours 44 pt sous le doigt.
+            .padding(2)
+            .contentShape(Rectangle())
         }
-        .disabled(phase == .starting || phase == .finishing)
-        .accessibilityLabel(Text(listening ? "bar.voice.stop" : "bar.voice.start"))
-        .accessibilityHint(Text(listening ? "bar.voice.stop.hint" : "bar.voice.start.hint"))
+        .buttonStyle(.plain)
+        .disabled(role == .waiting)
+        .accessibilityLabel(Text(label))
+        .accessibilityHint(Text(hint))
     }
 }
 

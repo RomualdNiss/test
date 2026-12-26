@@ -500,13 +500,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log anything… (e.g. 500 ml, 82.4 kg, push)"
+            "value": "500 ml, 82.4 kg, push…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Note, mange, pèse… (ex. 500 ml, 82,4 kg, push)"
+            "value": "500 ml, 82,4 kg, push…"
           }
         }
       }
@@ -524,6 +524,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fadio va : %@"
+          }
+        }
+      }
+    },
+    "bar.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer"
+          }
+        }
+      }
+    },
+    "bar.send.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logs what you wrote."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note ce que tu as écrit."
           }
         }
       }
