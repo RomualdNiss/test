@@ -184,6 +184,9 @@ struct DemoData {
             ("GET /users/me", Self.profileJSON),
             ("GET /users/me/private", Self.json(["medicalNotes": "", "openaiApiKey": "demo-cle-factice"])),
             ("GET /onboarding/status", Self.json(["completed": true])),
+            // L'inscription en démo : tout pseudo est libre, le nom s'enregistre.
+            ("GET /users/username-availability", Self.json(["available": true])),
+            ("PATCH /users/me", Self.profileJSON),
             ("GET /days/\(today.rawValue)", dayJSON),
             ("GET /days/today", dayJSON),
             ("GET /entries", entriesJSON),

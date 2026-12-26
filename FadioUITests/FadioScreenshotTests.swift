@@ -52,7 +52,7 @@ final class FadioScreenshotTests: XCTestCase {
         return true
     }
 
-    private func launch(_ look: Look, link: String? = nil) -> XCUIApplication {
+    private func launch(_ look: Look, link: String? = nil, onboarding: Bool = false) -> XCUIApplication {
         // Une alerte d'une capture précédente encore ouverte : fermée avant de lancer.
         dismissSystemAlert(timeout: 0)
         let app = XCUIApplication()
@@ -63,8 +63,13 @@ final class FadioScreenshotTests: XCTestCase {
         arguments += ["-appearance", look.dark ? "dark" : "light"]
         if let size = look.textSize { arguments += ["-UIPreferredContentSizeCategoryName", size] }
         if let link { arguments += ["-FadioDemoLink", link] }
+        if onboarding { arguments.append("-FadioDemoOnboarding") }
         app.launchArguments = arguments
         app.launch()
+        if onboarding {
+            XCTAssertTrue(element(app, "onboarding.continue").waitForExistence(timeout: 15), "l'inscription n'apparaît pas")
+            return app
+        }
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15), "la barre d'onglets n'apparaît pas")
         return app
     }
@@ -427,9 +432,12 @@ final class FadioScreenshotTests: XCTestCase {
         element(app, "workout.muscles").tap()
         capture("t3-\(look.name)-muscles")
         app.swipeDown(velocity: .fast)
+        // La fiche finit de se refermer : un appui pendant ce temps serait perdu.
+        XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForNonExistence(timeout: 5), "la fiche des muscles ne se ferme pas")
         let info = element(app, "workout.info")
         XCTAssertTrue(info.waitForExistence(timeout: 5))
         info.tap()
+        XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5), "la fiche de la séance ne s'ouvre pas")
         capture("t4-\(look.name)-la-seance")
         app.navigationBars.buttons.firstMatch.tap()
 
@@ -493,6 +501,95 @@ final class FadioScreenshotTests: XCTestCase {
         app.swipeUp()
         capture("c-\(frLargeText.name)-aujourdhui-suite")
         app.terminate()
+    }
+
+    /// Un bouton dont le libellé commence par ce texte (les cartes à choix lisent aussi leur détail).
+    private func button(_ app: XCUIApplication, startingWith text: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+    }
+
+    /// L'inscription d'une personne inconnue, question par question, jusqu'au plan calculé.
+    func testYOnboarding() {
+        let look = frLight
+        let app = launch(look, onboarding: true)
+        let next = element(app, "onboarding.continue")
+        var index = 0
+        /// Répond, photographie, puis passe à la suite.
+        func step(_ name: String, file: StaticString = #filePath, line: UInt = #line, answer: () -> Void = {}) {
+            answer()
+            index += 1
+            capture(String(format: "zu%02d-inscription-%@-%@", index, name, look.name))
+            XCTAssertTrue(next.waitForExistence(timeout: 5) && next.isEnabled, "« \(name) » : on ne peut pas continuer", file: file, line: line)
+            next.tap()
+        }
+        func choose(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+            let card = button(app, startingWith: text)
+            XCTAssertTrue(card.waitForExistence(timeout: 10), "« \(text) » n'apparaît pas", file: file, line: line)
+            card.tap()
+        }
+
+        XCTAssertFalse(next.isEnabled, "sans prénom, on ne continue pas")
+        step("prenom") {
+            let name = app.textFields.firstMatch
+            name.tap()
+            name.typeText("Camille")
+        }
+        step("objectif") { choose("Perdre du poids") }
+        let manual = element(app, "onboarding.health.manual")
+        if manual.waitForExistence(timeout: 5) {
+            capture("zu02b-inscription-sante-\(look.name)")
+            manual.tap()
+        }
+        step("sexe") { choose("Femme") }
+        step("naissance") {
+            let year = app.pickerWheels.element(boundBy: 2)
+            XCTAssertTrue(year.waitForExistence(timeout: 5), "la roue de la date n'apparaît pas")
+            year.adjust(toPickerWheelValue: "1994")
+        }
+        step("taille")
+        step("poids")
+        step("travail") { choose("Debout par moments") }
+        step("seances")
+        step("pas")
+        step("poids-vise") {
+            choose("Poids visé")
+            let done = app.buttons["OK"]
+            XCTAssertTrue(done.waitForExistence(timeout: 5), "la roulette du poids visé ne s'ouvre pas")
+            capture("zu10b-inscription-roulette-poids-vise-\(look.name)")
+            done.tap()
+            choose("Tranquille")
+        }
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        capture("zu12-inscription-plan-\(look.name)")
+        XCTAssertTrue(next.isEnabled, "le plan calculé peut être enregistré")
+        app.swipeUp()
+        capture("zu13-inscription-plan-suite-\(look.name)")
+        app.terminate()
+    }
+
+    /// Réglages › Objectif et plan, jusqu'en bas, et une de ses questions.
+    func testYPlanSettings() {
+        for look in [frLight, frDark] {
+            let app = launch(look, link: "fadiotest://screen/goal-plan")
+            let height = button(app, startingWith: "Taille")
+            XCTAssertTrue(app.navigationBars["Objectif et plan"].waitForExistence(timeout: 10), "le plan ne s'ouvre pas")
+            capture("zv1-plan-\(look.name)")
+            app.swipeUp()
+            capture("zv2-plan-suite-\(look.name)")
+            app.swipeUp()
+            capture("zv3-plan-fin-\(look.name)")
+            XCTAssertTrue(scrollBack(to: height, in: app) || scrollTo(height, in: app), "la taille n'est pas atteignable")
+            height.tap()
+            XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 5), "la roulette ne s'ouvre pas")
+            capture("zv4-plan-taille-\(look.name)")
+            app.terminate()
+        }
+    }
+
+    /// Remonte jusqu'à ce que l'élément soit atteignable.
+    private func scrollBack(to target: XCUIElement, in app: XCUIApplication) -> Bool {
+        for _ in 0..<6 where !(target.exists && target.isHittable) { app.swipeDown() }
+        return target.exists && target.isHittable
     }
 
     func testKeyScreens() {

@@ -211,6 +211,8 @@ jobs:
             -only-testing:FadioUITests/FadioScreenshotTests/testZLiveTriset \
             -only-testing:FadioUITests/FadioScreenshotTests/testYLiveCardioAndFinish \
             -only-testing:FadioUITests/FadioScreenshotTests/testYScannedFood \
+            -only-testing:FadioUITests/FadioScreenshotTests/testYOnboarding \
+            -only-testing:FadioUITests/FadioScreenshotTests/testYPlanSettings \
             -only-testing:FadioUITests/FadioScreenshotTests/testProfileOpensConnections \
             -only-testing:FadioUITests/FadioScreenshotTests/testJournalColumns \
             -only-testing:FadioUITests/FadioScreenshotTests/testPastWorkout \

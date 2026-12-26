@@ -173,6 +173,7 @@ struct OnboardingView: View {
                 }
                 .buttonStyle(.fadioSecondaryWide)
                 .disabled(isAskingHealth)
+                .accessibilityIdentifier("onboarding.health.manual")
             }
         }
         .padding(.horizontal, FadioSpacing.l)

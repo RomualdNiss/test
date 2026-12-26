@@ -16,7 +16,7 @@ struct FadioApp: App {
         if ProcessInfo.processInfo.arguments.contains("-FadioDemo") {
             let arguments = ProcessInfo.processInfo.arguments
             let model = AppModel(config: .demo)
-            model.startDemo()
+            model.startDemo(onboarding: arguments.contains("-FadioDemoOnboarding"))
             _model = State(initialValue: model)
             missingKeys = []
             demoScheme = arguments.contains("-FadioDemoDark") ? .dark : .light

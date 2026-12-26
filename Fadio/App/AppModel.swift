@@ -65,13 +65,14 @@ final class AppModel {
 
     #if DEBUG
     /// Mode démo : faux serveur (`DemoServer`), écritures enregistrées mais jamais envoyées.
-    func startDemo() {
+    /// `onboarding` : l'inscription d'une personne dont on ne sait encore rien.
+    func startDemo(onboarding: Bool = false) {
         let zone = TimeZone(identifier: "Europe/Paris") ?? .current
-        profile = DemoServer.profile()
+        profile = onboarding ? nil : DemoServer.profile()
         isDemo = true
         context = DemoServer.context(now: .now, timeZone: zone, writer: RecordingWriter())
         started = true
-        phase = .ready
+        phase = onboarding ? .onboarding : .ready
     }
     #endif
 
