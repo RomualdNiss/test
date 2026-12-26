@@ -186,6 +186,8 @@ final class NotificationResponder: NSObject, UNUserNotificationCenterDelegate {
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         let category = notification.request.content.categoryIdentifier
         Task { @MainActor in
+            // Un envoi du serveur parti juste avant que tout soit coupé.
+            guard DeviceProfileModel.current().notificationsOn else { return completionHandler([]) }
             guard RestNotifier.categories.contains(category) else { return completionHandler([.banner, .list, .sound]) }
             let router = AppModel.current?.router
             let isOnScreen = router?.liveWorkout != nil && router?.isLiveWorkoutMinimized == false

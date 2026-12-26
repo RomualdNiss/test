@@ -1136,8 +1136,8 @@
     "en": "Turn on notifications"
   },
   "settings.reminders.permission.denied": {
-    "fr": "Les notifications de FADIO sont coupées dans les réglages de l'iPhone : aucun rappel ni fin de repos ne peut sonner.",
-    "en": "FADIO notifications are off in iPhone settings: no reminder or rest alert can ring."
+    "fr": "Les notifications de FADIO sont coupées dans les réglages de l'iPhone : rien ne peut sonner.",
+    "en": "FADIO notifications are off in iPhone settings: nothing can ring."
   },
   "settings.reminders.permission.open": {
     "fr": "Ouvrir les réglages",
@@ -1260,5 +1260,25 @@
       "one": "%lld workout added to Health",
       "other": "%lld workouts added to Health"
     }
+  },
+  "settings.notifications.title": {
+    "fr": "Notifications",
+    "en": "Notifications"
+  },
+  "settings.notifications.manage": {
+    "fr": "Régler les notifications",
+    "en": "Notification settings"
+  },
+  "settings.notifications.all": {
+    "fr": "Autoriser les notifications",
+    "en": "Allow notifications"
+  },
+  "settings.notifications.all.footer": {
+    "fr": "Coupé, FADIO ne t'envoie plus rien : ni amis, ni fin de repos, ni jeûne, ni rappels. Tes choix sont gardés pour quand tu rallumes.",
+    "en": "When off, FADIO sends nothing: no friends, rest timer, fasting or reminders. Your choices are kept for when you turn it back on."
+  },
+  "settings.notifications.off": {
+    "fr": "Les notifications sont coupées dans FADIO : aucun rappel ne sonnera.",
+    "en": "Notifications are off in FADIO: no reminder will ring."
   }
 }

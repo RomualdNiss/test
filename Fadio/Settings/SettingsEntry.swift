@@ -20,6 +20,8 @@ struct SettingsSheetView: View {
             SettingsStack { IntegrationsView() }
         case .data:
             SettingsStack { DataView() }
+        case .notifications:
+            SettingsStack { DeviceSettingsRoot { NotificationSettingsView(model: $0) } }
         case .reminders:
             SettingsStack { DeviceSettingsRoot { RemindersView(model: $0) } }
         case .cycle:
@@ -104,6 +106,8 @@ struct SettingsDomain: ViewModifier {
                 guard online else { return }
                 Task { await syncHealthIfNeeded() }
                 syncHealthWorkouts()
+                // Un réglage changé hors ligne n'a pas encore atteint le serveur.
+                RemotePushCenter.shared.refresh(model: app)
             }
             // Des journées sont parties : les écrans relisent le serveur (pas, poids à jour), sans attendre
             // un vidage de la file d'écritures.

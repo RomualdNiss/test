@@ -43,7 +43,9 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
     case connections
     /// Réglages › Connexions : Apple Santé et autres intégrations.
     case integrations
-    /// Réglages › Rappels.
+    /// Réglages › Notifications.
+    case notificationSettings = "notification-settings"
+    /// Réglages › Notifications › Rappels.
     case reminders
     /// Réglages › Objectif et plan.
     case goalPlan = "goal-plan"
@@ -78,6 +80,7 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
         case .month: return .present(.you(.monthGoals), on: .today)
         case .journal: return .present(.you(.journal), on: .today)
         case .badges: return .present(.you(.badges), on: .today)
+        case .notificationSettings: return .present(.settings(.notifications), on: .today)
         case .reminders: return .present(.settings(.reminders), on: .today)
         case .goalPlan: return .present(.settings(.goalPlan), on: .today)
         case .connections: return .present(.you(.connections), on: .today)

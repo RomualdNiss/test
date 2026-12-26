@@ -36,6 +36,7 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.fadioSurface)
                 if let device {
+                    notificationsSection(device)
                     deviceSection(device)
                 }
                 syncSection
@@ -125,12 +126,18 @@ struct SettingsView: View {
         .listRowBackground(Color.fadioSurface)
     }
 
-    /// Cycle, vacances, rappels : gardés sur cet iPhone, faute de route côté serveur.
+    private func notificationsSection(_ device: DeviceProfileModel) -> some View {
+        Section {
+            NavigationLink { NotificationSettingsView(model: device) } label: {
+                SettingsRowLabel("settings.notifications.title", symbol: "bell.badge", color: .fadioAmber)
+            }
+        }
+        .listRowBackground(Color.fadioSurface)
+    }
+
+    /// Cycle et vacances : gardés sur cet iPhone, faute de route côté serveur.
     private func deviceSection(_ device: DeviceProfileModel) -> some View {
         Section {
-            NavigationLink { RemindersView(model: device) } label: {
-                SettingsRowLabel("settings.reminders.title", symbol: "bell.badge", color: .fadioAmber)
-            }
             NavigationLink { CycleView(model: device) } label: {
                 SettingsRowLabel("settings.cycle.title", symbol: "drop", color: .fadioCoral)
             }

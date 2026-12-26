@@ -312,6 +312,26 @@ final class ProfileDeviceStoreTests: XCTestCase {
         reloaded.clearCycle()
         XCTAssertNil(DeviceProfileModel(store: store).cycle.lastPeriodStart)
     }
+
+    @MainActor
+    func testMasterSwitchSilencesEverythingAndKeepsChoices() async {
+        let store = InMemoryDeviceProfileStore()
+        let model = DeviceProfileModel(store: store)
+        XCTAssertTrue(model.notificationsOn)
+        XCTAssertEqual(model.activeReminders, model.reminders)
+        var reminders = model.reminders
+        reminders.set(.water, on: false)
+        model.update(reminders: reminders)
+        model.update(notificationsOn: false)
+
+        let muted = DeviceProfileModel(store: store)
+        XCTAssertFalse(muted.notificationsOn)
+        XCTAssertTrue(muted.activeReminders.enabled.isEmpty)
+        XCTAssertFalse(muted.activeReminders.isOn(.friends))
+        XCTAssertEqual(muted.reminders, reminders, "les choix sont gardés")
+        muted.update(notificationsOn: true)
+        XCTAssertEqual(DeviceProfileModel(store: store).activeReminders, reminders)
+    }
 }
 
 final class ProfileHistoryImportTests: XCTestCase {

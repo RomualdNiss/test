@@ -530,6 +530,7 @@ final class FadioScreenshotTests: XCTestCase {
             ("ze-recuperation", "fadiotest://log/recovery"),
             ("zg-connexions", "fadiotest://screen/connections"),
             ("zh-integrations", "fadiotest://screen/integrations"),
+            ("zj-reglages-notifications", "fadiotest://screen/notification-settings"),
             ("zk-rappels", "fadiotest://screen/reminders"),
             ("zl-plan", "fadiotest://screen/goal-plan"),
             ("zm-badges", "fadiotest://screen/badges"),

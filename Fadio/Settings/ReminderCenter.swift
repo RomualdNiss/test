@@ -3,6 +3,13 @@ import Observation
 import UserNotifications
 import FadioFeatures
 
+extension DeviceProfileModel {
+    /// Les réglages du compte connecté, relus à l'instant.
+    static func current() -> DeviceProfileModel {
+        DeviceProfileModel(store: UserDefaultsDeviceProfileStore(userID: AppModel.current?.userID))
+    }
+}
+
 /// Programme les rappels sur l'iPhone (eau, repas, séance, pesée, bilans). Rien ne passe par le serveur : ils
 /// arrivent même hors ligne. Tout est recalculé à chaque changement, pour ne pas rappeler ce qui est déjà fait.
 @MainActor
@@ -65,11 +72,13 @@ final class ReminderCenter {
         await refreshPermission()
         guard permission == .allowed, let context = model.context, let account = model.userID else { return }
         let device = DeviceProfileModel(store: UserDefaultsDeviceProfileStore(userID: account))
+        // Tout est coupé : rien à calculer, on retire ce qui était prévu.
+        guard device.notificationsOn else { return await Self.replace(with: []) }
         let facts = await Self.facts(context: context, isTraining: WorkoutCenter.shared.engine?.state != nil)
         // Déconnexion, ou demande plus récente, pendant la lecture.
         guard !Task.isCancelled, model.userID == account else { return }
         let zone = context.timeZone()
-        let reminders = ReminderPlanner.plan(settings: device.reminders, vacation: device.vacation, facts: facts,
+        let reminders = ReminderPlanner.plan(settings: device.activeReminders, vacation: device.vacation, facts: facts,
                                              now: context.now(), timeZone: zone)
         await Self.replace(with: reminders.compactMap { Self.request($0, timeZone: zone) })
     }

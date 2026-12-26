@@ -9243,13 +9243,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meals, water and workouts. Set the times in Settings › Reminders."
+            "value": "Meals, water and workouts. Set the times in Settings › Notifications › Reminders."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repas, eau et séances. Les heures se règlent dans Réglages › Rappels."
+            "value": "Repas, eau et séances. Les heures se règlent dans Réglages › Notifications › Rappels."
           }
         }
       }
@@ -14906,6 +14906,91 @@
         }
       }
     },
+    "settings.notifications.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow notifications"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser les notifications"
+          }
+        }
+      }
+    },
+    "settings.notifications.all.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When off, FADIO sends nothing: no friends, rest timer, fasting or reminders. Your choices are kept for when you turn it back on."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coupé, FADIO ne t'envoie plus rien : ni amis, ni fin de repos, ni jeûne, ni rappels. Tes choix sont gardés pour quand tu rallumes."
+          }
+        }
+      }
+    },
+    "settings.notifications.manage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notification settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Régler les notifications"
+          }
+        }
+      }
+    },
+    "settings.notifications.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off in FADIO: no reminder will ring."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notifications sont coupées dans FADIO : aucun rappel ne sonnera."
+          }
+        }
+      }
+    },
+    "settings.notifications.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        }
+      }
+    },
     "settings.onlineOnly": {
       "extractionState": "manual",
       "localizations": {
@@ -15915,13 +16000,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "FADIO notifications are off in iPhone settings: no reminder or rest alert can ring."
+            "value": "FADIO notifications are off in iPhone settings: nothing can ring."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les notifications de FADIO sont coupées dans les réglages de l'iPhone : aucun rappel ni fin de repos ne peut sonner."
+            "value": "Les notifications de FADIO sont coupées dans les réglages de l'iPhone : rien ne peut sonner."
           }
         }
       }

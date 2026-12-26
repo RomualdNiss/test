@@ -113,7 +113,9 @@ enum AppDestinations {
         extra("newPost", "social.post.new", symbol: "square.and.pencil", ["publier", "quoi de neuf", "post"]) { $0.present(.social(.newPost)) },
         extra("qrCode", "social.qr.title", symbol: "qrcode", ["partager mon profil", "scan"]) { $0.present(.social(.qrCode)) },
         extra("privacy", "social.privacy.title", symbol: "hand.raised.fill", ["confidentialité", "qui voit mon profil", "privacy"]) { $0.present(.social(.privacy)) },
-        extra("reminders", "settings.reminders.title", symbol: "bell.badge", ["notifications", "alertes"]) { $0.present(.settings(.reminders)) },
+        extra("reminders", "settings.reminders.title", symbol: "alarm", ["rappel", "reminder"]) { $0.present(.settings(.reminders)) },
+        extra("notificationSettings", "settings.notifications.manage", symbol: "bell.badge",
+              ["activer les notifications", "couper les notifications", "alertes", "turn off notifications"]) { $0.present(.settings(.notifications)) },
         extra("cycle", "settings.cycle.title", symbol: "drop.circle", ["règles", "period"]) { $0.present(.settings(.cycle)) },
         extra("vacation", "settings.vacation.title", symbol: "beach.umbrella", ["pause"]) { $0.present(.settings(.vacation)) },
         extra("connections", "you.connections.title", symbol: "link", ["Apple Santé", "Apple Health", "Garmin", "ChatGPT", "Hevy", "MyFitnessPal"]) {

@@ -198,18 +198,16 @@ final class WorkoutCenter {
         var next: String?
         if let exercise, let set { next = Self.nextLine(exercise, set) }
         let hasReps = set?.reps != nil || set?.weightKg != nil || exercise?.target?.repMin != nil || exercise?.target?.repMax != nil
+        let settings = DeviceProfileModel.current()
+        // Tout est coupé : ni fin de repos, ni objectif, et la question d'iOS n'est pas posée.
+        guard settings.notificationsOn else { return notifier.clear() }
         notifier.sync(rest: state.rest, isPaused: state.isPaused,
                       announcement: .init(next: next,
                                           round: state.round.map { String(localized: "workout.round.position \($0.number) \($0.total)") },
                                           setID: set?.id, isTimed: !hasReps || exercise?.kind != .strength,
                                           activity: exercise?.name),
                       cardio: state.cardio,
-                      preferences: alertPreferences)
-    }
-
-    /// Les alertes de séance choisies dans Réglages › Rappels.
-    private var alertPreferences: WorkoutAlertPreferences {
-        DeviceProfileModel(store: UserDefaultsDeviceProfileStore(userID: AppModel.current?.userID)).workoutAlerts
+                      preferences: settings.workoutAlerts)
     }
 
     /// L'app revient à l'écran : si iOS a arrêté l'activité en direct (au bout de 8 heures), on la relance ;

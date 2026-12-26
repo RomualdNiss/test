@@ -4,17 +4,40 @@ import FadioFeatures
 // Réglages gardés sur cet iPhone (lot Profil de la refonte) : rappels, suivi du cycle, mode vacances.
 // Aucune route serveur n'existe pour eux : chaque écran le dit, et rien ne quitte l'appareil.
 
-// MARK: Rappels
+// MARK: Notifications
 
-struct RemindersView: View {
+/// Tout ce qui sonne : l'interrupteur général, les amis, la séance en cours, et les rappels en sous-page.
+struct NotificationSettingsView: View {
     let model: DeviceProfileModel
     @Environment(AppModel.self) private var app
-    @Environment(\.scenePhase) private var scenePhase
     @State private var center = ReminderCenter.shared
+
+    /// Allumé seulement si les notifications peuvent vraiment arriver.
+    private var isOn: Bool {
+        model.notificationsOn && (center.permission == .allowed || center.permission == .unknown)
+    }
 
     var body: some View {
         Form {
-            permissionSection
+            Section {
+                Toggle(isOn: Binding(get: { isOn }, set: { model.turnNotifications($0, app: app) })) {
+                    SettingsRowLabel("settings.notifications.all", symbol: "bell.badge", color: .fadioViolet)
+                }
+                // Refusé dans les réglages d'iOS : seul le bouton d'en dessous peut changer quelque chose.
+                .disabled(center.permission == .denied)
+                .accessibilityIdentifier("settings.notifications.all")
+            } footer: {
+                Text("settings.notifications.all.footer")
+            }
+            .listRowBackground(Color.fadioSurface)
+            if center.permission == .denied { NotificationStatusSection(model: model) }
+            Section {
+                ReminderKindToggle(model: model, kind: .friends)
+            } footer: {
+                Text(RemotePushCenter.isAvailable ? "settings.reminders.friends.footer" : "settings.reminders.friends.soon")
+            }
+            .disabled(!isOn)
+            .listRowBackground(Color.fadioSurface)
             Section {
                 alertToggle("settings.alerts.restEnd", symbol: "timer", path: \.restEnd)
                 alertToggle("settings.alerts.nextSet", symbol: "bell.and.waves.left.and.right", path: \.nextSet)
@@ -24,10 +47,150 @@ struct RemindersView: View {
             } footer: {
                 Text("settings.alerts.footer")
             }
+            .disabled(!isOn)
             .listRowBackground(Color.fadioSurface)
             Section {
+                NavigationLink { RemindersView(model: model) } label: {
+                    SettingsRowLabel("settings.reminders.title", symbol: "alarm", color: .fadioAmber)
+                }
+            } footer: {
+                Text("settings.reminders.subtitle")
+            }
+            .listRowBackground(Color.fadioSurface)
+        }
+        .settingsFormStyle()
+        .navigationTitle(Text("settings.notifications.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .animation(.default, value: isOn)
+        .modifier(NotificationPermissionRefresh())
+    }
+
+    private func alertToggle(_ title: LocalizedStringKey, symbol: String, path: WritableKeyPath<WorkoutAlertPreferences, Bool>) -> some View {
+        Toggle(isOn: Binding(
+            get: { model.workoutAlerts[keyPath: path] },
+            set: { value in
+                var alerts = model.workoutAlerts
+                alerts[keyPath: path] = value
+                model.update(workoutAlerts: alerts)
+                WorkoutCenter.shared.refreshActivity()
+            }
+        )) {
+            SettingsRowLabel(title, symbol: symbol, color: .fadioCoral)
+        }
+    }
+}
+
+/// Pourquoi rien n'arrive, et le bouton qui le règle ; absent quand tout va bien.
+private struct NotificationStatusSection: View {
+    let model: DeviceProfileModel
+    @Environment(AppModel.self) private var app
+    @State private var center = ReminderCenter.shared
+
+    var body: some View {
+        switch center.permission {
+        case .notAsked:
+            card("settings.reminders.permission.ask", action: "settings.reminders.permission.allow")
+        case .denied:
+            card("settings.reminders.permission.denied", action: "settings.reminders.permission.open")
+        case .allowed, .unknown:
+            if !model.notificationsOn {
+                card("settings.notifications.off", action: "settings.reminders.permission.allow")
+            }
+        }
+    }
+
+    private func card(_ text: LocalizedStringKey, action: LocalizedStringKey) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: FadioSpacing.s) {
+                HStack(alignment: .top, spacing: FadioSpacing.s) {
+                    FadioIconBadge(systemName: "bell.slash", color: .fadioAmber)
+                    Text(text)
+                        .font(.subheadline)
+                        .foregroundStyle(Color.fadioInk)
+                }
+                Button { model.turnNotifications(true, app: app) } label: { Text(action) }
+                    .buttonStyle(.fadioPrimary)
+            }
+            .padding(.vertical, FadioSpacing.xxs)
+        }
+        .listRowBackground(Color.fadioSurface)
+    }
+}
+
+/// Relit l'autorisation d'iOS à l'ouverture, et de retour des réglages de l'iPhone où elle a pu changer.
+private struct NotificationPermissionRefresh: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .task { await ReminderCenter.shared.refreshPermission() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await ReminderCenter.shared.refreshPermission() } }
+            }
+    }
+}
+
+private struct ReminderKindToggle: View {
+    let model: DeviceProfileModel
+    let kind: ReminderKind
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { model.reminders.isOn(kind) }, set: { value in model.change(app) { $0.set(kind, on: value) } })) {
+            SettingsRowLabel(SettingsDeviceText.reminder(kind), symbol: SettingsDeviceText.reminderSymbol(kind),
+                             color: SettingsDeviceText.reminderColor(kind))
+        }
+    }
+}
+
+private extension DeviceProfileModel {
+    func change(_ app: AppModel, _ edit: (inout ReminderSettings) -> Void) {
+        var reminders = self.reminders
+        edit(&reminders)
+        update(reminders: reminders)
+        ReminderCenter.shared.schedule(model: app)
+        RemotePushCenter.shared.refresh(model: app)
+    }
+
+    /// Allume ou coupe tout. Allumer demande aussi l'accord d'iOS, ou ouvre ses réglages s'il a été refusé.
+    func turnNotifications(_ isOn: Bool, app: AppModel) {
+        update(notificationsOn: isOn)
+        if isOn {
+            ReminderCenter.shared.schedule(model: app)
+        } else {
+            ReminderCenter.shared.clear()
+        }
+        RemotePushCenter.shared.refresh(model: app)
+        WorkoutCenter.shared.refreshActivity()
+        FastingCenter.shared.notificationsChanged()
+        guard isOn else { return }
+        switch ReminderCenter.shared.permission {
+        case .notAsked:
+            Task {
+                await ReminderCenter.shared.askPermission(model: app)
+                // Un repos en cours a été programmé avant l'accord : on le reprogramme.
+                WorkoutCenter.shared.refreshActivity()
+            }
+        case .denied:
+            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+        case .allowed, .unknown:
+            break
+        }
+    }
+}
+
+// MARK: Rappels
+
+struct RemindersView: View {
+    let model: DeviceProfileModel
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        Form {
+            NotificationStatusSection(model: model)
+            Section {
                 ForEach(ReminderKind.local, id: \.self) { kind in
-                    kindToggle(kind)
+                    ReminderKindToggle(model: model, kind: kind)
                     if model.reminders.isOn(kind) {
                         ForEach(ReminderSlot.allCases.filter { $0.kind == kind }, id: \.self) { slot in
                             DatePicker(SettingsDeviceText.slot(slot), selection: timeBinding(slot), displayedComponents: .hourAndMinute)
@@ -57,81 +220,15 @@ struct RemindersView: View {
                 Text("settings.reminders.quietHours.footer")
             }
             .listRowBackground(Color.fadioSurface)
-            Section {
-                kindToggle(.friends)
-            } footer: {
-                Text(RemotePushCenter.isAvailable ? "settings.reminders.friends.footer" : "settings.reminders.friends.soon")
-            }
-            .listRowBackground(Color.fadioSurface)
         }
         .settingsFormStyle()
         .navigationTitle(Text("settings.reminders.title"))
         .navigationBarTitleDisplayMode(.inline)
         .animation(.default, value: model.reminders.enabled)
-        .task { await center.refreshPermission() }
-        // De retour des réglages d'iOS, où l'autorisation a pu changer.
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await center.refreshPermission() } }
-        }
-    }
-
-    // MARK: Autorisation
-
-    @ViewBuilder
-    private var permissionSection: some View {
-        switch center.permission {
-        case .notAsked:
-            permission("settings.reminders.permission.ask", action: "settings.reminders.permission.allow") {
-                Task { await center.askPermission(model: app) }
-            }
-        case .denied:
-            permission("settings.reminders.permission.denied", action: "settings.reminders.permission.open") {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
-            }
-        case .allowed, .unknown:
-            EmptyView()
-        }
-    }
-
-    private func permission(_ text: LocalizedStringKey, action: LocalizedStringKey, perform: @escaping () -> Void) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: FadioSpacing.s) {
-                HStack(alignment: .top, spacing: FadioSpacing.s) {
-                    FadioIconBadge(systemName: "bell.slash", color: .fadioAmber)
-                    Text(text)
-                        .font(.subheadline)
-                        .foregroundStyle(Color.fadioInk)
-                }
-                Button(action: perform) { Text(action) }
-                    .buttonStyle(.fadioPrimary)
-            }
-            .padding(.vertical, FadioSpacing.xxs)
-        }
-        .listRowBackground(Color.fadioSurface)
+        .modifier(NotificationPermissionRefresh())
     }
 
     // MARK: Lignes
-
-    private func kindToggle(_ kind: ReminderKind) -> some View {
-        Toggle(isOn: Binding(get: { model.reminders.isOn(kind) }, set: { value in change { $0.set(kind, on: value) } })) {
-            SettingsRowLabel(SettingsDeviceText.reminder(kind), symbol: SettingsDeviceText.reminderSymbol(kind),
-                             color: SettingsDeviceText.reminderColor(kind))
-        }
-    }
-
-    private func alertToggle(_ title: LocalizedStringKey, symbol: String, path: WritableKeyPath<WorkoutAlertPreferences, Bool>) -> some View {
-        Toggle(isOn: Binding(
-            get: { model.workoutAlerts[keyPath: path] },
-            set: { value in
-                var alerts = model.workoutAlerts
-                alerts[keyPath: path] = value
-                model.update(workoutAlerts: alerts)
-                WorkoutCenter.shared.refreshActivity()
-            }
-        )) {
-            SettingsRowLabel(title, symbol: symbol, color: .fadioCoral)
-        }
-    }
 
     private var workoutDays: some View {
         HStack(spacing: FadioSpacing.xxs) {
@@ -170,13 +267,7 @@ struct RemindersView: View {
         )
     }
 
-    private func change(_ edit: (inout ReminderSettings) -> Void) {
-        var reminders = model.reminders
-        edit(&reminders)
-        model.update(reminders: reminders)
-        ReminderCenter.shared.schedule(model: app)
-        RemotePushCenter.shared.refresh(model: app)
-    }
+    private func change(_ edit: (inout ReminderSettings) -> Void) { model.change(app, edit) }
 }
 
 // MARK: Cycle

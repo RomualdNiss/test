@@ -15,6 +15,8 @@ public enum SettingsSheet: Hashable, Sendable {
     /// CONTRAT : mes données (export, suppression du compte).
     case data
 
+    /// Notifications : l'interrupteur général, les amis, la séance, et les rappels en sous-page.
+    case notifications
     /// Rappels (sur cet iPhone, refonte).
     case reminders
     /// Suivi du cycle (sur cet iPhone, refonte).

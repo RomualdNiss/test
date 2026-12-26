@@ -208,6 +208,8 @@ public final class DeviceProfileModel {
     public private(set) var vacation: VacationSettings
     public private(set) var reminders: ReminderSettings
     public private(set) var workoutAlerts: WorkoutAlertPreferences
+    /// L'interrupteur général : coupé, l'app n'envoie plus rien, et les choix de chaque sorte restent gardés.
+    public private(set) var notificationsOn: Bool
     private let store: DeviceProfileStoring
 
     public init(store: DeviceProfileStoring) {
@@ -216,6 +218,14 @@ public final class DeviceProfileModel {
         vacation = Self.read(VacationSettings.self, "vacation", from: store) ?? VacationSettings()
         reminders = Self.read(ReminderSettings.self, "reminders", from: store) ?? ReminderSettings()
         workoutAlerts = Self.read(WorkoutAlertPreferences.self, "workoutAlerts", from: store) ?? WorkoutAlertPreferences()
+        notificationsOn = Self.read(Bool.self, "notificationsOn", from: store) ?? true
+    }
+
+    /// Les rappels et l'activité des amis réellement actifs : rien quand tout est coupé.
+    public var activeReminders: ReminderSettings {
+        var active = reminders
+        if !notificationsOn { active.enabled = [] }
+        return active
     }
 
     public func update(cycle: CycleSettings) {
@@ -241,6 +251,11 @@ public final class DeviceProfileModel {
     public func update(workoutAlerts: WorkoutAlertPreferences) {
         self.workoutAlerts = workoutAlerts
         write(workoutAlerts, "workoutAlerts")
+    }
+
+    public func update(notificationsOn: Bool) {
+        self.notificationsOn = notificationsOn
+        write(notificationsOn, "notificationsOn")
     }
 
     public func cycleStatus(today: DayKey) -> CycleStatus? { CycleRules.status(cycle, today: today) }

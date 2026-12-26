@@ -526,8 +526,8 @@
     "en": "My reminders"
   },
   "onboarding.notifications.reminders.detail": {
-    "fr": "Repas, eau et séances. Les heures se règlent dans Réglages › Rappels.",
-    "en": "Meals, water and workouts. Set the times in Settings › Reminders."
+    "fr": "Repas, eau et séances. Les heures se règlent dans Réglages › Notifications › Rappels.",
+    "en": "Meals, water and workouts. Set the times in Settings › Notifications › Reminders."
   },
   "onboarding.notifications.allow": {
     "fr": "Activer les notifications",

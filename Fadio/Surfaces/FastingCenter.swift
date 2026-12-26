@@ -131,9 +131,15 @@ final class FastingCenter {
 
     // MARK: Notification
 
+    /// L'interrupteur général des notifications a changé pendant un jeûne.
+    func notificationsChanged() {
+        guard let session = (shown ?? background)?.fasting else { return }
+        notifyEnd(of: session)
+    }
+
     private func notifyEnd(of session: FastingSession) {
         cancelNotification()
-        guard session.targetEnd.timeIntervalSinceNow > 1 else { return }
+        guard session.targetEnd.timeIntervalSinceNow > 1, DeviceProfileModel.current().notificationsOn else { return }
         let content = UNMutableNotificationContent()
         content.title = String(localized: "surfaces.fasting.reached")
         content.body = String(localized: "surfaces.fasting.notification.body \(Int(session.plan.fastingHours))")
@@ -145,7 +151,7 @@ final class FastingCenter {
                 _ = try? await center.requestAuthorization(options: [.alert, .sound])
             }
             // Pendant la demande, le jeûne a pu être terminé ou déplacé.
-            guard (shown ?? background)?.fasting == session else { return }
+            guard (shown ?? background)?.fasting == session, DeviceProfileModel.current().notificationsOn else { return }
             let delay = session.targetEnd.timeIntervalSinceNow
             guard delay > 1 else { return }
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)

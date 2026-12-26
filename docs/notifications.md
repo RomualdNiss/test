@@ -6,11 +6,14 @@ L'iPhone les programme lui-même, même hors ligne :
 
 | Notification | Quand | Réglage |
 |---|---|---|
-| Repos terminé | à la fin du repos, avec la série suivante et les boutons « Fait » et « +30 s » | Réglages › Rappels |
-| Série suivante | trois minutes après la fin du repos, si la série n'est pas validée | Réglages › Rappels |
-| Séance oubliée | 45 minutes sans aucun geste | Réglages › Rappels |
-| Pesée, repas, eau, séance, bilan du soir | à l'heure choisie, sauf si c'est déjà noté | Réglages › Rappels |
-| Bilan de la semaine | le lundi à 8 h 30 | Réglages › Rappels |
+| Repos terminé | à la fin du repos, avec la série suivante et les boutons « Fait » et « +30 s » | Réglages › Notifications |
+| Série suivante | trois minutes après la fin du repos, si la série n'est pas validée | Réglages › Notifications |
+| Séance oubliée | 45 minutes sans aucun geste | Réglages › Notifications |
+| Pesée, repas, eau, séance, bilan du soir | à l'heure choisie, sauf si c'est déjà noté | Réglages › Notifications › Rappels |
+| Bilan de la semaine | le lundi à 8 h 30 | Réglages › Notifications › Rappels |
+
+L'interrupteur en haut de Réglages › Notifications (`DeviceProfileModel.notificationsOn`) coupe tout : les amis, la séance,
+le jeûne et les rappels. Les choix de chaque sorte restent gardés.
 
 Code : `WorkoutAlertPlan` et `RestNotifier` pour la séance, `ReminderPlanner` et `ReminderCenter` pour les rappels.
 
