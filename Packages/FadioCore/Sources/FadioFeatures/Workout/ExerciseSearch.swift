@@ -82,6 +82,17 @@ public enum ExerciseSearch {
         return min(best, 30 + 8 * worst)
     }
 
+    /// Vrai si l'exercice répond vraiment : chaque mot commence un mot du nom, du muscle ou du matériel, ou en est un
+    /// synonyme. Des lettres au milieu d'un mot (« riz » dans « horizontal ») ou une faute de frappe ne suffisent pas.
+    static func isClose(_ entry: Entry, _ query: Query) -> Bool {
+        guard !query.isEmpty else { return false }
+        if query.tokens.count > 1, (synonyms[query.phrase] ?? []).contains(where: { has($0, in: entry) }) { return true }
+        return query.tokens.allSatisfy { token in
+            guard let place = level(of: token, in: entry) else { return false }
+            return place <= 2 || place == 4
+        }
+    }
+
     private static func level(of token: String, in entry: Entry) -> Int? {
         if entry.nameWords.contains(where: { $0.hasPrefix(token) }) { return 1 }
         if entry.otherWords.contains(where: { $0.hasPrefix(token) }) { return 2 }

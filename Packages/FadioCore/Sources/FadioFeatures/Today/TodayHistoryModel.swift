@@ -240,5 +240,18 @@ public final class GlobalSearchModel {
         SearchMatcher.rank(routines, query: query, limit: 5) { $0.name ?? "" }.map { SearchHit.routine(id: $0.id, name: $0.name ?? "") }
     }
 
+    /// Ce résultat répond-il vraiment à la recherche, ou par quelques lettres au milieu d'un mot ?
+    public func isClose(_ hit: SearchHit, to query: String) -> Bool {
+        let texts: [String]
+        switch hit {
+        case .exercise(let id, _, _):
+            guard let exercise = exercises.first(where: { $0.id == id }) else { return false }
+            return ExerciseSearch.isClose(entry(exercise), ExerciseSearch.Query(query))
+        case .session(_, let name, _, let exercise): texts = [name, exercise ?? ""]
+        case .routine(_, let name): texts = [name]
+        }
+        return texts.contains { (SearchMatcher.score($0, query: query) ?? 0) >= 2 }
+    }
+
     public var hasQuery: Bool { !SearchMatcher.normalize(query).isEmpty }
 }

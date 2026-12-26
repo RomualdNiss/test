@@ -424,33 +424,40 @@ private struct BarSearchResults: View {
     let day: DayKey
 
     var body: some View {
-        let exercises = Array(search.exerciseHits(for: query).prefix(4))
-        let sessions = Array(search.sessionHits(for: query).prefix(3))
-        let routines = Array(search.routineHits(for: query).prefix(3))
-        let screens = AppDestinations.matching(query, limit: 4)
-        hits("today.search.exercises", exercises)
-        hits("today.search.sessions", sessions)
-        hits("today.search.routines", routines)
-        if !screens.isEmpty {
-            BarSection(title: "today.search.shortcuts") {
-                ForEach(screens) { screen in
-                    if screen.id != screens.first?.id { Divider() }
-                    BarLinkRow(symbol: screen.symbol, color: .fadioViolet, title: screen.title, query: query) {
-                        bar.text = ""
-                        screen.open(router, today.day)
-                    }
-                }
-            }
-        }
-        BarSection(title: "bar.search.foods") {
-            BarLinkRow(symbol: "fork.knife", color: .fadioCoral, title: String(localized: "bar.search.food \(query)"), detail: dayDetail) {
-                Task { await bar.handle(.food(query: query), on: day) }
+        let found = BarSearch(query: query, search: search)
+        ForEach(found.groups, id: \.self) { group in
+            switch group {
+            case .exercises: hits("today.search.exercises", found.exercises)
+            case .sessions: hits("today.search.sessions", found.sessions)
+            case .routines: hits("today.search.routines", found.routines)
+            case .screens: screens(found.screens)
+            case .foods: foods
             }
         }
         if search.isStale {
             Text("today.search.stale")
                 .font(.footnote)
                 .foregroundStyle(.fadioInk2)
+        }
+    }
+
+    private func screens(_ items: [AppDestination]) -> some View {
+        BarSection(title: "today.search.shortcuts") {
+            ForEach(items) { screen in
+                if screen.id != items.first?.id { Divider() }
+                BarLinkRow(symbol: screen.symbol, color: .fadioViolet, title: screen.title, query: query) {
+                    bar.text = ""
+                    screen.open(router, today.day)
+                }
+            }
+        }
+    }
+
+    private var foods: some View {
+        BarSection(title: "bar.search.foods") {
+            BarLinkRow(symbol: "fork.knife", color: .fadioCoral, title: String(localized: "bar.search.food \(query)"), detail: dayDetail) {
+                Task { await bar.handle(.food(query: query), on: day) }
+            }
         }
     }
 
@@ -474,6 +481,58 @@ private struct BarSearchResults: View {
                 }
             }
         }
+    }
+}
+
+/// Ce que la recherche montre sous la barre, dans l'ordre affiché : la flèche du champ s'en sert aussi.
+@MainActor
+struct BarSearch {
+    let exercises: [SearchHit]
+    let sessions: [SearchHit]
+    let routines: [SearchHit]
+    let screens: [AppDestination]
+    let groups: [BarSearchGroup]
+
+    init(query: String, search: GlobalSearchModel) {
+        let exercises = Array(search.exerciseHits(for: query).prefix(4))
+        let sessions = Array(search.sessionHits(for: query).prefix(3))
+        let routines = Array(search.routineHits(for: query).prefix(3))
+        // L'écran qui porte exactement ce nom passe devant les autres.
+        let matching = AppDestinations.matching(query)
+        let named = matching.filter { $0.isNamed(query) }
+        let screens = Array((named + matching.filter { !$0.isNamed(query) }).prefix(4))
+        var found: Set<BarSearchGroup> = []
+        var close: Set<BarSearchGroup> = []
+        let data: [(group: BarSearchGroup, items: [SearchHit])] = [(.exercises, exercises), (.sessions, sessions), (.routines, routines)]
+        for (group, items) in data where !items.isEmpty {
+            found.insert(group)
+            if items.contains(where: { search.isClose($0, to: query) }) { close.insert(group) }
+        }
+        if !screens.isEmpty { found.insert(.screens) }
+        if screens.contains(where: { ($0.score(query) ?? 0) >= 2 }) { close.insert(.screens) }
+        self.exercises = exercises
+        self.sessions = sessions
+        self.routines = routines
+        self.screens = screens
+        groups = BarSearchOrder.groups(found: found, close: close, named: !named.isEmpty)
+    }
+
+    /// Ouvre le premier résultat affiché. Faux si ce sont les aliments : la barre lance alors leur recherche.
+    func openFirst(with router: AppRouter, day: DayKey) -> Bool {
+        let hit: SearchHit?
+        switch groups.first {
+        case .exercises?: hit = exercises.first
+        case .sessions?: hit = sessions.first
+        case .routines?: hit = routines.first
+        case .screens?:
+            guard let screen = screens.first else { return false }
+            screen.open(router, day)
+            return true
+        case .foods?, nil: return false
+        }
+        guard let hit else { return false }
+        hit.open(with: router)
+        return true
     }
 }
 

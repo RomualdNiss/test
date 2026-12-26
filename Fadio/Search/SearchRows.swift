@@ -113,17 +113,6 @@ extension SearchHit {
         case .routine(let id, _): router.present(.workout(.routine(id: id)))
         }
     }
-
-    /// Le nom (ou l'exercice de la séance) commence par ce qui est écrit : assez proche pour que « Envoyer » montre
-    /// ce résultat au lieu de partir chercher un aliment.
-    func isStrong(for query: String) -> Bool {
-        let texts: [String]
-        switch self {
-        case .exercise(_, let name, _), .routine(_, let name): texts = [name]
-        case .session(_, let name, _, let exercise): texts = [name, exercise ?? ""]
-        }
-        return texts.contains { (SearchMatcher.score($0, query: query) ?? 0) >= 2 }
-    }
 }
 
 enum SearchHighlight {

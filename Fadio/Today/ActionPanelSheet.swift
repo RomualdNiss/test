@@ -68,18 +68,12 @@ struct ActionPanelSheet: View {
         }
     }
 
-    /// « Envoyer » sur un mot simple : l'écran qui porte ce nom s'ouvre ; si des résultats sont affichés, on les laisse
-    /// choisir ; sinon le champ cherche l'aliment.
+    /// « Envoyer » sur un mot simple ouvre le premier résultat affiché ; un aliment suit le chemin normal de la barre.
     private func intercept() -> Bool {
-        guard case .single(.food(let query), _) = bar.reading else { return false }
-        let screens = AppDestinations.matching(query)
-        if let exact = screens.first(where: { $0.isNamed(query) }) {
-            bar.text = ""
-            exact.open(router, today.day)
-            return true
-        }
-        let hits = search.exerciseHits(for: query) + search.sessionHits(for: query) + search.routineHits(for: query)
-        return hits.contains { $0.isStrong(for: query) } || screens.contains { ($0.score(query) ?? 0) >= 2 }
+        guard case .single(.food(let query), _) = bar.reading,
+              BarSearch(query: query, search: search).openFirst(with: router, day: today.day) else { return false }
+        bar.text = ""
+        return true
     }
 
     @ViewBuilder

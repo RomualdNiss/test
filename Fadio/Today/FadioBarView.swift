@@ -49,7 +49,7 @@ struct FadioBarView: View {
                 }
                 TextField(voice.isActive ? "bar.voice.listening" : "bar.placeholder", text: $bar.text)
                     .focused($focused)
-                    .submitLabel(.send)
+                    .submitLabel(bar.canSubmit ? .send : .done)
                     .autocorrectionDisabled(false)
                     .onSubmit(send)
                     .accessibilityHint(Text("bar.hint"))
@@ -73,10 +73,13 @@ struct FadioBarView: View {
                     }
                     .accessibilityLabel(Text("bar.clear"))
                 }
-                BarButton(role: buttonRole, level: voice.level, size: buttonSize, animated: !reduceMotion, action: buttonTapped)
+                if let role = buttonRole {
+                    BarButton(role: role, level: voice.level, size: buttonSize, animated: !reduceMotion, action: buttonTapped)
+                }
             }
             .padding(.leading, 16)
-            .padding([.trailing, .vertical], 2)
+            .padding(.trailing, buttonRole == nil ? 10 : 2)
+            .padding(.vertical, 2)
             .frame(minHeight: 48)
             .background(.fadioSurface, in: Capsule())
             .overlay(Capsule().strokeBorder(focused || voice.isActive ? Color.fadioViolet : Color.fadioLine,
@@ -111,13 +114,15 @@ struct FadioBarView: View {
 
 extension FadioBarView {
     /// Le bouton suit le moment : dicter quand le champ est vide, envoyer dès qu'il y a du texte, arrêter pendant l'écoute.
-    private var buttonRole: BarButton.Role {
+    /// Aucun quand la réponse ou le choix est déjà affiché dessous : il n'y a rien à envoyer, la croix suffit.
+    private var buttonRole: BarButton.Role? {
         switch voice.phase {
         case .listening: return .stop
         case .starting, .finishing: return .waiting
         case .idle:
             let isBlank = bar.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            return isBlank ? .dictate : .send
+            if isBlank { return .dictate }
+            return bar.canSubmit ? .send : nil
         }
     }
 
@@ -125,7 +130,7 @@ extension FadioBarView {
         switch buttonRole {
         case .stop: voice.finish()
         case .send: send()
-        case .waiting: break
+        case .waiting, nil: break
         case .dictate:
             Haptics.tap()
             focused = false

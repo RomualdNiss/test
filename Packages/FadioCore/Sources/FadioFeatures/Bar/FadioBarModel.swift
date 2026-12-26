@@ -94,6 +94,14 @@ public final class FadioBarModel {
         if edits.text != text { edits = Edits(text: text) }
     }
 
+    /// Vrai si « Envoyer » fait quelque chose. Une question a déjà sa réponse à l'écran, un nombre seul ses choix.
+    public var canSubmit: Bool {
+        switch reading {
+        case .empty, .question, .single(.choose, _): return false
+        case .plan, .single: return true
+        }
+    }
+
     /// Valide la saisie. Une question garde son texte : la réponse est sous le champ.
     public func submit() async {
         switch reading {
