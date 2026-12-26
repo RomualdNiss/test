@@ -124,10 +124,22 @@ final class ReminderPlannerTests: XCTestCase {
 
     func testOldSettingsStillDecode() throws {
         let old = try decode(ReminderSettings.self, #"{"enabled":["water","reports"],"quietHours":false}"#)
-        XCTAssertEqual(old.enabled, [.water, .reports])
+        XCTAssertEqual(old.enabled, [.water, .reports, .friends], "l'activité des amis s'allume une fois pour les anciens réglages")
         XCTAssertFalse(old.quietHours)
         XCTAssertEqual(old.minutes(for: .water), 15 * 60)
         XCTAssertEqual(old.workoutDays, [1, 2, 3, 4, 5])
+    }
+
+    func testFirstChoiceKeepsOnlyWhatWasAsked() {
+        var both = ReminderSettings()
+        both.choose(friends: true, reminders: true)
+        XCTAssertEqual(both, ReminderSettings())
+        var friends = ReminderSettings()
+        friends.choose(friends: true, reminders: false)
+        XCTAssertEqual(friends.enabled, [.friends])
+        var reminders = ReminderSettings()
+        reminders.choose(friends: false, reminders: true)
+        XCTAssertEqual(reminders.enabled, [.water, .meals, .workout, .reports])
     }
 }
 

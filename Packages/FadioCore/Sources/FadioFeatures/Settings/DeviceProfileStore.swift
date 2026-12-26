@@ -141,10 +141,13 @@ public struct ReminderSettings: Codable, Equatable, Sendable {
     public var times: [String: Int]
     /// Les jours de séance (1 = lundi … 7 = dimanche).
     public var workoutDays: [Int]
+    /// L'activité des amis est cochée d'office depuis que le serveur sait l'envoyer. Un réglage enregistré avant,
+    /// quand elle était annoncée « bientôt », la reçoit une fois ; un refus fait depuis est respecté.
+    private var knowsFriends = true
 
     public static let defaultWorkoutDays = [1, 2, 3, 4, 5]
 
-    public init(enabled: [ReminderKind] = [.water, .meals, .workout, .reports], quietHours: Bool = true,
+    public init(enabled: [ReminderKind] = [.water, .meals, .workout, .reports, .friends], quietHours: Bool = true,
                 times: [String: Int] = [:], workoutDays: [Int] = Self.defaultWorkoutDays) {
         self.enabled = enabled
         self.quietHours = quietHours
@@ -160,6 +163,13 @@ public struct ReminderSettings: Codable, Equatable, Sendable {
         quietHours = try c.decodeIfPresent(Bool.self, forKey: .quietHours) ?? true
         times = try c.decodeIfPresent([String: Int].self, forKey: .times) ?? [:]
         workoutDays = try c.decodeIfPresent([Int].self, forKey: .workoutDays) ?? Self.defaultWorkoutDays
+        if try c.decodeIfPresent(Bool.self, forKey: .knowsFriends) != true { set(.friends, on: true) }
+    }
+
+    /// Le premier choix, quand l'app demande l'autorisation : les amis, les rappels, ou les deux.
+    public mutating func choose(friends: Bool, reminders: Bool) {
+        set(.friends, on: friends)
+        if !reminders { enabled.removeAll { ReminderKind.local.contains($0) } }
     }
 
     public func minutes(for slot: ReminderSlot) -> Int {

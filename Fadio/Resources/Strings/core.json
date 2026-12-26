@@ -504,5 +504,37 @@
   "onboarding.health.later": {
     "fr": "Plus tard",
     "en": "Later"
+  },
+  "onboarding.notifications.title": {
+    "fr": "Reste au courant",
+    "en": "Stay in the loop"
+  },
+  "onboarding.notifications.body": {
+    "fr": "Des notifications utiles, et rien la nuit pour les rappels.",
+    "en": "Useful notifications, and no reminders at night."
+  },
+  "onboarding.notifications.friends": {
+    "fr": "L'activité de mes amis",
+    "en": "My friends' activity"
+  },
+  "onboarding.notifications.friends.detail": {
+    "fr": "Demandes d'amis, réactions, commentaires et défis.",
+    "en": "Friend requests, reactions, comments and challenges."
+  },
+  "onboarding.notifications.reminders": {
+    "fr": "Mes rappels",
+    "en": "My reminders"
+  },
+  "onboarding.notifications.reminders.detail": {
+    "fr": "Repas, eau et séances. Les heures se règlent dans Réglages › Rappels.",
+    "en": "Meals, water and workouts. Set the times in Settings › Reminders."
+  },
+  "onboarding.notifications.allow": {
+    "fr": "Activer les notifications",
+    "en": "Turn on notifications"
+  },
+  "onboarding.notifications.later": {
+    "fr": "Plus tard",
+    "en": "Later"
   }
 }
