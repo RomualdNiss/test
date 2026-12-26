@@ -222,8 +222,8 @@
     "en": "Start the conversation."
   },
   "you.comments.placeholder": {
-    "fr": "Écrire un commentaire",
-    "en": "Write a comment"
+    "fr": "Ajouter un commentaire",
+    "en": "Add a comment"
   },
   "you.comments.send": {
     "fr": "Envoyer",
@@ -281,10 +281,6 @@
     "fr": "Cherche un pseudo pour envoyer une demande.",
     "en": "Search a username to send a request."
   },
-  "you.friends.search.prompt": {
-    "fr": "Pseudo ou nom",
-    "en": "Username or name"
-  },
   "you.friends.search.hint": {
     "fr": "Tape au moins deux lettres.",
     "en": "Type at least two letters."
@@ -324,10 +320,6 @@
   "you.friends.sending": {
     "fr": "Envoi en cours",
     "en": "Sending"
-  },
-  "you.friends.relation.friend": {
-    "fr": "Ami",
-    "en": "Friend"
   },
   "you.friends.relation.sent": {
     "fr": "Demande envoyée",
@@ -370,18 +362,6 @@
   "you.profile.workouts": {
     "fr": "Séances",
     "en": "Workouts"
-  },
-  "you.profile.streak": {
-    "fr": "Série en cours",
-    "en": "Current streak"
-  },
-  "you.profile.lastWorkout": {
-    "fr": "Dernière séance",
-    "en": "Last workout"
-  },
-  "you.profile.posts": {
-    "fr": "Publications",
-    "en": "Posts"
   },
   "you.profile.noPosts": {
     "fr": "Aucune publication visible.",

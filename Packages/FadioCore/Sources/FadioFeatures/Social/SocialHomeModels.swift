@@ -191,6 +191,10 @@ public final class SocialHomeModel {
         SocialActivity.activeAuthorIDs(feed, since: context.today, context: context, excluding: currentUserID)
     }
 
+    public func todayItem(of friend: PersonRow, feed: [FeedItem]) -> FeedItem? {
+        SocialActivity.latestItem(by: friend.id, in: feed, since: context.today, context: context)
+    }
+
     /// Une notification lue ailleurs : la pastille suit sans recharger.
     public func setUnread(_ count: Int) {
         unreadCount = max(0, count)

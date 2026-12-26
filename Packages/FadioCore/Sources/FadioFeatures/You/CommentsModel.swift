@@ -28,7 +28,25 @@ public struct CommentItem: Equatable, Identifiable, Sendable {
     }
 }
 
+/// Un commentaire et ses réponses : une seule carte à l'écran.
+public struct CommentGroup: Equatable, Identifiable, Sendable {
+    public var root: CommentItem
+    public var replies: [CommentItem]
+    public var id: String { root.id }
+}
+
 public enum CommentThread {
+    /// La liste à plat, regroupée : chaque réponse avec le commentaire au-dessus d'elle.
+    public static func groups(_ items: [CommentItem]) -> [CommentGroup] {
+        items.reduce(into: []) { groups, item in
+            if item.depth == 0 || groups.isEmpty {
+                groups.append(CommentGroup(root: item, replies: []))
+            } else {
+                groups[groups.count - 1].replies.append(item)
+            }
+        }
+    }
+
     /// Met les réponses sous leur parent, que le serveur les imbrique (`replies`) ou les rende à plat
     /// (`parentCommentId`). Ordre : celui du serveur pour les parents, chronologique pour les réponses.
     public static func flatten(_ comments: [SocialComment]) -> [CommentItem] {

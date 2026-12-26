@@ -8,10 +8,18 @@ public enum SocialSheet: Hashable, Sendable {
     case newChallenge
     /// Le classement entre amis, détaillé.
     case leaderboard
-    /// Ce que voient tes amis.
+    /// Un défi avec cet ami, déjà coché.
+    case challengeFriend(userId: String)
+    /// Qui voit mon profil, et ce que chacun en voit.
     case privacy
-    /// Inviter des amis : lien, QR code, pseudo.
+    /// Ajouter un ami : recherche, profil à partager, demandes.
     case invite
+    /// Le même écran, avec ce pseudo déjà cherché (lien de profil).
+    case findFriend(username: String)
+    /// Mon QR code.
+    case qrCode
+    /// Écrire une publication, avec ou sans séance.
+    case newPost
     /// La séance complète d'une publication (lecture seule).
     case sharedWorkout(postId: String)
 }

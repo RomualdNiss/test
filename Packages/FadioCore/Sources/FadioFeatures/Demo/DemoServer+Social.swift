@@ -46,8 +46,16 @@ extension DemoData {
     private func socialStamp(_ day: DayKey, _ time: String) -> String { "\(day.rawValue)T\(time):00.000Z" }
 
     private var socialFeedJSON: String {
+        Self.json(["items": socialPosts.map { post -> [String: Any] in
+            ["id": "post:\(post["id"] ?? "")", "type": "post", "createdAt": post["createdAt"] ?? "", "actor": post["actor"] ?? [:],
+             "post": post, "payload": [:] as [String: Any], "visibility": "friends"]
+        }])
+    }
+
+    /// Les publications du fil, aussi montrées sur le profil de leur auteur.
+    var socialPosts: [[String: Any]] {
         let yesterday = today.adding(days: -1)
-        let posts: [[String: Any]] = [
+        return [
             ["id": "p1", "actor": Self.friends[0], "content": "Premier 95 kg au squat 🎉", "visibility": "friends",
              "postType": "workout", "mediaUrls": [], "commentsCount": 3, "createdAt": socialStamp(today, "07:10"),
              "reactions": ["total": 6, "byType": ["fire": 4, "strong": 2], "mine": ["fire"], "types": ["like", "fire", "strong", "fast"]],
@@ -81,10 +89,6 @@ extension DemoData {
              "postType": "text", "mediaUrls": [], "commentsCount": 0, "createdAt": socialStamp(yesterday, "12:30"),
              "reactions": ["total": 6, "byType": ["strong": 5, "fire": 1], "mine": ["strong"], "types": ["like", "fire", "strong", "fast"]], "payload": [:] as [String: Any]],
         ]
-        return Self.json(["items": posts.map { post -> [String: Any] in
-            ["id": "post:\(post["id"] ?? "")", "type": "post", "createdAt": post["createdAt"] ?? "", "actor": post["actor"] ?? [:],
-             "post": post, "payload": [:] as [String: Any], "visibility": "friends"]
-        }])
     }
 
     /// Une boucle au bord de l'eau, à Paris.

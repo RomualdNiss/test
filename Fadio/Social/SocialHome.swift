@@ -24,6 +24,9 @@ private struct SocialHomeContent: View {
     @State private var challenges: SocialChallengesModel
     @State private var leaderboard: SocialLeaderboardModel
     @State private var section: SocialSection = .feed
+    /// La publication qu'un appui sur un ami vient d'amener à l'écran.
+    @State private var highlightedID: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
 
@@ -35,6 +38,26 @@ private struct SocialHomeContent: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            content { item in show(item, proxy) }
+        }
+    }
+
+    /// Amène la publication sous les yeux et l'entoure un instant.
+    private func show(_ item: FeedItem, _ proxy: ScrollViewProxy) {
+        Haptics.selection()
+        withAnimation(reduceMotion ? nil : FadioMotion.smooth) {
+            highlightedID = item.id
+            proxy.scrollTo(item.id, anchor: .top)
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard highlightedID == item.id else { return }
+            withAnimation(reduceMotion ? nil : FadioMotion.smooth) { highlightedID = nil }
+        }
+    }
+
+    private func content(show: @escaping (FeedItem) -> Void) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FadioSpacing.m) {
                 subtitle
@@ -47,7 +70,7 @@ private struct SocialHomeContent: View {
                 .onChange(of: section) { Haptics.selection() }
                 switch section {
                 case .feed:
-                    SocialFeedSection(feed: feed, home: home)
+                    SocialFeedSection(feed: feed, home: home, highlightedID: highlightedID, show: show)
                 case .challenges:
                     SocialChallengesSection(model: challenges, friends: home.friendList)
                 case .leaderboard:
@@ -153,11 +176,14 @@ enum SocialHomeText {
 private struct SocialFeedSection: View {
     let feed: FeedModel
     let home: SocialHomeModel
-    @Environment(AppRouter.self) private var router
+    let highlightedID: String?
+    let show: (FeedItem) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: FadioSpacing.s) {
-            SocialFriendsStrip(friends: home.friendList, active: home.activeToday(feed: feed.items))
+            SocialFriendsStrip(friends: home.friendList, active: home.activeToday(feed: feed.items),
+                               todayItem: { home.todayItem(of: $0, feed: feed.items) }, show: show)
+            SocialComposerCard()
             if let session = home.shareCandidate(feed: feed.items) {
                 SocialSharePromptCard(session: session)
             }
@@ -184,6 +210,13 @@ private struct SocialFeedSection: View {
                     LazyVStack(spacing: FadioSpacing.l) {
                         ForEach(feed.items) { item in
                             SocialPostCard(item: item, model: feed)
+                                .overlay {
+                                    if item.id == highlightedID {
+                                        RoundedRectangle(cornerRadius: FadioRadius.card, style: .continuous)
+                                            .strokeBorder(Color.fadioViolet, lineWidth: 2)
+                                            .allowsHitTesting(false)
+                                    }
+                                }
                         }
                         if feed.canLoadMore {
                             ProgressView()
@@ -198,12 +231,45 @@ private struct SocialFeedSection: View {
     }
 }
 
-/// Les amis en ronds (comme des stories) : inviter, chaque ami (anneau violet s'il a publié aujourd'hui), tous les amis.
+/// « Quoi de neuf ? » : écrire à ses amis, même sans avoir fait de séance.
+private struct SocialComposerCard: View {
+    @Environment(AppModel.self) private var app
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        Button {
+            router.present(.social(.newPost))
+        } label: {
+            FadioCard(padding: FadioSpacing.s) {
+                HStack(spacing: FadioSpacing.s) {
+                    YouAvatar(person: app.youMe, size: 40)
+                        .accessibilityHidden(true)
+                    Text("social.post.placeholder")
+                        .foregroundStyle(.fadioInk2)
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("social.post.new"))
+        .accessibilityIdentifier("social.composer")
+    }
+}
+
+/// Les amis en ronds : ajouter, puis chaque ami. Anneau violet : il a publié aujourd'hui, un appui montre sa
+/// publication ; sinon l'appui ouvre son profil. Ceux qui ont publié d'abord, tous les amis au bout.
 private struct SocialFriendsStrip: View {
     let friends: [PersonRow]
     let active: Set<String>
+    let todayItem: (PersonRow) -> FeedItem?
+    let show: (FeedItem) -> Void
     @Environment(AppRouter.self) private var router
     @ScaledMetric private var side: CGFloat = 56
+
+    private var ordered: [PersonRow] {
+        let first = friends.filter { active.contains($0.id) }
+        return first + friends.filter { !active.contains($0.id) }
+    }
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -222,10 +288,14 @@ private struct SocialFriendsStrip: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("social.invite.title"))
 
-                ForEach(friends) { friend in
+                ForEach(ordered) { friend in
                     let isActive = active.contains(friend.id)
                     Button {
-                        router.present(.you(.profile(userId: friend.id)))
+                        if let item = todayItem(friend) {
+                            show(item)
+                        } else {
+                            router.present(.you(.profile(userId: friend.id)))
+                        }
                     } label: {
                         VStack(spacing: FadioSpacing.xxs) {
                             YouAvatar(person: friend, size: 56)
@@ -243,7 +313,7 @@ private struct SocialFriendsStrip: View {
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
                     .accessibilityValue(isActive ? Text("social.friend.activeToday") : Text(verbatim: ""))
-                    .accessibilityHint(Text("you.post.authorHint"))
+                    .accessibilityHint(isActive ? Text("social.friend.showPost") : Text("you.post.authorHint"))
                 }
 
                 Button {

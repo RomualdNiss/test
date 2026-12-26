@@ -192,4 +192,13 @@ public enum SocialActivity {
         }
         return ids
     }
+
+    /// La dernière publication d'un ami depuis le début de `day` (un appui sur son rond y mène).
+    public static func latestItem(by authorID: String, in feed: [FeedItem], since day: DayKey, context: FadioContext) -> FeedItem? {
+        let start = context.startOfDay(day)
+        return feed.filter { ($0.author?.id ?? $0.post?.author?.id) == authorID }
+            .compactMap { item in SocialTime.date(item.createdAt).map { (item: item, date: $0) } }
+            .filter { $0.date >= start }
+            .max { $0.date < $1.date }?.item
+    }
 }

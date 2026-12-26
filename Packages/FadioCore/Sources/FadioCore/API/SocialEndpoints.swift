@@ -119,6 +119,11 @@ public extension Endpoints {
         .write(.post, "/social/friends/requests/\(id(requestId))/decline")
     }
 
+    /// Rappelle une demande envoyée et restée sans réponse (seulement si `FriendRequest.canRemind`).
+    static func remindFriendRequest(id requestId: String) -> APIRequest {
+        .write(.post, "/social/friends/requests/\(id(requestId))/remind")
+    }
+
     static func removeFriend(userId: String) -> APIRequest {
         .write(.delete, "/social/friends/\(id(userId))")
     }

@@ -73,6 +73,9 @@ final class DemoSender: APISending, @unchecked Sendable {
             let json = data.leaderboardJSON(metric: request.query["metric"] ?? "xp", days: request.query["days"].flatMap(Int.init) ?? 7)
             return HTTPResponse(status: 200, headers: [:], body: Data(json.utf8))
         }
+        if request.method == .get, let json = data.socialPeopleJSON(path: request.path, query: request.query) {
+            return HTTPResponse(status: 200, headers: [:], body: Data(json.utf8))
+        }
         let response = try await base.send(request)
         if request.method == .get, request.path == "/entries",
            let json = data.recapEntriesJSON(matching: request.query, base: response.body) {
@@ -218,7 +221,10 @@ struct DemoData {
             ("GET /social/friends", Self.json(["friends": Self.friends.map { ["friend": $0, "since": "2026-09-01T10:00:00.000Z"] }])),
             ("GET /social/friends/requests", Self.json(["received": [
                 ["id": "r1", "from": ["id": "u-nora", "username": "nora", "displayName": "Nora"], "createdAt": stamp(today, "08:15")],
-            ], "sent": []])),
+            ], "sent": [
+                ["id": "r2", "to": ["id": "u-max", "username": "max", "displayName": "Max"],
+                 "createdAt": stamp(today.adding(days: -3), "18:30"), "canRemind": true] as [String: Any],
+            ]])),
             ("GET /social/notifications", notificationsJSON),
             ("GET /social/posts/p1/comments", Self.json(["comments": [
                 ["id": "c1", "postId": "p1", "content": "Énorme, bravo !", "author": Self.friends[1], "createdAt": stamp(today, "07:40"),
@@ -357,6 +363,49 @@ struct DemoData {
         ["id": "u-hugo", "username": "hugo", "displayName": "Hugo", "avatarUrl": hugoAvatar],
         ["id": "u-ines", "username": "ines", "displayName": "Inès"],
     ]
+
+    private static let strangers: [[String: Any]] = [
+        ["id": "u-nora", "username": "nora", "displayName": "Nora"],
+        ["id": "u-max", "username": "max", "displayName": "Max"],
+        ["id": "u-lea-m", "username": "leamartin", "displayName": "Léa Martin"],
+    ]
+
+    /// Recherche de personnes, profils et leurs publications (la réponse dépend de la personne demandée).
+    func socialPeopleJSON(path: String, query: [String: String]) -> String? {
+        let people = Self.friends + Self.strangers
+        if path == "/social/users/search" {
+            let text = query["q"] ?? ""
+            let found = people.filter { person in
+                ["username", "displayName"].contains { SearchMatcher.score(person[$0] as? String ?? "", query: text) != nil }
+            }
+            return Self.json(["users": found])
+        }
+        if path == "/social/posts", let id = query["userId"] {
+            return Self.json(["posts": socialPosts.filter { ($0["actor"] as? [String: Any])?["id"] as? String == id }])
+        }
+        let parts = path.split(separator: "/").map(String.init)
+        guard parts.count == 4, parts[0] == "social", parts[1] == "users", parts[3] == "activity-summary" else { return nil }
+        let isSelf = parts[2] == Self.userID
+        let isFriend = Self.friends.contains { $0["id"] as? String == parts[2] }
+        let me: [String: Any] = ["id": Self.userID, "username": "camille", "displayName": "Camille"]
+        guard var person = isSelf ? me : people.first(where: { $0["id"] as? String == parts[2] }) else { return nil }
+        let visible = isSelf || isFriend
+        if visible { person["bio"] = "Muscu et course à pied" }
+        let badges = [
+            earnedBadge("workouts_25", "25 séances", tier: "silver", daysAgo: 2, "18:50"),
+            earnedBadge("first_pr", "Premier record", tier: "bronze", daysAgo: 40, "18:45"),
+            earnedBadge("streak_7", "7 jours d'affilée", tier: "bronze", daysAgo: 60, "21:00"),
+            earnedBadge("first_workout", "Première séance", tier: "bronze", daysAgo: 80, "18:30"),
+        ]
+        return Self.json([
+            "profile": person,
+            "relationship": ["isSelf": isSelf, "isFriend": visible, "status": isSelf ? "self" : isFriend ? "accepted" : "none"] as [String: Any],
+            "access": ["visibility": "friends", "canViewDetails": visible] as [String: Any],
+            "stats": visible ? (["workouts": 48, "badges": 9] as [String: Any]) as Any : NSNull() as Any,
+            "streaks": visible ? [["streakType": "logging", "currentCount": 6, "bestCount": 21] as [String: Any]] : [],
+            "badges": visible ? badges : [],
+        ] as [String: Any])
+    }
 
     private var feedJSON: String {
         let yesterday = today.adding(days: -1)

@@ -360,8 +360,7 @@ struct SocialWorkoutCard: View {
                 HStack(spacing: FadioSpacing.xs) {
                     sessionNumber(card)
                     Spacer(minLength: FadioSpacing.xs)
-                    // Sur une seule ligne : sinon la disposition verticale prend le relais.
-                    detailButton.fixedSize()
+                    detailButton
                 }
                 VStack(alignment: .leading, spacing: FadioSpacing.xs) {
                     sessionNumber(card)
@@ -387,12 +386,11 @@ struct SocialWorkoutCard: View {
     @ViewBuilder
     private var detailButton: some View {
         if let postID, !card.isRun {
-            Button {
+            // Une pastille de texte : avec une icône, une liste l'étirait en grande capsule vide.
+            Button("social.workout.open") {
                 router.present(.social(.sharedWorkout(postId: postID)))
-            } label: {
-                Label("social.workout.open", systemImage: "list.bullet.rectangle")
             }
-            .buttonStyle(.fadioSecondary)
+            .buttonStyle(.fadioPill)
         }
     }
 }

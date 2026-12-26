@@ -29,6 +29,8 @@ public enum DeepLink: Hashable, Sendable {
     case insight
     case notifications
     case friends
+    /// Une personne à ajouter, par son pseudo (`fadiotest://social/lea`).
+    case person(username: String)
     /// Une publication et ses commentaires.
     case post(id: String)
     case settings
@@ -60,7 +62,10 @@ public enum DeepLink: Hashable, Sendable {
         // « week » et « you » : anciens liens (onglets d'avant la refonte), toujours acceptés.
         case "training", "week": return .training
         case "nutrition": return .nutrition
-        case "social": return .social
+        case "social":
+            // Le pseudo ouvre seulement la recherche : rien n'est envoyé depuis un lien.
+            guard path.count == 2, let username = SocialInvite.handle(path[1]) else { return .social }
+            return .person(username: username)
         case "profile", "you": return .profile
         case "settings": return .settings
         case "notifications": return .notifications
@@ -154,6 +159,9 @@ public enum DeepLink: Hashable, Sendable {
         case .history:
             components.host = "workout"
             components.path = "/history"
+        case .person(let username):
+            components.host = "social"
+            components.path = "/" + username
         case .post(let id):
             components.host = "post"
             components.path = "/" + id
@@ -193,6 +201,7 @@ public enum DeepLink: Hashable, Sendable {
         case .insight: return .present(.today(.insight(periodStart: nil)), on: .today)
         case .notifications: return .present(.you(.notifications), on: .social)
         case .friends: return .present(.you(.friends), on: .social)
+        case .person(let username): return .present(.social(.findFriend(username: username)), on: .social)
         case .settings: return .present(.settings(.settings), on: .today)
         case .screen(let screen): return screen.command(today: today)
         }

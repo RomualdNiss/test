@@ -28,6 +28,8 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
     case leaderboard
     case privacy
     case invite
+    case qrCode = "qr-code"
+    case newPost = "new-post"
     // Profil et réglages
     /// Profil › Mes stats (semaine, mois, année).
     case recap
@@ -70,6 +72,8 @@ public enum AppScreen: String, CaseIterable, Hashable, Sendable {
         case .leaderboard: return .present(.social(.leaderboard), on: .social)
         case .privacy: return .present(.social(.privacy), on: .social)
         case .invite: return .present(.social(.invite), on: .social)
+        case .qrCode: return .present(.social(.qrCode), on: .social)
+        case .newPost: return .present(.social(.newPost), on: .social)
         case .recap: return .present(.you(.recap), on: .today)
         case .month: return .present(.you(.monthGoals), on: .today)
         case .journal: return .present(.you(.journal), on: .today)

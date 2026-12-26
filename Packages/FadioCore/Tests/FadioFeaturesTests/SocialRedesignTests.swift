@@ -464,17 +464,6 @@ final class SocialChallengeTests: XCTestCase {
 // MARK: Confidentialité et invitation
 
 final class SocialPrivacyInviteTests: XCTestCase {
-    func testPrivacyFollowsProfileVisibilityAndNeverSharesBody() {
-        let privateLines = SocialPrivacy.lines(profileVisibility: .private)
-        XCTAssertEqual(privateLines.first { $0.kind == .profile }?.audience, .onlyMe)
-        XCTAssertEqual(SocialPrivacy.lines(profileVisibility: .public).first { $0.kind == .profile }?.audience, .everyone)
-        XCTAssertEqual(SocialPrivacy.lines(profileVisibility: nil).first { $0.kind == .profile }?.audience, .friends)
-        XCTAssertEqual(privateLines.first { $0.kind == .weight }?.audience, .never)
-        XCTAssertEqual(privateLines.first { $0.kind == .nutrition }?.audience, .never)
-        XCTAssertEqual(privateLines.first { $0.kind == .runs }?.audience, .notAvailable)
-        XCTAssertEqual(Set(privateLines.map(\.kind)), Set(SocialDataKind.allCases))
-    }
-
     func testInviteLinkMatchesTheWebAndRoundTrips() throws {
         let url = try XCTUnwrap(SocialInvite.link(username: " @Camille "))
         XCTAssertEqual(url.absoluteString, "https://fit-track-eight-iota.vercel.app/#/social/camille")

@@ -31,25 +31,20 @@ private struct CommentsContent: View {
         YouLoadableContent(state: model.state, isEmpty: { $0.isEmpty }, retry: { await model.load() }) {
             FadioEmptyState(pose: .hello, title: "you.comments.empty.title", message: "you.comments.empty.message")
         } content: { items, stale in
-            List {
-                if stale { YouStaleNote() }
-                ForEach(items) { item in
-                    CommentRow(item: item, isMine: model.isMine(item)) { target in
-                        Task { await model.react(target, on: item, label: YouSyncLabel.reaction) }
-                    } reply: {
-                        replyTo = item
-                        inputFocused = true
-                    } edit: {
-                        editText = item.content
-                        editing = item
-                    } delete: {
-                        deleting = item
-                    } report: {
-                        reporting = item
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: FadioSpacing.s) {
+                    if stale { YouStaleNote() }
+                    ForEach(CommentThread.groups(items)) { group in
+                        FadioCard {
+                            row(group.root)
+                            if !group.replies.isEmpty { replies(group) }
+                        }
                     }
                 }
+                .padding(FadioSpacing.m)
             }
-            .listStyle(.plain)
+            .scrollDismissesKeyboard(.interactively)
+            .background(.fadioBackground)
         }
         .safeAreaInset(edge: .bottom) { composer }
         .navigationTitle("you.comments.title")
@@ -77,6 +72,39 @@ private struct CommentsContent: View {
         }
     }
 
+    private func row(_ item: CommentItem, inReplyTo parent: PersonRow? = nil) -> some View {
+        CommentRow(item: item, parent: parent, isMine: model.isMine(item)) { target in
+            Task { await model.react(target, on: item, label: YouSyncLabel.reaction) }
+        } reply: {
+            replyTo = item
+            inputFocused = true
+        } edit: {
+            editText = item.content
+            editing = item
+        } delete: {
+            deleting = item
+        } report: {
+            reporting = item
+        }
+    }
+
+    /// Les réponses, en retrait derrière un trait violet : on voit d'un coup d'œil à quoi elles répondent.
+    private func replies(_ group: CommentGroup) -> some View {
+        VStack(alignment: .leading, spacing: FadioSpacing.s) {
+            ForEach(group.replies) { reply in
+                row(reply, inReplyTo: group.root.author)
+            }
+        }
+        .padding(.leading, FadioSpacing.m)
+        .overlay(alignment: .leading) {
+            Capsule()
+                .fill(Color.fadioViolet)
+                .frame(width: 3)
+                .accessibilityHidden(true)
+        }
+        .padding(.leading, FadioSpacing.s)
+    }
+
     private var composer: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let replyTo {
@@ -99,7 +127,11 @@ private struct CommentsContent: View {
             HStack(alignment: .bottom, spacing: 8) {
                 TextField("you.comments.placeholder", text: $draft, axis: .vertical)
                     .lineLimit(1...5)
-                    .textFieldStyle(.roundedBorder)
+                    .padding(.horizontal, FadioSpacing.m)
+                    .padding(.vertical, 10)
+                    .frame(minHeight: 44)
+                    .background(Color.fadioSurface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.fadioLine, lineWidth: 1))
                     .focused($inputFocused)
                 Button {
                     let text = draft
@@ -128,6 +160,8 @@ private struct CommentsContent: View {
 
 private struct CommentRow: View {
     let item: CommentItem
+    /// La personne à qui ce commentaire répond.
+    let parent: PersonRow?
     let isMine: Bool
     let react: (ReactionType?) -> Void
     let reply: () -> Void
@@ -135,74 +169,87 @@ private struct CommentRow: View {
     let delete: () -> Void
     let report: () -> Void
 
+    private var isReply: Bool { item.depth > 0 }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            YouAvatar(person: item.author, size: item.depth == 0 ? 32 : 26)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: FadioSpacing.xs) {
+            HStack(spacing: FadioSpacing.s) {
+                YouAvatar(person: item.author, size: isReply ? 32 : 40)
+                VStack(alignment: .leading, spacing: 2) {
                     YouPersonName(person: item.author)
                         .font(.subheadline.weight(.semibold))
-                    if item.isPending {
-                        Label("you.comments.pending", systemImage: "clock")
-                            .labelStyle(.iconOnly)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        YouRelativeTime(date: item.createdAt)
+                        .foregroundStyle(.fadioInk)
+                    if isReply {
+                        Text("social.comments.inReplyTo \(parentName)")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.fadioInk2)
                     }
-                    if item.isEdited {
-                        Text("you.comments.edited")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+                    moment
+                        .font(.caption)
+                        .foregroundStyle(.fadioInk2)
                 }
-                Text(verbatim: item.content)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !item.isPending {
-                    HStack(spacing: 4) {
-                        SocialReactionBar(reactions: item.reactions, react: react)
-                        Button("you.comments.reply", action: reply)
-                            .font(.footnote.weight(.semibold))
-                            .frame(minHeight: 44)
-                            .buttonStyle(.plain)
-                    }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
+                if !item.isPending { menu }
+            }
+            Text(verbatim: item.content)
+                .foregroundStyle(.fadioInk)
+                .fixedSize(horizontal: false, vertical: true)
+            if !item.isPending {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: FadioSpacing.xs) { actions }
+                    VStack(alignment: .leading, spacing: 0) { actions }
                 }
             }
         }
-        .padding(.leading, item.depth == 0 ? 0 : 32)
-        .padding(.vertical, 4)
         .opacity(item.isPending ? 0.6 : 1)
         .accessibilityElement(children: .contain)
-        .swipeActions(edge: .trailing) {
-            if isMine && !item.isPending {
-                Button("you.comments.delete", systemImage: "trash", role: .destructive, action: delete)
+    }
+
+    private var parentName: Text {
+        let name = parent?.title.map { Text(verbatim: $0) } ?? Text("you.person.unknown")
+        return name.fontWeight(.bold).foregroundStyle(Color.fadioVioletText)
+    }
+
+    private var moment: some View {
+        HStack(spacing: FadioSpacing.xxs) {
+            if item.isPending {
+                Image(systemName: "clock")
+                    .accessibilityHidden(true)
+                Text("you.comments.pending")
+            } else {
+                YouRelativeTime(date: item.createdAt)
+            }
+            if item.isEdited {
+                Text(verbatim: "·")
+                    .accessibilityHidden(true)
+                Text("you.comments.edited")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        SocialReactionBar(reactions: item.reactions, react: react)
+        Button("you.comments.reply", action: reply)
+            .buttonStyle(.fadioPillQuiet)
+    }
+
+    private var menu: some View {
+        Menu {
+            if isMine {
                 Button("you.comments.edit", systemImage: "pencil", action: edit)
-            } else if !item.isPending {
+                Button("you.comments.delete", systemImage: "trash", role: .destructive, action: delete)
+            } else {
                 Button("you.report.action", systemImage: "flag", action: report)
             }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.bold))
+                .foregroundStyle(.fadioInk2)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
-        .contextMenu {
-            if !item.isPending {
-                Button("you.comments.reply", systemImage: "arrowshape.turn.up.left", action: reply)
-                if isMine {
-                    Button("you.comments.edit", systemImage: "pencil", action: edit)
-                    Button("you.comments.delete", systemImage: "trash", role: .destructive, action: delete)
-                } else {
-                    Button("you.report.action", systemImage: "flag", action: report)
-                }
-            }
-        }
-        .accessibilityActions {
-            if !item.isPending {
-                Button("you.comments.reply", action: reply)
-                if isMine {
-                    Button("you.comments.edit", action: edit)
-                    Button("you.comments.delete", action: delete)
-                } else {
-                    Button("you.report.action", action: report)
-                }
-            }
-        }
+        .accessibilityLabel(Text("you.post.more"))
     }
 }

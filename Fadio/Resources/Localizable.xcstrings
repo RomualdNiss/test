@@ -18474,6 +18474,23 @@
         }
       }
     },
+    "social.comments.inReplyTo %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replying to %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En réponse à %@"
+          }
+        }
+      }
+    },
     "social.event.badge": {
       "extractionState": "manual",
       "localizations": {
@@ -18709,6 +18726,23 @@
         }
       }
     },
+    "social.friend.showPost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows today's post"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montre sa publication du jour"
+          }
+        }
+      }
+    },
     "social.friends": {
       "extractionState": "manual",
       "localizations": {
@@ -18808,57 +18842,6 @@
         }
       }
     },
-    "social.invite.byUsername": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add by username"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter par pseudo"
-          }
-        }
-      }
-    },
-    "social.invite.copied": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copied"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copié"
-          }
-        }
-      }
-    },
-    "social.invite.copy": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier"
-          }
-        }
-      }
-    },
     "social.invite.headline": {
       "extractionState": "manual",
       "localizations": {
@@ -18882,13 +18865,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send your link: your friend lands right on your profile to add you."
+            "value": "Send your profile to your friends, they add you in one tap."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoie ton lien : ton ami tombe directement sur ton profil pour t'ajouter."
+            "value": "Envoie ton profil à tes amis, ils t'ajoutent en un geste."
           }
         }
       }
@@ -18899,81 +18882,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick a username in your profile to get your invite link."
+            "value": "Pick a username in your profile so you can share it."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisis un pseudo dans ton profil pour avoir ton lien d'invitation."
-          }
-        }
-      }
-    },
-    "social.invite.qr": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QR code of your invite link"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QR code de ton lien d'invitation"
-          }
-        }
-      }
-    },
-    "social.invite.qr.message": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your friend scans this code with their iPhone camera."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ton ami scanne ce code avec l'appareil photo de son iPhone."
-          }
-        }
-      }
-    },
-    "social.invite.qr.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "At the gym?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À la salle ?"
-          }
-        }
-      }
-    },
-    "social.invite.send": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Send"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoyer"
+            "value": "Choisis un pseudo dans ton profil pour pouvoir le partager."
           }
         }
       }
@@ -19001,13 +18916,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Share"
+            "value": "Share my profile"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partager"
+            "value": "Partager mon profil"
           }
         }
       }
@@ -19035,13 +18950,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Invite"
+            "value": "Add"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inviter"
+            "value": "Ajouter"
           }
         }
       }
@@ -19052,30 +18967,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Invite friends"
+            "value": "Add a friend"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inviter des amis"
-          }
-        }
-      }
-    },
-    "social.invite.username.placeholder": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Username"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pseudo"
+            "value": "Ajouter un ami"
           }
         }
       }
@@ -19410,274 +19308,325 @@
         }
       }
     },
-    "social.privacy.audience.everyone": {
+    "social.post.attach": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everyone"
+            "value": "Attach"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout le monde"
+            "value": "Joindre"
           }
         }
       }
     },
-    "social.privacy.audience.friends": {
+    "social.post.new": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your friends"
+            "value": "Write a post"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tes amis"
+            "value": "Écrire une publication"
           }
         }
       }
     },
-    "social.privacy.audience.never": {
+    "social.post.placeholder": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Never shared"
+            "value": "What's new?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jamais partagé"
+            "value": "Quoi de neuf ?"
           }
         }
       }
     },
-    "social.privacy.audience.notAvailable": {
+    "social.post.publish": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not available yet"
+            "value": "Post"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas encore disponible"
+            "value": "Publier"
           }
         }
       }
     },
-    "social.privacy.audience.onlyMe": {
+    "social.post.title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only you"
+            "value": "New post"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toi seul"
+            "value": "Publier"
           }
         }
       }
     },
-    "social.privacy.audience.whenShared": {
+    "social.post.workout": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only what you share, with the visibility you pick"
+            "value": "A workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seulement ce que tu partages, avec la visibilité choisie"
+            "value": "Une séance"
           }
         }
       }
     },
-    "social.privacy.change": {
+    "social.post.workout.hint": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change my profile visibility"
+            "value": "With its records, if you broke any"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Changer la visibilité de mon profil"
+            "value": "Avec ses records, si tu en as battu"
           }
         }
       }
     },
-    "social.privacy.footer": {
+    "social.post.workout.none": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-data settings will come with a server update. For now, only your profile visibility can be changed."
+            "value": "No finished workout in the last 30 days"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un réglage par type de donnée arrivera avec une évolution du serveur. Pour l'instant, seule la visibilité du profil se règle."
+            "value": "Aucune séance terminée ces 30 derniers jours"
           }
         }
       }
     },
-    "social.privacy.intro": {
+    "social.post.workout.remove": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing about your body or what you eat leaves your account. Your workouts are only visible when you share them."
+            "value": "Remove the workout"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien de ton corps ni de ce que tu manges ne sort de ton compte. Tes séances ne sont visibles que si tu les partages."
+            "value": "Retirer la séance"
           }
         }
       }
     },
-    "social.privacy.kind.leaderboard": {
+    "social.privacy.friends": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leaderboard (workouts, steps, volume, XP, level, streak)"
+            "value": "Friends"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classement (séances, pas, volume, XP, niveau, série)"
+            "value": "Amis"
           }
         }
       }
     },
-    "social.privacy.kind.nutrition": {
+    "social.privacy.friends.detail": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nutrition"
+            "value": "Only accepted friends"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nutrition"
+            "value": "Seulement les amis acceptés"
           }
         }
       }
     },
-    "social.privacy.kind.profile": {
+    "social.privacy.never": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profile"
+            "value": "Your weight and meals are never shown."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Profil"
+            "value": "Ton poids et tes repas ne sont jamais montrés."
           }
         }
       }
     },
-    "social.privacy.kind.records": {
+    "social.privacy.preview": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Personal records"
+            "value": "See my profile as"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Records personnels"
+            "value": "Voir mon profil comme"
           }
         }
       }
     },
-    "social.privacy.kind.runs": {
+    "social.privacy.preview.friend": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Runs"
+            "value": "A friend"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Courses"
+            "value": "Un ami"
           }
         }
       }
     },
-    "social.privacy.kind.weight": {
+    "social.privacy.preview.public": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weight and measurements"
+            "value": "The public"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poids et mensurations"
+            "value": "Le public"
           }
         }
       }
     },
-    "social.privacy.kind.workouts": {
+    "social.privacy.private": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Strength workouts"
+            "value": "Only me"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Séances de musculation"
+            "value": "Moi seul"
+          }
+        }
+      }
+    },
+    "social.privacy.private.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody sees the details of your profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personne ne voit le détail de ton profil"
+          }
+        }
+      }
+    },
+    "social.privacy.public": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Public"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Public"
+          }
+        }
+      }
+    },
+    "social.privacy.public.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone on FADIO"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le monde sur FADIO"
           }
         }
       }
@@ -19688,13 +19637,241 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What your friends see"
+            "value": "Who sees my profile"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce que voient tes amis"
+            "value": "Qui voit mon profil"
+          }
+        }
+      }
+    },
+    "social.profile.badges": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Badges"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses badges"
+          }
+        }
+      }
+    },
+    "social.profile.badges.mine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My badges"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes badges"
+          }
+        }
+      }
+    },
+    "social.profile.badges.more %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more badge"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more badges"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld autre badge"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld autres badges"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "social.profile.challenge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a challenge"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancer un défi"
+          }
+        }
+      }
+    },
+    "social.profile.edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit my profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier mon profil"
+          }
+        }
+      }
+    },
+    "social.profile.locked.friends": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts, streak and badges are for friends only"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séances, série et badges réservés aux amis"
+          }
+        }
+      }
+    },
+    "social.profile.locked.private": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This profile is private"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce profil est privé"
+          }
+        }
+      }
+    },
+    "social.profile.posts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest posts"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernières publications"
+          }
+        }
+      }
+    },
+    "social.profile.streak": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streak"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Série"
+          }
+        }
+      }
+    },
+    "social.qr.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR code of your profile"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR code de ton profil"
+          }
+        }
+      }
+    },
+    "social.qr.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your friend scans it with their camera and lands on your profile."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton ami le scanne avec son appareil photo et tombe sur ton profil."
+          }
+        }
+      }
+    },
+    "social.qr.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My QR code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon QR code"
           }
         }
       }
@@ -19866,6 +20043,91 @@
         }
       }
     },
+    "social.relation.friend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already friends"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà amis"
+          }
+        }
+      }
+    },
+    "social.relation.friends": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friends"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amis"
+          }
+        }
+      }
+    },
+    "social.relation.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyée"
+          }
+        }
+      }
+    },
+    "social.request.remind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer"
+          }
+        }
+      }
+    },
+    "social.request.sent %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyée %@"
+          }
+        }
+      }
+    },
     "social.run.route": {
       "extractionState": "manual",
       "localizations": {
@@ -19879,6 +20141,81 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tracé de la course"
+          }
+        }
+      }
+    },
+    "social.search.count %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld person"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld people"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld personne"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld personnes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "social.search.openHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap someone to open their profile before adding them."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche une personne pour ouvrir son profil avant de l'ajouter."
+          }
+        }
+      }
+    },
+    "social.search.prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A name or username"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nom ou un pseudo"
           }
         }
       }
@@ -44133,13 +44470,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Write a comment"
+            "value": "Add a comment"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Écrire un commentaire"
+            "value": "Ajouter un commentaire"
           }
         }
       }
@@ -44923,23 +45260,6 @@
         }
       }
     },
-    "you.friends.relation.friend": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Friend"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ami"
-          }
-        }
-      }
-    },
     "you.friends.relation.sent": {
       "extractionState": "manual",
       "localizations": {
@@ -45021,23 +45341,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Personne ne correspond."
-          }
-        }
-      }
-    },
-    "you.friends.search.prompt": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Username or name"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pseudo ou nom"
           }
         }
       }
@@ -48348,23 +48651,6 @@
         }
       }
     },
-    "you.profile.lastWorkout": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last workout"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dernière séance"
-          }
-        }
-      }
-    },
     "you.profile.noPosts": {
       "extractionState": "manual",
       "localizations": {
@@ -48378,40 +48664,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune publication visible."
-          }
-        }
-      }
-    },
-    "you.profile.posts": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Posts"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Publications"
-          }
-        }
-      }
-    },
-    "you.profile.streak": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Current streak"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Série en cours"
           }
         }
       }

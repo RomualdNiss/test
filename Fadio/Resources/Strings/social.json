@@ -52,136 +52,36 @@
     "en": "You"
   },
   "social.invite.title": {
-    "fr": "Inviter des amis",
-    "en": "Invite friends"
+    "fr": "Ajouter un ami",
+    "en": "Add a friend"
   },
   "social.invite.short": {
-    "fr": "Inviter",
-    "en": "Invite"
+    "fr": "Ajouter",
+    "en": "Add"
   },
   "social.invite.headline": {
     "fr": "On s'entraîne mieux à plusieurs",
     "en": "Training is better together"
   },
   "social.invite.message": {
-    "fr": "Envoie ton lien : ton ami tombe directement sur ton profil pour t'ajouter.",
-    "en": "Send your link: your friend lands right on your profile to add you."
-  },
-  "social.invite.copy": {
-    "fr": "Copier",
-    "en": "Copy"
-  },
-  "social.invite.copied": {
-    "fr": "Copié",
-    "en": "Copied"
+    "fr": "Envoie ton profil à tes amis, ils t'ajoutent en un geste.",
+    "en": "Send your profile to your friends, they add you in one tap."
   },
   "social.invite.share": {
-    "fr": "Partager",
-    "en": "Share"
+    "fr": "Partager mon profil",
+    "en": "Share my profile"
   },
   "social.invite.shareMessage": {
     "fr": "Rejoins-moi sur FADIO pour qu'on s'entraîne ensemble !",
     "en": "Join me on FADIO so we can train together!"
   },
-  "social.invite.qr": {
-    "fr": "QR code de ton lien d'invitation",
-    "en": "QR code of your invite link"
-  },
-  "social.invite.qr.title": {
-    "fr": "À la salle ?",
-    "en": "At the gym?"
-  },
-  "social.invite.qr.message": {
-    "fr": "Ton ami scanne ce code avec l'appareil photo de son iPhone.",
-    "en": "Your friend scans this code with their iPhone camera."
-  },
   "social.invite.noUsername": {
-    "fr": "Choisis un pseudo dans ton profil pour avoir ton lien d'invitation.",
-    "en": "Pick a username in your profile to get your invite link."
+    "fr": "Choisis un pseudo dans ton profil pour pouvoir le partager.",
+    "en": "Pick a username in your profile so you can share it."
   },
   "social.invite.setUsername": {
     "fr": "Choisir mon pseudo",
     "en": "Choose my username"
-  },
-  "social.invite.byUsername": {
-    "fr": "Ajouter par pseudo",
-    "en": "Add by username"
-  },
-  "social.invite.username.placeholder": {
-    "fr": "Pseudo",
-    "en": "Username"
-  },
-  "social.invite.send": {
-    "fr": "Envoyer",
-    "en": "Send"
-  },
-  "social.privacy.title": {
-    "fr": "Ce que voient tes amis",
-    "en": "What your friends see"
-  },
-  "social.privacy.intro": {
-    "fr": "Rien de ton corps ni de ce que tu manges ne sort de ton compte. Tes séances ne sont visibles que si tu les partages.",
-    "en": "Nothing about your body or what you eat leaves your account. Your workouts are only visible when you share them."
-  },
-  "social.privacy.footer": {
-    "fr": "Un réglage par type de donnée arrivera avec une évolution du serveur. Pour l'instant, seule la visibilité du profil se règle.",
-    "en": "Per-data settings will come with a server update. For now, only your profile visibility can be changed."
-  },
-  "social.privacy.change": {
-    "fr": "Changer la visibilité de mon profil",
-    "en": "Change my profile visibility"
-  },
-  "social.privacy.kind.profile": {
-    "fr": "Profil",
-    "en": "Profile"
-  },
-  "social.privacy.kind.workouts": {
-    "fr": "Séances de musculation",
-    "en": "Strength workouts"
-  },
-  "social.privacy.kind.records": {
-    "fr": "Records personnels",
-    "en": "Personal records"
-  },
-  "social.privacy.kind.leaderboard": {
-    "fr": "Classement (séances, pas, volume, XP, niveau, série)",
-    "en": "Leaderboard (workouts, steps, volume, XP, level, streak)"
-  },
-  "social.privacy.kind.runs": {
-    "fr": "Courses",
-    "en": "Runs"
-  },
-  "social.privacy.kind.weight": {
-    "fr": "Poids et mensurations",
-    "en": "Weight and measurements"
-  },
-  "social.privacy.kind.nutrition": {
-    "fr": "Nutrition",
-    "en": "Nutrition"
-  },
-  "social.privacy.audience.everyone": {
-    "fr": "Tout le monde",
-    "en": "Everyone"
-  },
-  "social.privacy.audience.friends": {
-    "fr": "Tes amis",
-    "en": "Your friends"
-  },
-  "social.privacy.audience.onlyMe": {
-    "fr": "Toi seul",
-    "en": "Only you"
-  },
-  "social.privacy.audience.whenShared": {
-    "fr": "Seulement ce que tu partages, avec la visibilité choisie",
-    "en": "Only what you share, with the visibility you pick"
-  },
-  "social.privacy.audience.never": {
-    "fr": "Jamais partagé",
-    "en": "Never shared"
-  },
-  "social.privacy.audience.notAvailable": {
-    "fr": "Pas encore disponible",
-    "en": "Not available yet"
   },
   "social.record.title %@": {
     "fr": "Record · %@",
@@ -618,5 +518,185 @@
       "one": "%lld workout",
       "other": "%lld workouts"
     }
+  },
+  "social.friend.showPost": {
+    "fr": "Montre sa publication du jour",
+    "en": "Shows today's post"
+  },
+  "social.search.prompt": {
+    "fr": "Un nom ou un pseudo",
+    "en": "A name or username"
+  },
+  "social.search.count %lld": {
+    "fr": {
+      "one": "%lld personne",
+      "other": "%lld personnes"
+    },
+    "en": {
+      "one": "%lld person",
+      "other": "%lld people"
+    }
+  },
+  "social.search.openHint": {
+    "fr": "Touche une personne pour ouvrir son profil avant de l'ajouter.",
+    "en": "Tap someone to open their profile before adding them."
+  },
+  "social.relation.friend": {
+    "fr": "Déjà amis",
+    "en": "Already friends"
+  },
+  "social.relation.friends": {
+    "fr": "Amis",
+    "en": "Friends"
+  },
+  "social.relation.sent": {
+    "fr": "Envoyée",
+    "en": "Sent"
+  },
+  "social.request.sent %@": {
+    "fr": "Envoyée %@",
+    "en": "Sent %@"
+  },
+  "social.request.remind": {
+    "fr": "Relancer",
+    "en": "Remind"
+  },
+  "social.qr.title": {
+    "fr": "Mon QR code",
+    "en": "My QR code"
+  },
+  "social.qr.message": {
+    "fr": "Ton ami le scanne avec son appareil photo et tombe sur ton profil.",
+    "en": "Your friend scans it with their camera and lands on your profile."
+  },
+  "social.qr.label": {
+    "fr": "QR code de ton profil",
+    "en": "QR code of your profile"
+  },
+  "social.profile.streak": {
+    "fr": "Série",
+    "en": "Streak"
+  },
+  "social.profile.badges": {
+    "fr": "Ses badges",
+    "en": "Badges"
+  },
+  "social.profile.badges.mine": {
+    "fr": "Mes badges",
+    "en": "My badges"
+  },
+  "social.profile.badges.more %lld": {
+    "fr": {
+      "one": "%lld autre badge",
+      "other": "%lld autres badges"
+    },
+    "en": {
+      "one": "%lld more badge",
+      "other": "%lld more badges"
+    }
+  },
+  "social.profile.posts": {
+    "fr": "Dernières publications",
+    "en": "Latest posts"
+  },
+  "social.profile.challenge": {
+    "fr": "Lancer un défi",
+    "en": "Start a challenge"
+  },
+  "social.profile.edit": {
+    "fr": "Modifier mon profil",
+    "en": "Edit my profile"
+  },
+  "social.profile.locked.friends": {
+    "fr": "Séances, série et badges réservés aux amis",
+    "en": "Workouts, streak and badges are for friends only"
+  },
+  "social.profile.locked.private": {
+    "fr": "Ce profil est privé",
+    "en": "This profile is private"
+  },
+  "social.privacy.title": {
+    "fr": "Qui voit mon profil",
+    "en": "Who sees my profile"
+  },
+  "social.privacy.public": {
+    "fr": "Public",
+    "en": "Public"
+  },
+  "social.privacy.public.detail": {
+    "fr": "Tout le monde sur FADIO",
+    "en": "Everyone on FADIO"
+  },
+  "social.privacy.friends": {
+    "fr": "Amis",
+    "en": "Friends"
+  },
+  "social.privacy.friends.detail": {
+    "fr": "Seulement les amis acceptés",
+    "en": "Only accepted friends"
+  },
+  "social.privacy.private": {
+    "fr": "Moi seul",
+    "en": "Only me"
+  },
+  "social.privacy.private.detail": {
+    "fr": "Personne ne voit le détail de ton profil",
+    "en": "Nobody sees the details of your profile"
+  },
+  "social.privacy.preview": {
+    "fr": "Voir mon profil comme",
+    "en": "See my profile as"
+  },
+  "social.privacy.preview.friend": {
+    "fr": "Un ami",
+    "en": "A friend"
+  },
+  "social.privacy.preview.public": {
+    "fr": "Le public",
+    "en": "The public"
+  },
+  "social.privacy.never": {
+    "fr": "Ton poids et tes repas ne sont jamais montrés.",
+    "en": "Your weight and meals are never shown."
+  },
+  "social.post.new": {
+    "fr": "Écrire une publication",
+    "en": "Write a post"
+  },
+  "social.post.title": {
+    "fr": "Publier",
+    "en": "New post"
+  },
+  "social.post.placeholder": {
+    "fr": "Quoi de neuf ?",
+    "en": "What's new?"
+  },
+  "social.post.attach": {
+    "fr": "Joindre",
+    "en": "Attach"
+  },
+  "social.post.workout": {
+    "fr": "Une séance",
+    "en": "A workout"
+  },
+  "social.post.workout.hint": {
+    "fr": "Avec ses records, si tu en as battu",
+    "en": "With its records, if you broke any"
+  },
+  "social.post.workout.none": {
+    "fr": "Aucune séance terminée ces 30 derniers jours",
+    "en": "No finished workout in the last 30 days"
+  },
+  "social.post.workout.remove": {
+    "fr": "Retirer la séance",
+    "en": "Remove the workout"
+  },
+  "social.post.publish": {
+    "fr": "Publier",
+    "en": "Post"
+  },
+  "social.comments.inReplyTo %@": {
+    "fr": "En réponse à %@",
+    "en": "Replying to %@"
   }
 }

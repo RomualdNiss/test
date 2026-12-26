@@ -549,6 +549,8 @@ public struct FriendRequest: Decodable, Equatable, Identifiable, Sendable {
     public var createdAt: String?
     /// Telle que rendue par le serveur, si elle l'est (`incoming`, `outgoing`, `received`, `sent`…).
     public var rawDirection: String?
+    /// Le serveur accepte une relance (demande sans réponse depuis quelques jours). Absent : pas de relance.
+    public var canRemind: Bool
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: LooseKey.self)
@@ -561,6 +563,7 @@ public struct FriendRequest: Decodable, Equatable, Identifiable, Sendable {
         status = c.loose(String.self, "status")
         createdAt = c.loose(String.self, "createdAt")
         rawDirection = c.loose(String.self, "direction", "type")
+        canRemind = c.loose(Bool.self, "canRemind") ?? false
     }
 
     var parsedDirection: Direction? {
@@ -606,21 +609,81 @@ public struct FriendRequests: Decodable, Equatable, Sendable {
     }
 }
 
-/// `GET /social/users/:userId/activity-summary` : forme libre, quelques champs courants lus à part.
+/// `GET /social/users/:userId/activity-summary` : le profil d'une personne tel que j'ai le droit de le voir.
+/// Le serveur range les chiffres dans `stats` et `streaks` ; les anciennes formes à plat sont encore lues.
 public struct FriendActivitySummary: Decodable, Equatable, Sendable {
+    /// Ce qui me lie à cette personne.
+    public struct Relationship: Decodable, Equatable, Sendable {
+        public var isSelf: Bool
+        public var isFriend: Bool
+        /// `none`, `pending`, `accepted`, `declined`, `blocked`, `self` (texte brut).
+        public var status: String?
+        /// `outgoing` (ma demande) ou `incoming` (la sienne).
+        public var direction: String?
+        public var requestId: String?
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: LooseKey.self)
+            isSelf = c.loose(Bool.self, "isSelf") ?? false
+            isFriend = c.loose(Bool.self, "isFriend") ?? false
+            status = c.loose(String.self, "status")
+            direction = c.loose(String.self, "direction")
+            requestId = c.looseID("requestId")?.rawValue
+        }
+    }
+
+    private struct Access: Decodable {
+        let canViewDetails: Bool?
+        let visibility: String?
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: LooseKey.self)
+            canViewDetails = c.loose(Bool.self, "canViewDetails")
+            visibility = c.loose(String.self, "visibility")
+        }
+    }
+
+    private struct Stats: Decodable {
+        let workouts: Int?
+        let badges: Int?
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: LooseKey.self)
+            workouts = c.looseInt("workouts")
+            badges = c.looseInt("badges")
+        }
+    }
+
     public var user: SocialUser?
     public var workoutsCount: Int?
     public var lastWorkoutAt: String?
     public var currentStreak: Int?
+    /// Tous ses badges ; `badges` n'en donne que les derniers.
+    public var badgeCount: Int?
+    public var badges: [Badge]
+    public var relationship: Relationship?
+    /// Faux si la personne garde le détail de son profil pour d'autres.
+    public var canViewDetails: Bool
+    public var visibility: SocialVisibility?
     public var raw: JSONValue
 
     public init(from decoder: Decoder) throws {
         raw = try JSONValue(from: decoder)
         let c = try? decoder.container(keyedBy: LooseKey.self)
         user = c?.loose(SocialUser.self, "user", "profile")
-        workoutsCount = c?.looseInt("workoutsCount", "sessionsCount", "workouts")
+        let stats = c?.loose(Stats.self, "stats")
+        workoutsCount = c?.looseInt("workoutsCount", "sessionsCount", "workouts") ?? stats?.workouts
         lastWorkoutAt = c?.loose(String.self, "lastWorkoutAt", "lastSessionAt", "lastActivityAt")
-        currentStreak = c?.looseInt("currentStreak", "streak")
+        let streaks = c?.loose([LossyElement<GamificationSummary.Streak>].self, "streaks")?.compactMap(\.value) ?? []
+        // La même série que dans le reste de l'app : les jours notés d'affilée.
+        currentStreak = c?.looseInt("currentStreak", "streak") ?? streaks.first { $0.key == "logging" }?.current
+            ?? (stats == nil ? nil : 0)
+        badges = c?.loose([LossyElement<Badge>].self, "badges")?.compactMap(\.value) ?? []
+        badgeCount = stats?.badges ?? (badges.isEmpty ? nil : badges.count)
+        relationship = c?.loose(Relationship.self, "relationship")
+        let access = c?.loose(Access.self, "access")
+        canViewDetails = access?.canViewDetails ?? true
+        visibility = (access?.visibility ?? user?.socialVisibility).flatMap(SocialVisibility.init(rawValue:))
     }
 }
 

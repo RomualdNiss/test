@@ -6,11 +6,14 @@ public struct RequestRow: Equatable, Identifiable, Sendable {
     public var id: String
     public var person: PersonRow?
     public var createdAt: Date?
+    /// Une relance est possible (demande envoyée, sans réponse depuis quelques jours).
+    public var canRemind: Bool
 
-    public init(id: String, person: PersonRow?, createdAt: Date? = nil) {
+    public init(id: String, person: PersonRow?, createdAt: Date? = nil, canRemind: Bool = false) {
         self.id = id
         self.person = person
         self.createdAt = createdAt
+        self.canRemind = canRemind
     }
 }
 
@@ -33,7 +36,10 @@ public struct FriendsState: Equatable, Sendable {
         self.init(
             friends: friends.map { PersonRow($0.user) }.sorted(by: FriendsState.byName),
             received: requests.received.map { RequestRow(id: $0.id, person: $0.otherUser(direction: .received).map(PersonRow.init), createdAt: SocialTime.date($0.createdAt)) },
-            sent: requests.sent.map { RequestRow(id: $0.id, person: $0.otherUser(direction: .sent).map(PersonRow.init), createdAt: SocialTime.date($0.createdAt)) }
+            sent: requests.sent.map {
+                RequestRow(id: $0.id, person: $0.otherUser(direction: .sent).map(PersonRow.init),
+                           createdAt: SocialTime.date($0.createdAt), canRemind: $0.canRemind)
+            }
         )
     }
 
@@ -55,6 +61,18 @@ public struct FriendsState: Equatable, Sendable {
         received.removeAll { $0.id == requestID }
     }
 
+    /// Relancée : le bouton disparaît, le serveur dira quand on peut recommencer.
+    public mutating func remind(_ requestID: String) {
+        guard let index = sent.firstIndex(where: { $0.id == requestID }) else { return }
+        sent[index].canRemind = false
+    }
+
+    /// Garde les invitations pas encore connues du serveur : les autres sont déjà dans `sent` ou `friends`.
+    mutating func keepPending(_ invites: [String]) {
+        let known = Set((friends + sent.compactMap(\.person)).compactMap { $0.username?.lowercased() })
+        pendingInvites = invites.filter { !known.contains($0.lowercased()) }
+    }
+
     public mutating func remove(_ userID: String) {
         friends.removeAll { $0.id == userID }
     }
@@ -71,7 +89,7 @@ public struct FriendsState: Equatable, Sendable {
         if friends.contains(where: { $0.id == person.id }) { return .friend }
         if received.contains(where: { $0.person?.id == person.id }) { return .requestReceived }
         if sent.contains(where: { $0.person?.id == person.id }) { return .requestSent }
-        if let username = person.username, pendingInvites.contains(username) { return .requestSent }
+        if let username = person.username?.lowercased(), pendingInvites.contains(where: { $0.lowercased() == username }) { return .requestSent }
         return .none
     }
 
@@ -104,7 +122,7 @@ public final class FriendsModel {
         switch (f, r) {
         case (.loaded(let list, let s1), .loaded(let reqs, let s2)):
             var fresh = FriendsState(friends: list.items, requests: reqs)
-            fresh.pendingInvites = value.pendingInvites
+            fresh.keepPending(value.pendingInvites)
             state = .loaded(fresh, isStale: s1 || s2)
         case (.failed(let error, _), _), (_, .failed(let error, _)):
             state = .failed(error, previous: state.value)
@@ -113,9 +131,14 @@ public final class FriendsModel {
         }
     }
 
+    /// Ce qui part au serveur : « @lea » se cherche comme « lea ».
+    public static func searchText(_ text: String) -> String {
+        text.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "@")))
+    }
+
     /// Recherche d'utilisateurs (en ligne : pas de cache, la réponse dépend du texte).
     public func search(_ text: String) async {
-        let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = Self.searchText(text)
         guard query.count >= 2 else {
             searchResults = .idle
             return
@@ -155,6 +178,11 @@ public final class FriendsModel {
         await perform(label: label, change: { $0.decline(request.id) }) { Endpoints.declineFriendRequest(id: request.id) }
     }
 
+    public func remind(_ request: RequestRow, label: String? = nil) async {
+        guard request.canRemind else { return }
+        await perform(label: label, change: { $0.remind(request.id) }) { Endpoints.remindFriendRequest(id: request.id) }
+    }
+
     public func remove(_ person: PersonRow, label: String? = nil) async {
         await perform(label: label, change: { $0.remove(person.id) }) { Endpoints.removeFriend(userId: person.id) }
     }
@@ -179,34 +207,5 @@ public final class FriendsModel {
             state = previous
             writeError = error.socialAPIError
         }
-    }
-}
-
-/// Le profil d'une autre personne : son activité (forme libre) et ses publications visibles.
-@MainActor
-@Observable
-public final class FriendProfileModel {
-    public private(set) var summary: Loadable<FriendActivitySummary> = .idle
-    public private(set) var posts: Loadable<[SocialPost]> = .idle
-
-    public let userID: String
-    private let context: FadioContext
-
-    public init(userID: String, context: FadioContext) {
-        self.userID = userID
-        self.context = context
-    }
-
-    public func load() async {
-        summary.startLoading()
-        posts.startLoading()
-        let reader = context.reader
-        let previous = summary
-        let id = userID
-        async let s = reader.load(Endpoints.friendActivitySummary(userId: id), previous: previous)
-        async let p: Loadable<LooseList<SocialPost>> = reader.load(Endpoints.socialPosts(userId: id, limit: 20), previous: .idle)
-        let (loadedSummary, loadedPosts) = await (s, p)
-        summary = loadedSummary
-        posts = loadedPosts.map(\.items)
     }
 }

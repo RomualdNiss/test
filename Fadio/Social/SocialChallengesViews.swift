@@ -281,6 +281,8 @@ private struct SocialChallengesScreenContent: View {
 
 /// Créer un défi : un modèle tout prêt ou sur mesure, et les amis à inviter.
 struct SocialNewChallengeView: View {
+    /// L'ami déjà coché (depuis son profil).
+    var friendID: String?
     @Environment(\.fadioContext) private var context
     @Environment(AppModel.self) private var app
 
@@ -288,7 +290,7 @@ struct SocialNewChallengeView: View {
         SocialNewChallengeContent(
             model: SocialChallengesModel(context: context,
                                          book: SocialChallengeBook(store: UserDefaultsSocialChallengeStore(userID: app.userID))),
-            friends: SocialHomeModel(context: context, currentUserID: app.profile?.id))
+            friends: SocialHomeModel(context: context, currentUserID: app.profile?.id), friendID: friendID)
     }
 }
 
@@ -298,12 +300,13 @@ private struct SocialNewChallengeContent: View {
     @State private var metric: ChallengeMetric = .workouts
     @State private var period: ChallengePeriod = .month
     @State private var target: Double = 12
-    @State private var invited: Set<String> = []
+    @State private var invited: Set<String>
     @Environment(\.dismiss) private var dismiss
 
-    init(model: SocialChallengesModel, friends: SocialHomeModel) {
+    init(model: SocialChallengesModel, friends: SocialHomeModel, friendID: String?) {
         _model = State(wrappedValue: model)
         _friends = State(wrappedValue: friends)
+        _invited = State(wrappedValue: friendID.map { [$0] } ?? [])
     }
 
     var body: some View {
