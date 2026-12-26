@@ -110,8 +110,7 @@ public enum BarPhrase {
             guard !dated.text.isEmpty else { continue }
             let intent = BarParser.parse(dated.text)
             // Un nombre sans unité peut vouloir dire plusieurs choses : on ne devine pas au milieu d'une phrase.
-            let isBare = BarParser.tokenize(BarParser.normalize(dated.text)).allSatisfy { $0.word.map { BarParser.fillerWords.contains($0) } ?? true }
-            guard !isBare else { return nil }
+            guard !isBareNumber(dated.text) else { return nil }
             if isLoggable(intent) {
                 lines.append(line(lines.count, intent, dated, today: today))
             } else {
@@ -122,6 +121,16 @@ public enum BarPhrase {
         }
         guard !lines.isEmpty, lines.count > 1 || !foods.isEmpty else { return nil }
         return BarPlan(lines: lines, food: foods.isEmpty ? nil : foods.joined(separator: " et "), foodDay: foodDay ?? today)
+    }
+
+    /// Un nombre sans rien qui dise ce que c'est. Le « l » qui suit un nombre est une unité (litre), pas l'article.
+    private static func isBareNumber(_ text: String) -> Bool {
+        let tokens = BarParser.tokenize(BarParser.normalize(text))
+        return tokens.indices.allSatisfy { index in
+            guard let word = tokens[index].word else { return true }
+            if word == "l", index > 0, tokens[index - 1].number != nil { return false }
+            return BarParser.fillerWords.contains(word)
+        }
     }
 
     private static func line(_ id: Int, _ intent: BarIntent, _ dated: Dated, today: DayKey) -> BarLine {
